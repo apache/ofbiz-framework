@@ -74,6 +74,7 @@ public final class StartupCommandUtil {
         START("start"),
         /** {@code --status} ({@code -s}): asks a running server for its state through the admin socket. */
         STATUS("status"),
+        CONFIG("configuration"),
         /** {@code --test} ({@code -t}): runs the integration tests, with {@code key=value} arguments to select them. */
         TEST("test");
 
@@ -178,6 +179,18 @@ public final class StartupCommandUtil {
             .optionalArg(true)
             .argName("key=value")
             .get();
+    private static final Option CONFIG = Option.builder("c")
+            .longOpt(StartupOption.CONFIG.getName())
+            .desc("Runs ofbiz with dedicated configuration files to override default ofbiz configuration: "
+                    + System.lineSeparator()
+                    + "-c file=myConf1.conf,myConf2.conf"
+                    + System.lineSeparator()
+                    + "-c enable=true")
+            .numberOfArgs(2)
+            .valueSeparator('=')
+            .optionalArg(true)
+            .argName("key=value")
+            .get();
 
     static List<StartupCommand> parseOfbizCommands(final String[] args) throws StartupException {
         CommandLine commandLine = null;
@@ -229,6 +242,7 @@ public final class StartupCommandUtil {
         ofbizCommandOptions.addOption(SHUTDOWN);
         ofbizCommandOptions.addOption(START);
         ofbizCommandOptions.addOption(STATUS);
+        ofbizCommandOptions.addOption(CONFIG);
         ofbizCommandOptions.addOption(TEST);
 
         Options options = new Options();
