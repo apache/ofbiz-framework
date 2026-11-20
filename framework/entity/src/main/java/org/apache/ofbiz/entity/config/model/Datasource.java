@@ -80,6 +80,10 @@ public final class Datasource extends AbstractConfigElement {
     private final List<ReadData> readDataList;
     private final InlineJdbc inlineJdbc;
     private final TyrexDataSource tyrexDataSource;
+    private final int maxTableNameSize;
+    private final int maxColumnNameSize;
+    private final int maxIndexNameSize;
+    private final int maxFkNameSize;
 
     Datasource(Element element, String xPathParent) throws GenericEntityConfException {
         boolean checkStructure = ConfigHelper.checkStrictXmlStructure();
@@ -266,7 +270,20 @@ public final class Datasource extends AbstractConfigElement {
             throw new GenericEntityConfException("<datasource> element is invalid: Only one of <inline-jdbc>, "
                     + "<tyrex-dataSource> is allowed");
         }
-    }
+
+        this.maxTableNameSize = UtilValidate.isNotEmpty(element.getAttribute("max-table-name-size"))
+                ? Integer.parseInt(element.getAttribute("max-table-name-size").intern())
+                : 30;
+        this.maxColumnNameSize = UtilValidate.isNotEmpty(element.getAttribute("max-column-name-size"))
+                ? Integer.parseInt(element.getAttribute("max-column-name-size").intern())
+                : 30;
+        this.maxIndexNameSize = UtilValidate.isNotEmpty(element.getAttribute("max-index-name-size"))
+                ? Integer.parseInt(element.getAttribute("max-index-name-size").intern())
+                : 18;
+        this.maxFkNameSize = UtilValidate.isNotEmpty(element.getAttribute("max-fk-name-size"))
+                ? Integer.parseInt(element.getAttribute("max-fk-name-size").intern())
+                : 18;
+        }
 
     public static Datasource loadFromXml(Element element, String xPathParent) throws GenericEntityConfException {
         return new Datasource(element, xPathParent);
@@ -418,6 +435,26 @@ public final class Datasource extends AbstractConfigElement {
 
     public TyrexDataSource getTyrexDataSource() {
         return tyrexDataSource;
+    }
+
+    /** Returns the  <code>&lt;max-table-name-size&gt;</code> child element. */
+    public int getMaxTableNameSize() {
+        return this.maxTableNameSize;
+    }
+
+    /** Returns the  <code>&lt;max-Field-name-size&gt;</code> child element. */
+    public int getMaxColumnNameSize() {
+        return this.maxColumnNameSize;
+    }
+
+    /** Returns the  <code>&lt;max-Index-name-size&gt;</code> child element. */
+    public int getMaxIndexNameSize() {
+        return this.maxIndexNameSize;
+    }
+
+    /** Returns the  <code>&lt;max-fk-name-size&gt;</code> child element. */
+    public int getMaxFkNameSize() {
+        return this.maxFkNameSize;
     }
 
     @Override
