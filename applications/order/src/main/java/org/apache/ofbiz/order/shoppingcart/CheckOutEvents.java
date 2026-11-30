@@ -842,12 +842,40 @@ public class CheckOutEvents {
                     if (UtilValidate.isNotEmpty(facilityId)) {
                         cart.setShipGroupFacilityId(shipGroupIndex, facilityId);
                     }
-                    // If shipTo party is different than order party
-                    shipToPartyId = request.getParameter("shipToPartyId");
-                    if (UtilValidate.isNotEmpty(shipToPartyId)) {
-                        cart.setShipToCustomerPartyId(shipToPartyId);
-                    } else {
-                        cart.setShipToCustomerPartyId(request.getParameter("orderPartyId"));
+                    // If shipTo party is different than order party. This finalizeOrder request is
+                    // shared by staff purchase-order and sales-order entry (which have a real
+                    // shipToPartyId lookup field); honoring it for any other caller (e.g. an anonymous
+                    // ecommerce shopper, whose finalizeOrder has no such field) lets a caller poison
+                    // the cart's own party identity and bypass later "does this belong to the caller"
+                    // ownership checks. Mirrors the PO/SO permission split in
+                    // ShoppingCartEvents.initializeOrderEntry, which already gated creating this cart.
+                    boolean mayEditShipToParty = false;
+                    if ("PURCHASE_ORDER".equals(cart.getOrderType())) {
+                        mayEditShipToParty = dispatcher != null
+                                && dispatcher.getSecurity().hasEntityPermission("ORDERMGR", "_PURCHASE_CREATE", userLogin);
+                    } else if ("SALES_ORDER".equals(cart.getOrderType())) {
+                        mayEditShipToParty = dispatcher != null
+                                && dispatcher.getSecurity().hasEntityPermission("ORDERMGR", "_SALES_CREATE", userLogin);
+                        if (!mayEditShipToParty && userLogin != null) {
+                            try {
+                                mayEditShipToParty = UtilValidate.isNotEmpty(EntityQuery.use(delegator).from("ProductStoreRole")
+                                        .where("productStoreId", cart.getProductStoreId(), "partyId", userLogin.getString("partyId"),
+                                                "roleTypeId", "SALES_REP")
+                                        .filterByDate()
+                                        .queryList());
+                            } catch (GenericEntityException e) {
+                                Debug.logError(e, MODULE);
+                            }
+                        }
+                    }
+                    if (mayEditShipToParty) {
+                        shipToPartyId = request.getParameter("shipToPartyId");
+                        if (UtilValidate.isEmpty(shipToPartyId)) {
+                            shipToPartyId = request.getParameter("orderPartyId");
+                        }
+                        if (shipToPartyId != null) {
+                            cart.setShipToCustomerPartyId(shipToPartyId);
+                        }
                     }
                     callResult = checkOutHelper.finalizeOrderEntryShip(shipGroupIndex, shippingContactMechId, supplierPartyId, supplierAgreementId);
                     ServiceUtil.addErrors(errorMessages, errorMaps, callResult);

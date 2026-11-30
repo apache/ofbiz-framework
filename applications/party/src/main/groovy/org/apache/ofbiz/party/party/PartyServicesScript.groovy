@@ -170,6 +170,27 @@ Map createPartyIdentifications() {
 Map setPartyProfileDefaults() {
     parameters.partyId = parameters.partyId ?: userLogin.partyId
 
+    // The checkout flow trusts these defaults without re-checking ownership (e.g. CheckoutOptions.groovy
+    // calls shoppingCart.addPayment(profiledefs.defaultPayMeth) directly), so reject a value that doesn't
+    // actually belong to this party rather than letting it point at someone else's payment method or address.
+    if (parameters.defaultPayMeth) {
+        GenericValue paymentMethod = from('PaymentMethod').where(paymentMethodId: parameters.defaultPayMeth).queryOne()
+        if (!paymentMethod || parameters.partyId != paymentMethod.partyId) {
+            return error('PartyUiLabels', 'PartyProfileDefaultPaymentMethodNotOwned')
+        }
+    }
+    for (field in ['defaultShipAddr', 'defaultBillAddr']) {
+        if (parameters[field]) {
+            GenericValue partyContactMech = from('PartyContactMech')
+                .where(partyId: parameters.partyId, contactMechId: parameters[field])
+                .filterByDate()
+                .queryFirst()
+            if (!partyContactMech) {
+                return error('PartyUiLabels', 'PartyProfileDefaultContactMechNotOwned')
+            }
+        }
+    }
+
     // lookup existing value
     GenericValue partyProfileDefault = from('PartyProfileDefault')
         .where(parameters)

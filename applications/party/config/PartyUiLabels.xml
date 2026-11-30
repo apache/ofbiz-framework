@@ -11329,6 +11329,12 @@
         <value xml:lang="zh">简介</value>
         <value xml:lang="zh-TW">基本資料</value>
     </property>
+    <property key="PartyProfileDefaultContactMechNotOwned">
+        <value xml:lang="en">Security Error: this contact mech does not belong to you</value>
+    </property>
+    <property key="PartyProfileDefaultPaymentMethodNotOwned">
+        <value xml:lang="en">Security Error: this payment method does not belong to you</value>
+    </property>
     <property key="PartyProtectedViewsForSecurityGroup">
         <value xml:lang="ar">الصفحات المحمية لمجموعة الأمن</value>
         <value xml:lang="de">Geschützte Ansicht für SecurityGroup</value>
