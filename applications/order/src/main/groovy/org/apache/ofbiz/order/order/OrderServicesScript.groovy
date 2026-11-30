@@ -33,6 +33,7 @@ import org.apache.ofbiz.order.customer.CheckoutMapProcs
 import org.apache.ofbiz.order.shoppingcart.ShoppingCart
 import org.apache.ofbiz.order.shoppingcart.ShoppingCart.CartShipInfo
 import org.apache.ofbiz.order.shoppingcart.ShoppingCartItem
+import org.apache.ofbiz.service.ServiceUtil
 
 /**
  * Service to create OrderHeader
@@ -460,6 +461,9 @@ Map createUpdateShippingAddress() {
     String keepAddressBook = parameters.keepAddressBook ?: 'Y'
     // Call map Processor
     Map shipToAddressCtx = CheckoutMapProcs.shipToAddress(parameters)
+    if (ServiceUtil.isError(shipToAddressCtx)) {
+        return shipToAddressCtx
+    }
     String partyId = parameters.partyId
     shipToAddressCtx.partyId = partyId
 
@@ -544,6 +548,9 @@ Map createUpdateBillingAddress() {
     if (parameters.useShippingAddressForBilling != 'Y') {
         // Call map Processor
         billToAddressCtx = CheckoutMapProcs.billToAddress(parameters)
+        if (ServiceUtil.isError(billToAddressCtx)) {
+            return billToAddressCtx
+        }
     }
     String partyId = parameters.partyId
     billToAddressCtx.partyId = partyId
