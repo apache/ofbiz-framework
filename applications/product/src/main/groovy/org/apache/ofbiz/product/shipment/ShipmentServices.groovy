@@ -446,7 +446,8 @@ Map sendShipmentScheduledNotification() {
             .where(partyId: userLogin.partyId,
                     contactMechTypeId: 'EMAIL_ADDRESS')
             .queryFirst()
-    Map sendEmailMap = [sendFrom: curUserPartyAndContactMech.infoString]
+    // the user may have no email address; the insufficient-data check below then skips the notification
+    Map sendEmailMap = [sendFrom: curUserPartyAndContactMech?.infoString]
 
     // find email addresses of partyIdFrom, set as sendTo
     Map sendToPartyIdMap = [:]
