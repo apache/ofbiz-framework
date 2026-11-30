@@ -44,7 +44,7 @@ import org.apache.ofbiz.service.ServiceUtil
  * Create an ProductCategory
  */
 Map createProductCategory() {
-    String resourceDescription = parameters.rescourceDescription ?: 'createProductCategory'
+    String resourceDescription = parameters.resourceDescription ?: 'createProductCategory'
     require((security.hasEntityPermission('CATALOG', '_CREATE', parameters.userLogin)
         || security.hasEntityPermission('CATALOG_ROLE', '_CREATE', parameters.userLogin)) as boolean,
         'ProductUiLabels', 'ProductCatalogCreatePermissionError',
