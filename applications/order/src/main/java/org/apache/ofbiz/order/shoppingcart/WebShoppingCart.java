@@ -27,6 +27,7 @@ import org.apache.ofbiz.base.util.UtilHttp;
 import org.apache.ofbiz.entity.Delegator;
 import org.apache.ofbiz.entity.GenericValue;
 import org.apache.ofbiz.product.store.ProductStoreWorker;
+import org.apache.ofbiz.service.LocalDispatcher;
 import org.apache.ofbiz.webapp.website.WebSiteWorker;
 
 /**
@@ -43,15 +44,29 @@ public class WebShoppingCart extends ShoppingCart {
         // supplierPartyId is furnished by order manager for PO entry.
         // TODO: refactor constructor and the getCartObject method which calls them to multiple constructors for different types of orders
         super((Delegator) request.getAttribute("delegator"), ProductStoreWorker.getProductStoreId(request),
-                WebSiteWorker.getWebSiteId(request), (locale != null ? locale : ProductStoreWorker.getStoreLocale(request)), (currencyUom != null
-                        ? currencyUom : ProductStoreWorker.getStoreCurrencyUomId(request)), request.getParameter("billToCustomerPartyId"), (
-                        request.getParameter("supplierPartyId") != null ? request.getParameter("supplierPartyId")
-                        : request.getParameter("billFromVendorPartyId")));
+                WebSiteWorker.getWebSiteId(request),
+                locale != null ? locale : ProductStoreWorker.getStoreLocale(request),
+                currencyUom != null ? currencyUom : ProductStoreWorker.getStoreCurrencyUomId(request),
+                getPurchaseOrderParam(request, "billToCustomerPartyId"),
+                getPurchaseOrderParam(request, "supplierPartyId") != null
+                        ? getPurchaseOrderParam(request, "supplierPartyId")
+                        : getPurchaseOrderParam(request, "billFromVendorPartyId"));
 
         HttpSession session = request.getSession(true);
         this.setUserLogin((GenericValue) session.getAttribute("userLogin"));
         this.setAutoUserLogin((GenericValue) session.getAttribute("autoUserLogin"));
         this.setOrderPartyId((String) session.getAttribute("orderPartyId"));
+    }
+
+    // Only a caller with the ORDERMGR_PURCHASE_CREATE permission (staff entering a purchase order)
+    // may set these from a request parameter; trusting them for any other caller (e.g. an anonymous
+    // ecommerce shopper) lets a caller poison the cart's own party identity and bypass later
+    // "does this belong to the caller" checks.
+    private static String getPurchaseOrderParam(HttpServletRequest request, String name) {
+        LocalDispatcher dispatcher = (LocalDispatcher) request.getAttribute("dispatcher");
+        GenericValue userLogin = (GenericValue) request.getSession(true).getAttribute("userLogin");
+        return dispatcher != null && dispatcher.getSecurity().hasEntityPermission("ORDERMGR", "_PURCHASE_CREATE", userLogin)
+                ? request.getParameter(name) : null;
     }
 
     public WebShoppingCart(HttpServletRequest request) {
