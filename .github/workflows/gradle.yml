@@ -70,13 +70,14 @@ jobs:
   build:
     # trunk builds sourceCompatibility/targetCompatibility 25 bytecode (see build.gradle),
     # so it is tested on the JDK 25 runtime it targets.
-    # release* branches stay on JDK 17, the Java version they build for.
+    # release24.09 stays on JDK 17, the Java version it builds for; trunk and
+    # release26.11 and later branches build for (and are tested on) JDK 25.
     # github.base_ref is the target branch of a pull request and is
     # empty for a push, where github.ref_name is the pushed branch.
     strategy:
       fail-fast: false
       matrix:
-        java: ${{ startsWith(github.base_ref || github.ref_name, 'release') && fromJson('[17]') || fromJson('[25]') }}
+        java: ${{ startsWith(github.base_ref || github.ref_name, 'release24.09') && fromJson('[17]') || fromJson('[25]') }}
 
     runs-on: ubuntu-latest
 
