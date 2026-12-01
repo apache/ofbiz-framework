@@ -57,8 +57,6 @@ public class TypesafeConfigImplReader implements ConfigurationReaderInterface {
             Pattern.compile("\\[@([^\\]=]++)=([^\"'\\]]++)]", Pattern.CASE_INSENSITIVE);
     private static final Pattern NAME_LIKE_ATTRIBUTE_PATTERN =
             Pattern.compile("\\[@(name|group-name|reader-name)=", Pattern.CASE_INSENSITIVE);
-    private static final Pattern UNSUPPORTED_ATTRIBUTE_PATTERN =
-            Pattern.compile("\\[@[a-z]+=[^\\]]*]", Pattern.CASE_INSENSITIVE);
     private static final Pattern LIST_INDEX_PATTERN = Pattern.compile("\\[(\\d+)]");
     private static final Pattern STRIP_CHARS_PATTERN = Pattern.compile("[@|,\\]]");
 
@@ -357,7 +355,7 @@ public class TypesafeConfigImplReader implements ConfigurationReaderInterface {
                 .replaceAll("[@$1=\"$2\"]")
                 .replace("'", "\"");
         convertedPath = NAME_LIKE_ATTRIBUTE_PATTERN.matcher(convertedPath).replaceAll(".");
-        if (UNSUPPORTED_ATTRIBUTE_PATTERN.matcher(convertedPath).find()) {
+        if (convertedPath.contains("[@")) {
             return null;
         }
 

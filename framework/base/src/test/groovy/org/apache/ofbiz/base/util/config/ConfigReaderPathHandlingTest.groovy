@@ -143,6 +143,10 @@ class ConfigReaderPathHandlingTest extends ConfigReaderTest {
         String evil = '/test-config[@name=' + ('b' * 300)
         Executable convert = { convertToConfigPath(evil) }
         assertTimeoutPreemptively(Duration.ofSeconds(1), convert)
+
+        String evilRepeated = '/' + ('[@a=' * 100)
+        Executable convertRepeated = { convertToConfigPath(evilRepeated) }
+        assertTimeoutPreemptively(Duration.ofSeconds(1), convertRepeated)
     }
 
 }
