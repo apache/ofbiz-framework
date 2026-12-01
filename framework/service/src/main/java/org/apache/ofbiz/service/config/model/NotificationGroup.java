@@ -18,7 +18,6 @@
  *******************************************************************************/
 package org.apache.ofbiz.service.config.model;
 
-import java.util.Collections;
 import java.util.List;
 import java.util.Map;
 import org.apache.ofbiz.base.config.AbstractConfigElement;
@@ -53,12 +52,11 @@ public final class NotificationGroup extends AbstractConfigElement {
             throw new ServiceConfigException("<notification> element is missing");
         }
         this.notification = notification;
-        List<Notify> notifyList = config.getSubElementsAsListEntries(xPath + "/notification",
+        this.notifyList = config.getSubElementsAsListEntries(xPath + "/notification",
                 notificationGroupElement, Notify.class);
-        if (notifyList.size() < 2) {
+        if (this.notifyList.size() < 2) {
             throw new ServiceConfigException("<notify> element(s) missing");
         }
-        this.notifyList = Collections.unmodifiableList(notifyList);
     }
 
     NotificationGroup(Map<String, Object> configObject, String xPath) throws ServiceConfigException {
@@ -73,11 +71,9 @@ public final class NotificationGroup extends AbstractConfigElement {
             throw new ServiceConfigException("<notification> element is missing");
         }
         this.notification = notification;
-        List<Notify> notifyList = config.getSubElementsAsListEntries(xPath, null, Notify.class);
-        if (notifyList.size() < 2) {
+        this.notifyList = config.getSubElementsAsListEntries(xPath, null, Notify.class);
+        if (this.notifyList.size() < 2) {
             throw new ServiceConfigException("<notify> element(s) missing");
-        } else {
-            this.notifyList = Collections.unmodifiableList(notifyList);
         }
     }
 

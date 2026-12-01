@@ -102,7 +102,7 @@ public class JmsServiceEngine extends AbstractEngine {
     }
 
     /**
-     * Make message message.
+     * Make message.
      * @param session      the session
      * @param modelService the model service
      * @param context      the context
@@ -135,7 +135,7 @@ public class JmsServiceEngine extends AbstractEngine {
     }
 
     /**
-     * Server list list.
+     * Server list.
      * @param serviceElement the service element
      * @return the list
      * @throws GenericServiceException the generic service exception

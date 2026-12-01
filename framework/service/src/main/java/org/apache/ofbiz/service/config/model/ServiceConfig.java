@@ -19,7 +19,6 @@
 package org.apache.ofbiz.service.config.model;
 
 import java.util.Collection;
-import java.util.Collections;
 import java.util.Map;
 
 import org.apache.ofbiz.base.lang.ThreadSafe;
@@ -42,7 +41,7 @@ public final class ServiceConfig {
     private final Map<String, ServiceEngine> serviceEngineMap;
 
     private ServiceConfig(Map<String, ServiceEngine> serviceEngineMap) {
-        this.serviceEngineMap = Collections.unmodifiableMap(serviceEngineMap);
+        this.serviceEngineMap = serviceEngineMap;
     }
 
     public Collection<ServiceEngine> getServiceEngines() {

@@ -18,7 +18,6 @@
  *******************************************************************************/
 package org.apache.ofbiz.entity.config.model;
 
-import java.util.Collections;
 import java.util.List;
 import java.util.Map;
 
@@ -86,12 +85,11 @@ public final class DelegatorElement extends AbstractConfigElement {
         this.sequencedIdPrefix = config.getValue(this.xPath + "/@sequenced-id-prefix");
         this.defaultGroupName = config.getValue(this.xPath + "/@default-group-name", "org.apache.ofbiz", String.class);
         this.keyEncryptingKey = config.getValue(this.xPath + "/@key-encrypting-key");
-        List<GroupMap> groupMapList = config.getSubElementsAsListEntries(this.xPath, element, GroupMap.class);
-        if (groupMapList.isEmpty() && checkStructure) {
+        this.groupMapList = config.getSubElementsAsListEntries(this.xPath, element, GroupMap.class);
+        if (this.groupMapList.isEmpty() && checkStructure) {
             throw new GenericEntityConfException("<delegator> element child elements <group-map> are missing" + lineNumberText);
         }
-        this.groupMapList = Collections.unmodifiableList(groupMapList);
-        groupMapMap = Collections.unmodifiableMap(config.getSubElementsAsMapValues(this.xPath, element, GroupMap.class));
+        this.groupMapMap = config.getSubElementsAsMapValues(this.xPath, element, GroupMap.class);
     }
 
     DelegatorElement(Map<String, Object> configObject, String xPath) throws GenericEntityConfException {
@@ -125,12 +123,11 @@ public final class DelegatorElement extends AbstractConfigElement {
         defaultGroupName = config.getValue(configObject, "/@default-group-name", "org.apache.ofbiz", String.class);
         keyEncryptingKey = config.getValue(configObject, "/@key-encrypting-key");
 
-        List<GroupMap> groupMapList = config.getSubElementsAsListEntries(this.xPath, null, GroupMap.class);
-        if (groupMapList.isEmpty() && checkStructure) {
+        this.groupMapList = config.getSubElementsAsListEntries(this.xPath, null, GroupMap.class);
+        if (this.groupMapList.isEmpty() && checkStructure) {
             throw new GenericEntityConfException("<delegator> element child elements <group-map> are missing");
         }
-        this.groupMapList = Collections.unmodifiableList(groupMapList);
-        this.groupMapMap = Collections.unmodifiableMap(config.getSubElementsAsMapValues(this.xPath, null, GroupMap.class));
+        this.groupMapMap = config.getSubElementsAsMapValues(this.xPath, null, GroupMap.class);
     }
 
     public static DelegatorElement loadFromXml(Element element, String xPathParent) throws GenericEntityConfException {

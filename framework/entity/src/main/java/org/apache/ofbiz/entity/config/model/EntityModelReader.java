@@ -18,7 +18,6 @@
  *******************************************************************************/
 package org.apache.ofbiz.entity.config.model;
 
-import java.util.Collections;
 import java.util.List;
 import java.util.Map;
 
@@ -50,8 +49,7 @@ public final class EntityModelReader extends AbstractConfigElement {
         }
         this.name = name;
         xPath = xPathParent.concat("/entity-model-reader[@name='" + name + "']");
-        List<Resource> resourceList = config.getSubElementsAsListEntries(xPath.concat("/resource"), element, Resource.class);
-        this.resourceList = resourceList.isEmpty() ? Collections.emptyList() : Collections.unmodifiableList(resourceList);
+        this.resourceList = config.getSubElementsAsListEntries(xPath.concat("/resource"), element, Resource.class);
     }
 
     EntityModelReader(Map<String, Object> configObject, String xPath) throws GenericEntityConfException {
@@ -63,8 +61,7 @@ public final class EntityModelReader extends AbstractConfigElement {
             throw new GenericEntityConfException("<entity-model-reader> element name attribute is empty");
         }
         this.name = name;
-        List<Resource> resourceList = config.getSubElementsAsListEntries(xPath.concat("/resource"), null, Resource.class);
-        this.resourceList = resourceList.isEmpty() ? Collections.emptyList() : Collections.unmodifiableList(resourceList);
+        this.resourceList = config.getSubElementsAsListEntries(xPath.concat("/resource"), null, Resource.class);
     }
 
     public static EntityModelReader loadFromXml(Element element, String xPathParent) throws GenericEntityConfException {

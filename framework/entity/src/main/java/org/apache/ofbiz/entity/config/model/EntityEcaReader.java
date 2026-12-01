@@ -18,7 +18,6 @@
  *******************************************************************************/
 package org.apache.ofbiz.entity.config.model;
 
-import java.util.Collections;
 import java.util.List;
 import java.util.Map;
 import org.apache.ofbiz.base.config.AbstractConfigElement;
@@ -49,8 +48,7 @@ public final class EntityEcaReader extends AbstractConfigElement {
         }
         this.name = name;
         xPath = xPathParent.concat("/entity-eca-reader[@name='" + name + "']");
-        List<Resource> resourceList = config.getSubElementsAsListEntries(xPath.concat("/resource"), element, Resource.class);
-        this.resourceList = resourceList.isEmpty() ? Collections.emptyList() : Collections.unmodifiableList(resourceList);
+        this.resourceList = config.getSubElementsAsListEntries(xPath.concat("/resource"), element, Resource.class);
     }
 
     EntityEcaReader(Map<String, Object> configObject, String xPath) throws GenericEntityConfException {
@@ -60,12 +58,7 @@ public final class EntityEcaReader extends AbstractConfigElement {
             throw new GenericEntityConfException("<entity-eca-reader> element name attribute is empty");
         }
         this.name = name;
-        List<Resource> resourceList = config.getSubElementsAsListEntries(xPath.concat("/resource"), null, Resource.class);
-        if (resourceList.isEmpty()) {
-            this.resourceList = Collections.emptyList();
-        } else {
-            this.resourceList = Collections.unmodifiableList(resourceList);
-        }
+        this.resourceList = config.getSubElementsAsListEntries(xPath.concat("/resource"), null, Resource.class);
     }
 
     public static EntityEcaReader loadFromXml(Element element, String xPathParent) throws GenericEntityConfException {

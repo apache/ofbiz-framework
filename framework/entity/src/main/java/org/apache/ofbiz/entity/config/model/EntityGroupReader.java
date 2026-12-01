@@ -18,7 +18,6 @@
  *******************************************************************************/
 package org.apache.ofbiz.entity.config.model;
 
-import java.util.Collections;
 import java.util.List;
 import java.util.Map;
 
@@ -54,12 +53,7 @@ public final class EntityGroupReader extends AbstractConfigElement {
         this.xPath = xPathParent.concat("/entity-group-reader[@name='" + name + "']");
         loader = config.getValue(xPath + "/@loader");
         location = config.getValue(xPath + "/@location");
-        List<Resource> resourceList = config.getSubElementsAsListEntries(xPath.concat("/resource"), element, Resource.class);
-        if (resourceList.isEmpty()) {
-            this.resourceList = Collections.emptyList();
-        } else {
-            this.resourceList = Collections.unmodifiableList(resourceList);
-        }
+        this.resourceList = config.getSubElementsAsListEntries(xPath.concat("/resource"), element, Resource.class);
     }
 
     EntityGroupReader(Map<String, Object> configObject, String xPath) throws GenericEntityConfException {
@@ -71,8 +65,7 @@ public final class EntityGroupReader extends AbstractConfigElement {
         this.name = name;
         loader = config.getValue(configObject, "/@loader");
         location = config.getValue(configObject, "/@location");
-        List<Resource> resourceList = config.getSubElementsAsListEntries(xPath.concat("/resource"), null, Resource.class);
-        this.resourceList = resourceList.isEmpty() ? Collections.emptyList() : Collections.unmodifiableList(resourceList);
+        this.resourceList = config.getSubElementsAsListEntries(xPath.concat("/resource"), null, Resource.class);
     }
 
     public static EntityGroupReader loadFromXml(Element element, String xPathParent)

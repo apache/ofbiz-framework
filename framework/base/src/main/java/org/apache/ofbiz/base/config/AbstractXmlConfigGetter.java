@@ -18,6 +18,7 @@
  *******************************************************************************/
 package org.apache.ofbiz.base.config;
 
+import java.util.Collections;
 import java.util.List;
 import java.util.Map;
 
@@ -114,10 +115,10 @@ public abstract class AbstractXmlConfigGetter {
      * @param parentXPath the xPath that serves as root for the wanted config element
      * @param parent      the parent element to look into
      * @param targetClass the output class of the looked up element.
-     * @return a list of {@code targetClass} found in {@code parent}
+     * @return an unmodifiable list of {@code targetClass} found in {@code parent}
      */
     public <T> List<T> getSubElementsAsListEntries(String parentXPath, Element parent, Class<T> targetClass) {
-        return config.getConfigElementsAsListEntriesOfClass(ressource, parentXPath, parent, targetClass);
+        return Collections.unmodifiableList(config.getConfigElementsAsListEntriesOfClass(ressource, parentXPath, parent, targetClass));
     }
 
     /**
@@ -133,10 +134,10 @@ public abstract class AbstractXmlConfigGetter {
      * @param parentXPath the xPath that serves as root for the wanted config element
      * @param parent      the parent element to look into
      * @param targetClass the output class of the looked up element.
-     * @return a Map of {@code targetClass} found in {@code parent}. The element names serves as key.
+     * @return an unmodifiable Map of {@code targetClass} found in {@code parent}. The element names serves as key.
      */
     public <T> Map<String, T> getSubElementsAsMapValues(String parentXPath, Element parent, Class<T> targetClass) {
-        return config.getConfigElementsAsMapValuesOfClass(ressource, parentXPath, parent, targetClass);
+        return Collections.unmodifiableMap(config.getConfigElementsAsMapValuesOfClass(ressource, parentXPath, parent, targetClass));
     }
 
 }

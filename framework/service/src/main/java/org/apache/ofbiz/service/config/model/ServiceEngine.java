@@ -18,7 +18,6 @@
  *******************************************************************************/
 package org.apache.ofbiz.service.config.model;
 
-import java.util.Collections;
 import java.util.List;
 import java.util.Map;
 import org.apache.ofbiz.base.config.AbstractConfigElement;
@@ -72,36 +71,27 @@ public final class ServiceEngine extends AbstractConfigElement {
             throw new ServiceConfigException("<thread-pool> element is missing");
         }
         this.threadPool = pool;
-        List<Engine> engineList = config.getSubElementsAsListEntries(xPath, engineElement, Engine.class);
-        engines = Collections.unmodifiableList(engineList);
-        if (engineList.isEmpty()) {
-            this.engineMap = Collections.emptyMap();
-        } else {
-            this.engineMap = config.getSubElementsAsMapValues(xPath, engineElement, Engine.class);
-        }
-        List<ServiceLocation> serviceLocationList = config.getSubElementsAsListEntries(xPath,
+        engines = config.getSubElementsAsListEntries(xPath, engineElement, Engine.class);
+        this.engineMap = config.getSubElementsAsMapValues(xPath, engineElement, Engine.class);
+        serviceLocations = config.getSubElementsAsListEntries(xPath,
                 engineElement, ServiceLocation.class);
-        serviceLocations = Collections.unmodifiableList(serviceLocationList);
-        List<NotificationGroup> notificationGroupList = config.getSubElementsAsListEntries(xPath,
+        notificationGroups = config.getSubElementsAsListEntries(xPath,
                 engineElement, NotificationGroup.class);
-        notificationGroups = Collections.unmodifiableList(notificationGroupList);
-        List<StartupService> startupServiceList = config.getSubElementsAsListEntries(xPath,
+        startupServices = config.getSubElementsAsListEntries(xPath,
                 engineElement, StartupService.class);
-        startupServices = Collections.unmodifiableList(startupServiceList);
-        List<ResourceLoader> resourceLoaderList = config.getSubElementsAsListEntries(xPath,
+        resourceLoaders = config.getSubElementsAsListEntries(xPath,
                 engineElement, ResourceLoader.class);
-        resourceLoaders = Collections.unmodifiableList(resourceLoaderList);
-        List<GlobalServices> globalServicesList = config.getSubElementsAsListEntries(xPath,
+        globalServices = config.getSubElementsAsListEntries(xPath,
                 engineElement, GlobalServices.class);
-        globalServices = Collections.unmodifiableList(globalServicesList);
-        List<ServiceGroups> serviceGroupsList = config.getSubElementsAsListEntries(xPath,
+        serviceGroups = config.getSubElementsAsListEntries(xPath,
                 engineElement, ServiceGroups.class);
-        serviceGroups = Collections.unmodifiableList(serviceGroupsList);
-        List<ServiceEcas> serviceEcasList = config.getSubElementsAsListEntries(xPath,
+        serviceEcas = config.getSubElementsAsListEntries(xPath,
                 engineElement, ServiceEcas.class);
-        serviceEcas = Collections.unmodifiableList(serviceEcasList);
+        jmsServices = config.getSubElementsAsListEntries(xPath,
+                engineElement, JmsService.class);
     }
 
+    @SuppressWarnings("removal") // JMS, deprecated, removed by OFBIZ-13829
     ServiceEngine(Map<String, Object> configObject, String xPath) throws ServiceConfigException {
         this.xPath = xPath;
         String name = getNameFromXPath(xPath);
@@ -119,34 +109,24 @@ public final class ServiceEngine extends AbstractConfigElement {
             throw new ServiceConfigException("<thread-pool> element is missing");
         }
         this.threadPool = pool;
-        List<Engine> engineList = config.getSubElementsAsListEntries(xPath, null, Engine.class);
-        engines = Collections.unmodifiableList(engineList);
-        if (engineList.isEmpty()) {
-            this.engineMap = Collections.emptyMap();
-        } else {
-            this.engineMap = config.getSubElementsAsMapValues(xPath, null, Engine.class);
-        }
-        List<ServiceLocation> serviceLocationList = config.getSubElementsAsListEntries(xPath,
+        engines = config.getSubElementsAsListEntries(xPath, null, Engine.class);
+        this.engineMap = config.getSubElementsAsMapValues(xPath, null, Engine.class);
+        serviceLocations = config.getSubElementsAsListEntries(xPath,
                 null, ServiceLocation.class);
-        serviceLocations = Collections.unmodifiableList(serviceLocationList);
-        List<NotificationGroup> notificationGroupList = config.getSubElementsAsListEntries(xPath,
+        notificationGroups = config.getSubElementsAsListEntries(xPath,
                 null, NotificationGroup.class);
-        notificationGroups = Collections.unmodifiableList(notificationGroupList);
-        List<StartupService> startupServiceList = config.getSubElementsAsListEntries(xPath,
+        startupServices = config.getSubElementsAsListEntries(xPath,
                 null, StartupService.class);
-        startupServices = Collections.unmodifiableList(startupServiceList);
-        List<ResourceLoader> resourceLoaderList = config.getSubElementsAsListEntries(xPath,
+        resourceLoaders = config.getSubElementsAsListEntries(xPath,
                 null, ResourceLoader.class);
-        resourceLoaders = Collections.unmodifiableList(resourceLoaderList);
-        List<GlobalServices> globalServicesList = config.getSubElementsAsListEntries(xPath,
+        globalServices = config.getSubElementsAsListEntries(xPath,
                 null, GlobalServices.class);
-        globalServices = Collections.unmodifiableList(globalServicesList);
-        List<ServiceGroups> serviceGroupsList = config.getSubElementsAsListEntries(xPath,
+        serviceGroups = config.getSubElementsAsListEntries(xPath,
                 null, ServiceGroups.class);
-        serviceGroups = Collections.unmodifiableList(serviceGroupsList);
-        List<ServiceEcas> serviceEcasList = config.getSubElementsAsListEntries(xPath,
+        serviceEcas = config.getSubElementsAsListEntries(xPath,
                 null, ServiceEcas.class);
-        serviceEcas = Collections.unmodifiableList(serviceEcasList);
+        jmsServices = config.getSubElementsAsListEntries(xPath,
+                null, JmsService.class);
     }
 
     public static ServiceEngine loadFromXml(Element element, String xPathParent)

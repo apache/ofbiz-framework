@@ -19,9 +19,15 @@
 package org.apache.ofbiz.base.util.config
 
 import static org.apache.ofbiz.base.config.TypesafeConfigImplReader.convertToConfigPath
+import static org.junit.jupiter.api.Assertions.assertThrows
+import static org.junit.jupiter.api.Assertions.assertTimeoutPreemptively
+
+import java.time.Duration
+import javax.xml.xpath.XPathExpressionException
 
 import org.apache.ofbiz.base.config.TypesafeConfigImplReader
 import org.junit.jupiter.api.Test
+import org.junit.jupiter.api.function.Executable
 
 class ConfigReaderPathHandlingTest extends ConfigReaderTest {
 
@@ -123,6 +129,20 @@ class ConfigReaderPathHandlingTest extends ConfigReaderTest {
                 '/list-test[@name=test3]/description') == null
         assert confReader.getValue('test',
                 '/list-test[@name=test1]/missing') == null
+    }
+
+    @Test
+    void testTooLongPathIsRejected() {
+        Executable convert = { convertToConfigPath('/' + 'a' * 600) }
+        assertThrows(XPathExpressionException, convert)
+    }
+
+    @Test
+    void testMalformedAttributePathIsHandledQuickly() {
+        // no closing ']' and long run: linear patterns must not backtrack
+        String evil = '/test-config[@name=' + ('b' * 300)
+        Executable convert = { convertToConfigPath(evil) }
+        assertTimeoutPreemptively(Duration.ofSeconds(1), convert)
     }
 
 }

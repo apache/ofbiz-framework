@@ -146,18 +146,8 @@ public final class Datasource extends AbstractConfigElement {
                 throw new GenericEntityConfException("<datasource> element max-worker-pool-size attribute is invalid" + lineNumberText);
             }
         }
-        List<SqlLoadPath> sqlLoadPathList = config.getSubElementsAsListEntries(xPath, element, SqlLoadPath.class);
-        if (sqlLoadPathList.isEmpty()) {
-            this.sqlLoadPathList = Collections.emptyList();
-        } else {
-            this.sqlLoadPathList = Collections.unmodifiableList(sqlLoadPathList);
-        }
-        List<ReadData> readDataList = config.getSubElementsAsListEntries(xPath, element, ReadData.class);
-        if (readDataList.isEmpty()) {
-            this.readDataList = Collections.emptyList();
-        } else {
-            this.readDataList = Collections.unmodifiableList(readDataList);
-        }
+        this.sqlLoadPathList = config.getSubElementsAsListEntries(xPath, element, SqlLoadPath.class);
+        this.readDataList = config.getSubElementsAsListEntries(xPath, element, ReadData.class);
         int jdbcElementCount = 0;
         InlineJdbc inlineJdbc = config.getObjectSubElement(xPath, element, InlineJdbc.class);
         if (inlineJdbc == null) {
@@ -248,10 +238,7 @@ public final class Datasource extends AbstractConfigElement {
                 throw new GenericEntityConfException("<datasource> element max-worker-pool-size attribute is invalid");
             }
         }
-        List<SqlLoadPath> sqlLoadPathList = config.getSubElementsAsListEntries(xPath.concat("/sql-load-path"), null, SqlLoadPath.class);
-        this.sqlLoadPathList = sqlLoadPathList.isEmpty()
-                ? Collections.emptyList()
-                : Collections.unmodifiableList(sqlLoadPathList);
+        this.sqlLoadPathList = config.getSubElementsAsListEntries(xPath.concat("/sql-load-path"), null, SqlLoadPath.class);
 
         List<ReadData> readDataList = new ArrayList<>();
         List<Map<String, Object>> readDataConfs = UtilGenerics.cast(configObject.get("read-data"));

@@ -59,8 +59,7 @@ public final class EntityDataReader extends AbstractConfigElement {
         }
         this.name = name;
         xPath = xPathParent.concat("/entity-data-reader[@name='" + name + "'");
-        List<Resource> resourceList = config.getSubElementsAsListEntries(xPath.concat("/resource"), element, Resource.class);
-        this.resourceList = resourceList.isEmpty() ? Collections.emptyList() : Collections.unmodifiableList(resourceList);
+        this.resourceList = config.getSubElementsAsListEntries(xPath.concat("/resource"), element, Resource.class);
     }
 
     EntityDataReader(Map<String, Object> configObject, String xPath) throws GenericEntityConfException {
@@ -70,8 +69,7 @@ public final class EntityDataReader extends AbstractConfigElement {
             throw new GenericEntityConfException("<entity-data-reader> element name attribute is empty");
         }
         this.name = name;
-        List<Resource> resourceList = config.getSubElementsAsListEntries(xPath.concat("/resource"), null, Resource.class);
-        this.resourceList = resourceList.isEmpty() ? Collections.emptyList() : Collections.unmodifiableList(resourceList);
+        this.resourceList = config.getSubElementsAsListEntries(xPath.concat("/resource"), null, Resource.class);
     }
 
     public static EntityDataReader loadFromXml(Element element, String xPathParent) throws GenericEntityConfException {

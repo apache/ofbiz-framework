@@ -56,13 +56,12 @@ public final class Engine extends AbstractConfigElement {
             throw new ServiceConfigException("<engine> element class attribute is empty");
         }
         this.className = className;
-        List<Parameter> parameterList = config.getSubElementsAsListEntries(xPath, engineElement, Parameter.class);
-        parameters = Collections.unmodifiableList(parameterList);
-        if (parameterList.isEmpty()) {
+        parameters = config.getSubElementsAsListEntries(xPath, engineElement, Parameter.class);
+        if (parameters.isEmpty()) {
             parameterMap = Collections.emptyMap();
         } else {
-            this.parameterMap = Collections.unmodifiableMap(config.getSubElementsAsMapValues(xPath,
-                    engineElement, Parameter.class));
+            parameterMap = config.getSubElementsAsMapValues(xPath,
+                    engineElement, Parameter.class);
         }
     }
 
@@ -78,12 +77,11 @@ public final class Engine extends AbstractConfigElement {
             throw new ServiceConfigException("<engine> element class attribute is empty");
         }
         this.className = className;
-        List<Parameter> parameterList = config.getSubElementsAsListEntries(xPath, null, Parameter.class);
-        parameters = Collections.unmodifiableList(parameterList);
-        if (parameterList.isEmpty()) {
+        parameters = config.getSubElementsAsListEntries(xPath, null, Parameter.class);
+        if (parameters.isEmpty()) {
             parameterMap = Collections.emptyMap();
         } else {
-            this.parameterMap = Collections.unmodifiableMap(config.getSubElementsAsMapValues(xPath, null, Parameter.class));
+            parameterMap = config.getSubElementsAsMapValues(xPath, null, Parameter.class);
         }
     }
 

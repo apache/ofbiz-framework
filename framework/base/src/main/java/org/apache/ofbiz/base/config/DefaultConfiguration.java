@@ -86,7 +86,7 @@ public class DefaultConfiguration implements ConfigurationInterface {
                     ? defaultValue
                     : Converters.getConverter(String.class, targetClass).convert(value);
         } catch (ClassNotFoundException | ConversionException e) {
-            Debug.logError(String.format("Try to convert a String %s to %s with error %s", value, targetClass, e), MODULE);
+            Debug.logError(String.format("Try to convert the value of key %s to %s with error %s", key, targetClass, e), MODULE);
         }
         return null;
     }
@@ -107,7 +107,7 @@ public class DefaultConfiguration implements ConfigurationInterface {
                     ? defaultValue
                     : Converters.getConverter(String.class, targetClass).convert(value.toString());
         } catch (ClassNotFoundException | ConversionException e) {
-            Debug.logError(String.format("Try to convert a String %s to %s with error %s", value, targetClass, e), MODULE);
+            Debug.logError(String.format("Try to convert the value of key %s to %s with error %s", key, targetClass, e), MODULE);
         }
         return null;
     }

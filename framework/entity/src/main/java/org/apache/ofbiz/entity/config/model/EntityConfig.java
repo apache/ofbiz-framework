@@ -18,7 +18,6 @@
  *******************************************************************************/
 package org.apache.ofbiz.entity.config.model;
 
-import java.util.Collections;
 import java.util.List;
 import java.util.Map;
 
@@ -64,13 +63,12 @@ public final class EntityConfig {
     public EntityConfig() throws GenericEntityConfException {
         Element entityConfigRootXmlElement = XmlFileReader.read(ENTITY_ENGINE_XML_FILENAME);
         boolean checkStructure = ConfigHelper.checkStrictXmlStructure();
-        List<ResourceLoader> resourceLoaderList = config.getSubElementsAsListEntries(entityConfigRootXmlElement, ResourceLoader.class);
-        if (resourceLoaderList.isEmpty() && checkStructure) {
+        this.resourceLoaderList = config.getSubElementsAsListEntries(entityConfigRootXmlElement, ResourceLoader.class);
+        if (this.resourceLoaderList.isEmpty() && checkStructure) {
             throw new GenericEntityConfException("<entity-config> element child elements <resource-loader> are missing");
         }
-        this.resourceLoaderList = Collections.unmodifiableList(resourceLoaderList);
-        resourceLoaderMap = Collections.unmodifiableMap(config.getSubElementsAsMapValues(entityConfigRootXmlElement,
-                ResourceLoader.class));
+        resourceLoaderMap = config.getSubElementsAsMapValues(entityConfigRootXmlElement,
+                ResourceLoader.class);
 
         TransactionFactory transactionFactory = config.getObjectSubElement(entityConfigRootXmlElement, TransactionFactory.class);
         if (transactionFactory == null && checkStructure) {
@@ -85,61 +83,54 @@ public final class EntityConfig {
         }
         this.debugXaResources = debugXaResources;
 
-        List<DelegatorElement> delegatorList = config.getSubElementsAsListEntries(entityConfigRootXmlElement, DelegatorElement.class);
-        if (delegatorList.isEmpty() && checkStructure) {
+        this.delegatorList = config.getSubElementsAsListEntries(entityConfigRootXmlElement, DelegatorElement.class);
+        if (this.delegatorList.isEmpty() && checkStructure) {
             throw new GenericEntityConfException("<entity-config> element child elements <delegator> are missing");
         }
-        this.delegatorList = Collections.unmodifiableList(delegatorList);
-        delegatorMap = Collections.unmodifiableMap(config.getSubElementsAsMapValues(entityConfigRootXmlElement, DelegatorElement.class));
+        delegatorMap = config.getSubElementsAsMapValues(entityConfigRootXmlElement, DelegatorElement.class);
 
-        List<EntityModelReader> entityModelReaderList = config.getSubElementsAsListEntries(entityConfigRootXmlElement,
+        this.entityModelReaderList = config.getSubElementsAsListEntries(entityConfigRootXmlElement,
                 EntityModelReader.class);
-        if (entityModelReaderList.isEmpty() && checkStructure) {
+        if (this.entityModelReaderList.isEmpty() && checkStructure) {
             throw new GenericEntityConfException("<entity-config> element child elements <entity-model-reader> are missing");
         }
-        this.entityModelReaderList = Collections.unmodifiableList(entityModelReaderList);
-        entityModelReaderMap = Collections.unmodifiableMap(config.getSubElementsAsMapValues(entityConfigRootXmlElement,
-                EntityModelReader.class));
+        entityModelReaderMap = config.getSubElementsAsMapValues(entityConfigRootXmlElement,
+                EntityModelReader.class);
 
-        List<EntityGroupReader> entityGroupReaderList = config.getSubElementsAsListEntries(entityConfigRootXmlElement,
+        this.entityGroupReaderList = config.getSubElementsAsListEntries(entityConfigRootXmlElement,
                 EntityGroupReader.class);
-        if (entityGroupReaderList.isEmpty() && checkStructure) {
+        if (this.entityGroupReaderList.isEmpty() && checkStructure) {
             throw new GenericEntityConfException("<entity-config> element child elements <entity-group-reader> are missing");
         }
-        this.entityGroupReaderList = Collections.unmodifiableList(entityGroupReaderList);
-        entityGroupReaderMap = Collections.unmodifiableMap(config.getSubElementsAsMapValues(entityConfigRootXmlElement,
-                EntityGroupReader.class));
+        entityGroupReaderMap = config.getSubElementsAsMapValues(entityConfigRootXmlElement,
+                EntityGroupReader.class);
 
-        List<EntityEcaReader> entityEcaReaderList = config.getSubElementsAsListEntries(entityConfigRootXmlElement, EntityEcaReader.class);
-        this.entityEcaReaderList = Collections.unmodifiableList(entityEcaReaderList);
-        if (entityEcaReaderList.isEmpty() && checkStructure) {
+        this.entityEcaReaderList = config.getSubElementsAsListEntries(entityConfigRootXmlElement, EntityEcaReader.class);
+        if (this.entityEcaReaderList.isEmpty() && checkStructure) {
             entityEcaReaderMap = Map.of();
         } else {
-            entityEcaReaderMap = Collections.unmodifiableMap(config.getSubElementsAsMapValues(entityConfigRootXmlElement,
-                    EntityEcaReader.class));
+            entityEcaReaderMap = config.getSubElementsAsMapValues(entityConfigRootXmlElement,
+                    EntityEcaReader.class);
         }
-        List<EntityDataReader> entityDataReaderList = config.getSubElementsAsListEntries(entityConfigRootXmlElement,
+        this.entityDataReaderList = config.getSubElementsAsListEntries(entityConfigRootXmlElement,
                 EntityDataReader.class);
-        this.entityDataReaderList = Collections.unmodifiableList(entityDataReaderList);
-        if (entityDataReaderList.isEmpty()) {
+        if (this.entityDataReaderList.isEmpty()) {
             entityDataReaderMap = Map.of();
         } else {
-            entityDataReaderMap = Collections.unmodifiableMap(config.getSubElementsAsMapValues(entityConfigRootXmlElement,
-                    EntityDataReader.class));
+            entityDataReaderMap = config.getSubElementsAsMapValues(entityConfigRootXmlElement,
+                    EntityDataReader.class);
         }
-        List<FieldType> fieldTypeList = config.getSubElementsAsListEntries(entityConfigRootXmlElement, FieldType.class);
-        if (fieldTypeList.isEmpty() && checkStructure) {
+        this.fieldTypeList = config.getSubElementsAsListEntries(entityConfigRootXmlElement, FieldType.class);
+        if (this.fieldTypeList.isEmpty() && checkStructure) {
             throw new GenericEntityConfException("<entity-config> element child elements <field-type> are missing");
         }
-        this.fieldTypeList = Collections.unmodifiableList(fieldTypeList);
-        fieldTypeMap = Collections.unmodifiableMap(config.getSubElementsAsMapValues(entityConfigRootXmlElement, FieldType.class));
+        fieldTypeMap = config.getSubElementsAsMapValues(entityConfigRootXmlElement, FieldType.class);
 
-        List<Datasource> datasourceList = config.getSubElementsAsListEntries(entityConfigRootXmlElement, Datasource.class);
-        if (datasourceList.isEmpty() && checkStructure) {
+        this.datasourceList = config.getSubElementsAsListEntries(entityConfigRootXmlElement, Datasource.class);
+        if (this.datasourceList.isEmpty() && checkStructure) {
             throw new GenericEntityConfException("<entity-config> element child elements <datasource> are missing");
         }
-        this.datasourceList = Collections.unmodifiableList(datasourceList);
-        datasourceMap = Collections.unmodifiableMap(config.getSubElementsAsMapValues(entityConfigRootXmlElement, Datasource.class));
+        datasourceMap = config.getSubElementsAsMapValues(entityConfigRootXmlElement, Datasource.class);
     }
 
     public static EntityConfig getInstance() throws GenericEntityConfException {

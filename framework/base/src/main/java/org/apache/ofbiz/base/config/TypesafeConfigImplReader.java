@@ -52,6 +52,15 @@ public class TypesafeConfigImplReader implements ConfigurationReaderInterface {
     private Config globalConfig = ConfigFactory.empty();
     private static final UtilCache<String, String> CONFIGURATION_CACHE = UtilCache.createUtilCache("base.config", 0, 0);
     private static final int MAX_PATH_LENGTH = 500;
+    // Linear-time patterns: disjoint character classes and possessive quantifiers prevent catastrophic backtracking (ReDoS)
+    private static final Pattern XML_ATTRIBUTE_PATTERN =
+            Pattern.compile("\\[@([^\\]=]++)=([^\"'\\]]++)]", Pattern.CASE_INSENSITIVE);
+    private static final Pattern NAME_LIKE_ATTRIBUTE_PATTERN =
+            Pattern.compile("\\[@(name|group-name|reader-name)=", Pattern.CASE_INSENSITIVE);
+    private static final Pattern UNSUPPORTED_ATTRIBUTE_PATTERN =
+            Pattern.compile("\\[@[a-z]+=[^\\]]*]", Pattern.CASE_INSENSITIVE);
+    private static final Pattern LIST_INDEX_PATTERN = Pattern.compile("\\[(\\d+)]");
+    private static final Pattern STRIP_CHARS_PATTERN = Pattern.compile("[@|,\\]]");
 
     public TypesafeConfigImplReader() {
         this((String) null);
@@ -344,25 +353,21 @@ public class TypesafeConfigImplReader implements ConfigurationReaderInterface {
             throw new XPathExpressionException("Security error, given to long, max path size allowed is " + MAX_PATH_LENGTH);
         }
 
-        Pattern pattern = Pattern.compile("\\[@(.+)=([^\"'].+[^\"'])]", Pattern.CASE_INSENSITIVE);
-        String convertedPath = pattern.matcher(path)
+        String convertedPath = XML_ATTRIBUTE_PATTERN.matcher(path)
                 .replaceAll("[@$1=\"$2\"]")
-                .replace("'", "\"")
-                .replaceAll("\\[@name=|\\[@group-name=|\\[@reader-name=", ".");
-        pattern = Pattern.compile("\\[@[a-z]+=.+]", Pattern.CASE_INSENSITIVE);
-        if (pattern.matcher(convertedPath).find()) {
+                .replace("'", "\"");
+        convertedPath = NAME_LIKE_ATTRIBUTE_PATTERN.matcher(convertedPath).replaceAll(".");
+        if (UNSUPPORTED_ATTRIBUTE_PATTERN.matcher(convertedPath).find()) {
             return null;
         }
 
         // find all number list and decrease the number
-        pattern = Pattern.compile("\\[\\d+]");
-        List<MatchResult> matchResults = pattern.matcher(convertedPath).results().toList();
+        List<MatchResult> matchResults = LIST_INDEX_PATTERN.matcher(convertedPath).results().toList();
         if (!matchResults.isEmpty()) {
             int index = 0;
             StringBuilder parsedListPath = new StringBuilder();
             for (MatchResult matchResult : matchResults) {
-                int listIndex = Integer.parseInt(matchResult.group().replaceAll("[\\[\\]]", ""));
-                listIndex--;
+                int listIndex = Integer.parseInt(matchResult.group(1)) - 1;
                 parsedListPath.append(convertedPath, index, matchResult.start())
                         .append(".")
                         .append(listIndex);
@@ -371,8 +376,7 @@ public class TypesafeConfigImplReader implements ConfigurationReaderInterface {
             convertedPath = parsedListPath.append(convertedPath.substring(index)).toString();
         }
 
-        String jsonPath = convertedPath.replace("/", ".")
-                .replaceAll("[@|,\\]]", "");
+        String jsonPath = STRIP_CHARS_PATTERN.matcher(convertedPath.replace("/", ".")).replaceAll("");
         return jsonPath.substring(1);
     }
 
