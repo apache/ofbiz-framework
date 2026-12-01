@@ -58,6 +58,7 @@ import org.apache.ofbiz.entity.util.EntityListIterator;
 import org.apache.ofbiz.entity.util.EntityQuery;
 import org.apache.ofbiz.entity.util.EntityTypeUtil;
 import org.apache.ofbiz.entity.util.EntityUtil;
+import org.apache.ofbiz.security.Security;
 import org.apache.ofbiz.service.DispatchContext;
 import org.apache.ofbiz.service.GenericServiceException;
 import org.apache.ofbiz.service.LocalDispatcher;
@@ -121,6 +122,20 @@ public class PartyServices {
             if (!"PERSON".equals(party.getString("partyTypeId"))) {
                 return ServiceUtil.returnError(UtilProperties.getMessage(RES_ERROR,
                         "person.create.party_exists_not_person_type", locale));
+            }
+            // Attaching Person data to an already-existing party is identity-sensitive: require the caller
+            // to be that party itself, or hold PARTYMGR_CREATE/PARTYMGR_ADMIN, so a caller-supplied partyId
+            // can't be used to attach profile data to someone else's record.
+            if (userLogin == null) {
+                return ServiceUtil.returnError(UtilProperties.getMessage(RES_ERROR,
+                        "person.create.party_exists_no_permission", locale));
+            }
+            Security security = ctx.getSecurity();
+            Map<String, Object> permissionResult = new HashMap<>();
+            PartyWorker.getPartyIdCheckSecurity(userLogin, security, context, permissionResult, "PARTYMGR", "_CREATE", "PARTYMGR", "_ADMIN");
+            if (ServiceUtil.isError(permissionResult)) {
+                return ServiceUtil.returnError(UtilProperties.getMessage(RES_ERROR,
+                        "person.create.party_exists_no_permission", locale));
             }
         } else {
             // create a party if one doesn't already exist with an initial status from the input
