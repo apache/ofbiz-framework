@@ -1304,6 +1304,9 @@
         <value xml:lang="zh">无法添加人员信息 (写失败): ${0}</value>
         <value xml:lang="zh-TW">無法增加人員資訊 (寫失敗): ${0}</value>
     </property>
+    <property key="person.create.party_exists_no_permission">
+        <value xml:lang="en">Cannot create person, you do not have permission to add person information to the specified party</value>
+    </property>
     <property key="person.create.party_exists_not_person_type">
         <value xml:lang="de">Person kann nicht erstellt werden. Ein Akteur mit der angegebenen Akteur ID existiert bereits und ist kein Akteur vom Typ PERSON.</value>
         <value xml:lang="en">Cannot create person, a party with the specified party ID already exists and is not a PERSON type party</value>
