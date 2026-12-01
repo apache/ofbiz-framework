@@ -52,7 +52,7 @@ public final class NotificationGroup extends AbstractConfigElement {
             throw new ServiceConfigException("<notification> element is missing");
         }
         this.notification = notification;
-        this.notifyList = config.getSubElementsAsListEntries(xPath + "/notification",
+        this.notifyList = config.getSubElementsAsListEntries(xPath,
                 notificationGroupElement, Notify.class);
         if (this.notifyList.size() < 2) {
             throw new ServiceConfigException("<notify> element(s) missing");

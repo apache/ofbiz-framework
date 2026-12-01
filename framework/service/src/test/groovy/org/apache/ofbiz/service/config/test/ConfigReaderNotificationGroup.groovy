@@ -63,20 +63,28 @@ class ConfigReaderNotificationGroup extends BaseServiceConfigReaderTest {
         </notification-group>''', '''
             "notification-group": {
                 "test": {
-                    "subject": "Subject Over"
-                    "service": "service-over"
-                    "screen": "screen-over"
-                    "notify": {"type": "to"}
+                    "notification": {
+                        "subject": "Subject Over"
+                        "service": "service-over"
+                        "screen": "screen-over"
+                    }
+                    "notify": {
+                        "reply-to": {"content": "reply-to@test.com"}
+                    }
                      } }''')
         List notificationGroups = engine.getNotificationGroups()
         assert notificationGroups?.size() == 1
-        /* FIXME
         notificationGroups.first().with {
             assert getNotification()?.getSubject() == 'Subject Over'
             assert getNotification()?.getService() == 'service-over'
             assert getNotification()?.getScreen() == 'screen-over'
+            List notifies = getNotifyList()
+            assert notifies.size() == 5
+            ['to', 'from', 'cc', 'bcc'].each { type ->
+                assert notifies.find { it.getType() == type }?.getContent() == "$type@test.com"
+            }
+            assert notifies.find { it.getType() == 'reply-to' }?.getContent() == 'reply-to@test.com'
         }
-         */
     }
 
 }
