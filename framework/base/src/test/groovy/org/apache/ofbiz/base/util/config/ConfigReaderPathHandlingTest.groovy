@@ -92,13 +92,12 @@ class ConfigReaderPathHandlingTest extends ConfigReaderTest {
                 '/null-test/@description') == null
     }
 
-    /* FIXME
     @Test
     void testGetIntegerValueFromHocon() {
         confReader = initReader('''{"test": {"integer-test": {"name": "1"}}}''')
         assert confReader.getValue('test',
-                '/integer-test/@name', Integer.class) == 1
-    }*/
+                '/integer-test/@name', Integer) == 1
+    }
 
     @Test
     void testGetValueFromMapListFromHocon() {
@@ -106,20 +105,17 @@ class ConfigReaderPathHandlingTest extends ConfigReaderTest {
                                                                        "test2": {"description": "desc2"}}}}''')
         assert confReader.getValue('test',
                 '/list-test[@name=test1]/description') == 'desc1'
-    /* FIXME
         assert confReader.getValue('test',
                 '/list-test[1]/description') == 'desc1'
-                */
     }
 
-    /* FIXME
     @Test
     void testGetValueFromListMap() {
         confReader = initReader('''{"test": {"list-test": [{"name": "test1", "description": "desc1"},
                                                                        {"name": "test2", "description": "desc2"}]}}''')
         assert confReader.getValue('test',
                 '/list-test[@name=test1]/description') == 'desc1'
-    }*/
+    }
 
     @Test
     void testGetIncorrectKeyFromListFromHocon() {

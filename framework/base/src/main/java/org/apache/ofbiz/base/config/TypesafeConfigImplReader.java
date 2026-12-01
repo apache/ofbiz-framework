@@ -20,7 +20,9 @@ package org.apache.ofbiz.base.config;
 
 import com.typesafe.config.Config;
 import com.typesafe.config.ConfigFactory;
+import com.typesafe.config.ConfigList;
 import com.typesafe.config.ConfigObject;
+import com.typesafe.config.ConfigUtil;
 import com.typesafe.config.ConfigValue;
 import com.typesafe.config.ConfigValueType;
 
@@ -39,6 +41,8 @@ import java.util.Set;
 import java.util.regex.MatchResult;
 import java.util.regex.Pattern;
 
+import org.apache.ofbiz.base.conversion.ConversionException;
+import org.apache.ofbiz.base.conversion.Converters;
 import org.apache.ofbiz.base.util.Debug;
 import org.apache.ofbiz.base.util.UtilGenerics;
 import org.apache.ofbiz.base.util.UtilMisc;
@@ -58,6 +62,7 @@ public class TypesafeConfigImplReader implements ConfigurationReaderInterface {
     private static final Pattern NAME_LIKE_ATTRIBUTE_PATTERN =
             Pattern.compile("\\[@(name|group-name|reader-name)=", Pattern.CASE_INSENSITIVE);
     private static final Pattern LIST_INDEX_PATTERN = Pattern.compile("\\[(\\d+)]");
+    private static final Pattern NUMERIC_SEGMENT_PATTERN = Pattern.compile("\\d++");
     private static final Pattern STRIP_CHARS_PATTERN = Pattern.compile("[@|,\\]]");
 
     public TypesafeConfigImplReader() {
@@ -140,16 +145,102 @@ public class TypesafeConfigImplReader implements ConfigurationReaderInterface {
         String value = null;
         if (configPath == null) {
             return "";
-        } else {
-            if (!globalConfig.hasPath(configPath) && !key.startsWith("/")) { // property case, escaping xml xpaths
-                configPath = convertToConfigPath(resourceName, '"' + key + '"');
-            }
-            if (globalConfig.hasPath(configPath)) {
-                value = globalConfig.getString(configPath).intern();
-            }
+        }
+        value = resolveConfigPath(configPath);
+        if (value == null && !key.startsWith("/")) { // property case, escaping xml xpaths
+            value = resolveConfigPath(convertToConfigPath(resourceName, '"' + key + '"'));
         }
         CONFIGURATION_CACHE.put(configMapKey, value);
         return value;
+    }
+
+    /**
+     * Retrieve a typed value from the loaded typesafe configs.
+     *
+     * @param resourceName the name of the resource to look in for the element (eg: 'entityengine').
+     * @param key          the key associated with the value that is looked for. Can be in standard java property format or xPath.
+     * @param targetClass  the output class of the looked up value.
+     * @return the value at key converted to {@code targetClass} or {@code null} if it was not found
+     */
+    public <T> T getValue(String resourceName, String key, Class<T> targetClass) {
+        String value = getValue(resourceName, key);
+        if (value == null) {
+            return null;
+        }
+        if (targetClass == String.class) {
+            return UtilGenerics.cast(value);
+        }
+        try {
+            return Converters.getConverter(String.class, targetClass).convert(value);
+        } catch (ClassNotFoundException | ConversionException e) {
+            Debug.logError(String.format("Try to convert the value of key %s to %s with error %s", key, targetClass, e), MODULE);
+            return null;
+        }
+    }
+
+    /**
+     * Resolve a HOCON config path segment by segment, so that xPath-like selectors keep their meaning over the
+     * typesafe config tree : a numeric segment (coming from an xPath {@code [n]} index) selects the n-th entry of
+     * an object or the n-th element of a list, and any other segment selects an object key or the first list
+     * element named after it (coming from an xPath {@code [@name='x']} predicate).
+     *
+     * @param configPath the HOCON path to resolve
+     * @return the {@code String} representation of the found leaf value or {@code null} if it was not found
+     */
+    private String resolveConfigPath(String configPath) {
+        if (UtilValidate.isEmpty(configPath)) {
+            return null;
+        }
+        ConfigValue current = globalConfig.root();
+        for (String segment : ConfigUtil.splitPath(configPath)) {
+            current = resolveSegment(current, segment);
+            if (current == null) {
+                return null;
+            }
+        }
+        if (current.valueType() == ConfigValueType.OBJECT || current.valueType() == ConfigValueType.LIST) {
+            return null;
+        }
+        Object unwrapped = current.unwrapped();
+        return unwrapped == null ? null : unwrapped.toString().intern();
+    }
+
+    private static ConfigValue resolveSegment(ConfigValue current, String segment) {
+        return switch (current.valueType()) {
+        case OBJECT -> resolveObjectSegment((ConfigObject) current, segment);
+        case LIST -> resolveListSegment((ConfigList) current, segment);
+        default -> null;
+        };
+    }
+
+    private static ConfigValue resolveObjectSegment(ConfigObject object, String segment) {
+        if (object.containsKey(segment)) {
+            return object.get(segment);
+        }
+        if (NUMERIC_SEGMENT_PATTERN.matcher(segment).matches()) {
+            // xPath-like positional access ([n] converted to a numeric segment). HOCON objects have no intrinsic
+            // order, so entries are taken in key order to keep the result deterministic.
+            int index = Integer.parseInt(segment);
+            List<ConfigValue> entries = object.keySet().stream().sorted().map(object::get).toList();
+            return index >= 0 && index < entries.size() ? entries.get(index) : null;
+        }
+        return null;
+    }
+
+    private static ConfigValue resolveListSegment(ConfigList list, String segment) {
+        if (NUMERIC_SEGMENT_PATTERN.matcher(segment).matches()) {
+            int index = Integer.parseInt(segment);
+            return index >= 0 && index < list.size() ? list.get(index) : null;
+        }
+        for (ConfigValue element : list) {
+            if (element.valueType() == ConfigValueType.OBJECT) {
+                ConfigValue name = ((ConfigObject) element).get("name");
+                if (name != null && segment.equals(String.valueOf(name.unwrapped()))) {
+                    return element;
+                }
+            }
+        }
+        return null;
     }
 
     /**
