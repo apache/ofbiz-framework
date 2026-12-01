@@ -157,8 +157,9 @@ under the License.
         <override name="lastName" optional="false"/>
     </service>
     <service name="createPartyGroup" engine="java" default-entity-name="PartyGroup"
-            location="org.apache.ofbiz.party.party.PartyServices" invoke="createPartyGroup" auth="false">
+            location="org.apache.ofbiz.party.party.PartyServices" invoke="createPartyGroup" auth="true">
         <description>Create a PartyGroup</description>
+        <permission-service service-name="partyGroupPermissionCheck" main-action="CREATE"/>
         <auto-attributes mode="INOUT" include="pk" optional="true"/>
         <auto-attributes mode="IN" include="nonpk" optional="true"/>
         <attribute name="partyTypeId" type="String" mode="IN" optional="true"/>
@@ -1202,6 +1203,7 @@ under the License.
     <service name="createPartyInvitation" engine="groovy" default-entity-name="PartyInvitation"
             location="component://party/src/main/groovy/org/apache/ofbiz/party/party/PartyInvitationServices.groovy" invoke="createPartyInvitation">
         <description>Create Party Invitation</description>
+        <permission-service service-name="partyBasePermissionCheck" main-action="CREATE"/>
         <auto-attributes include="pk" mode="IN" optional="true"/>
         <auto-attributes include="nonpk" mode="IN" optional="true"/>
         <override name="partyInvitationId" mode="OUT" optional="false"/>
@@ -1209,32 +1211,38 @@ under the License.
     <service name="updatePartyInvitation" engine="groovy" default-entity-name="PartyInvitation"
             location="component://party/src/main/groovy/org/apache/ofbiz/party/party/PartyInvitationServices.groovy" invoke="updatePartyInvitation">
         <description>Update Party Invitation</description>
+        <permission-service service-name="partyBasePermissionCheck" main-action="UPDATE"/>
         <auto-attributes include="pk" mode="IN" optional="false"/>
         <auto-attributes include="nonpk" mode="IN" optional="true"/>
     </service>
     <service name="deletePartyInvitation" default-entity-name="PartyInvitation"
              engine="entity-auto" invoke="delete">
         <description>Remove Party Invitation</description>
+        <permission-service service-name="partyBasePermissionCheck" main-action="DELETE"/>
         <auto-attributes include="pk" mode="IN"/>
     </service>
     <service name="createPartyInvitationGroupAssoc" default-entity-name="PartyInvitationGroupAssoc"
              engine="entity-auto" invoke="create">
         <description>Create PartyInvitationGroupAssoc</description>
+        <permission-service service-name="partyBasePermissionCheck" main-action="CREATE"/>
         <auto-attributes include="pk" mode="IN"/>
     </service>
     <service name="deletePartyInvitationGroupAssoc" default-entity-name="PartyInvitationGroupAssoc"
              engine="entity-auto" invoke="delete">
         <description>Remove PartyInvitationGroupAssoc</description>
+        <permission-service service-name="partyBasePermissionCheck" main-action="DELETE"/>
         <auto-attributes include="pk" mode="IN"/>
     </service>
     <service name="createPartyInvitationRoleAssoc" default-entity-name="PartyInvitationRoleAssoc"
              engine="entity-auto" invoke="create">
         <description>Create PartyInvitationRoleAssoc</description>
+        <permission-service service-name="partyBasePermissionCheck" main-action="CREATE"/>
         <auto-attributes include="pk" mode="IN"/>
     </service>
     <service name="deletePartyInvitationRoleAssoc" default-entity-name="PartyInvitationRoleAssoc"
              engine="entity-auto" invoke="delete">
         <description>Remove PartyInvitationRoleAssoc</description>
+        <permission-service service-name="partyBasePermissionCheck" main-action="DELETE"/>
         <auto-attributes include="pk" mode="IN"/>
     </service>
     <service name="acceptPartyInvitation" engine="groovy"
