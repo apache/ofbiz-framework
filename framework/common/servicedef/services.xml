@@ -379,12 +379,18 @@ under the License.
         <attribute name="defaultTimeout" type="Integer" mode="IN" optional="true"/>
     </service>
     <service name="ftpPutFile" engine="java" use-transaction="false"
-        location="org.apache.ofbiz.common.FtpServices" invoke="putFile">
+        location="org.apache.ofbiz.common.FtpServices" invoke="putFile" auth="true">
+        <required-permissions join-type="AND">
+            <check-permission permission="SERVICE_INVOKE_ANY"/>
+        </required-permissions>
         <implements service="ftpInterface"/>
         <attribute name="siteCommands" type="List" mode="IN" optional="true"/>
     </service>
     <service name="ftpGetFile" engine="java" use-transaction="false"
-        location="org.apache.ofbiz.common.FtpServices" invoke="getFile">
+        location="org.apache.ofbiz.common.FtpServices" invoke="getFile" auth="true">
+        <required-permissions join-type="AND">
+            <check-permission permission="SERVICE_INVOKE_ANY"/>
+        </required-permissions>
         <implements service="ftpInterface"/>
     </service>
 
