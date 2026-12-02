@@ -390,15 +390,14 @@ public final class UtilHttp {
     }
 
     /**
-     * Return pathInfo without parameters passed as query
-     * @param request
+     * Return pathInfo without the query string (e.g. "/foo/bar?x=1" returns "/foo/bar")
+     * @param request the HTTP request
+     * @return the path info without query parameters
      */
     public static String getPathInfoWithoutQuery(HttpServletRequest request) {
         String pathInfo = request.getPathInfo();
-        pathInfo = pathInfo.indexOf('?') > -1
-                ? pathInfo.substring(0, pathInfo.indexOf('?'))
-                : pathInfo;
-        return pathInfo.replaceAll("[^\\p{Alnum}/\\-_]", ""); // TODO find better place
+        int queryIndex = pathInfo.indexOf('?');
+        return queryIndex > -1 ? pathInfo.substring(0, queryIndex) : pathInfo;
     }
 
     public static Map<String, Object> getUrlOnlyParameterMap(HttpServletRequest request) {
@@ -1838,16 +1837,5 @@ public final class UtilHttp {
      */
     public static boolean isAjaxCall(HttpServletRequest request) {
         return "XMLHttpRequest".equalsIgnoreCase(request.getHeader("X-Requested-With"));
-    }
-
-    /**
-     * Return true if the request match logins uri present en security properties
-     * @param request
-     */
-    public static boolean isLoginRequest(HttpServletRequest request) {
-        List<String> loginUris = StringUtil.split(EntityUtilProperties.getPropertyValue("security", "login.uris",
-                (Delegator) request.getAttribute("delegator")), ",");
-        return loginUris.stream()
-                .anyMatch(uri -> UtilValidate.isUriEquals(getPathInfoWithoutQuery(request), uri));
     }
 }

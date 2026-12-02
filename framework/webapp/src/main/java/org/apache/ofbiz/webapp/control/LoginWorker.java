@@ -372,8 +372,11 @@ public final class LoginWorker {
                 // return an error
                 request.removeAttribute("_LOGIN_PASSED_");
 
-                // keep the previous request name in the session if the requestUri is auth and without event
-                if (!UtilHttp.isLoginRequest(request) && !UtilHttp.isAjaxCall(request)
+                // keep the previous request name in the session if the requestUri is auth
+                // not a common request
+                // not an ajax call
+                // and without event
+                if (!RequestHandler.isCommonRequest(request) && !UtilHttp.isAjaxCall(request)
                         && RequestHandler.isSecurityAuthRequest(request)
                         && !RequestHandler.isRequestWithEvent(request)) {
                     session.setAttribute("_PREVIOUS_REQUEST_", request.getPathInfo());

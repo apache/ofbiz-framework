@@ -90,6 +90,7 @@ public final class RequestHandler {
     private final boolean trackServerHit;
     private final boolean trackVisit;
     private static final List<String> HOSTHEADERSALLOWED = UtilMisc.getHostHeadersAllowed();
+    private static final String COMMON_CONTROLLER_LOCATION = "component://common/webcommon/WEB-INF/common-controller.xml";
     private ControllerConfig ccfg;
 
     private RequestHandler(ServletContext context) {
@@ -414,6 +415,24 @@ public final class RequestHandler {
         return requestMaps.stream().anyMatch(requestMap -> requestMap.getEvent() != null);
     }
 
+    /**
+     * Checks if the request URI is defined in the common-controller.xml (shared across all webapps).
+     * Used to identify login-related and other cross-cutting requests without a hardcoded URI list.
+     * @param request the HTTP request
+     * @return true if the request URI is defined in common-controller.xml
+     */
+    public static boolean isCommonRequest(HttpServletRequest request) {
+        String requestUri = getRequestUri(request.getPathInfo());
+        try {
+            URL commonControllerUrl = FlexibleLocation.resolveLocation(COMMON_CONTROLLER_LOCATION);
+            ConfigXMLReader.ControllerConfig commonConfig = ConfigXMLReader.getControllerConfig(commonControllerUrl);
+            return commonConfig.getRequestMapMap().containsKey(requestUri);
+        } catch (Exception e) {
+            Debug.logError(e, "Error checking if request [" + requestUri + "] is in common-controller.xml", MODULE);
+        }
+        return false;
+    }
+
     public ConfigXMLReader.ControllerConfig getControllerConfig() {
         try {
             return ConfigXMLReader.getControllerConfig(this.controllerConfigURL);
@@ -453,7 +472,8 @@ public final class RequestHandler {
         // Grab data from request object to process
         String defaultRequestUri = RequestHandler.getRequestUri(request.getPathInfo());
 
-        String requestMissingErrorMessage = "Unknown request [" + UtilHttp.getPathInfoWithoutQuery(request)
+        String requestMissingErrorMessage = "Unknown request ["
+                + UtilCodec.sanitizeForLog(UtilHttp.getPathInfoWithoutQuery(request))
                 + "]; this request does not exist or cannot be called directly.";
 
         String path = request.getPathInfo();
