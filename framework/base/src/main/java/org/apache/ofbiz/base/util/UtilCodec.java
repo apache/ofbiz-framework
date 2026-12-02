@@ -384,6 +384,20 @@ public class UtilCodec {
     }
 
     /**
+     * Sanitizes a URI for safe storage and later reuse (e.g. in redirects, links, or HTML attributes).
+     * Removes control characters and HTML/URL-dangerous characters (&lt;, &gt;, ", ', `, etc.)
+     * while preserving legitimate URI characters (alphanumerics, /, -, _, ., ~, ?, &amp;, =, %, :).
+     * @param value the URI to sanitize
+     * @return the sanitized URI, or null if the input was null
+     */
+    public static String sanitizeUri(String value) {
+        if (value == null) {
+            return null;
+        }
+        return value.replaceAll("[\\x00-\\x1F\\x7F<>\"'`\\\\]", "");
+    }
+
+    /**
      * Uses a black-list approach for necessary characters for HTML.
      * Does not allow various characters (after canonicalization), including
      * "&lt;", "&gt;", "&amp;" and "%" (if not followed by a space).

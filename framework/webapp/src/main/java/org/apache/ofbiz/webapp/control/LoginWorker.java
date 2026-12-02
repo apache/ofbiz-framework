@@ -57,6 +57,7 @@ import org.apache.ofbiz.base.util.GeneralException;
 import org.apache.ofbiz.base.util.KeyStoreUtil;
 import org.apache.ofbiz.base.util.StringUtil;
 import org.apache.ofbiz.base.util.StringUtil.StringWrapper;
+import org.apache.ofbiz.base.util.UtilCodec;
 import org.apache.ofbiz.base.util.UtilDateTime;
 import org.apache.ofbiz.base.util.UtilFormatOut;
 import org.apache.ofbiz.base.util.UtilGenerics;
@@ -379,7 +380,7 @@ public final class LoginWorker {
                 if (!RequestHandler.isCommonRequest(request) && !UtilHttp.isAjaxCall(request)
                         && RequestHandler.isSecurityAuthRequest(request)
                         && !RequestHandler.isRequestWithEvent(request)) {
-                    session.setAttribute("_PREVIOUS_REQUEST_", request.getPathInfo());
+                    session.setAttribute("_PREVIOUS_REQUEST_", UtilCodec.sanitizeUri(request.getPathInfo()));
 
                     // NOTE: not using the old _PREVIOUS_PARAMS_ attribute at all because it was a security hole as it was used to put data in
                     // the URL (never encrypted) that was originally in a form field that may have been encrypted
