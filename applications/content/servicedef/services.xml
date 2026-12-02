@@ -349,6 +349,7 @@
     <service name="deactivateAssocs" engine="java"
             location="org.apache.ofbiz.content.content.ContentServices" invoke="deactivateAssocs" auth="true">
         <description>Supply thruDate to all ContentAssoc that come "before" current one</description>
+        <permission-service service-name="genericContentPermission" main-action="UPDATE"/>
         <attribute mode="IN" name="contentIdTo" optional="false" type="String">
             <type-validate>
                 <fail-property resource="ContentErrorUiLabels" property="ContentRequiredFieldMissingContentIdTo"/>
@@ -476,6 +477,7 @@
     <service name="linkContentToPubPt" engine="java"
             location="org.apache.ofbiz.content.content.ContentServices" invoke="linkContentToPubPt" auth="true" >
     <description>Attach content to publish point</description>
+        <permission-service service-name="genericContentPermission" main-action="CREATE"/>
         <attribute mode="IN" name="contentId" optional="false" type="String">
             <type-validate>
                 <fail-property resource="ContentErrorUiLabels" property="ContentRequiredFieldMissingContentId"/>
