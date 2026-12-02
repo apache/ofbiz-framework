@@ -27,21 +27,37 @@ under the License.
     <!-- Payment Gateway Config Method services -->
     <service name="createPaymentGatewayConfig" engine="entity-auto" invoke="create" default-entity-name="PaymentGatewayConfig">
         <description>Create Payment Gateway Config</description>
+        <required-permissions join-type="OR">
+            <check-permission permission="PAYPROC" action="_ADMIN"/>
+            <check-permission permission="ACCOUNTING" action="_ADMIN"/>
+        </required-permissions>
         <auto-attributes include="pk" mode="INOUT" optional="true"/>
         <auto-attributes include="nonpk" mode="IN" optional="true"/>
     </service>
     <service name="updatePaymentGatewayConfig" engine="entity-auto" invoke="update" default-entity-name="PaymentGatewayConfig">
         <description>Update Payment Gateway Config</description>
+        <required-permissions join-type="OR">
+            <check-permission permission="PAYPROC" action="_ADMIN"/>
+            <check-permission permission="ACCOUNTING" action="_ADMIN"/>
+        </required-permissions>
         <auto-attributes include="pk" mode="IN" optional="false"/>
         <auto-attributes include="nonpk" mode="IN" optional="true"/>
     </service>
     <service name="deletePaymentGatewayConfig" engine="entity-auto" invoke="delete" default-entity-name="PaymentGatewayConfig">
         <description>Delete Payment Gateway Config</description>
+        <required-permissions join-type="OR">
+            <check-permission permission="PAYPROC" action="_ADMIN"/>
+            <check-permission permission="ACCOUNTING" action="_ADMIN"/>
+        </required-permissions>
         <auto-attributes include="pk" mode="IN" optional="false"/>
     </service>
 
     <service name="updatePaymentGatewayConfigType" engine="simple" location="component://accounting/minilang/payment/PaymentGatewayConfigServices.xml" invoke="updatePaymentGatewayConfigType">
         <description>Update Payment Gateway Config Type</description>
+        <required-permissions join-type="OR">
+            <check-permission permission="PAYPROC" action="_ADMIN"/>
+            <check-permission permission="ACCOUNTING" action="_ADMIN"/>
+        </required-permissions>
         <auto-attributes entity-name="PaymentGatewayConfigType" include="pk" mode="IN" optional="false"/>
         <auto-attributes entity-name="PaymentGatewayConfigType" include="nonpk" mode="IN" optional="true"/>
     </service>

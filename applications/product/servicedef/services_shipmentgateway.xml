@@ -26,31 +26,49 @@ under the License.
     
     <service name="createShipmentGatewayConfig" engine="entity-auto" invoke="create" default-entity-name="ShipmentGatewayConfig" auth="true">
         <description>Create a ShipmentGatewayConfig record</description>
+        <required-permissions join-type="AND">
+            <check-permission permission="FACILITY" action="_ADMIN"/>
+        </required-permissions>
         <auto-attributes include="pk" mode="INOUT"  optional="true"/>
         <auto-attributes include="nonpk" mode="IN" optional="true"/>
     </service>
     <service name="updateShipmentGatewayConfig" default-entity-name="ShipmentGatewayConfig" engine="entity-auto" invoke="update" auth="true">
         <description>Update a ShipmentGatewayConfig</description>
+        <required-permissions join-type="AND">
+            <check-permission permission="FACILITY" action="_ADMIN"/>
+        </required-permissions>
         <auto-attributes include="pk" mode="IN" optional="false"/>
         <auto-attributes include="nonpk" mode="IN" optional="true"/>
     </service>
     <service name="deleteShipmentGatewayConfig" engine="entity-auto" invoke="delete" default-entity-name="ShipmentGatewayConfig" auth="true">
         <description>Delete a ShipmentGatewayConfig record</description>
+        <required-permissions join-type="AND">
+            <check-permission permission="FACILITY" action="_ADMIN"/>
+        </required-permissions>
         <auto-attributes include="pk" mode="IN"/>
     </service>
 
     <service name="createShipmentGatewayConfigType" engine="entity-auto" default-entity-name="ShipmentGatewayConfigType" invoke="create" auth="true">
         <description>Create ShipmentGatewayConfigType</description>
+        <required-permissions join-type="AND">
+            <check-permission permission="FACILITY" action="_ADMIN"/>
+        </required-permissions>
         <auto-attributes include="pk" mode="INOUT" optional="true"/>
         <auto-attributes include="nonpk" mode="IN" optional="true"/>
     </service>
     <service name="updateShipmentGatewayConfigType" default-entity-name="ShipmentGatewayConfigType" engine="entity-auto" invoke="update" auth="true">
         <description>Update a ShipmentGatewayConfigType</description>
+        <required-permissions join-type="AND">
+            <check-permission permission="FACILITY" action="_ADMIN"/>
+        </required-permissions>
         <auto-attributes include="pk" mode="IN" optional="false"/>
         <auto-attributes include="nonpk" mode="IN" optional="true"/>
     </service>
     <service name="deleteShipmentGatewayConfigType" engine="entity-auto" default-entity-name="ShipmentGatewayConfigType" invoke="delete" auth="true">
         <description>Delete ShipmentGatewayConfigType</description>
+        <required-permissions join-type="AND">
+            <check-permission permission="FACILITY" action="_ADMIN"/>
+        </required-permissions>
         <auto-attributes include="pk" mode="IN" optional="false"/>
     </service>
 
