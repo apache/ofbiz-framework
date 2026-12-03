@@ -31,41 +31,60 @@ import org.apache.ofbiz.base.config.ConfigurationFactory;
 import org.apache.ofbiz.base.start.Config;
 import org.apache.ofbiz.base.start.Start;
 import org.apache.ofbiz.base.start.StartupCommand;
+import org.apache.ofbiz.base.start.StartupCommandUtil;
 import org.apache.ofbiz.base.util.Debug;
 import org.apache.ofbiz.base.util.FileUtil;
 import org.apache.ofbiz.base.util.StringUtil;
-
-import static org.apache.ofbiz.base.start.StartupCommandUtil.StartupOption.CONFIG;
 
 import org.apache.ofbiz.base.util.UtilURL;
 import org.apache.ofbiz.base.util.UtilValidate;
 
 /**
  * This component inits the unified configuration system.
- * It must run before all other components in order to load all needed configs (like entityengine or serviceengine).
- * Once it is loaded, other container can access the configs that has been built.
+ * The config overload is actually loaded by {@link #loadConfigOverload}, called at the very beginning of the
+ * startup sequence, before all other components, in order to load all needed configs (like entityengine or
+ * serviceengine) with the HOCON overload already in place. Once it is loaded, other containers can access the
+ * configs that have been built; this container's {@link #init} only re-applies the same overload.
  */
 public class ConfigContainer implements Container {
 
     private static final String MODULE = ConfigContainer.class.getName();
-    private Config cfg = Start.getInstance().getConfig();
 
     private String name;
 
     @Override
     public void init(List<StartupCommand> ofbizCommands, String name, String configFile) throws ContainerException {
         this.name = name;
-        Map<String, String> configProps = ofbizCommands.stream()
-                .filter(command -> command.getName().equals(CONFIG.getName()))
-                .map(StartupCommand::getProperties)
-                .findFirst().orElse(Map.of());
-        if ((configProps.isEmpty()
-                && !cfg.isConfigOverloadEnable())
+        loadConfigOverload(ofbizCommands);
+    }
+
+    /**
+     * Loads the HOCON config overload into the unified configuration system and reloads the debug levels from it.
+     * This must run before any other container (it is called at the very beginning of the startup sequence), so
+     * that no component - cache, logging, entity or service engines - reads configuration values before the
+     * overload is in place. Calling it again, as {@link #init} does, is harmless: the configuration is simply
+     * rebuilt with the same files.
+     *
+     * @param ofbizCommands the parsed command line arguments used to locate the overload files and options
+     * @throws ContainerException when a config file given on the command line cannot be located
+     */
+    public static void loadConfigOverload(List<StartupCommand> ofbizCommands) throws ContainerException {
+        Map<String, String> configProps = StartupCommandUtil.getConfigCommandProps(ofbizCommands);
+        Config cfg = Start.getInstance().getConfig();
+        boolean overloadEnabled = cfg != null && cfg.isConfigOverloadEnable();
+        String configEnvPrefix = configProps.getOrDefault("env-prefix", "");
+        boolean stripConfigPrefix = Boolean.parseBoolean(
+                configProps.getOrDefault("strip-prefix", "false"));
+        if ((configProps.isEmpty() && !overloadEnabled)
                 || "false".equals(configProps.get("enable"))) {
             Debug.logWarning("[Config override] disabled ", MODULE);
             return;
         }
         Debug.logWarning("[Config override] enabled ", MODULE);
+        if (UtilValidate.isNotEmpty(configEnvPrefix)) {
+            Debug.logWarning("[Config override] loading only environment variables with prefix '" + configEnvPrefix + "'"
+                    + (stripConfigPrefix ? " (prefix stripped from keys)" : ""), MODULE);
+        }
 
         List<File> hoconFiles = new ArrayList<>(parseFileListToLoadFromStartArguments(configProps.get("file")));
         try {
@@ -83,7 +102,7 @@ public class ConfigContainer implements Container {
         if (Debug.warningOn()) {
             hoconFiles.forEach(file -> Debug.logWarning("[Config override] Loading file: " + file, MODULE));
         }
-        ConfigurationFactory.resetAndGet(hoconFiles).setUseOverrideValue(true);
+        ConfigurationFactory.resetAndGet(hoconFiles, configEnvPrefix, stripConfigPrefix);
         Debug.reloadFromConfig();
     }
 

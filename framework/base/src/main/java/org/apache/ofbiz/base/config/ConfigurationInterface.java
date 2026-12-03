@@ -68,20 +68,6 @@ public interface ConfigurationInterface {
     <T> T getValue(Map<String, Object> configObject, String key, Class<T> targetClass, T defaultValue);
 
     /**
-     * Get the attribute {@code useOverride}
-     *
-     * @return the attribute indicating if the overload config system should be enabled
-     */
-    boolean getUseOverrideValue();
-
-    /**
-     * Set the attribute {@code useOverride}
-     *
-     * @param useOverride set the parameter indicating if the overload config system should be enabled
-     */
-    void setUseOverrideValue(boolean useOverride);
-
-    /**
      * Clears the configuration cache
      */
     void clearCache();

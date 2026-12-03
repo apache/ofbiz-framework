@@ -22,34 +22,48 @@ import java.io.File;
 import java.lang.reflect.InvocationTargetException;
 import java.lang.reflect.Method;
 import java.util.LinkedHashMap;
+import java.util.LinkedList;
 import java.util.List;
 import java.util.Map;
+import java.util.Set;
 
 import org.apache.commons.io.FilenameUtils;
 import org.apache.ofbiz.base.conversion.ConversionException;
 import org.apache.ofbiz.base.conversion.Converters;
+import org.apache.ofbiz.base.start.Start;
 import org.apache.ofbiz.base.util.Debug;
 import org.apache.ofbiz.base.util.UtilGenerics;
 import org.apache.ofbiz.base.util.cache.UtilCache;
 
-import javax.xml.xpath.XPathExpressionException;
-
 public class DefaultConfiguration implements ConfigurationInterface {
     public static final String MODULE = DefaultConfiguration.class.getName();
     private static final UtilCache<String, ConfigurationReaderInterface> CONFIGURATION_TYPE = UtilCache.createUtilCache("base.config.type", 0, 0);
+    private static final UtilCache<String, Object> CONFIG_ELEMENTS_CACHE = UtilCache.createUtilCache("base.config.elements", 0, 0);
     private final TypesafeConfigImplReader typesafeConfReader;
-    private boolean useOverrideValue = true;
+
+    private static boolean isOverrideValueOn() {
+        Start start = Start.getInstance();
+        return start.getConfig() != null && start.getConfig().isConfigOverloadEnable();
+    }
 
     public DefaultConfiguration() {
-        typesafeConfReader = new TypesafeConfigImplReader();
+        typesafeConfReader = isOverrideValueOn() ? new TypesafeConfigImplReader() : null;
     }
 
     public DefaultConfiguration(File configPath) {
-        typesafeConfReader = new TypesafeConfigImplReader(configPath);
+        typesafeConfReader = isOverrideValueOn() ? new TypesafeConfigImplReader(configPath) : null;
     }
 
     public DefaultConfiguration(List<File> configPaths) {
-        typesafeConfReader = new TypesafeConfigImplReader(configPaths);
+        typesafeConfReader = isOverrideValueOn() ? new TypesafeConfigImplReader(configPaths) : null;
+    }
+
+    public DefaultConfiguration(List<File> configPaths, String configEnvPrefix) {
+        this(configPaths, configEnvPrefix, false);
+    }
+
+    public DefaultConfiguration(List<File> configPaths, String configEnvPrefix, boolean stripPrefix) {
+        typesafeConfReader = isOverrideValueOn() ? new TypesafeConfigImplReader(configPaths, configEnvPrefix, stripPrefix) : null;
     }
 
     @Override
@@ -70,7 +84,7 @@ public class DefaultConfiguration implements ConfigurationInterface {
     @Override
     public <T> T getValue(String resourceName, String key, Class<T> targetClass, T defaultValue) {
         String value = null;
-        if (getUseOverrideValue()) {
+        if (typesafeConfReader != null) {
             value = getValueFromOverride(resourceName, key);
         }
         if (value == null) {
@@ -93,12 +107,9 @@ public class DefaultConfiguration implements ConfigurationInterface {
 
     @Override
     public <T> T getValue(Map<String, Object> configObject, String key, Class<T> targetClass, T defaultValue) {
-        Object value = null;
-        try {
-            value = typesafeConfReader.getValue(configObject, TypesafeConfigImplReader.convertToConfigPath(key));
-        } catch (XPathExpressionException e) {
-            Debug.logError("Error getting value from typesafe configs", MODULE);
-        }
+        Object value = typesafeConfReader != null
+                ? typesafeConfReader.getValue(configObject, key)
+                : null;
         if (targetClass == String.class) {
             return value == null ? defaultValue : UtilGenerics.cast(value);
         }
@@ -120,7 +131,9 @@ public class DefaultConfiguration implements ConfigurationInterface {
      * @return the value contained by the key or {@code null} if it was not found
      */
     private String getValueFromOverride(String resourceName, String key) {
-        return typesafeConfReader.getValue(resourceName, key);
+        return typesafeConfReader != null
+                ? typesafeConfReader.getValue(resourceName, key)
+                : null;
     }
 
     /**
@@ -139,26 +152,7 @@ public class DefaultConfiguration implements ConfigurationInterface {
         case "xml" -> new XmlConfigurationReader(resourceName);
         default -> new PropertiesConfigurationReader(resourceName);
         };
-        CONFIGURATION_TYPE.put(resourceName, readerToUse);
-        return readerToUse;
-    }
-
-    /**
-     * return true if we need to return the override value or origin value
-     *
-     * @return true is we override values
-     */
-    public boolean getUseOverrideValue() {
-        return useOverrideValue; //use for test
-    }
-
-    /**
-     * Set true if we want override values
-     *
-     * @param useOverrideValue parameter indicating if the class should override its configuration (true by default)
-     */
-    public void setUseOverrideValue(boolean useOverrideValue) {
-        this.useOverrideValue = useOverrideValue; //use for test
+        return CONFIGURATION_TYPE.putIfAbsentAndGet(resourceName, readerToUse);
     }
 
     /**
@@ -166,7 +160,7 @@ public class DefaultConfiguration implements ConfigurationInterface {
      */
     public void clearCache() {
         CONFIGURATION_TYPE.clear();
-        typesafeConfReader.clearCache();
+        CONFIG_ELEMENTS_CACHE.clear();
     }
 
     @Override
@@ -175,13 +169,56 @@ public class DefaultConfiguration implements ConfigurationInterface {
     }
 
     @Override
+    @SuppressWarnings("unchecked")
     public <T> List<T> getConfigElementsAsListEntriesOfClass(String resourceName, String xPath, Object parent, Class<T> targetClass) {
-        return typesafeConfReader.collectElementsAsListEntriesWithConfigsApplied(resourceName, xPath, targetClass,
-                getRelevantReader(resourceName).findElementsWithTypeInParent(xPath, parent, targetClass));
+        String cacheKey = buildElementsCacheKey(resourceName, xPath, targetClass);
+        Object cached = CONFIG_ELEMENTS_CACHE.get(cacheKey);
+        return (List<T>) (cached != null
+                ? cached
+                : CONFIG_ELEMENTS_CACHE.putIfAbsentAndGet(cacheKey, computeConfigElementsAsList(resourceName, xPath, parent, targetClass)));
+    }
+
+    private <T> List<T> computeConfigElementsAsList(String resourceName, String xPath, Object parent, Class<T> targetClass) {
+        List<T> elements = getRelevantReader(resourceName).findElementsWithTypeInParent(xPath, parent, targetClass);
+        if (typesafeConfReader == null) {
+            return elements;
+        }
+        try {
+            String childElementName = (String) targetClass.getDeclaredField("ELEMENT_NAME").get(null);
+            if (!typesafeConfReader.hasConfigPath(resourceName, xPath, childElementName)) {
+                return elements;
+            }
+            Method nameGetter = targetClass.getMethod("getName");
+            Method multipleSourceGetter = targetClass.getMethod("allowMultipleSources");
+            Map<String, T> objectMap = new LinkedHashMap<>();
+            boolean allowMultipleSources = true;
+            for (T object : elements) {
+                objectMap.put((String) nameGetter.invoke(object), object);
+                if (object == elements.getFirst()) {
+                    allowMultipleSources = (boolean) multipleSourceGetter.invoke(object);
+                }
+            }
+            if (!allowMultipleSources) {
+                return collectFromHocon(resourceName, xPath, targetClass, childElementName);
+            }
+            objectMap.putAll(collectMapFromHocon(resourceName, xPath, targetClass, childElementName, objectMap.keySet()));
+            return new LinkedList<>(objectMap.values());
+        } catch (NoSuchMethodException | InvocationTargetException | IllegalAccessException | NoSuchFieldException e) {
+            throw new RuntimeException(e);
+        }
     }
 
     @Override
+    @SuppressWarnings("unchecked")
     public <T> Map<String, T> getConfigElementsAsMapValuesOfClass(String resourceName, String xPath, Object parent, Class<T> targetClass) {
+        String cacheKey = buildElementsCacheKey(resourceName, xPath, targetClass) + "#map";
+        Object cached = CONFIG_ELEMENTS_CACHE.get(cacheKey);
+        return (Map<String, T>) (cached != null
+                ? cached
+                : CONFIG_ELEMENTS_CACHE.putIfAbsentAndGet(cacheKey, computeConfigElementsAsMap(resourceName, xPath, parent, targetClass)));
+    }
+
+    private <T> Map<String, T> computeConfigElementsAsMap(String resourceName, String xPath, Object parent, Class<T> targetClass) {
         List<T> childList = getConfigElementsAsListEntriesOfClass(resourceName, xPath, parent, targetClass);
         Map<String, T> uniqueMap = new LinkedHashMap<>();
         try {
@@ -192,7 +229,77 @@ public class DefaultConfiguration implements ConfigurationInterface {
         } catch (IllegalAccessException | InvocationTargetException | NoSuchMethodException e) {
             throw new RuntimeException(e);
         }
-        uniqueMap.putAll(typesafeConfReader.collectElementsAsMapValuesWithConfigsApplied(resourceName, xPath, targetClass, uniqueMap));
         return uniqueMap;
     }
+
+    /**
+     * Creates typed objects from HOCON config maps (anonymous elements, e.g. list-type elements without naming keys).
+     */
+    private <T> List<T> collectFromHocon(String resourceName, String xPath, Class<T> targetClass, String childElementName) {
+        List<T> objectList = new LinkedList<>();
+        try {
+            String childElementFieldIdName = getElementFieldIdName(targetClass);
+            List<Map<String, Object>> configMaps = typesafeConfReader.getConfigElementMaps(resourceName, xPath, childElementName);
+            for (Map<String, Object> configMap : configMaps) {
+                Object idValue = configMap.get(childElementFieldIdName);
+                String newXPath = xPath + "/" + childElementName + "[@" + childElementFieldIdName + "='" + idValue + "']";
+                T tObject = UtilGenerics.cast(targetClass.getMethod("loadFromConfig", Map.class, String.class)
+                        .invoke(null, configMap, newXPath));
+                objectList.add(tObject);
+            }
+        } catch (IllegalAccessException | InvocationTargetException | NoSuchMethodException e) {
+            throw new RuntimeException(e);
+        }
+        return objectList;
+    }
+
+    /**
+     * Creates typed objects from HOCON config maps, keyed by their element name, skipping keys already present
+     * in {@code existingKeys} (those come from XML and are kept as-is).
+     */
+    private <T> Map<String, T> collectMapFromHocon(String resourceName, String xPath, Class<T> targetClass,
+                                                    String childElementName, Set<String> existingKeys) {
+        Map<String, T> objectMap = new LinkedHashMap<>();
+        try {
+            String childElementFieldIdName = getElementFieldIdName(targetClass);
+            List<Map<String, Object>> configMaps = typesafeConfReader.getConfigElementMaps(resourceName, xPath, childElementName);
+            for (Map<String, Object> configMap : configMaps) {
+                Map<String, Object> mutableMap = new LinkedHashMap<>(configMap);
+                mutableMap.keySet().removeAll(existingKeys);
+                for (Map.Entry<String, Object> entry : mutableMap.entrySet()) {
+                    String configKey = entry.getKey();
+                    Object currentObj = entry.getValue();
+                    Map<String, Object> currentMap;
+                    if (currentObj instanceof Map) {
+                        currentMap = UtilGenerics.cast(currentObj);
+                        if (!currentMap.containsKey(childElementFieldIdName)) {
+                            currentMap.put(childElementFieldIdName, configKey);
+                        }
+                    } else {
+                        currentMap = Map.of(childElementFieldIdName, currentObj);
+                    }
+                    String newXPath = xPath + "/" + childElementName + "[@" + childElementFieldIdName + "='" + configKey + "']";
+                    T tObject = UtilGenerics.cast(targetClass.getMethod("loadFromConfig", Map.class, String.class)
+                            .invoke(null, currentMap, newXPath));
+                    objectMap.put(configKey, tObject);
+                }
+            }
+        } catch (IllegalAccessException | InvocationTargetException | NoSuchMethodException e) {
+            throw new RuntimeException(e);
+        }
+        return objectMap;
+    }
+
+    private static String getElementFieldIdName(Class<?> targetClass) {
+        try {
+            return (String) targetClass.getDeclaredField("ELEMENT_FIELD_ID_NAME").get(null);
+        } catch (NoSuchFieldException | IllegalAccessException e) {
+            return "name";
+        }
+    }
+
+    private static String buildElementsCacheKey(String resourceName, String xPath, Class<?> targetClass) {
+        return resourceName + "#" + xPath + "#" + targetClass.getName();
+    }
+
 }

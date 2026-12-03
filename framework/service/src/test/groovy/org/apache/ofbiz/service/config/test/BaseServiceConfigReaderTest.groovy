@@ -26,6 +26,7 @@ import org.apache.ofbiz.base.config.ConfigHelper
 import org.apache.ofbiz.base.config.ConfigurationInterface
 import org.apache.ofbiz.base.config.ConfigurationFactory
 import org.apache.ofbiz.base.config.XmlFileReader
+import org.apache.ofbiz.base.start.Start
 import org.apache.ofbiz.base.util.UtilXml
 import org.apache.ofbiz.service.config.model.ServiceConfigFactory
 import org.apache.ofbiz.service.config.model.ServiceConfigGetter
@@ -46,6 +47,7 @@ class BaseServiceConfigReaderTest {
     private MockedStatic<ConfigHelper> mockHelper
     private MockedStatic<ConfigFactory> mockConfig
     private MockedStatic<ServiceConfigGetter> mockConfigGetter
+    private MockedStatic<Start> mockStart
 
     @AfterEach
     void closeMock() {
@@ -53,6 +55,7 @@ class BaseServiceConfigReaderTest {
         mockConfigGetter?.close()
         mockHelper?.close()
         mockConfig?.close()
+        mockStart?.close()
     }
 
     private static String prepareXmlContent(String xmlContent) {
@@ -61,6 +64,15 @@ class BaseServiceConfigReaderTest {
 
     private static Document readXmlContent(String xmlContent) {
         return UtilXml.readXmlDocument(prepareXmlContent(xmlContent), false)
+    }
+
+    private void mockStartConfig(boolean override) {
+        mockStart = Mockito.mockStatic(Start)
+        Start startInstance = Mockito.mock(Start)
+        org.apache.ofbiz.base.start.Config config = Mockito.mock(org.apache.ofbiz.base.start.Config)
+        Mockito.when(config.isConfigOverloadEnable()).thenReturn(override)
+        Mockito.when(startInstance.getConfig()).thenReturn(config)
+        mockStart.when(Start::getInstance).thenReturn(startInstance)
     }
 
     private void initHoconConfig(String hoconContent) {
@@ -90,9 +102,9 @@ class BaseServiceConfigReaderTest {
     protected ServiceEngine getConfig(String xmlContent, String hoconContent, boolean override = true) {
         initXmlConfig(xmlContent)
         initHoconConfig(hoconContent)
+        mockStartConfig(override)
         ConfigurationInterface configuration = ConfigurationFactory.resetAndGet() // creation of configuration is enough
         configuration.clearCache()
-        configuration.setUseOverrideValue(override)
 
         mockConfigGetter = Mockito.mockStatic(ServiceConfigGetter)
         mockConfigGetter.when(ServiceConfigGetter::getInstance)

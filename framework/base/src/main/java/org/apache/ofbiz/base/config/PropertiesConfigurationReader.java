@@ -46,7 +46,4 @@ public class PropertiesConfigurationReader implements ConfigurationReaderInterfa
         return List.of();
     }
 
-    @Override
-    public void clearCache() {
-    }
 }

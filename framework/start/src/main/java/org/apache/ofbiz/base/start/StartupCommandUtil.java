@@ -185,7 +185,11 @@ public final class StartupCommandUtil {
                     + System.lineSeparator()
                     + "-c file=myConf1.conf,myConf2.conf"
                     + System.lineSeparator()
-                    + "-c enable=true")
+                    + "-c enable=true (true by default if any config command is present, except if enable is forced to false)"
+                    + System.lineSeparator()
+                    + "-c env-prefix=OFB_ (only environment variables starting with the given prefix are loaded into the typesafe config context)"
+                    + System.lineSeparator()
+                    + "-c strip-prefix=true (with env-prefix, strip the prefix from the key of each loaded environment variable)")
             .numberOfArgs(2)
             .valueSeparator('=')
             .optionalArg(true)
@@ -283,5 +287,16 @@ public final class StartupCommandUtil {
                 throw new StartupException("you can only pass positive integers to the option --" + StartupOption.PORTOFFSET.getName(), e);
             }
         }
+    }
+
+    private static Map<String, String> getCommandProps(List<StartupCommand> ofbizCommands, String name) {
+        return ofbizCommands.stream()
+                .filter(command -> command.getName().equals(name))
+                .map(StartupCommand::getProperties)
+                .findFirst().orElse(Map.of());
+    }
+
+    public static Map<String, String> getConfigCommandProps(List<StartupCommand> ofbizCommands) {
+        return getCommandProps(ofbizCommands, StartupCommandUtil.StartupOption.CONFIG.getName());
     }
 }

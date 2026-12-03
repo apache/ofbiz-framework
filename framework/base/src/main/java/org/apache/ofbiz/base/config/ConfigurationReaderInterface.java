@@ -55,8 +55,4 @@ public interface ConfigurationReaderInterface {
      */
     <T> List<T> findElementsWithTypeInParent(String key, Object parent, Class<T> targetClass);
 
-    /**
-     * Clears the cache of the reader.
-     */
-    void clearCache();
 }

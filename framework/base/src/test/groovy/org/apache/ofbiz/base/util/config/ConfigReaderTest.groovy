@@ -26,6 +26,7 @@ import com.typesafe.config.ConfigParseOptions
 import org.apache.ofbiz.base.config.ConfigurationInterface
 import org.apache.ofbiz.base.config.ConfigurationFactory
 import org.apache.ofbiz.base.config.TypesafeConfigImplReader
+import org.apache.ofbiz.base.start.Start
 import org.apache.ofbiz.base.util.UtilProperties
 import org.junit.jupiter.api.AfterEach
 import org.mockito.MockedStatic
@@ -35,11 +36,22 @@ class ConfigReaderTest {
 
     private MockedStatic<ConfigFactory> mockConfig
     private MockedStatic<UtilProperties> mockProperties
+    private MockedStatic<Start> mockStart
 
     @AfterEach
     void closeMock() {
         mockConfig?.close()
         mockProperties?.close()
+        mockStart?.close()
+    }
+
+    private void mockStartConfig(boolean override) {
+        mockStart = Mockito.mockStatic(Start)
+        Start startInstance = Mockito.mock(Start)
+        org.apache.ofbiz.base.start.Config config = Mockito.mock(org.apache.ofbiz.base.start.Config)
+        Mockito.when(config.isConfigOverloadEnable()).thenReturn(override)
+        Mockito.when(startInstance.getConfig()).thenReturn(config)
+        mockStart.when(Start::getInstance).thenReturn(startInstance)
     }
 
     private void initHoconConfig(String hoconContent) {
@@ -61,6 +73,7 @@ class ConfigReaderTest {
 
     protected ConfigurationInterface setConfig(String hoconContent) {
         initHoconConfig(hoconContent)
+        mockStartConfig(true)
         ConfigurationInterface configuration = ConfigurationFactory.resetAndGet()
         configuration.clearCache()
         return configuration

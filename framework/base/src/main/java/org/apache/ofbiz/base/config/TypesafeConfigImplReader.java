@@ -27,18 +27,13 @@ import com.typesafe.config.ConfigValue;
 import com.typesafe.config.ConfigValueType;
 
 import java.io.File;
-import java.lang.reflect.InvocationTargetException;
-import java.lang.reflect.Method;
-import java.util.Arrays;
 import java.util.Comparator;
-import java.util.HashMap;
-import java.util.LinkedHashMap;
-import java.util.LinkedList;
 import java.util.List;
 import java.util.Map;
 import java.util.Objects;
-import java.util.Set;
-import java.util.regex.MatchResult;
+import java.util.TreeMap;
+import java.util.regex.Matcher;
+import java.util.stream.Collectors;
 import java.util.regex.Pattern;
 
 import org.apache.ofbiz.base.conversion.ConversionException;
@@ -47,14 +42,12 @@ import org.apache.ofbiz.base.util.Debug;
 import org.apache.ofbiz.base.util.UtilGenerics;
 import org.apache.ofbiz.base.util.UtilMisc;
 import org.apache.ofbiz.base.util.UtilValidate;
-import org.apache.ofbiz.base.util.cache.UtilCache;
 
 import javax.xml.xpath.XPathExpressionException;
 
 public class TypesafeConfigImplReader implements ConfigurationReaderInterface {
     private static final String MODULE = TypesafeConfigImplReader.class.getName();
     private Config globalConfig = ConfigFactory.empty();
-    private static final UtilCache<String, String> CONFIGURATION_CACHE = UtilCache.createUtilCache("base.config", 0, 0);
     private static final int MAX_PATH_LENGTH = 500;
     // Linear-time patterns: disjoint character classes and possessive quantifiers prevent catastrophic backtracking (ReDoS)
     private static final Pattern XML_ATTRIBUTE_PATTERN =
@@ -70,31 +63,40 @@ public class TypesafeConfigImplReader implements ConfigurationReaderInterface {
     }
 
     public TypesafeConfigImplReader(String confOverload) {
-        CONFIGURATION_CACHE.clear();
         globalConfig = UtilValidate.isNotEmpty(confOverload)
                 ? ConfigFactory.load(confOverload)
                 : ConfigFactory.load();
     }
 
     public TypesafeConfigImplReader(File confOverload) {
-        CONFIGURATION_CACHE.clear();
-        this.globalConfig = initGlobalConfig(List.of(confOverload));
+        this(List.of(confOverload), null);
     }
 
     public TypesafeConfigImplReader(List<File> confOverloads) {
-        CONFIGURATION_CACHE.clear();
-        this.globalConfig = initGlobalConfig(confOverloads);
+        this(confOverloads, null);
+    }
+
+    public TypesafeConfigImplReader(List<File> confOverloads, String configEnvPrefix) {
+        this(confOverloads, configEnvPrefix, false);
+    }
+
+    public TypesafeConfigImplReader(List<File> confOverloads, String configEnvPrefix, boolean stripPrefix) {
+        this.globalConfig = initGlobalConfig(confOverloads, configEnvPrefix, stripPrefix);
     }
 
     /**
      * Specific initializer for Typesafe reader implementation, since its must be able to load multiple files.
      *
-     * @param confFiles the list of files that will be loaded.
+     * @param confFiles   the list of files that will be loaded.
+     * @param configEnvPrefix   when not empty, only environment variables starting with this prefix are loaded into the
+     *                    config context; otherwise all environment variables are loaded.
+     * @param stripPrefix when {@code true} and {@code configEnvPrefix} is set, the prefix is stripped from the key of
+     *                    each loaded variable.
      */
-    private static Config initGlobalConfig(List<File> confFiles) {
+    private static Config initGlobalConfig(List<File> confFiles, String configEnvPrefix, boolean stripPrefix) {
         Debug.logInfo("Collect available configuration", MODULE);
         List<Config> configsToLoad = UtilMisc.toList(
-                ConfigFactory.systemEnvironment(),
+                environmentConfig(configEnvPrefix, stripPrefix),
                 ConfigFactory.systemProperties());
         if (UtilValidate.isNotEmpty(confFiles)) {
             confFiles.sort(Comparator.comparing(File::getName));
@@ -111,6 +113,44 @@ public class TypesafeConfigImplReader implements ConfigurationReaderInterface {
         }
         Debug.logInfo("Configurations loaded and merged", MODULE);
         return localConfig.resolve();
+    }
+
+    /**
+     * Returns the environment variables as a typesafe {@link Config}. When {@code configEnvPrefix} is not empty, only the
+     * variables whose name starts with the prefix are kept.
+     *
+     * @param configEnvPrefix   the environment variable prefix to filter on, or {@code null}/empty to load all variables
+     * @param stripPrefix when {@code true} and {@code configEnvPrefix} is set, the prefix is stripped from the kept keys,
+     *                    so that e.g. with prefix {@code OFB_} the variable {@code OFB_entityengine.someKey} is
+     *                    loaded as {@code entityengine.someKey}
+     * @return a {@link Config} holding the (possibly filtered) environment variables
+     */
+    private static Config environmentConfig(String configEnvPrefix, boolean stripPrefix) {
+        if (UtilValidate.isEmpty(configEnvPrefix)) {
+            return ConfigFactory.systemEnvironment();
+        }
+        return environmentConfig(configEnvPrefix, stripPrefix, System.getenv());
+    }
+
+    /**
+     * Visible for testing: builds a {@link Config} from the given environment map, keeping only the entries whose
+     * key starts with {@code configEnvPrefix} and optionally stripping the prefix from the kept keys.
+     *
+     * @param configEnvPrefix   the environment variable prefix to filter on
+     * @param stripPrefix when {@code true}, the prefix is stripped from the kept keys
+     * @param environment the environment variables to filter
+     * @return a {@link Config} holding the filtered environment variables
+     */
+    static Config environmentConfig(String configEnvPrefix, boolean stripPrefix, Map<String, String> environment) {
+        Map<String, String> filtered = environment.entrySet().stream()
+                .filter(entry -> entry.getKey() != null && entry.getKey().startsWith(configEnvPrefix))
+                .map(entry -> Map.entry(stripPrefix
+                        ? entry.getKey().substring(configEnvPrefix.length())
+                        : entry.getKey(), entry.getValue()))
+                .filter(entry -> !stripPrefix || !entry.getKey().isEmpty())
+                .collect(Collectors.toMap(Map.Entry::getKey, Map.Entry::getValue, (first, second) -> first, TreeMap::new));
+        Debug.logInfo("Loaded " + filtered.size() + " environment variable(s) with prefix '" + configEnvPrefix + "'", MODULE);
+        return ConfigFactory.parseMap(filtered);
     }
 
     @Override
@@ -136,21 +176,14 @@ public class TypesafeConfigImplReader implements ConfigurationReaderInterface {
      * @return a {@code String} representation of the value at key or {@code null} if it was not found
      */
     public String getValue(String resourceName, String key) {
-        String configMapKey = String.format("%s#%s", resourceName, key);
-        if (CONFIGURATION_CACHE.get(configMapKey) != null) {
-            return CONFIGURATION_CACHE.get(configMapKey);
-        }
-
         String configPath = convertToConfigPath(resourceName, key);
-        String value = null;
         if (configPath == null) {
             return "";
         }
-        value = resolveConfigPath(configPath);
+        String value = resolveConfigPath(configPath);
         if (value == null && !key.startsWith("/")) { // property case, escaping xml xpaths
             value = resolveConfigPath(convertToConfigPath(resourceName, '"' + key + '"'));
         }
-        CONFIGURATION_CACHE.put(configMapKey, value);
         return value;
     }
 
@@ -253,154 +286,48 @@ public class TypesafeConfigImplReader implements ConfigurationReaderInterface {
      * {@code List<Object>} or {@code null} if the value was not found.
      */
     public Object getValue(Map<String, Object> configObject, String key) {
-        return configObject.get(key);
+        try {
+            return configObject.get(convertToConfigPath(key));
+        } catch (XPathExpressionException e) {
+            Debug.logError("Error getting value from typesafe configs", MODULE);
+            return null;
+        }
     }
 
     /**
-     * Collects all elements of wanted type, regardless of their configuration origin or file.
-     * Applies all overloads from typesafe config system.
+     * Returns the raw HOCON config objects found at {@code resourceName/xPath/childElementName} as unwrapped maps.
+     * This is a pure lookup: it does not instantiate typed objects, that is the caller's responsibility.
      *
-     * @param resourceName       the name of the resource to look in for the element (eg: 'entityengine').
-     * @param xPath              the xPath of the elements
-     * @param targetClass        the class of the wanted elements, that will be used in the return List
-     * @param existingObjectList the list (if any) of already existing objects (loaded from XML for example). It will be used to
-     *                           check if any overload must be applied to an existing object.
-     * @return a list of objects of the wanted class, with all configs applied
+     * @param resourceName     the name of the resource (eg: 'entityengine')
+     * @param xPath            the xPath of the parent elements
+     * @param childElementName the name of the child element (typically the {@code ELEMENT_NAME} constant)
+     * @return a list of unwrapped config maps, empty if the path does not exist
      */
-    public <T> List<T> collectElementsAsListEntriesWithConfigsApplied(String resourceName, String xPath,
-                                                                      Class<T> targetClass, List<T> existingObjectList) {
-        Map<String, T> existingObjectMap = new HashMap<>();
-        try {
-            String childElementName = (String) targetClass.getDeclaredField("ELEMENT_NAME").get(null);
-            String confPath = convertToConfigPath(resourceName, xPath.concat("/" + childElementName));
-            if (!globalConfig.hasPath(confPath)) {
-                return existingObjectList;
-            }
-            Method nameGetter = targetClass.getMethod("getName");
-            Method multipleSourceGetter = targetClass.getMethod("allowMultipleSources");
-            boolean allowMultipleSources;
-            for (T object : existingObjectList) {
-                String objectKey = (String) nameGetter.invoke(object);
-                existingObjectMap.put(objectKey, object);
-                if (object == existingObjectList.get(0)) {
-                    allowMultipleSources = (boolean) multipleSourceGetter.invoke(object);
-                    if (!allowMultipleSources) {
-                        return collectAnonymousElementList(resourceName, xPath, targetClass);
-                    }
-                }
-            }
-            existingObjectMap.putAll(collectElementsAsMapValuesWithConfigsApplied(resourceName, xPath, targetClass, existingObjectMap));
-        } catch (NoSuchMethodException | InvocationTargetException | IllegalAccessException | NoSuchFieldException e) {
-            throw new RuntimeException(e);
+    public List<Map<String, Object>> getConfigElementMaps(String resourceName, String xPath, String childElementName) {
+        String confPath = convertToConfigPath(resourceName, xPath.concat("/" + childElementName));
+        if (!globalConfig.hasPath(confPath)) {
+            return List.of();
         }
-        return new LinkedList<>(existingObjectMap.values());
+        ConfigValue configValue = globalConfig.getValue(confPath);
+        List<? extends ConfigObject> configObjectList = configValue.valueType().equals(ConfigValueType.LIST)
+                ? globalConfig.getObjectList(confPath)
+                : List.of(globalConfig.getObject(confPath));
+        return configObjectList.stream()
+                .map(ConfigObject::unwrapped)
+                .collect(Collectors.toList());
     }
 
     /**
-     * Collects simple config elements that don't have precise naming keys (such as run-from-pool, or read-data)
+     * Checks whether a HOCON config path exists for the given resource and xPath/childElementName.
      *
-     * @param resourceName the name of the resource to look in for the element (eg: 'entityengine').
-     * @param xPath        the xPath of the elements
-     * @param targetClass  the class of the wanted elements, that will be used in the return List
-     * @return a List of objects of {@code targetClass}
+     * @param resourceName     the name of the resource (eg: 'entityengine')
+     * @param xPath            the xPath of the parent elements
+     * @param childElementName the name of the child element
+     * @return true if the path exists in the loaded HOCON config
      */
-    public <T> List<T> collectAnonymousElementList(String resourceName, String xPath, Class<T> targetClass) {
-        List<T> objectList = new LinkedList<>();
-        try {
-            String childElementName = (String) targetClass.getDeclaredField("ELEMENT_NAME").get(null);
-            String childElementFieldIdName = null;
-            if (Arrays.stream(targetClass.getDeclaredFields())
-                    .anyMatch(field -> field.getName().equals("ELEMENT_FIELD_ID_NAME"))) {
-                childElementFieldIdName = (String) targetClass.getDeclaredField("ELEMENT_FIELD_ID_NAME").get(null);
-            }
-            if (childElementFieldIdName == null) {
-                childElementFieldIdName = "name";
-            }
-            String confPath = convertToConfigPath(resourceName, xPath.concat("/" + childElementName));
-            if (!globalConfig.hasPath(confPath)) {
-                return objectList;
-            }
-            ConfigValue configValue = globalConfig.getValue(confPath);
-            List<? extends ConfigObject> configObjectList = configValue.valueType().equals(ConfigValueType.LIST)
-                    ? globalConfig.getObjectList(confPath)
-                    : List.of(globalConfig.getObject(confPath));
-
-            for (ConfigObject configObject : configObjectList) {
-                String newXPath = getNewXPath(xPath, childElementFieldIdName, childElementName,
-                        String.valueOf(configObject.get(childElementFieldIdName).unwrapped()));
-                T tObject = UtilGenerics.cast(targetClass.getMethod("loadFromConfig", Map.class, String.class)
-                        .invoke(null, configObject.unwrapped(), newXPath));
-                objectList.add(tObject);
-            }
-        } catch (IllegalAccessException | NoSuchFieldException | InvocationTargetException | NoSuchMethodException e) {
-            throw new RuntimeException(e);
-        }
-        return objectList;
-    }
-
-
-    /**
-     * Collects all elements of wanted type, regardless of their configuration origin or file.
-     * Applies all overloads from typesafe config system.
-     *
-     * @param resourceName      the name of the resource to look in for the element (eg: 'entityengine').
-     * @param xPath             the xPath of the elements
-     * @param targetClass       the class of the wanted elements, that will be used in the return List
-     * @param existingObjectMap the map (if any) of already existing objects (loaded from XML for example). It will be used to
-     *                          check if any overload must be applied to an existing object.
-     * @return a Map of objects of the wanted class, with all configs applied. The config object name will be used as map key.
-     */
-    public <T> Map<String, T> collectElementsAsMapValuesWithConfigsApplied(String resourceName, String xPath,
-                                                                           Class<T> targetClass, Map<String, T> existingObjectMap) {
-        Map<String, T> objectMap = new LinkedHashMap<>();
-        try {
-            String childElementName = (String) targetClass.getDeclaredField("ELEMENT_NAME").get(null);
-            String childElementFieldIdName = null;
-            if (Arrays.stream(targetClass.getDeclaredFields())
-                    .anyMatch(field -> field.getName().equals("ELEMENT_FIELD_ID_NAME"))) {
-                childElementFieldIdName = (String) targetClass.getDeclaredField("ELEMENT_FIELD_ID_NAME").get(null);
-            }
-            if (childElementFieldIdName == null) {
-                childElementFieldIdName = "name";
-            }
-            String confPath = convertToConfigPath(resourceName, xPath.concat("/" + childElementName));
-            if (!globalConfig.hasPath(confPath)) {
-                return objectMap;
-            }
-            ConfigValue configValue = globalConfig.getValue(confPath);
-            List<? extends ConfigObject> configObjectList = configValue.valueType().equals(ConfigValueType.LIST)
-                    ? globalConfig.getObjectList(confPath)
-                    : List.of(globalConfig.getObject(confPath));
-            for (ConfigObject configObject : configObjectList) {
-
-                Map<String, Object> configMap = configObject.unwrapped();
-                configMap.keySet().removeAll(existingObjectMap.keySet());
-                Set<String> configKeySet = configMap.keySet();
-                for (String configKey : configKeySet) {
-                    Object currentObj = configMap.get(configKey);
-                    Map<String, Object> currentMap;
-                    if (currentObj instanceof Map) {
-                        currentMap = UtilGenerics.cast(currentObj);
-                        if (!currentMap.containsKey(childElementFieldIdName)) {
-                            currentMap.put(childElementFieldIdName, configKey);
-                        }
-                    } else {
-                        currentMap = Map.of(childElementFieldIdName, currentObj);
-                    }
-                    String newXPath = getNewXPath(xPath, childElementFieldIdName, childElementName, configKey);
-                    T tObject = UtilGenerics.cast(targetClass.getMethod("loadFromConfig", Map.class, String.class)
-                            .invoke(null, currentMap, newXPath));
-                    objectMap.put(configKey, tObject);
-                }
-            }
-        } catch (NoSuchMethodException | InvocationTargetException | IllegalAccessException | NoSuchFieldException e) {
-            throw new RuntimeException(e);
-        }
-        return objectMap;
-    }
-
-    private static String getNewXPath(String xPath, String configKey, String childElementName, String elementValue) {
-        return xPath + "/" + childElementName + "[@" + configKey + "='" + elementValue + "']";
+    public boolean hasConfigPath(String resourceName, String xPath, String childElementName) {
+        String confPath = convertToConfigPath(resourceName, xPath.concat("/" + childElementName));
+        return globalConfig.hasPath(confPath);
     }
 
     /**
@@ -442,37 +369,28 @@ public class TypesafeConfigImplReader implements ConfigurationReaderInterface {
             throw new XPathExpressionException("Security error, given to long, max path size allowed is " + MAX_PATH_LENGTH);
         }
 
-        String convertedPath = XML_ATTRIBUTE_PATTERN.matcher(path)
-                .replaceAll("[@$1=\"$2\"]")
-                .replace("'", "\"");
+        // Normalize attribute quotes, then convert name-like predicates to path segments
+        String convertedPath = XML_ATTRIBUTE_PATTERN.matcher(path).replaceAll("[@$1=\"$2\"]");
+        convertedPath = convertedPath.replace('\'', '"');
         convertedPath = NAME_LIKE_ATTRIBUTE_PATTERN.matcher(convertedPath).replaceAll(".");
         if (convertedPath.contains("[@")) {
             return null;
         }
 
-        // find all number list and decrease the number
-        List<MatchResult> matchResults = LIST_INDEX_PATTERN.matcher(convertedPath).results().toList();
-        if (!matchResults.isEmpty()) {
-            int index = 0;
-            StringBuilder parsedListPath = new StringBuilder();
-            for (MatchResult matchResult : matchResults) {
-                int listIndex = Integer.parseInt(matchResult.group(1)) - 1;
-                parsedListPath.append(convertedPath, index, matchResult.start())
-                        .append(".")
-                        .append(listIndex);
-                index = matchResult.end();
-            }
-            convertedPath = parsedListPath.append(convertedPath.substring(index)).toString();
+        // Decrement list indices [n] -> .n-1 in a single pass (no intermediate MatchResult list)
+        Matcher listMatcher = LIST_INDEX_PATTERN.matcher(convertedPath);
+        if (listMatcher.find()) {
+            StringBuilder sb = new StringBuilder(convertedPath.length());
+            do {
+                int listIndex = Integer.parseInt(listMatcher.group(1)) - 1;
+                listMatcher.appendReplacement(sb, "." + listIndex);
+            } while (listMatcher.find());
+            listMatcher.appendTail(sb);
+            convertedPath = sb.toString();
         }
 
+        // Replace / with . and strip @, |, ,, ]
         String jsonPath = STRIP_CHARS_PATTERN.matcher(convertedPath.replace("/", ".")).replaceAll("");
         return jsonPath.substring(1);
-    }
-
-    /**
-     * Clear config cache
-     */
-    public void clearCache() {
-        CONFIGURATION_CACHE.clear();
     }
 }

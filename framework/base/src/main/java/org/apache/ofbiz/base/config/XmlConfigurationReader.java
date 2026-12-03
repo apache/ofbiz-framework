@@ -59,9 +59,6 @@ public class XmlConfigurationReader implements ConfigurationReaderInterface {
     }
 
     @Override
-    public void clearCache() { }
-
-    @Override
     public <T> T findSingleElementWithClassInParent(String xPath, Object parent, Class<T> targetClass) {
         T child = null;
         try {
@@ -101,7 +98,8 @@ public class XmlConfigurationReader implements ConfigurationReaderInterface {
      * @throws XPathExpressionException if the xpath presents a security threat
      */
     private void sanitize(String key) throws XPathExpressionException {
-        String root = key.split("/")[1];
+        String[] segments = key.split("/");
+        String root = segments.length > 1 ? segments[1] : "";
         if (key.contains("../") || !ALLOWED_ROOT_ELEMENT_NAMES.contains(root)) {
             throw new XPathExpressionException("Security error, given xpath not allowed");
         }

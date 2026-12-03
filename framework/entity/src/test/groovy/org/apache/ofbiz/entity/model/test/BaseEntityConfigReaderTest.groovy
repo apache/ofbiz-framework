@@ -25,6 +25,7 @@ import com.typesafe.config.ConfigFactory
 import org.apache.ofbiz.base.config.ConfigurationInterface
 import org.apache.ofbiz.base.config.ConfigurationFactory
 import org.apache.ofbiz.base.config.XmlFileReader
+import org.apache.ofbiz.base.start.Start
 import org.apache.ofbiz.base.util.UtilXml
 import org.apache.ofbiz.entity.config.model.EntityConfig
 import org.apache.ofbiz.entity.config.model.EntityConfigFactory
@@ -45,6 +46,7 @@ class BaseEntityConfigReaderTest {
     private MockedStatic<ConfigHelper> mockHelper
     private MockedStatic<ConfigFactory> mockConfig
     private MockedStatic<EntityConfigGetter> mockConfigGetter
+    private MockedStatic<Start> mockStart
 
     @AfterEach
     void closeMock() {
@@ -52,14 +54,24 @@ class BaseEntityConfigReaderTest {
         mockConfigGetter?.close()
         mockHelper?.close()
         mockConfig?.close()
+        mockStart?.close()
     }
 
-    private String prepareXmlContent(String xmlContent) {
+    private static String prepareXmlContent(String xmlContent) {
         return XML_HEADER + xmlContent + XML_FOOTER
     }
 
-    private Document readXmlContent(String xmlContent) {
+    private static Document readXmlContent(String xmlContent) {
         return UtilXml.readXmlDocument(prepareXmlContent(xmlContent), false)
+    }
+
+    private void mockStartConfig(boolean override) {
+        mockStart = Mockito.mockStatic(Start)
+        Start startInstance = Mockito.mock(Start)
+        org.apache.ofbiz.base.start.Config config = Mockito.mock(org.apache.ofbiz.base.start.Config)
+        Mockito.when(config.isConfigOverloadEnable()).thenReturn(override)
+        Mockito.when(startInstance.getConfig()).thenReturn(config)
+        mockStart.when(Start::getInstance).thenReturn(startInstance)
     }
 
     private void mockHoconConfig(String hoconContent) {
@@ -98,9 +110,9 @@ class BaseEntityConfigReaderTest {
     protected EntityConfig mockXmlAndHoconCgf(String xmlContent, String hoconContent, boolean override = true) {
         mockXmlConfigFiles(xmlContent)
         mockHoconConfig(hoconContent)
+        mockStartConfig(override)
         ConfigurationInterface configuration = ConfigurationFactory.resetAndGet() // creation of configuration is enough
         configuration.clearCache()
-        configuration.setUseOverrideValue(override)
 
         mockConfigGetter = Mockito.mockStatic(EntityConfigGetter)
         mockConfigGetter.when(EntityConfigGetter::getInstance)

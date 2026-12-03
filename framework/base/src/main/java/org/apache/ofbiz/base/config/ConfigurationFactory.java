@@ -26,7 +26,7 @@ import java.util.List;
  */
 public class ConfigurationFactory {
 
-    private static ConfigurationInterface configInstance = null;
+    private static volatile ConfigurationInterface configInstance = null;
 
     /**
      * Gets {@code configInstance}. Create an empty one if needed.
@@ -38,20 +38,25 @@ public class ConfigurationFactory {
     }
 
     /**
-     * Gets {@code configInstance}. Create an new one if needed by loading file at {@code configPath}
+     * Gets {@code configInstance}. Create a new one if needed by loading file at {@code configPath}
      *
      * @param configPath the override configuration file
      * @return the instance of {@code configInstance}
      */
     public static ConfigurationInterface getInstance(File configPath) {
-        if (configInstance == null) {
+        ConfigurationInterface localConfig = configInstance;
+        if (localConfig == null) {
             synchronized (ConfigurationFactory.class) {
-                configInstance = configPath == null
-                        ? new DefaultConfiguration()
-                        : new DefaultConfiguration(configPath);
+                localConfig = configInstance;
+                if (localConfig == null) {
+                    localConfig = configPath == null
+                            ? new DefaultConfiguration()
+                            : new DefaultConfiguration(configPath);
+                    configInstance = localConfig;
+                }
             }
         }
-        return configInstance;
+        return localConfig;
     }
 
     /**
@@ -61,12 +66,43 @@ public class ConfigurationFactory {
      * @return the instance of {@code configInstance}
      */
     public static ConfigurationInterface getInstance(List<File> configPaths) {
-        if (configInstance == null) {
+        return getInstance(configPaths, null);
+    }
+
+    /**
+     * Gets {@code configInstance}. Create a new one if needed by loading all files in {@code configPaths} and only
+     * the environment variables starting with {@code configEnvPrefix} (all of them when {@code configEnvPrefix} is empty).
+     *
+     * @param configPaths list of override configuration files
+     * @param configEnvPrefix   prefix of the environment variables to load into the config context, may be {@code null}
+     * @return the instance of {@code configInstance}
+     */
+    public static ConfigurationInterface getInstance(List<File> configPaths, String configEnvPrefix) {
+        return getInstance(configPaths, configEnvPrefix, false);
+    }
+
+    /**
+     * Gets {@code configInstance}. Create a new one if needed by loading all files in {@code configPaths} and only
+     * the environment variables starting with {@code configEnvPrefix} (all of them when {@code configEnvPrefix} is empty).
+     *
+     * @param configPaths list of override configuration files
+     * @param configEnvPrefix   prefix of the environment variables to load into the config context, may be {@code null}
+     * @param stripPrefix when {@code true} and {@code configEnvPrefix} is set, the prefix is stripped from the key of
+     *                    each loaded environment variable
+     * @return the instance of {@code configInstance}
+     */
+    public static ConfigurationInterface getInstance(List<File> configPaths, String configEnvPrefix, boolean stripPrefix) {
+        ConfigurationInterface localConfig = configInstance;
+        if (localConfig == null) {
             synchronized (ConfigurationFactory.class) {
-                configInstance = new DefaultConfiguration(configPaths);
+                localConfig = configInstance;
+                if (localConfig == null) {
+                    localConfig = new DefaultConfiguration(configPaths, configEnvPrefix, stripPrefix);
+                    configInstance = localConfig;
+                }
             }
         }
-        return configInstance;
+        return localConfig;
     }
 
     /**
@@ -80,8 +116,34 @@ public class ConfigurationFactory {
      * @return resets and returns a new empty {@code configInstance}
      */
     public static ConfigurationInterface resetAndGet(List<File> configPaths) {
+        return resetAndGet(configPaths, null);
+    }
+
+    /**
+     * Resets and returns a new {@code configInstance} loading all files in {@code configPaths} and only the
+     * environment variables starting with {@code configEnvPrefix} (all of them when {@code configEnvPrefix} is empty).
+     *
+     * @param configPaths list of override configuration files
+     * @param configEnvPrefix   prefix of the environment variables to load into the config context, may be {@code null}
+     * @return the new instance of {@code configInstance}
+     */
+    public static ConfigurationInterface resetAndGet(List<File> configPaths, String configEnvPrefix) {
+        return resetAndGet(configPaths, configEnvPrefix, false);
+    }
+
+    /**
+     * Resets and returns a new {@code configInstance} loading all files in {@code configPaths} and only the
+     * environment variables starting with {@code configEnvPrefix} (all of them when {@code configEnvPrefix} is empty).
+     *
+     * @param configPaths list of override configuration files
+     * @param configEnvPrefix   prefix of the environment variables to load into the config context, may be {@code null}
+     * @param stripPrefix when {@code true} and {@code configEnvPrefix} is set, the prefix is stripped from the key of
+     *                    each loaded environment variable
+     * @return the new instance of {@code configInstance}
+     */
+    public static ConfigurationInterface resetAndGet(List<File> configPaths, String configEnvPrefix, boolean stripPrefix) {
         configInstance = null;
-        return getInstance(configPaths);
+        return getInstance(configPaths, configEnvPrefix, stripPrefix);
     }
 
 }
