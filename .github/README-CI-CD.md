@@ -28,13 +28,17 @@
 
 - `pr-type-label.yml`
   Sets the type label (`bug`, `enhancement`, `feature`, `documentation`) of a PR from its title prefix (Fixed, Improved, Implemented, Documented), so that `release.yml` can group the release notes, and the `dependencies` label to the PRs titled "Bump ...", and the `release_branch` label to the PRs to a `release*` branch (removed if a PR is retargeted to `trunk`)
-  → Trigger: PR opened, reopened, retitled or retargeted on `trunk` and `release*` + manual run to label merged PRs
+  → Trigger: completion of `pr-label-signal.yml` (workflow_run) + manual run to label merged PRs
+
+- `pr-label-signal.yml`
+  Does nothing but run, with no permissions, so that `pr-type-label.yml` runs after it with the write token it needs to label PRs from forks. ASF Infra disabled `pull_request_target` (see the [ASF GitHub Actions policy](https://infra.apache.org/github-actions-policy.html))
+  → Trigger: PR opened, reopened, retitled or retargeted on `trunk` and `release*`, except Dependabot PRs
 
 ### Workflow behavior
 
 - `push` → uses the workflow from the target branch  
 - `pull_request` → uses the workflow from the source branch  
-- `pull_request_target` → always uses the workflow from `trunk` (default branch)
+- `workflow_run` → always uses the workflow from `trunk` (default branch)
 - `schedule` → always uses `trunk`
 
 Workflows are maintained on all branches (`trunk` and `release*`) using the same triggers.
