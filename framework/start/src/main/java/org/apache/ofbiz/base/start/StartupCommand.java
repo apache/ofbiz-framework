@@ -34,9 +34,19 @@ public final class StartupCommand {
     private String name;
     private Map<String, String> properties;
 
+    /**
+     * {@return the long name of the command-line option, such as {@code load-data} or {@code portoffset}} Compare
+     * it with {@link StartupCommandUtil.StartupOption#getName()}.
+     */
     public String getName() {
         return name;
     }
+    /**
+     * {@return the {@code key=value} arguments given to the option, such as {@code readers -> seed,demo} for
+     * {@code -l readers=seed,demo}} A bare argument is a key mapped to {@code "true"}, so {@code --portoffset 10}
+     * gives {@code 10 -> true}. The map is empty when the option has no argument, and {@code null} for a command
+     * built without {@link Builder#properties(Map)} or {@link Builder#addProperty(String, String)}.
+     */
     public Map<String, String> getProperties() {
         return properties;
     }
@@ -46,6 +56,9 @@ public final class StartupCommand {
         this.properties = builder.properties;
     }
 
+    /**
+     * Builder for a {@link StartupCommand}: the option name is required, the arguments are optional.
+     */
     public static class Builder {
         //required parameters
         private final String name;
@@ -53,6 +66,10 @@ public final class StartupCommand {
         //optional parameters
         private Map<String, String> properties;
 
+        /**
+         * Starts a command for the given option.
+         * @param name the long name of the command-line option, as returned by {@link StartupCommand#getName()}
+         */
         public Builder(String name) {
             this.name = name;
         }

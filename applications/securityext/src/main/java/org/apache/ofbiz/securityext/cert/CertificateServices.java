@@ -37,6 +37,17 @@ import org.apache.ofbiz.service.ServiceUtil;
  */
 public class CertificateServices {
 
+    /**
+     * Implements the {@code importIssuerCertificate} service: adds a PEM-encoded certificate to a component's
+     * keystore under the given alias and saves the keystore. With {@code importIssuer=Y} it also creates an
+     * {@code X509IssuerProvision} from the certificate's subject fields and serial number, which lets client
+     * certificates issued by it log in.
+     * @param dctx the dispatch context of the running service
+     * @param context the service input: {@code certString}, {@code componentName}, {@code keystoreName},
+     *     {@code alias} and optional {@code importIssuer}
+     * @return a success result, or an error result with the exception message when the keystore cannot be read or
+     *     saved, the certificate cannot be parsed, or the provision cannot be created
+     */
     public static Map<String, Object> importIssuerCertificate(DispatchContext dctx, Map<String, ? extends Object> context) {
         Delegator delegator = dctx.getDelegator();
         String certString = (String) context.get("certString");

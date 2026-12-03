@@ -40,11 +40,25 @@ import org.apache.ofbiz.entity.util.EntityQuery;
 import org.apache.ofbiz.party.party.PartyHelper;
 import org.apache.ofbiz.security.Security;
 
+/**
+ * Controller events for the human resources application.
+ */
 public class HumanResEvents {
     private static final String MODULE = HumanResEvents.class.getName();
     private static final String RES_ERROR = "HumanResErrorUiLabels";
 
     // Please note : the structure of map in this function is according to the JSON data map of the jsTree
+    /**
+     * Builds the child nodes of one node of the employee tree, in jsTree format, and stores them in the
+     * {@code hrTree} request attribute. When {@code partyId} is an employee position the children are the parties
+     * currently filling it; when it is a party group they are its {@code GROUP_ROLLUP} child groups and its active
+     * employee positions. Each node links to {@code hrefString + id + hrefString2} and calls
+     * {@code onclickFunction('id' + additionParam)}. Requires the {@code HUMANRES_VIEW} permission.
+     * @param request the HTTP request, read for the {@code partyId}, {@code onclickFunction}, {@code additionParam},
+     *     {@code hrefString} and {@code hrefString2} parameters
+     * @param response the HTTP response, set to 403 when the permission is missing
+     * @return {@code success}, or {@code error} when the permission is missing or a lookup fails
+     */
     public static String getChildHRCategoryTree(HttpServletRequest request, HttpServletResponse response) {
         Security security = (Security) request.getAttribute("security");
         if (security == null || !security.hasEntityPermission("HUMANRES", "_VIEW", request.getSession())) {
