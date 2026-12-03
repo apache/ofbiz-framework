@@ -49,38 +49,75 @@ public final class Config {
     private final boolean shutdownAfterLoad;
     private final boolean useShutdownHook;
 
+    /**
+     * {@return the directory for log files} Read from {@code ofbiz.log.dir}, resolved against the OFBiz home
+     * directory; defaults to {@code runtime/logs}. Startup creates it when it is missing and its parent exists.
+     */
     public Path getLogDir() {
         return logDir;
     }
 
+    /**
+     * {@return the names of the container loaders to run at startup} Read from the comma-separated
+     * {@code ofbiz.start.loaders} property; only containers whose {@code loaders} attribute names one of
+     * them are loaded.
+     */
     public List<String> getLoaders() {
         return loaders;
     }
 
+    /**
+     * {@return whether OFBiz shuts down and exits as soon as all containers are loaded} Read from
+     * {@code ofbiz.auto.shutdown}; defaults to {@code false}. Data loading uses it to stop once the data is in.
+     */
     public boolean isShutdownAfterLoad() {
         return shutdownAfterLoad;
     }
 
+    /**
+     * {@return whether a JVM shutdown hook is registered to stop the containers cleanly} Read from
+     * {@code ofbiz.enable.hook}; defaults to {@code true}.
+     */
     public boolean isUseShutdownHook() {
         return useShutdownHook;
     }
 
+    /**
+     * {@return the address the admin socket binds to and the admin client connects to} Read from
+     * {@code ofbiz.admin.host}; defaults to {@code 127.0.0.1}.
+     */
     public InetAddress getAdminAddress() {
         return adminAddress;
     }
 
+    /**
+     * {@return the shared secret that admin socket commands must start with} Read from {@code ofbiz.admin.key};
+     * {@code NA} when the property is missing. A blank key or {@code NA} leaves the admin socket disabled.
+     */
     public String getAdminKey() {
         return adminKey;
     }
 
+    /**
+     * {@return the admin socket port, with the port offset already added} Read from {@code ofbiz.admin.port};
+     * {@code 0} (plus the offset) when missing or not a number. A port of {@code 0} disables the admin socket.
+     */
     public int getAdminPort() {
         return adminPort;
     }
 
+    /**
+     * {@return the number added to every port OFBiz listens on} Taken from the {@code --portoffset} startup
+     * option; {@code 0} when the option is not given.
+     */
     public int getPortOffset() {
         return portOffset;
     }
 
+    /**
+     * {@return the absolute, normalized OFBiz home directory} Read from {@code ofbiz.home}; defaults to the
+     * current working directory. Startup also copies it to the {@code ofbiz.home} system property.
+     */
     public Path getOfbizHome() {
         return ofbizHome;
     }

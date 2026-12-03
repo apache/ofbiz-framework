@@ -64,16 +64,26 @@ import ezvcard.property.FormattedName;
 import ezvcard.property.StructuredName;
 import ezvcard.property.Telephone;
 
+/**
+ * Services that import parties from vCard files and export a party as a vCard file, using the ez-vcard library.
+ */
 public class VCard {
     private static final String MODULE = VCard.class.getName();
     private static final String RES_ERROR = "MarketingUiLabels";
 
     /**
      * import a vcard from byteBuffer. the reader use is ez-vcard, see official site https://github.com/mangstadt/ez-vcard/
-     * @param dctx
-     * @param context
-     * @return
-     * @throws IOException
+     * Each card whose formatted name is already recorded as a {@code VCARD_FN_ORIGIN} party identification is
+     * skipped. For the others, the name, the preferred or work postal address, email address and phone number are
+     * passed, with the optional {@code serviceContext} entries, to the service named by {@code serviceName}, and the
+     * formatted name is recorded on the new party. Cards without a structured name are skipped.
+     * @param dctx the dispatch context of the running service
+     * @param context the service input: {@code infile} (the vCard file content), {@code serviceName} (the service
+     *     that creates each party), optional {@code serviceContext}, {@code userLogin} and {@code locale}
+     * @return a success result with {@code partiesCreated} and {@code partiesExist}, lists of maps holding a
+     *     {@code partyId}; an error result, which stops the import, when an email address is invalid or a service
+     *     or lookup fails
+     * @throws IOException never in practice: errors reading the file are returned as an error result
      */
     public static Map<String, Object> importVCard(DispatchContext dctx, Map<String, ? extends Object> context) throws IOException {
         LocalDispatcher dispatcher = dctx.getDispatcher();
@@ -233,6 +243,14 @@ public class VCard {
         return result;
     }
 
+    /**
+     * Writes the given party as a vCard file named {@code <party name>.vcf} on the server, in the directory set by
+     * {@code save.outgoing.directory} in sfa.properties, or in the OFBiz home directory when it is empty. The card
+     * holds the person's name, the party name, and the party's latest postal address, phone number and email address.
+     * @param dctx the dispatch context of the running service
+     * @param context the service input: {@code partyId} and {@code locale}
+     * @return a success result, or an error result when the party data cannot be read or the file cannot be written
+     */
     public static Map<String, Object> exportVCard(DispatchContext dctx, Map<String, ? extends Object> context) {
         Delegator delegator = dctx.getDelegator();
         String partyId = (String) context.get("partyId");
