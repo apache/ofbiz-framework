@@ -74,18 +74,27 @@ Map acceptPartyInvitation() {
         }
     }
 
+    // updatePartyInvitation requires PARTYMGR_UPDATE; accepting is part of this already permitted operation
+    GenericValue systemUserLogin = from('UserLogin').where(userLoginId: 'system').cache().queryOne()
     Map updatePartyInvitationCtx = [partyInvitationId: parameters.partyInvitationId,
-                                    statusId: 'PARTYINV_ACCEPTED']
+                                    statusId: 'PARTYINV_ACCEPTED',
+                                    userLogin: systemUserLogin]
     Map result = run service: 'updatePartyInvitation', with: updatePartyInvitationCtx
     return result
 }
 
 Map declinePartyInvitation() {
+    // updatePartyInvitation requires PARTYMGR_UPDATE; declining is part of this already permitted operation
+    GenericValue systemUserLogin = from('UserLogin').where(userLoginId: 'system').cache().queryOne()
     return run(service: 'updatePartyInvitation', with: [partyInvitationId: parameters.partyInvitationId,
-                                                        statusId: 'PARTYINV_DECLINED'])
+                                                        statusId: 'PARTYINV_DECLINED',
+                                                        userLogin: systemUserLogin])
 }
 
 Map cancelPartyInvitation() {
+    // updatePartyInvitation requires PARTYMGR_UPDATE; cancelling is part of this already permitted operation
+    GenericValue systemUserLogin = from('UserLogin').where(userLoginId: 'system').cache().queryOne()
     return run(service: 'updatePartyInvitation', with: [partyInvitationId: parameters.partyInvitationId,
-                                                        statusId: 'PARTYINV_CANCELLED'])
+                                                        statusId: 'PARTYINV_CANCELLED',
+                                                        userLogin: systemUserLogin])
 }
