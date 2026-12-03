@@ -59,6 +59,7 @@ public class LoginEvents {
 
     private static final String MODULE = LoginEvents.class.getName();
     private static final String RESOURCE = "SecurityextUiLabels";
+    /** Name of a cookie for remembering the last login name; nothing in OFBiz reads or writes it. */
     public static final String USERNAME_COOKIE_NAME = "OFBiz.Username";
     /**
      * Save USERNAME and PASSWORD for use by auth pages even if we start in non-auth pages.
@@ -344,6 +345,14 @@ public class LoginEvents {
         return "success";
     }
 
+    /**
+     * Store variant of {@link LoginWorker#checkLogin(HttpServletRequest, HttpServletResponse)}: once the user is
+     * logged in, also applies {@link ProductEvents#checkStoreCustomerRole(HttpServletRequest, HttpServletResponse)},
+     * which logs the user out when the product store requires a {@code CUSTOMER} role the user does not have.
+     * @param request the HTTP request
+     * @param response the HTTP response
+     * @return the response of the login check when it is not {@code success}, otherwise that of the role check
+     */
     public static String storeCheckLogin(HttpServletRequest request, HttpServletResponse response) {
         String responseString = LoginWorker.checkLogin(request, response);
         return continueStoreLogin(request, response, responseString);
@@ -357,11 +366,27 @@ public class LoginEvents {
         return ProductEvents.checkStoreCustomerRole(request, response);
     }
 
+    /**
+     * Store variant of {@link LoginWorker#login(HttpServletRequest, HttpServletResponse)}: after a successful
+     * login, also applies {@link ProductEvents#checkStoreCustomerRole(HttpServletRequest, HttpServletResponse)}.
+     * @param request the HTTP request carrying the login form
+     * @param response the HTTP response
+     * @return the login response when it is not {@code success}, otherwise that of the role check
+     * @throws UnsupportedEncodingException never in practice: nothing this method calls throws it
+     */
     public static String storeLogin(HttpServletRequest request, HttpServletResponse response) throws UnsupportedEncodingException {
         String responseString = LoginWorker.login(request, response);
         return continueStoreLogin(request, response, responseString);
     }
 
+    /**
+     * Store variant of {@link LoginWorker#verifyAuthFactor(HttpServletRequest, HttpServletResponse)}: once the second
+     * authentication factor is verified, also applies
+     * {@link ProductEvents#checkStoreCustomerRole(HttpServletRequest, HttpServletResponse)}.
+     * @param request the HTTP request carrying the verification code
+     * @param response the HTTP response
+     * @return the verification response when it is not {@code success}, otherwise that of the role check
+     */
     public static String storeVerifyAuthFactor(HttpServletRequest request, HttpServletResponse response) {
         String responseString = LoginWorker.verifyAuthFactor(request, response);
         return continueStoreLogin(request, response, responseString);

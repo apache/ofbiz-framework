@@ -46,9 +46,22 @@ import org.apache.ofbiz.service.ServiceUtil;
 public class MarketingServices {
 
     private static final String MODULE = MarketingServices.class.getName();
+    /** Name of the marketing UI label resource bundle, used for this class's messages. */
     public static final String RESOURCE = "MarketingUiLabels";
     private static final String RES_ORDER = "OrderUiLabels";
 
+    /**
+     * Implements the {@code signUpForContactList} service: records a pending subscription of an email address to
+     * a contact list, acting as the {@code system} user. Without a {@code partyId} the address is matched to the
+     * party whose current primary email it is, else to the {@code _NA_} party. The address is added to that party
+     * as an {@code OTHER_EMAIL} contact mechanism, earlier pending requests for the same list and address are
+     * deleted, and a new {@code CLPT_PENDING} contact list party is created.
+     * @param dctx the dispatch context of the running service
+     * @param context the service input: {@code contactListId}, {@code email}, optional {@code partyId} and
+     *     {@code baseLocation}, and {@code locale}
+     * @return a success result with a confirmation message, or an error result when the email address is invalid,
+     *     the contact list does not exist, the address is already subscribed, or a lookup or service call fails
+     */
     public static Map<String, Object> signUpForContactList(DispatchContext dctx, Map<String, ? extends Object> context) {
         LocalDispatcher dispatcher = dctx.getDispatcher();
         Delegator delegator = dctx.getDelegator();
@@ -155,6 +168,17 @@ public class MarketingServices {
         return ServiceUtil.returnSuccess(successMessage);
     }
 
+    /**
+     * Implements the {@code deleteContactListParty} service: deletes the contact list party that is in effect for
+     * the given list, party and {@code fromDate}, together with its status history. A party may remove itself;
+     * removing another party needs the {@code MARKETING_DELETE} permission. Nothing is deleted when the record has
+     * no status history.
+     * @param dctx the dispatch context of the running service
+     * @param context the service input: {@code contactListId}, {@code partyId}, {@code fromDate}, {@code userLogin}
+     *     and {@code locale}
+     * @return a success result, whose message names the deleted record when one was deleted, or an error result
+     *     when the permission is missing or the database access fails
+     */
     public static Map<String, Object> deleteContactListParty(DispatchContext dctx, Map<String, ? extends Object> context) {
         Delegator delegator = dctx.getDelegator();
         Locale locale = (Locale) context.get("locale");

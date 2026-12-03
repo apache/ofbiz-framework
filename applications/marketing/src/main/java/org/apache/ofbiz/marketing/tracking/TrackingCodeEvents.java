@@ -53,6 +53,12 @@ public class TrackingCodeEvents {
      * If TrackingCode monitoring is desired this event should be added to the list
      * of events that run on every request. This event looks for the parameter
      * <code>autoTrackingCode</code> or a shortened version: <code>atc</code>.
+     * An unknown tracking code is ignored; a known one is handled by
+     * {@link #processTrackingCode(GenericValue, HttpServletRequest, HttpServletResponse, String)}.
+     * @param request the HTTP request, read for the {@code autoTrackingCode} or {@code atc} parameter
+     * @param response the HTTP response that receives the tracking cookies
+     * @return {@code success}; {@code error} when the tracking code lookup fails; {@code null} when the tracking
+     *     code redirected the response
      */
     public static String checkTrackingCodeUrlParam(HttpServletRequest request, HttpServletResponse response) {
         String trackingCodeId = request.getParameter("autoTrackingCode");
@@ -91,6 +97,12 @@ public class TrackingCodeEvents {
      * is included the value will be used to lookup a TrackingCode with default values,
      * otherwise the default trackingCodeId will be looked up in the <code>partner.trackingCodeId.default</code>
      * in the <code>general.properties</code> file. If that is still not found just use an empty TrackingCode.
+     * The tracking code is then handled by
+     * {@link #processTrackingCode(GenericValue, HttpServletRequest, HttpServletResponse, String)}.
+     * @param request the HTTP request, read for the {@code ptc} and {@code dtc} parameters
+     * @param response the HTTP response that receives the tracking cookies
+     * @return {@code success}; {@code error} when the tracking code cannot be read or created; {@code null} when
+     *     the tracking code redirected the response
      */
     public static String checkPartnerTrackingCodeUrlParam(HttpServletRequest request, HttpServletResponse response) {
         String trackingCodeId = request.getParameter("ptc");
@@ -177,6 +189,20 @@ public class TrackingCodeEvents {
         }
     }
 
+    /**
+     * Applies a tracking code to the current request, unless it is outside its {@code fromDate}-{@code thruDate}
+     * range. It records a {@code TrackingCodeVisit} for the current visit and writes the {@code TKCDT_<type>}
+     * (trackable) and {@code TKCDB_<type>} (billable) cookies when the code's lifetimes are positive, or -1 for a
+     * session cookie. It also writes the site cookies when a {@code siteId} parameter is given, copies the code's
+     * logo, CSS and catalog overrides into the session, and redirects to the code's {@code redirectUrl} if it has one.
+     * @param trackingCode the {@code TrackingCode} to apply
+     * @param request the HTTP request
+     * @param response the HTTP response that receives the cookies and the optional redirect
+     * @param sourceEnumId how the code was found, stored on the {@code TrackingCodeVisit}, for example
+     *     {@code TKCDSRC_URL_PARAM}
+     * @return {@code success}; {@code error} when the site ID cannot be encoded for its cookie; {@code null} after a
+     *     redirect, so that the control servlet renders no view
+     */
     public static String processTrackingCode(GenericValue trackingCode, HttpServletRequest request, HttpServletResponse response,
                                              String sourceEnumId) {
         Delegator delegator = (Delegator) request.getAttribute("delegator");
@@ -344,6 +370,11 @@ public class TrackingCodeEvents {
     /**
      * If attaching TrackingCode Cookies to the visit is desired this event should be added to the list
      * of events that run on the first hit in a visit.
+     * For each {@code TKCDT_} cookie whose tracking code exists and is in effect it records a
+     * {@code TrackingCodeVisit} with the {@code TKCDSRC_COOKIE} source; failures are logged and skipped.
+     * @param request the HTTP request, read for its cookies and current visit
+     * @param response the HTTP response, not used
+     * @return always {@code success}
      */
     public static String checkTrackingCodeCookies(HttpServletRequest request, HttpServletResponse response) {
         Delegator delegator = (Delegator) request.getAttribute("delegator");
@@ -407,6 +438,15 @@ public class TrackingCodeEvents {
         return "success";
     }
 
+    /**
+     * Lets the request through only with a valid tracking code of type {@code ACCESS}, taken from the
+     * {@code autoTrackingCode} or {@code atc} parameter or else from the {@code TKCDT_ACCESS} cookie. The code is
+     * valid when it has a {@code fromDate} in the past and a {@code thruDate} in the future; both are required.
+     * @param request the HTTP request; receives {@code _ERROR_MESSAGE_} when a code is given but not valid
+     * @param response the HTTP response, not used
+     * @return {@code success} for a valid code, otherwise {@code :_protect_:} so that the control servlet sends
+     *     the visitor to the protect request
+     */
     public static String checkAccessTrackingCode(HttpServletRequest request, HttpServletResponse response) {
         Delegator delegator = (Delegator) request.getAttribute("delegator");
         java.sql.Timestamp nowStamp = UtilDateTime.nowTimestamp();
@@ -468,6 +508,10 @@ public class TrackingCodeEvents {
 
     /**
      * Removes the ACCESS tracking code cookie
+     * by sending back every cookie whose name ends with {@code _ACCESS} with a zero lifetime.
+     * @param request the HTTP request, read for its cookies
+     * @param response the HTTP response that receives the expired cookies
+     * @return always {@code success}
      */
     public static String removeAccesTrackingCodeCookie(HttpServletRequest request, HttpServletResponse response) {
         Cookie[] cookies = request.getCookies();
@@ -486,6 +530,12 @@ public class TrackingCodeEvents {
     /**
      * Makes a list of TrackingCodeOrder entities to be attached to the current order; called by the createOrder event; the values in the returned
      * List will not have the orderId set
+     * The tracking code is taken from the last {@code TKCDB_} (billable) or {@code TKCDT_} (trackable) cookie, with
+     * {@code siteId} and the referral time from the {@code Ofbiz.TKCD.SiteId} and
+     * {@code Ofbiz.TKCD.UpdatedTimeStamp} cookies. A code outside its date range is logged but still returned.
+     * @param request the HTTP request, read for its cookies
+     * @return a list with at most one {@code TrackingCodeOrder} value, not yet stored; empty when there is no
+     *     tracking cookie or its code does not exist
      */
     public static List<GenericValue> makeTrackingCodeOrders(HttpServletRequest request) {
         Delegator delegator = (Delegator) request.getAttribute("delegator");

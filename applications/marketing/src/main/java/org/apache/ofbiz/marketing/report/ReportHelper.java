@@ -38,8 +38,9 @@ public final class ReportHelper {
 /**
  * Calculate conversion rates based on a List of visits and orders.  Designed to be used for reporting on
  * tracking code or marketing campaigns
- * @param visits
- * @param orders
+ * @param visits one row per key, from a grouped view, with the key field and the number of visits in {@code visitId}
+ * @param orders one row per key, from a grouped view, with the key field, the number of orders in {@code orderId}
+ *     and their total in {@code grandTotal}; a key with no row here gets zero orders
  * @param keyFieldName - name of key field for visits and orders Lists, ie "trackingCodeId" or "marketingCampaignId"
  * @return a List of Maps with keys (${keyFieldName}, visits - # visits, orders - # orders, orderAmount - total amount of orders,
  * conversionRate - # orders/# visits

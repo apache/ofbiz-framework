@@ -132,14 +132,14 @@ public final class Start {
     }
 
     /**
-     * Returns the <code>Start</code> instance.
+     * {@return the single <code>Start</code> instance of this JVM}
      */
     public static Start getInstance() {
         return INSTANCE;
     }
 
     /**
-     * Returns the server's main configuration.
+     * {@return the server's main configuration} It stays {@code null} for the {@code --help} command, which needs none.
      */
     public Config getConfig() {
         return this.config;
@@ -154,12 +154,18 @@ public final class Start {
     }
 
     /**
-     * Returns the server's current state.
+     * {@return the server's current state} The state moves from {@code STARTING} to {@code RUNNING} once all
+     * containers are loaded, and to {@code STOPPING} when shutdown begins.
      */
     public ServerState getCurrentState() {
         return serverState.get();
     }
 
+    /**
+     * Stops all loaded containers and then exits the JVM with status 0. The admin socket calls it when it
+     * receives a shutdown command. Calling it while the server is already stopping skips the unload but still
+     * exits.
+     */
     public void stop() {
         StartupControlPanel.shutdownServer(loader, serverState);
         System.exit(0);
@@ -169,7 +175,12 @@ public final class Start {
      * This enum contains the possible OFBiz server states.
      */
     public enum ServerState {
-        STARTING, RUNNING, STOPPING;
+        /** Containers are being loaded. */
+        STARTING,
+        /** All containers are loaded; for example, the job poller waits for this state before polling. */
+        RUNNING,
+        /** Shutdown has begun and the containers are being unloaded; it never changes after this. */
+        STOPPING;
 
         @Override
         public String toString() {

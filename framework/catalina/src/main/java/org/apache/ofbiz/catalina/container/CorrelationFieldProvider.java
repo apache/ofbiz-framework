@@ -43,6 +43,7 @@ public interface CorrelationFieldProvider {
      * contributes fields for logged-in users).
      * @param request the current request
      * @param userLogin the logged-in user, or {@code null} if the request is anonymous
+     * @return the field names mapped to their values, or {@code null} or an empty map to add nothing
      */
     Map<String, String> getFields(Request request, GenericValue userLogin);
 }
