@@ -1,4 +1,4 @@
-/*******************************************************************************
+/*
  * Licensed to the Apache Software Foundation (ASF) under one
  * or more contributor license agreements.  See the NOTICE file
  * distributed with this work for additional information
@@ -99,14 +99,6 @@ public class ServiceEcaAction implements java.io.Serializable {
      */
     public boolean isPersist() {
         return this.persist;
-    }
-
-    /**
-     * Gets short display description.
-     * @return the short display description
-     */
-    public String getShortDisplayDescription() {
-        return this.serviceName + "[" + this.serviceMode + (this.persist ? "-persist" : "") + "]";
     }
 
     /**

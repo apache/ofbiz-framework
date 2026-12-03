@@ -1,4 +1,4 @@
-/*******************************************************************************
+/*
  * Licensed to the Apache Software Foundation (ASF) under one
  * or more contributor license agreements.  See the NOTICE file
  * distributed with this work for additional information
@@ -24,11 +24,11 @@ import java.sql.SQLException;
 import java.util.HashMap;
 import java.util.Map;
 
-import org.apache.commons.dbcp2.managed.ManagedDataSource;
-import org.apache.commons.dbcp2.managed.TransactionRegistry;
-import org.apache.commons.pool2.ObjectPool;
-import org.apache.commons.pool2.impl.GenericObjectPool;
 import org.apache.ofbiz.base.util.Debug;
+import org.apache.tomcat.dbcp.dbcp2.managed.ManagedDataSource;
+import org.apache.tomcat.dbcp.dbcp2.managed.TransactionRegistry;
+import org.apache.tomcat.dbcp.pool2.ObjectPool;
+import org.apache.tomcat.dbcp.pool2.impl.GenericObjectPool;
 
 public class DebugManagedDataSource<C extends Connection> extends ManagedDataSource<C> {
 
@@ -61,7 +61,6 @@ public class DebugManagedDataSource<C extends Connection> extends ManagedDataSou
      * Gets info.
      * @return the info
      */
-    @SuppressWarnings("deprecation")
     public Map<String, Object> getInfo() {
         Map<String, Object> dataSourceInfo = new HashMap<>();
         dataSourceInfo.put("poolNumActive", super.getPool().getNumActive());
@@ -71,8 +70,8 @@ public class DebugManagedDataSource<C extends Connection> extends ManagedDataSou
             GenericObjectPool<?> objectPool = (GenericObjectPool<?>) super.getPool();
             dataSourceInfo.put("poolMaxActive", objectPool.getMaxTotal());
             dataSourceInfo.put("poolMaxIdle", objectPool.getMaxIdle());
-            dataSourceInfo.put("poolMaxWait", objectPool.getMaxWaitMillis());
-            dataSourceInfo.put("poolMinEvictableIdleTimeMillis", objectPool.getMinEvictableIdleTimeMillis());
+            dataSourceInfo.put("poolMaxWait", objectPool.getMaxWaitDuration().toMillis());
+            dataSourceInfo.put("poolMinEvictableIdleTimeMillis", objectPool.getMinEvictableIdleDuration().toMillis());
             dataSourceInfo.put("poolMinIdle", objectPool.getMinIdle());
         }
         return dataSourceInfo;

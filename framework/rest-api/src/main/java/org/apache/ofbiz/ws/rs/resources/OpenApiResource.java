@@ -1,4 +1,4 @@
-/*******************************************************************************
+/*
  * Licensed to the Apache Software Foundation (ASF) under one
  * or more contributor license agreements.  See the NOTICE file
  * distributed with this work for additional information
@@ -18,10 +18,15 @@
  *******************************************************************************/
 package org.apache.ofbiz.ws.rs.resources;
 
+import java.util.Map;
 import java.util.stream.Collectors;
 import java.util.stream.Stream;
 
+import org.apache.ofbiz.base.util.UtilMisc;
+import org.apache.ofbiz.base.util.UtilProperties;
 import org.apache.ofbiz.base.util.UtilValidate;
+import org.apache.ofbiz.service.LocalDispatcher;
+import org.apache.ofbiz.webapp.WebAppUtil;
 import org.apache.ofbiz.ws.rs.openapi.OFBizOpenApiReader;
 import org.apache.ofbiz.ws.rs.openapi.OFBizResourceScanner;
 
@@ -51,7 +56,7 @@ import jakarta.ws.rs.core.MediaType;
 import jakarta.ws.rs.core.Response;
 import jakarta.ws.rs.core.UriInfo;
 
-@Path("/openapi.{type:json|yaml}")
+@Path("/{apiGroupPath}/openapi.{type:json|yaml}")
 public final class OpenApiResource {
     @Context
     private ServletConfig config;
@@ -93,7 +98,8 @@ public final class OpenApiResource {
     @GET
     @Produces({MediaType.APPLICATION_JSON, "application/yaml"})
     @Operation(hidden = true)
-    public Response getOpenApi(@Context HttpHeaders headers, @Context UriInfo uriInfo, @PathParam("type") String type)
+    public Response getOpenApi(@Context HttpHeaders headers, @Context UriInfo uriInfo, @PathParam("type") String type,
+            @PathParam("apiGroupPath") String apiGroupPath)
             throws Exception {
         OpenAPI openApi = new OpenAPI();
         openApi.addServersItem(buildOpenApiServer());
@@ -111,14 +117,21 @@ public final class OpenApiResource {
         basicAuthScheme.setScheme("basic");
         openApi.schemaRequirement(basicAuthScheme.getName(), basicAuthScheme);
 
+        LocalDispatcher dispatcher = WebAppUtil.getDispatcher(context);
+        Map<String, Object> userDefinedOptions = UtilMisc.toMap("apiGroupPath", apiGroupPath,
+                "delegatorName", dispatcher.getDelegator().getDelegatorName(), "dispatcherName", dispatcher.getName());
 
-        SwaggerConfiguration config = new SwaggerConfiguration().openAPI(openApi.info(buildOpenApiInfo()))
+        SwaggerConfiguration config = new SwaggerConfiguration()
+                .openAPI(openApi.info(buildOpenApiInfo()))
                 .readerClass(OFBizOpenApiReader.class.getName())
                 .resourcePackages(Stream.of("org.apache.ofbiz.ws.rs.resources").collect(Collectors.toSet()))
-                .scannerClass(OFBizResourceScanner.class.getName());
+                .scannerClass(OFBizResourceScanner.class.getName())
+                .userDefinedOptions(userDefinedOptions);
 
 
-        OpenApiContext ctx = new GenericOpenApiContextBuilder<>().openApiConfiguration(config)
+        OpenApiContext ctx = new GenericOpenApiContextBuilder<>()
+                .openApiConfiguration(config)
+                .ctxId(apiGroupPath)
                 .buildContext(true);
 
         openApi = ctx.read();
@@ -135,26 +148,31 @@ public final class OpenApiResource {
 
 
     private Info buildOpenApiInfo() {
-        Info info = new Info().version("1.0.0").title("OFBiz REST APIs")
-                .description("Open API specification for OFBiz RESTful APIs.").contact(buildOpenApiContact())
-                .termsOfService("http://www.apache.org/licenses/LICENSE-2.0.html")
+        Info info = new Info()
+                .version(UtilProperties.getPropertyValue("rest-api", "rest-api.info.version"))
+                .title(UtilProperties.getPropertyValue("rest-api", "rest-api.info.title"))
+                .description(UtilProperties.getPropertyValue("rest-api", "rest-api.info.description"))
+                .contact(buildOpenApiContact())
+                .termsOfService(UtilProperties.getPropertyValue("rest-api", "rest-api.info.termsOfService"))
                 .license(new License()
-                        .name("Apache 2.0")
-                        .url("http://www.apache.org/licenses/LICENSE-2.0.txt"));
+                        .name(UtilProperties.getPropertyValue("rest-api", "rest-api.info.license.name"))
+                        .url(UtilProperties.getPropertyValue("rest-api", "rest-api.info.license.url")));
 
         return info;
     }
 
     private Contact buildOpenApiContact() {
-        Contact contact = new Contact().name("OFBiz DEV API Team").email("dev@ofbiz.apache.org")
-                .url("https://ofbiz.apache.org/");
+        Contact contact = new Contact()
+                .name(UtilProperties.getPropertyValue("rest-api", "rest-api.info.contact.name"))
+                .email(UtilProperties.getPropertyValue("rest-api", "rest-api.info.contact.email"))
+                .url(UtilProperties.getPropertyValue("rest-api", "rest-api.info.contact.url"));
         return contact;
     }
 
     private Server buildOpenApiServer() {
         Server serverItem =
                 new Server().url(request.getScheme() + "://" + request.getServerName() + ":" + request.getServerPort() + request.getContextPath())
-                        .description("Server Hosting the REST API");
+                        .description(UtilProperties.getPropertyValue("rest-api", "rest-api.server.description"));
         return serverItem;
     }
 }

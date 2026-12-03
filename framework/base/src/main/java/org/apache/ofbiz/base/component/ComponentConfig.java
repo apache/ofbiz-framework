@@ -1,4 +1,4 @@
-/*******************************************************************************
+/*
  * Licensed to the Apache Software Foundation (ASF) under one
  * or more contributor license agreements.  See the NOTICE file
  * distributed with this work for additional information
@@ -46,6 +46,8 @@ import org.apache.ofbiz.base.util.StringUtil;
 import org.apache.ofbiz.base.util.UtilURL;
 import org.apache.ofbiz.base.util.UtilValidate;
 import org.apache.ofbiz.base.util.UtilXml;
+import org.apache.ofbiz.base.util.cache.CacheDeclaration;
+import org.apache.ofbiz.base.util.cache.CachePolicy;
 import org.w3c.dom.Document;
 import org.w3c.dom.Element;
 
@@ -133,6 +135,16 @@ public final class ComponentConfig {
     }
 
     /**
+     * Provides the {@code <cache>} declarations of all components, in component load order.
+     * @return a list of cache declarations
+     */
+    public static List<CacheInfo> getAllCacheInfos() {
+        return components()
+                .flatMap(cc -> cc.getCacheInfos().stream())
+                .collect(Collectors.toList());
+    }
+
+    /**
      * Provides the list of all the keystore information available in components.
      * @return a list of keystore information
      */
@@ -186,9 +198,22 @@ public final class ComponentConfig {
                 .collect(Collectors.toList());
     }
 
+    /**
+     * Provides the already loaded configuration of a component. This is a pure lookup: it never
+     * loads a component, so a name that is not cached is an error.
+     * @param globalName  the global name of the component
+     * @return the cached component configuration
+     * @throws ComponentException when no component with that name has been loaded
+     */
     public static ComponentConfig getComponentConfig(String globalName) throws ComponentException {
-        // TODO: we need to look up the rootLocation from the container config, or this will blow up
-        return getComponentConfig(globalName, null);
+        ComponentConfig componentConfig = null;
+        if (globalName != null && !globalName.isEmpty()) {
+            componentConfig = COMPONENT_CONFIG_CACHE.fromGlobalName(globalName);
+        }
+        if (componentConfig == null) {
+            throw new ComponentException("No component found named : " + globalName);
+        }
+        return componentConfig;
     }
 
     public static ComponentConfig getComponentConfig(String globalName, String rootLocation) throws ComponentException {
@@ -217,7 +242,7 @@ public final class ComponentConfig {
     }
 
     static String getFullLocation(String componentName, String resourceLoaderName, String location) throws ComponentException {
-        ComponentConfig cc = getComponentConfig(componentName, null);
+        ComponentConfig cc = getComponentConfig(componentName);
         return cc.getFullLocation(resourceLoaderName, location);
     }
 
@@ -281,6 +306,7 @@ public final class ComponentConfig {
     private final List<KeystoreInfo> keystoreInfos;
     private final List<WebappInfo> webappInfos;
     private final List<UelMappingInfo> uelMappings;
+    private final List<CacheInfo> cacheInfos;
     private final List<ContainerConfig.Configuration> configurations;
 
     /**
@@ -305,6 +331,7 @@ public final class ComponentConfig {
         this.webappInfos = b.webappInfos;
         this.configurations = b.configurations;
         this.uelMappings = b.uelMappings;
+        this.cacheInfos = (b.cacheInfos == null) ? Collections.emptyList() : b.cacheInfos;
     }
 
     /**
@@ -324,6 +351,7 @@ public final class ComponentConfig {
         private List<KeystoreInfo> keystoreInfos;
         private List<WebappInfo> webappInfos;
         private List<UelMappingInfo> uelMappings;
+        private List<CacheInfo> cacheInfos;
         private List<ContainerConfig.Configuration> configurations;
 
         public Builder globalName(String name) {
@@ -386,6 +414,11 @@ public final class ComponentConfig {
             return this;
         }
 
+        public Builder cacheInfos(List<CacheInfo> cacheInfos) {
+            this.cacheInfos = cacheInfos;
+            return this;
+        }
+
         public Builder uelMappings(List<UelMappingInfo> uelMappings) {
             this.uelMappings = uelMappings;
             return this;
@@ -441,6 +474,7 @@ public final class ComponentConfig {
         keystoreInfos = collectElements(componentElement, "keystore", KeystoreInfo::new);
         webappInfos = collectElements(componentElement, "webapp", WebappInfo::new);
         uelMappings = collectElements(componentElement, "uel-mapping", UelMappingInfo::new);
+        cacheInfos = collectElements(componentElement, "cache", CacheInfo::new);
         resourceLoaderInfos = UtilXml.childElementList(componentElement, "resource-loader").stream()
                 .map(ResourceLoaderInfo::new)
                 .collect(Collectors.collectingAndThen(
@@ -466,7 +500,8 @@ public final class ComponentConfig {
                     try {
                         return Stream.of(mapper.apply(this, element));
                     } catch (IllegalArgumentException e) {
-                        Debug.log(e.getMessage());
+                        Debug.logWarning("Ignoring an invalid <" + elemName + "> element of component [" + getGlobalName()
+                                + "]: " + e.getMessage(), MODULE);
                         return Stream.empty();
                     }
                 })
@@ -540,6 +575,10 @@ public final class ComponentConfig {
 
     private List<KeystoreInfo> getKeystoreInfos() {
         return this.keystoreInfos;
+    }
+
+    private List<CacheInfo> getCacheInfos() {
+        return this.cacheInfos;
     }
 
     private List<UelMappingInfo> getUelMappings() {
@@ -790,17 +829,57 @@ public final class ComponentConfig {
      * @see <code>ofbiz-component.xsd</code>
      */
     public static final class UelMappingInfo extends ResourceInfo {
-        private final String name;
         private final String className;
 
         private UelMappingInfo(ComponentConfig componentConfig, Element element) {
             super(componentConfig, element);
-            this.name = element.getAttribute("name");
             this.className = element.getAttribute("class-name");
         }
 
         public String getClassName() {
             return this.className;
+        }
+    }
+
+    /**
+     * An object that models the <code>&lt;cache&gt;</code> element.
+     * @see <code>ofbiz-component.xsd</code>
+     */
+    public static final class CacheInfo {
+        private final CacheDeclaration declaration;
+
+        private CacheInfo(ComponentConfig componentConfig, Element element) {
+            String name = element.getAttribute("name");
+            String namePrefix = element.getAttribute("name-prefix");
+            if (name.isEmpty() == namePrefix.isEmpty()) {
+                throw new IllegalArgumentException("A <cache> element of component [" + componentConfig.getGlobalName()
+                        + "] must have exactly one of the name and name-prefix attributes");
+            }
+            this.declaration = new CacheDeclaration(name.isEmpty() ? namePrefix : name, name.isEmpty(),
+                    longAttribute(element, "max-size"), longAttribute(element, "expire-time"),
+                    booleanAttribute(element, "soft-values"), CachePolicy.fromAttribute(element.getAttribute("policy")));
+        }
+
+        private static Long longAttribute(Element element, String attributeName) {
+            String value = element.getAttribute(attributeName);
+            if (value.isEmpty()) {
+                return null;
+            }
+            try {
+                return Long.valueOf(value.trim());
+            } catch (NumberFormatException e) {
+                throw new IllegalArgumentException("The " + attributeName + " of a <cache> element is not a number: "
+                        + value, e);
+            }
+        }
+
+        private static Boolean booleanAttribute(Element element, String attributeName) {
+            String value = element.getAttribute(attributeName);
+            return value.isEmpty() ? null : Boolean.valueOf(value);
+        }
+
+        public CacheDeclaration getDeclaration() {
+            return declaration;
         }
     }
 

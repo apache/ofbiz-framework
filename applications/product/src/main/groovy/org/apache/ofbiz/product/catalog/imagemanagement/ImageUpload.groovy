@@ -20,7 +20,6 @@ package org.apache.ofbiz.product.catalog.imagemanagement
 
 import org.apache.ofbiz.base.util.HttpRequestFileUpload
 import org.apache.ofbiz.base.util.UtilDateTime
-import org.apache.ofbiz.base.util.UtilProperties
 import org.apache.ofbiz.base.util.string.FlexibleStringExpander
 import org.apache.ofbiz.entity.util.EntityUtilProperties
 import org.apache.ofbiz.product.image.ScaleImage
@@ -73,6 +72,13 @@ String fileType = request.getParameter('up_load_file_type')
 if (fileType) {
     context.fileType = fileType
 
+    // the upload changes stored data, so require the permission the image upload page is meant for
+    if (!security.hasEntityPermission('IMAGE_MANAGEMENT', '_UPLOAD', userLogin)) {
+        request.setAttribute('_ERROR_MESSAGE_', label('CommonUiLabels', 'CommonGenericPermissionError',
+                [resourceDescription: 'ImageUpload', primaryPermission: 'IMAGE_MANAGEMENT', mainAction: 'UPLOAD', altPermissionList: '']))
+        return
+    }
+
     fileLocation = filenameExpander.expandString([location: 'products', type: fileType, id: productId])
     filePathPrefix = ''
     filenameToUse = fileLocation
@@ -91,7 +97,7 @@ if (fileType) {
     if (!java.nio.file.Paths.get(imageServerPath + '/' + filePathPrefix).normalize()
             .startsWith(java.nio.file.Paths.get(imageServerPath).normalize())) {
         logError('Path traversal attempt detected in product image upload')
-        return error(UtilProperties.getMessage('SecurityUiLabels', 'SupportedImageFormats', locale))
+        return error('SecurityUiLabels', 'SupportedImageFormats')
     }
     defaultFileName = filenameToUse + '_temp'
     uploadObject = new HttpRequestFileUpload()
@@ -103,7 +109,7 @@ if (fileType) {
         } catch (Exception e) {
             logError(e, "error deleting existing file (not necessarily a problem, except if it's a webshell!)")
         }
-        String errorMessage = UtilProperties.getMessage('SecurityUiLabels', 'SupportedImageFormats', locale)
+        String errorMessage = label('SecurityUiLabels', 'SupportedImageFormats')
         logError(errorMessage)
         return error(errorMessage)
     }

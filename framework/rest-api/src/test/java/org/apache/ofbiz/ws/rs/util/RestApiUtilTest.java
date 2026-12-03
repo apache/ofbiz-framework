@@ -1,4 +1,4 @@
-/*******************************************************************************
+/*
  * Licensed to the Apache Software Foundation (ASF) under one
  * or more contributor license agreements.  See the NOTICE file
  * distributed with this work for additional information
@@ -48,7 +48,8 @@ public final class RestApiUtilTest {
     @Test
     void testSuccess() {
         String message = "Success";
-        String data = "some data";
+        Map<String, Object> data = new HashMap<>();
+        data.put("dataKey", "dataValue");
 
         Response response = RestApiUtil.success(message, data);
 

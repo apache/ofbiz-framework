@@ -1,4 +1,4 @@
-/*******************************************************************************
+/*
  * Licensed to the Apache Software Foundation (ASF) under one
  * or more contributor license agreements.  See the NOTICE file
  * distributed with this work for additional information
@@ -24,10 +24,6 @@ import java.util.List;
 import java.util.Locale;
 import java.util.Map;
 import java.util.Objects;
-
-import javax.wsdl.Definition;
-import javax.wsdl.Part;
-import javax.xml.namespace.QName;
 
 import org.apache.ofbiz.base.util.Debug;
 import org.apache.ofbiz.base.util.ObjectType;
@@ -112,9 +108,11 @@ public class ModelParam implements Serializable {
         this.sessionAttributeName = param.sessionAttributeName;
         this.stringMapPrefix = param.stringMapPrefix;
         this.stringListSuffix = param.stringListSuffix;
-        this.validators = param.validators;
+        if (param.validators != null) {
+            this.validators = new ArrayList<>(param.validators);
+        }
         if (param.defaultValue != null) {
-            this.setDefaultValue(param.defaultValue.getOriginal());
+            this.defaultValue = FlexibleStringExpander.getInstance(param.defaultValue.getOriginal());
         }
         this.optional = param.optional;
         this.overrideOptional = param.overrideOptional;
@@ -122,6 +120,12 @@ public class ModelParam implements Serializable {
         this.overrideFormDisplay = param.overrideFormDisplay;
         this.allowHtml = param.allowHtml;
         this.internal = param.internal;
+        if (param.children != null) {
+            this.children = new ArrayList<>(param.children.size());
+            for (ModelParam child : param.children) {
+                this.children.add(new ModelParam(child));
+            }
+        }
     }
 
     /**
@@ -217,6 +221,14 @@ public class ModelParam implements Serializable {
      */
     public void setDescription(String description) {
         this.description = description;
+    }
+
+    /**
+     * Returns the description
+     * @return the description
+     */
+    public String getDescription() {
+        return description;
     }
 
     /**
@@ -594,68 +606,6 @@ public class ModelParam implements Serializable {
             buf.append(validators.toString()).append("::");
         }
         return buf.toString();
-    }
-
-    /**
-     * Gets wsdl part.
-     * @param def the def
-     * @return the wsdl part
-     */
-    public Part getWSDLPart(Definition def) {
-        Part part = def.createPart();
-        part.setName(this.name);
-        part.setTypeName(new QName(ModelService.TNS, this.java2wsdlType()));
-        return part;
-    }
-
-    /**
-     * Java 2 wsdl type string.
-     * @return the string
-     */
-    protected String java2wsdlType() {
-        if (ObjectType.instanceOf(java.lang.Character.class, this.type)) {
-            return "std-String";
-        } else if (ObjectType.instanceOf(java.lang.String.class, this.type)) {
-            return "std-String";
-        } else if (ObjectType.instanceOf(java.lang.Byte.class, this.type)) {
-            return "std-String";
-        } else if (ObjectType.instanceOf(java.lang.Boolean.class, this.type)) {
-            return "std-Boolean";
-        } else if (ObjectType.instanceOf(java.lang.Integer.class, this.type)) {
-            return "std-Integer";
-        } else if (ObjectType.instanceOf(java.lang.Double.class, this.type)) {
-            return "std-Double";
-        } else if (ObjectType.instanceOf(java.lang.Float.class, this.type)) {
-            return "std-Float";
-        } else if (ObjectType.instanceOf(java.lang.Short.class, this.type)) {
-            return "std-Integer";
-        } else if (ObjectType.instanceOf(java.math.BigDecimal.class, this.type)) {
-            return "std-Long";
-        } else if (ObjectType.instanceOf(java.math.BigInteger.class, this.type)) {
-            return "std-Integer";
-        } else if (ObjectType.instanceOf(java.util.Calendar.class, this.type)) {
-            return "sql-Timestamp";
-        } else if (ObjectType.instanceOf(com.ibm.icu.util.Calendar.class, this.type)) {
-            return "sql-Timestamp";
-        } else if (ObjectType.instanceOf(java.sql.Date.class, this.type)) {
-            return "sql-Date";
-        } else if (ObjectType.instanceOf(java.util.Date.class, this.type)) {
-            return "sql-Timestamp";
-        } else if (ObjectType.instanceOf(java.lang.Long.class, this.type)) {
-            return "std-Long";
-        } else if (ObjectType.instanceOf(java.sql.Timestamp.class, this.type)) {
-            return "sql-Timestamp";
-        } else if (ObjectType.instanceOf(org.apache.ofbiz.entity.GenericValue.class, this.type)) {
-            return "eeval-";
-        } else if (ObjectType.instanceOf(org.apache.ofbiz.entity.GenericPK.class, this.type)) {
-            return "eepk-";
-        } else if (ObjectType.instanceOf(java.util.Map.class, this.type)) {
-            return "map-Map";
-        } else if (ObjectType.instanceOf(java.util.List.class, this.type)) {
-            return "col-LinkedList";
-        } else {
-            return "cus-obj";
-        }
     }
 
     static class ModelParamValidator implements Serializable {

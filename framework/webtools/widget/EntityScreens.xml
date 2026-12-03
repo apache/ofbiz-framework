@@ -252,7 +252,7 @@ under the License.
                 <decorator-screen name="CommonEntityDecorator" location="${parameters.mainDecoratorLocation}">
                     <decorator-section name="body">
                         <platform-specific>
-                            <html><html-template multi-block="true" location="component://webtools/template/entity/ViewGeneric.ftl"/></html>
+                            <html><html-template location="component://webtools/template/entity/ViewGeneric.ftl"/></html>
                         </platform-specific>
                     </decorator-section>
                 </decorator-screen>
@@ -397,26 +397,6 @@ under the License.
         </section>
     </screen>
 
-    <screen name="EntityEoModelBundle">
-        <section>
-            <actions>
-                <property-map resource="CommonUiLabels" map-name="uiLabelMap" global="true"/>
-                <property-map resource="WebtoolsUiLabels" map-name="uiLabelMap" global="true"/>
-                <set field="titleProperty" value="PageTitleEntityEoModelBundle"/>
-                <set field="tabButtonItem" value="entityEoModelBundle"/>
-            </actions>
-            <widgets>
-                <decorator-screen name="CommonImportExportDecorator" location="${parameters.mainDecoratorLocation}">
-                    <decorator-section name="body">
-                        <screenlet>
-                            <include-form name="EntityEoModelBundle" location="component://webtools/widget/EntityForms.xml"/>
-                        </screenlet>
-                    </decorator-section>
-                </decorator-screen>
-            </widgets>
-        </section>
-    </screen>
-
     <screen name="CheckDb">
         <section>
             <actions>
@@ -429,7 +409,7 @@ under the License.
                 <decorator-screen name="CommonEntityDecorator" location="${parameters.mainDecoratorLocation}">
                     <decorator-section name="body">
                         <screenlet>
-                            <platform-specific><html><html-template multi-block="true" location="component://webtools/template/entity/CheckDb.ftl"/></html></platform-specific>
+                            <platform-specific><html><html-template location="component://webtools/template/entity/CheckDb.ftl"/></html></platform-specific>
                         </screenlet>
                     </decorator-section>
                 </decorator-screen>
@@ -445,7 +425,7 @@ under the License.
                 <set field="headerItem" value="main"/>
                 <set field="titleProperty" value="WebtoolsPerformanceTests"/>
                 <set field="tabButtonItem" value="entityPerformanceTest"/>
-                <script location="component://webtools/src/test/groovy/org/apache/ofbizwebtools/entity/EntityPerformanceTest.groovy"/>
+                <script location="component://webtools/src/test/groovy/org/apache/ofbiz/webtools/entity/EntityPerformanceTest.groovy"/>
             </actions>
             <widgets>
                 <decorator-screen name="CommonEntityDecorator" location="${parameters.mainDecoratorLocation}">

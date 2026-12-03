@@ -1,4 +1,4 @@
-/*******************************************************************************
+/*
  * Licensed to the Apache Software Foundation (ASF) under one
  * or more contributor license agreements.  See the NOTICE file
  * distributed with this work for additional information
@@ -33,8 +33,6 @@ import junit.framework.AssertionFailedError;
 import junit.framework.TestResult;
 
 public class ServiceTest extends OFBizTestCase {
-
-    private static final String MODULE = ServiceTest.class.getName();
 
     private String serviceName;
 

@@ -1,4 +1,4 @@
-/*******************************************************************************
+/*
  * Licensed to the Apache Software Foundation (ASF) under one
  * or more contributor license agreements.  See the NOTICE file
  * distributed with this work for additional information
@@ -351,8 +351,22 @@ public interface LocalDispatcher extends DelegatorProvider {
     /**
      * Gets the JmsListenerFactory which holds the message listeners.
      * @return JmsListenerFactory
+     * @deprecated since 26.11, removed with the JMS service engine (OFBIZ-13829)
      */
-    JmsListenerFactory getJMSListeneFactory();
+    @Deprecated(since = "26.11", forRemoval = true)
+    @SuppressWarnings("removal") // JMS, deprecated, removed by OFBIZ-13829
+    JmsListenerFactory getJMSListenerFactory();
+
+    /**
+     * Gets the JmsListenerFactory which holds the message listeners.
+     * @return JmsListenerFactory
+     * @deprecated misspelled; removed with the JMS service engine (OFBIZ-13829)
+     */
+    @Deprecated(since = "26.11", forRemoval = true)
+    @SuppressWarnings("removal") // JMS, deprecated, removed by OFBIZ-13829
+    default JmsListenerFactory getJMSListeneFactory() {
+        return getJMSListenerFactory();
+    }
 
 
     /**

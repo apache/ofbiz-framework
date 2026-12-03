@@ -1,4 +1,4 @@
-/*******************************************************************************
+/*
  * Licensed to the Apache Software Foundation (ASF) under one
  * or more contributor license agreements.  See the NOTICE file
  * distributed with this work for additional information
@@ -18,16 +18,9 @@
  *******************************************************************************/
 package org.apache.ofbiz.common;
 
-import java.io.BufferedReader;
 import java.io.IOException;
-import java.io.InputStream;
-import java.io.InputStreamReader;
-import java.io.OutputStream;
-import java.io.OutputStreamWriter;
 import java.io.RandomAccessFile;
-import java.io.Writer;
 import java.nio.ByteBuffer;
-import java.nio.charset.StandardCharsets;
 import java.sql.Timestamp;
 import java.util.Collection;
 import java.util.LinkedHashMap;
@@ -95,28 +88,6 @@ public class CommonServices {
         }
 
         Debug.logInfo("----- SVC: " + dctx.getName() + " -----", MODULE);
-        return response;
-    }
-
-    /**
-     * Generic Test SOAP Service
-     *@param dctx The DispatchContext that this service is operating in
-     *@param context Map containing the input parameters
-     *@return Map with the result of the service, the output parameters
-     */
-    public static Map<String, Object> testSOAPService(DispatchContext dctx, Map<String, ?> context) {
-        Delegator delegator = dctx.getDelegator();
-        Map<String, Object> response = ServiceUtil.returnSuccess();
-
-        List<GenericValue> testingNodes = new LinkedList<>();
-        for (int i = 0; i < 3; i++) {
-            GenericValue testingNode = delegator.makeValue("TestingNode");
-            testingNode.put("testingNodeId", "TESTING_NODE" + i);
-            testingNode.put("description", "Testing Node " + i);
-            testingNode.put("createdStamp", UtilDateTime.nowTimestamp());
-            testingNodes.add(testingNode);
-        }
-        response.put("testingNodes", testingNodes);
         return response;
     }
 
@@ -452,28 +423,6 @@ public class CommonServices {
             Debug.logError(e, MODULE);
         }
         return ServiceUtil.returnSuccess();
-    }
-
-    public static Map<String, Object> streamTest(DispatchContext dctx, Map<String, ?> context) {
-        InputStream in = (InputStream) context.get("inputStream");
-        OutputStream out = (OutputStream) context.get("outputStream");
-
-        String line;
-
-        try (BufferedReader reader = new BufferedReader(new InputStreamReader(in, StandardCharsets.UTF_8));
-                Writer writer = new OutputStreamWriter(out, StandardCharsets.UTF_8)) {
-            while ((line = reader.readLine()) != null) {
-                Debug.logInfo("Read line: " + line, MODULE);
-                writer.write(line);
-            }
-        } catch (IOException e) {
-            Debug.logError(e, MODULE);
-            return ServiceUtil.returnError(e.getMessage());
-        }
-
-        Map<String, Object> result = ServiceUtil.returnSuccess();
-        result.put("contentType", "text/plain");
-        return result;
     }
 
     public static Map<String, Object> ping(DispatchContext dctx, Map<String, ?> context) {

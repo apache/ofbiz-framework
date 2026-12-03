@@ -120,6 +120,15 @@ public final class UtilHttpTest {
     }
 
     @Test
+    public void cachedMultiPartParameterMap() {
+        when(req.getParameterMap()).thenReturn(Collections.emptyMap());
+        when(req.getAttribute("multiPartMap")).thenReturn(UtilMisc.toMap("foo", "1"));
+        assertThat(UtilHttp.getParameterMap(req), hasEntry("foo", "1"));
+        // Check that the request body, already read, is not parsed again
+        Mockito.verify(req, Mockito.never()).getContentType();
+    }
+
+    @Test
     public void filteredGetParameterMap() {
         when(req.getParameterMap()).thenReturn(UtilMisc.toMap(
                 "foo", new String[] {"1"},
@@ -153,6 +162,19 @@ public final class UtilHttpTest {
                 "meetingDate_c_hour", new String[] {"13"},
                 "meetingDate_c_minutes", new String[] {"8"}));
         assertNull(UtilHttp.makeParamValueFromComposite(req, "meetingDate"));
+    }
+
+    @Test
+    public void getRelativeRequestPathIncludesQueryString() {
+        when(req.getRequestURI()).thenReturn("/rest/items");
+        when(req.getQueryString()).thenReturn("pageIndex=1&pageSize=1");
+
+        assertThat(UtilHttp.getRelativeRequestPath(req), equalTo("/rest/items?pageIndex=1&pageSize=1"));
+    }
+
+    @Test
+    public void getRelativeRequestPathReturnsNullWhenRequestMissing() {
+        assertNull(UtilHttp.getRelativeRequestPath(null));
     }
 
     @Test
@@ -208,5 +230,21 @@ public final class UtilHttpTest {
     @Test
     public void missingRequestMakeParamListWithSuffix() {
         assertThrows(NullPointerException.class, () -> UtilHttp.makeParamListWithSuffix(null, "suffix", "prefix"));
+    }
+
+    @Test
+    public void firstSelectedRowGetMultiFormFirstRowSuffix() {
+        Map<String, Object> params = UtilMisc.toMap("_useRowSubmit", "Y",
+                "facilityId_o_2", "WH2", "_rowSubmit_o_2", "Y",
+                "facilityId_o_5", "WH5", "_rowSubmit_o_5", "Y");
+        assertThat(UtilHttp.getMultiFormFirstRowSuffix(params), equalTo("_o_2"));
+    }
+
+    @Test
+    public void rowZeroGetMultiFormFirstRowSuffix() {
+        assertThat(UtilHttp.getMultiFormFirstRowSuffix(UtilMisc.toMap("_useRowSubmit", "Y", "facilityId_o_0", "WH0",
+                "facilityId_o_1", "WH1")), equalTo("_o_0"));
+        assertThat(UtilHttp.getMultiFormFirstRowSuffix(UtilMisc.toMap("facilityId_o_1", "WH1", "_rowSubmit_o_1", "Y")),
+                equalTo("_o_0"));
     }
 }

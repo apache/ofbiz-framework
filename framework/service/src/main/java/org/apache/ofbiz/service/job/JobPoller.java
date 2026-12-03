@@ -1,4 +1,4 @@
-/*******************************************************************************
+/*
  * Licensed to the Apache Software Foundation (ASF) under one
  * or more contributor license agreements.  See the NOTICE file
  * distributed with this work for additional information
@@ -52,6 +52,7 @@ public final class JobPoller implements ServiceConfigListener {
     private static final ConcurrentHashMap<String, JobManager> JOB_MANAGERS = new ConcurrentHashMap<>();
     private static final ThreadPoolExecutor EXECUTOR = createThreadPoolExecutor();
     private static final JobPoller INSTANCE = new JobPoller();
+    private static final long SHUTDOWN_TIMEOUT_SECONDS = 5;
 
     /**
      * Returns the <code>JobPoller</code> instance.
@@ -252,6 +253,15 @@ public final class JobPoller implements ServiceConfigListener {
                 Debug.logWarning(e, MODULE);
             }
         }
+        // Give the interrupted jobs a short time to end and return their connections before the datasources get closed
+        // (see OFBIZ-13686); the wait is kept short so that a container runtime does not kill OFBiz before that
+        try {
+            if (!EXECUTOR.awaitTermination(SHUTDOWN_TIMEOUT_SECONDS, TimeUnit.SECONDS)) {
+                Debug.logWarning("Some jobs were still running after " + SHUTDOWN_TIMEOUT_SECONDS + " seconds", MODULE);
+            }
+        } catch (InterruptedException e) {
+            Thread.currentThread().interrupt();
+        }
         Debug.logInfo("JobPoller shutdown completed.", MODULE);
     }
 
@@ -278,57 +288,63 @@ public final class JobPoller implements ServiceConfigListener {
                     Thread.sleep(1000);
                 }
                 while (!EXECUTOR.isShutdown()) {
-                    int remainingCapacity = queueSize() - EXECUTOR.getQueue().size();
-                    if (remainingCapacity > 0) {
-                        // Build "list of lists"
-                        Collection<JobManager> jmCollection = JOB_MANAGERS.values();
-                        List<Iterator<Job>> pollResults = new ArrayList<>();
-                        for (JobManager jm : jmCollection) {
-                            if (!jm.isAvailable()) {
-                                if (Debug.infoOn()) {
-                                    Debug.logInfo("The job manager is locked.", MODULE);
+                    try {
+                        int remainingCapacity = queueSize() - EXECUTOR.getQueue().size();
+                        if (remainingCapacity > 0) {
+                            // Build "list of lists"
+                            Collection<JobManager> jmCollection = JOB_MANAGERS.values();
+                            List<Iterator<Job>> pollResults = new ArrayList<>();
+                            for (JobManager jm : jmCollection) {
+                                if (!jm.isAvailable()) {
+                                    if (Debug.infoOn()) {
+                                        Debug.logInfo("The job manager is locked.", MODULE);
+                                    }
+                                    continue;
                                 }
-                                continue;
+                                jm.reloadCrashedJobs();
+                                pollResults.add(jm.poll(remainingCapacity).iterator());
                             }
-                            jm.reloadCrashedJobs();
-                            pollResults.add(jm.poll(remainingCapacity).iterator());
-                        }
-                        // Create queue candidate list from "list of lists"
-                        List<Job> queueCandidates = new ArrayList<>();
-                        boolean addingJobs = true;
-                        while (addingJobs) {
-                            addingJobs = false;
-                            for (Iterator<Job> jobIterator : pollResults) {
-                                if (jobIterator.hasNext()) {
-                                    queueCandidates.add(jobIterator.next());
-                                    addingJobs = true;
+                            // Create queue candidate list from "list of lists"
+                            List<Job> queueCandidates = new ArrayList<>();
+                            boolean addingJobs = true;
+                            while (addingJobs) {
+                                addingJobs = false;
+                                for (Iterator<Job> jobIterator : pollResults) {
+                                    if (jobIterator.hasNext()) {
+                                        queueCandidates.add(jobIterator.next());
+                                        addingJobs = true;
+                                    }
+                                }
+                            }
+                            // The candidate list might be larger than the queue remaining capacity,
+                            // but that is okay - the excess jobs will be dequeued and rescheduled.
+                            for (Job job : queueCandidates) {
+                                try {
+                                    queueNow(job);
+                                } catch (InvalidJobException e) {
+                                    Debug.logError(e, MODULE);
                                 }
                             }
                         }
-                        // The candidate list might be larger than the queue remaining capacity,
-                        // but that is okay - the excess jobs will be dequeued and rescheduled.
-                        for (Job job : queueCandidates) {
-                            try {
-                                queueNow(job);
-                            } catch (InvalidJobException e) {
-                                Debug.logError(e, MODULE);
+                        long now = System.currentTimeMillis();
+                        // Heartbeat: renew leaseUpdatedStamp for all jobs owned by this instance.
+                        if (now - lastHeartbeatTime > leaseRefreshTime()) {
+                            for (JobManager jm : JOB_MANAGERS.values()) {
+                                jm.heartbeatRunningJobs();
                             }
+                            lastHeartbeatTime = now;
                         }
-                    }
-                    long now = System.currentTimeMillis();
-                    // Heartbeat: renew leaseUpdatedStamp for all jobs owned by this instance.
-                    if (now - lastHeartbeatTime > leaseRefreshTime()) {
-                        for (JobManager jm : JOB_MANAGERS.values()) {
-                            jm.heartbeatRunningJobs();
+                        // Recovery: reset stale jobs from dead nodes back to SERVICE_PENDING.
+                        if (now - lastRecoveryTime > leaseValidationTime()) {
+                            for (JobManager jm : JOB_MANAGERS.values()) {
+                                jm.recoverStaleJobs();
+                            }
+                            lastRecoveryTime = now;
                         }
-                        lastHeartbeatTime = now;
-                    }
-                    // Recovery: reset stale jobs from dead nodes back to SERVICE_PENDING.
-                    if (now - lastRecoveryTime > leaseValidationTime()) {
-                        for (JobManager jm : JOB_MANAGERS.values()) {
-                            jm.recoverStaleJobs();
-                        }
-                        lastRecoveryTime = now;
+                    } catch (Throwable t) {
+                        // Log and keep polling: an unexpected exception here must not end the poller thread,
+                        // otherwise no job runs again until OFBiz is restarted.
+                        Debug.logError(t, "Exception thrown while polling for jobs, the JobPoller keeps running: ", MODULE);
                     }
                     Thread.sleep(pollWaitTime());
                 }

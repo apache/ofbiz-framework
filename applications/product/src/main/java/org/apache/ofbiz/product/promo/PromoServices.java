@@ -1,4 +1,4 @@
-/*******************************************************************************
+/*
  * Licensed to the Apache Software Foundation (ASF) under one
  * or more contributor license agreements.  See the NOTICE file
  * distributed with this work for additional information
@@ -31,8 +31,8 @@ import java.util.List;
 import java.util.Locale;
 import java.util.Map;
 
-import org.apache.commons.lang.RandomStringUtils;
 import org.apache.ofbiz.base.util.Debug;
+import org.apache.ofbiz.base.util.StringUtil;
 import org.apache.ofbiz.base.util.UtilDateTime;
 import org.apache.ofbiz.base.util.UtilMisc;
 import org.apache.ofbiz.base.util.UtilProperties;
@@ -57,8 +57,7 @@ public class PromoServices {
 
     private static final String MODULE = PromoServices.class.getName();
     private static final String RESOURCE = "ProductUiLabels";
-    private static final char[] SMART_CHARS = {'A', 'B', 'C', 'D', 'E', 'F', 'G', 'H', 'K', 'L', 'M', 'N', 'P', 'Q', 'R', 'S', 'T', 'U', 'V', 'W',
-            'X', 'Y', 'Z', '2', '3', '4', '5', '6', '7', '8', '9' };
+    private static final String SMART_CHARS = "ABCDEFGHKLMNPQRSTUVWXYZ23456789";
 
     public static Map<String, Object> createProductPromoCodeSet(DispatchContext dctx, Map<String, ? extends Object> context) {
         Locale locale = (Locale) context.get("locale");
@@ -87,9 +86,9 @@ public class PromoServices {
 
             while (!foundUniqueNewCode) {
                 if (useSmartLayout) {
-                    newPromoCodeId = RandomStringUtils.random(codeLength, SMART_CHARS);
+                    newPromoCodeId = StringUtil.randomString(codeLength, SMART_CHARS);
                 } else if (useNormalLayout) {
-                    newPromoCodeId = RandomStringUtils.randomAlphanumeric(codeLength);
+                    newPromoCodeId = StringUtil.randomString(codeLength, StringUtil.ALPHANUMERIC_CHARS);
                 }
                 GenericValue existingPromoCode = null;
                 try {
@@ -230,8 +229,70 @@ public class PromoServices {
         return ServiceUtil.returnSuccess();
     }
 
-    public static Map<String, Object> importPromoCodeEmailsFromFile(DispatchContext dctx, Map<String, ? extends Object> context) {
+    /**
+     * Links an email address to a promo code, through the contact mech that already holds this address or a new one.
+     * @param dctx the dispatch context
+     * @param productPromoCodeId the promo code to link the email address to
+     * @param emailAddress a valid email address
+     * @param userLogin the user login running the services
+     * @return null when the email address is linked, otherwise the error message
+     * @throws GenericServiceException when a service cannot be run
+     */
+    private static String addPromoCodeEmail(DispatchContext dctx, String productPromoCodeId, String emailAddress, GenericValue userLogin)
+            throws GenericServiceException {
         LocalDispatcher dispatcher = dctx.getDispatcher();
+        GenericValue contactMech;
+        try {
+            //check for existing contactMechId
+            contactMech = EntityQuery.use(dctx.getDelegator()).from("ContactMech").where("infoString", emailAddress).queryOne();
+        } catch (GenericEntityException e) {
+            Debug.logError(e, MODULE);
+            return "Too many contactMechIds found ";
+        }
+        String contactMechId;
+        if (contactMech == null) {
+            //If no contactMech found create new
+            Map<String, Object> result = dispatcher.runSync("createContactMech",
+                    UtilMisc.toMap("contactMechTypeId", "EMAIL_ADDRESS", "infoString", emailAddress, "userLogin", userLogin));
+            if (ServiceUtil.isError(result)) {
+                return ServiceUtil.getErrorMessage(result);
+            }
+            contactMechId = (String) result.get("contactMechId");
+        } else {
+            contactMechId = contactMech.getString("contactMechId");
+        }
+        Map<String, Object> result = dispatcher.runSync("createProductPromoCodeContactMech",
+                UtilMisc.<String, Object>toMap("productPromoCodeId", productPromoCodeId, "contactMechId", contactMechId,
+                        "userLogin", userLogin));
+        if (ServiceUtil.isError(result)) {
+            return ServiceUtil.getErrorMessage(result);
+        }
+        return null;
+    }
+
+    public static Map<String, Object> createProductPromoCodeEmail(DispatchContext dctx, Map<String, ? extends Object> context) {
+        String productPromoCodeId = (String) context.get("productPromoCodeId");
+        String emailAddress = (String) context.get("emailAddress");
+        GenericValue userLogin = (GenericValue) context.get("userLogin");
+        Locale locale = (Locale) context.get("locale");
+
+        if (!UtilValidate.isEmail(emailAddress)) {
+            return ServiceUtil.returnError(UtilProperties.getMessage(RESOURCE, "ProductPromoCodeEmailNotValid",
+                    UtilMisc.toMap("emailAddress", emailAddress), locale));
+        }
+        try {
+            String errorMessage = addPromoCodeEmail(dctx, productPromoCodeId, emailAddress, userLogin);
+            if (errorMessage != null) {
+                return ServiceUtil.returnError(errorMessage);
+            }
+        } catch (GenericServiceException e) {
+            Debug.logError(e, MODULE);
+            return ServiceUtil.returnError(e.getMessage());
+        }
+        return ServiceUtil.returnSuccess();
+    }
+
+    public static Map<String, Object> importPromoCodeEmailsFromFile(DispatchContext dctx, Map<String, ? extends Object> context) {
         String productPromoCodeId = (String) context.get("productPromoCodeId");
         GenericValue userLogin = (GenericValue) context.get("userLogin");
         Locale locale = (Locale) context.get("locale");
@@ -256,38 +317,9 @@ public class PromoServices {
                 if (!line.isEmpty() && !line.startsWith("#")) {
                     if (UtilValidate.isEmail(line)) {
                         // valid email address
-                        GenericValue contactMech;
-                        String contactMechId;
-                        try {
-                            //check for existing contactMechId
-                            contactMech = EntityQuery.use(dctx.getDelegator()).from("ContactMech")
-                                    .where("infoString", line).queryOne();
-                        } catch (GenericEntityException e) {
-                            Debug.logError(e, MODULE);
-                            errors.add(line + ": Too many contactMechIds found ");
-                            continue;
-                        }
-                        Map<String, Object> result = new HashMap<>();
-                        if (contactMech == null) {
-                            //If no contactMech found create new
-                            result = dispatcher.runSync("createContactMech",
-                                    UtilMisc.toMap("contactMechTypeId", "EMAIL_ADDRESS", "infoString", line,
-                                            "userLogin", userLogin));
-                            if (ServiceUtil.isError(result)) {
-                                errors.add(line + ": " + ServiceUtil.getErrorMessage(result));
-                                continue;
-                            } else {
-                                contactMechId = (String) result.get("contactMechId");
-                            }
-                        } else {
-                            contactMechId = contactMech.getString("contactMechId");
-                        }
-                        result.clear();
-                        result = dispatcher.runSync("createProductPromoCodeContactMech",
-                                UtilMisc.<String, Object>toMap("productPromoCodeId",
-                                productPromoCodeId, "contactMechId", contactMechId, "userLogin", userLogin));
-                        if (ServiceUtil.isError(result)) {
-                            errors.add(line + ": " + ServiceUtil.getErrorMessage(result));
+                        String errorMessage = addPromoCodeEmail(dctx, productPromoCodeId, line, userLogin);
+                        if (errorMessage != null) {
+                            errors.add(line + ": " + errorMessage);
                         }
                     } else {
                         // not valid ignore and notify

@@ -1,4 +1,4 @@
-/*******************************************************************************
+/*
  * Licensed to the Apache Software Foundation (ASF) under one
  * or more contributor license agreements.  See the NOTICE file
  * distributed with this work for additional information
@@ -32,8 +32,6 @@ import org.w3c.dom.Element;
 
 @SuppressWarnings("serial")
 public class ModelFieldType implements Serializable {
-
-    private static final String MODULE = ModelFieldType.class.getName();
 
     /** The type of the Field */
     private String type;

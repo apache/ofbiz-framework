@@ -1,4 +1,4 @@
-/*******************************************************************************
+/*
  * Licensed to the Apache Software Foundation (ASF) under one
  * or more contributor license agreements.  See the NOTICE file
  * distributed with this work for additional information
@@ -37,12 +37,9 @@ import org.w3c.dom.Element;
 @ThreadSafe
 @SuppressWarnings("serial")
 public final class ModelField extends ModelChild {
-    private static final String MODULE = ModelField.class.getName();
-
     public enum EncryptMethod {
         FALSE,
-        TRUE,
-        SALT;
+        TRUE;
 
         public boolean isEncrypted() {
             return this != FALSE;

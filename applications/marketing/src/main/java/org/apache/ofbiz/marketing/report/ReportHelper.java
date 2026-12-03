@@ -1,5 +1,5 @@
 
-/*******************************************************************************
+/*
  * Licensed to the Apache Software Foundation (ASF) under one
  * or more contributor license agreements.  See the NOTICE file
  * distributed with this work for additional information
@@ -32,8 +32,6 @@ import org.apache.ofbiz.entity.util.EntityUtil;
  * Marketing Report Helper
  */
 public final class ReportHelper {
-
-    private static final String MODULE = ReportHelper.class.getName();
 
     private ReportHelper() { }
 

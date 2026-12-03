@@ -1,4 +1,4 @@
-/*******************************************************************************
+/*
  * Licensed to the Apache Software Foundation (ASF) under one
  * or more contributor license agreements.  See the NOTICE file
  * distributed with this work for additional information
@@ -48,7 +48,6 @@ import org.apache.ofbiz.widget.renderer.VisualTheme;
  */
 public final class ContextHelper {
 
-    private static final String MODULE = ContextHelper.class.getName();
     private static final int EVENT = 1;
     private static final int SERVICE = 2;
     private static final int UNKNOWN = 3;

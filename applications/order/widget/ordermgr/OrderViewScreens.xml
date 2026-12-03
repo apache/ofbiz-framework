@@ -100,7 +100,6 @@ under the License.
                         <include-screen name="orderinfo"/>
                         <include-screen name="orderterms"/>
                         <include-screen name="orderpaymentinfo"/>
-                        <include-screen name="projectAssoOrder"/>
                     </container>
                     <container style="righthalf">
                         <include-screen name="ordercontactinfo"/>
@@ -142,36 +141,6 @@ under the License.
             </widgets>
         </section>
     </screen>
-    <screen name="projectAssoOrder">
-        <section>
-            <condition>
-                <if-has-permission permission="PROJECTMGR" action="_VIEW"/>
-            </condition>
-            <actions>
-            <set field="orderId" from-field="parameters.orderId"/>
-            <entity-and entity-name="OrderHeaderAndWorkEffort" list="listProjectAssoOrder">
-                <field-map field-name="orderId" from-field="orderId"/>
-                <field-map field-name="workEffortTypeId" value="PROJECT"/>
-            </entity-and>
-            </actions>
-            <widgets>
-                <section>
-                    <condition>
-                        <not>
-                            <if-empty field="listProjectAssoOrder"/>
-                        </not>
-                    </condition>
-                    <widgets>
-                        <screenlet title="${uiLabelMap.PageTitleProjectInformation}">
-                            <include-form name="projectAssoOrder" location="component://projectmgr/widget/forms/ProjectForms.xml"/>
-                        </screenlet>
-                    </widgets>
-                    <fail-widgets></fail-widgets>
-                </section>
-            </widgets>
-            <fail-widgets></fail-widgets>
-        </section>
-    </screen>
     <screen name="ordercontactinfo">
         <section>
             <widgets>
@@ -194,7 +163,7 @@ under the License.
         <section>
             <widgets>
                 <platform-specific>
-                    <html><html-template multi-block="true" location="component://order/template/order/OrderShippingInfo.ftl"/></html>
+                    <html><html-template location="component://order/template/order/OrderShippingInfo.ftl"/></html>
                 </platform-specific>
             </widgets>
         </section>
@@ -222,7 +191,7 @@ under the License.
                 <decorator-screen name="CommonOrderViewDecorator">
                     <decorator-section name="body">
                         <platform-specific>
-                            <html><html-template multi-block="true" location="component://order/template/order/OrderList.ftl"/></html>
+                            <html><html-template location="component://order/template/order/OrderList.ftl"/></html>
                         </platform-specific>
                     </decorator-section>
                 </decorator-screen>
@@ -246,7 +215,7 @@ under the License.
                             <html><html-template location="component://order/template/order/EditOrderItems.ftl"/></html>
                         </platform-specific>
                         <platform-specific>
-                            <html><html-template multi-block="true" location="component://order/template/order/AppendOrderItem.ftl"/></html>
+                            <html><html-template location="component://order/template/order/AppendOrderItem.ftl"/></html>
                         </platform-specific>
                     </decorator-section>
                 </decorator-screen>
@@ -272,10 +241,10 @@ under the License.
             <widgets>
                 <decorator-screen name="CommonOrderViewDecorator">
                     <decorator-section name="body">
-                        <platform-specific><html><html-template multi-block="true" location="component://common-theme/template/includes/SetMultipleSelectJs.ftl"/></html></platform-specific>
+                        <platform-specific><html><html-template location="component://common-theme/template/includes/SetMultipleSelectJs.ftl"/></html></platform-specific>
                         <platform-specific>
                             <html>
-                                <html-template multi-block="true" location="component://order/template/order/FindOrders.ftl"/>
+                                <html-template location="component://order/template/order/FindOrders.ftl"/>
                             </html>
                         </platform-specific>
                     </decorator-section>
@@ -555,24 +524,6 @@ under the License.
     </screen>
 
     <!-- Screens Specific to portlet -->
-    <screen name="ListCustomerOrders">
-        <section>
-            <actions>
-                <property-map resource="OrderUiLabels" map-name="uiLabelMap" global="true"/>
-                <property-map resource="MyPortalUiLabels" map-name="uiLabelMap" global="true"/>
-                <set field="partyId" from-field="userLogin.partyId"/>
-                <set field="statusId" from-field="statusId"/>
-                <set field="roleTypeId" from-field="roleTypeId"/>
-                <set field="screenletTitle" from-field="uiLabelMap.MyPortalMyOrders"/>
-            </actions>
-            <widgets>
-                <screenlet title="${screenletTitle} ${partyId} ${statusId}" navigation-form-name="ListCustomerOrders" >
-                   <include-form name="ListCustomerOrders" location="component://order/widget/ordermgr/OrderForms.xml"/>
-                </screenlet>
-            </widgets>
-        </section>
-    </screen>
-
     <screen name="ListSalesOrders">
         <section>
             <actions>

@@ -1,4 +1,4 @@
-/*******************************************************************************
+/*
  * Licensed to the Apache Software Foundation (ASF) under one
  * or more contributor license agreements.  See the NOTICE file
  * distributed with this work for additional information
@@ -43,8 +43,6 @@ import freemarker.template.utility.DeepUnwrap;
  *
  */
 public class CatalogUrlDirective implements TemplateDirectiveModel {
-
-    private static final String MODULE = CatalogUrlDirective.class.getName();
 
     @Override
     public void execute(Environment env, @SuppressWarnings("rawtypes") Map args, TemplateModel[] loopVars,

@@ -1,4 +1,4 @@
-/*******************************************************************************
+/*
  * Licensed to the Apache Software Foundation (ASF) under one
  * or more contributor license agreements.  See the NOTICE file
  * distributed with this work for additional information
@@ -211,8 +211,8 @@ public abstract class EntityFunction<T extends Comparable<?>> extends EntityCond
         }
         EntityFunction<?> otherFunc = UtilGenerics.cast(obj);
         return (this.function == otherFunc.function
-            && (this.nested != null ? nested.equals(otherFunc.nested) : otherFunc.nested == null)
-            && (this.value != null ? value.equals(otherFunc.value) : otherFunc.value == null));
+                && (this.nested != null ? nested.equals(otherFunc.nested) : otherFunc.nested == null)
+                && (this.value != null ? value.equals(otherFunc.value) : otherFunc.value == null));
     }
 
     @Override
@@ -222,7 +222,7 @@ public abstract class EntityFunction<T extends Comparable<?>> extends EntityCond
         if (nested != null) {
             nested.addSqlValue(sql, tableAliases, modelEntity, entityConditionParams, includeTableNamePrefix, datasourceinfo);
         } else {
-            EntityConditionUtils.addValue(sql, null, value, entityConditionParams);
+            EntityConditionUtils.addValue(sql, field, value, entityConditionParams);
         }
         sql.append(')');
     }

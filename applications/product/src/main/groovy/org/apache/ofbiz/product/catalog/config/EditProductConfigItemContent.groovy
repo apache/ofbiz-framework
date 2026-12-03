@@ -19,9 +19,9 @@
 package org.apache.ofbiz.product.catalog.config
 
 import org.apache.ofbiz.base.util.HttpRequestFileUpload
-import org.apache.ofbiz.base.util.UtilProperties
 import org.apache.ofbiz.base.util.string.FlexibleStringExpander
 import org.apache.ofbiz.entity.util.EntityUtilProperties
+import org.apache.ofbiz.service.ServiceUtil
 
 // make the image file formats
 context.tenantId = delegator.getDelegatorTenantId()
@@ -73,6 +73,15 @@ fileType = request.getParameter('up_load_file_type')
 if (fileType) {
     context.fileType = fileType
 
+    // the upload changes stored data, so require the same permission as the matching update service;
+    // run the check in its own transaction so a refusal does not mark the screen transaction for rollback
+    Map permissionResult = dispatcher.runSync('checkProductRelatedPermission',
+            [mainAction: 'UPDATE', resourceDescription: 'UploadProductConfigItemImage', userLogin: userLogin], -1, true)
+    if (!permissionResult.hasPermission) {
+        request.setAttribute('_ERROR_MESSAGE_', ServiceUtil.getErrorMessage(permissionResult))
+        return
+    }
+
     fileNameToUse = 'productConfigItem.' + configItemId
     fileLocation = filenameExpander.expandString([size: fileType, configItemId: configItemId])
     filePathPrefix = ''
@@ -92,7 +101,7 @@ if (fileType) {
     if (!java.nio.file.Paths.get(imageServerPath + '/' + filePathPrefix).normalize()
             .startsWith(java.nio.file.Paths.get(imageServerPath).normalize())) {
         logError('Path traversal attempt detected in config item image upload')
-        return error(UtilProperties.getMessage('SecurityUiLabels', 'SupportedImageFormats', locale))
+        return error('SecurityUiLabels', 'SupportedImageFormats')
     }
     defaultFileName = filenameToUse + '_temp'
     uploadObject = new HttpRequestFileUpload()
@@ -104,7 +113,7 @@ if (fileType) {
         } catch (Exception e) {
             logError(e, "error deleting existing file (not necessarily a problem, except if it's a webshell!)")
         }
-        String errorMessage = UtilProperties.getMessage('SecurityUiLabels', 'SupportedImageFormats', locale)
+        String errorMessage = label('SecurityUiLabels', 'SupportedImageFormats')
         logError(errorMessage)
         return error(errorMessage)
     }

@@ -77,12 +77,12 @@ under the License.
             <actions>
                 <property-map resource="HumanResUiLabels" map-name="uiLabelMap" global="true"/>
                 <property-map resource="PartyUiLabels" map-name="uiLabelMap" global="true"/>
-                <set field="mainMenuLocation" from-field="parameters.mainMenuLocation" default-value="component://humanres/widget/HumanresMenus.xml"/>
+                <set field="humanresMenuLocation" from-field="parameters.shortcutMenuLocation" default-value="component://humanres/widget/HumanresMenus.xml"/>
             </actions>
             <widgets>
                 <decorator-screen name="ShortcutDecorator" location="component://common/widget/CommonScreens.xml">
                     <decorator-section name="body">
-                        <include-menu name="HumanResShortcutAppBar" location="${mainMenuLocation}"/>
+                        <include-menu name="HumanResShortcutAppBar" location="${humanresMenuLocation}"/>
                     </decorator-section>
                 </decorator-screen>
             </widgets>
@@ -99,7 +99,7 @@ under the License.
                 <screenlet title="${uiLabelMap.FormFieldTitle_company}">
                     <section>
                         <widgets>
-                            <platform-specific><html><html-template multi-block="true" location="component://humanres/template/category/CategoryTree.ftl"/></html></platform-specific>
+                            <platform-specific><html><html-template location="component://humanres/template/category/CategoryTree.ftl"/></html></platform-specific>
                         </widgets>
                     </section>
                 </screenlet>

@@ -1,4 +1,4 @@
-/*******************************************************************************
+/*
  * Licensed to the Apache Software Foundation (ASF) under one
  * or more contributor license agreements.  See the NOTICE file
  * distributed with this work for additional information
@@ -35,8 +35,6 @@ import freemarker.template.TemplateScalarModel;
  * SetRequestAttributeMethod - Freemarker Method for setting context fields
  */
 public class SetContextFieldTransform implements TemplateMethodModelEx {
-
-    private static final String MODULE = SetContextFieldTransform.class.getName();
 
     @Override
     public Object exec(@SuppressWarnings("rawtypes") List args) throws TemplateModelException {

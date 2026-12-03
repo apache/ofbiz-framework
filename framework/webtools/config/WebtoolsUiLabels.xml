@@ -207,17 +207,6 @@
         <value xml:lang="zh">实体同步标识</value>
         <value xml:lang="zh-TW">資料實體同步識別</value>
     </property>
-    <property key="FormFieldTitle_eomodeldFullPath">
-        <value xml:lang="de">EoModell abs. Pfad</value>
-        <value xml:lang="en">EoModel Full Path</value>
-        <value xml:lang="fr">Chemin absolue du EoModel</value>
-        <value xml:lang="it">Path completo EoModel</value>
-        <value xml:lang="ja">EoModelフルパス</value>
-        <value xml:lang="pt">Caminho completo EoModel</value>
-        <value xml:lang="vi">Đường dẫn đầy đủ EoModel</value>
-        <value xml:lang="zh">EoModel完整路径</value>
-        <value xml:lang="zh-TW">EoModel完整路徑</value>
-    </property>
     <property key="FormFieldTitle_exprAssocType">
         <value xml:lang="de">Ausdruck Verknüpfungstyp</value>
         <value xml:lang="en">Expr Assoc Type</value>
@@ -477,16 +466,6 @@
         <value xml:lang="zh">编辑缓存</value>
         <value xml:lang="zh-TW">編輯快取</value>
     </property>
-    <property key="PageTitleEntityEoModelBundle">
-        <value xml:lang="de">Entity Eo Modell-Bundle</value>
-        <value xml:lang="en">Entity Eo Model Bundle</value>
-        <value xml:lang="fr">Ensemble des modèles d'entité</value>
-        <value xml:lang="it">Entità Eo Model Bundle</value>
-        <value xml:lang="ja">EoModelバンドルエンティティ</value>
-        <value xml:lang="vi">Thực thể Eo Model Bundle</value>
-        <value xml:lang="zh">实体EoModel绑定</value>
-        <value xml:lang="zh-TW">資料實體EoModel綁定</value>
-    </property>
     <property key="PageTitleEntityExport">
         <value xml:lang="de">XML-Daten exportieren</value>
         <value xml:lang="en">XML Data Export</value>
@@ -563,20 +542,6 @@
         <value xml:lang="vi">Xử lý Thực thể SQL</value>
         <value xml:lang="zh">实体SQL处理程序</value>
         <value xml:lang="zh-TW">資料實體SQL處理程式</value>
-    </property>
-    <property key="PageTitleEntitySyncStatus">
-        <value xml:lang="de">Entitäten Synch Status</value>
-        <value xml:lang="en">Entity Sync Status</value>
-        <value xml:lang="es">Estado de la sincronización de las entidades</value>
-        <value xml:lang="fr">Statut de la synchro. d'entité</value>
-        <value xml:lang="it">Stato sincronizzazione entità</value>
-        <value xml:lang="ja">エンティティ同期ステータス</value>
-        <value xml:lang="pt">Estado de sincronia de Entidade</value>
-        <value xml:lang="ro">Stat Sincronizat Entitate</value>
-        <value xml:lang="th">สถานะสิ่งที่มีอยู่</value>
-        <value xml:lang="vi">Trạng thái đồng bộ</value>
-        <value xml:lang="zh">实体同步状态</value>
-        <value xml:lang="zh-TW">資料實體同步狀態</value>
     </property>
     <property key="PageTitleFetchLogs">
         <value xml:lang="en">Fetch Logs</value>
@@ -1090,18 +1055,6 @@
         <value xml:lang="zh">x.509证书</value>
         <value xml:lang="zh-TW">x.509憑證</value>
     </property>
-    <property key="WebtoolsCheckAll">
-        <value xml:lang="de">Alle auswählen</value>
-        <value xml:lang="en">Check All (not views)</value>
-        <value xml:lang="fr">Tout sélectionner (sauf les views)</value>
-        <value xml:lang="it">Seleziona tutto</value>
-        <value xml:lang="ja">すべてチェック (ビュー以外)</value>
-        <value xml:lang="pt">Selecionar todos</value>
-        <value xml:lang="th">ตรวจสอบทั้งหมด</value>
-        <value xml:lang="vi">Chọn tất cả</value>
-        <value xml:lang="zh">检查全部</value>
-        <value xml:lang="zh-TW">檢查全部</value>
-    </property>
     <property key="WebtoolsCheckDataOnly">
         <value xml:lang="de">Nur Datencheck (keine Änderungen in der Datenbank)</value>
         <value xml:lang="en">Check Data Only (nothing changed in database)</value>
@@ -1441,139 +1394,6 @@
         <value xml:lang="vi">Thường trú lặp lại</value>
         <value xml:lang="zh">后台程序</value>
         <value xml:lang="zh-TW">後台程式</value>
-    </property>
-    <property key="WebtoolsDataDefinitionFileName">
-        <value xml:lang="de">Defintion: Dateiname oder URL</value>
-        <value xml:lang="en">Definition Filename or URL</value>
-        <value xml:lang="fr">Définition : nom de fichier ou URL</value>
-        <value xml:lang="it">Nome o URL del file definizioni formato dati</value>
-        <value xml:lang="ja">ファイル名またはURLの定義</value>
-        <value xml:lang="pt">DefiniÃ§Ã£o: Nome ou URL do arquivo</value>
-        <value xml:lang="th">คำอธิบายความหมายของชื่อไฟล์หรือ URL</value>
-        <value xml:lang="vi">Định nghĩa Tên tập tin hoặc URL</value>
-        <value xml:lang="zh">定义文件名或网址</value>
-        <value xml:lang="zh-TW">定義檔案名或網址</value>
-    </property>
-    <property key="WebtoolsDataDefinitionName">
-        <value xml:lang="de">Defintion des Datendatei-Namens</value>
-        <value xml:lang="en">Data File Definition Name</value>
-        <value xml:lang="fr">Définition du nom du fichier de données</value>
-        <value xml:lang="it">Nome definizione formato dati</value>
-        <value xml:lang="ja">データファイル定義名称</value>
-        <value xml:lang="pt">Nome da definiÃ§Ã£o do arquivo de dados</value>
-        <value xml:lang="th">กำหนดชื่อไฟล์ข้อมูล</value>
-        <value xml:lang="vi">Tên tập tin định nghĩa dữ liệu</value>
-        <value xml:lang="zh">数据文件定义名称</value>
-        <value xml:lang="zh-TW">資料檔定義名稱</value>
-    </property>
-    <property key="WebtoolsDataEntityFileSavedTo">
-        <value xml:lang="de">Entitätendatei gespeichert als: </value>
-        <value xml:lang="en">Entity File saved to: </value>
-        <value xml:lang="fr">Fichier d'entité(s) sauvé sous : </value>
-        <value xml:lang="it">File entità salvati in: </value>
-        <value xml:lang="ja">エンティティファイルを保存しました:</value>
-        <value xml:lang="pt">Arquivo de Entidade salvo para:</value>
-        <value xml:lang="th">ไฟล์ที่บันทึก:</value>
-        <value xml:lang="vi">Tập tin Thực thể lưu đến: </value>
-        <value xml:lang="zh">实体文件保存到：</value>
-        <value xml:lang="zh-TW">資料實體檔保存到:</value>
-    </property>
-    <property key="WebtoolsDataFileMainTitle">
-        <value xml:lang="de">Arbeiten mit Datendateien</value>
-        <value xml:lang="en">Work With Data Files</value>
-        <value xml:lang="fr">Travailler avec des fichiers de données</value>
-        <value xml:lang="it">Lavora con files di dati</value>
-        <value xml:lang="ja">データファイルを使用</value>
-        <value xml:lang="pt">Trabalha com arquivos de dados</value>
-        <value xml:lang="th">ทำงานด้วยไฟล์ข้อมูล</value>
-        <value xml:lang="vi">Làm việc với Tập tin dữ liệu</value>
-        <value xml:lang="zh">数据文件</value>
-        <value xml:lang="zh-TW">資料檔</value>
-    </property>
-    <property key="WebtoolsDataFileMessage1">
-        <value xml:lang="de">Auf dieser Seite können Sie Daten aus Datendateien ansehen und exportieren, die mit der konfigurierbaren Dateianalyse bearbeitet wurden</value>
-        <value xml:lang="en">This page is used to view and export data from data files parsed by the configurable data file parser </value>
-        <value xml:lang="fr">Cette page est utilisée pour visualiser et exporter des données à partir des fichiers de données analysés par l'analyseur configurable de fichier de données</value>
-        <value xml:lang="it">Questa pagina è usata per visualizzare ed esportare dati su file mediante il parser di dati configurabile</value>
-        <value xml:lang="ja">このページは定義可能データファイルパーサで解析されたデータファイルの参照またはエクスポートに使用します</value>
-        <value xml:lang="pt">Esta pÃ¡gina Ã© utilizada para visualizar e exportar dados de arquivos de dados analisados pelo analisador de arquivo de dados configurÃ¡vel</value>
-        <value xml:lang="th">หน้านี้ใช้ตรวจสอบและส่งออกข้อมูลจากการวิเคราะห์ไฟล์ข้อมูลโดยวิเคราะห์โครงสร้างประโยคขององค์ประกอบของไฟล์</value>
-        <value xml:lang="vi">Trang này được sử dụng để Xem và Kết xuất dữ liệu từ các tập tin dữ liệu được phân tích bởi Bộ tập tin phân tích cấu hình dữ liệu</value>
-        <value xml:lang="zh">这个页面是通过配置的数据文件解析程序从数据文件浏览和导出数据</value>
-        <value xml:lang="zh-TW">這個頁面是通過配置的資料檔解析程式從資料檔檢視和匯出資料</value>
-    </property>
-    <property key="WebtoolsDataFileName">
-        <value xml:lang="de">Dateiname oder URL</value>
-        <value xml:lang="en">Data File Name or URL</value>
-        <value xml:lang="fr">Nom de fichier de données ou URL</value>
-        <value xml:lang="it">Nome file dati o URL</value>
-        <value xml:lang="ja">データファイル名またはURL</value>
-        <value xml:lang="pt">Nome ou URL do arquivo de dados</value>
-        <value xml:lang="th">ไฟล์ข้อมูลชื่อหรือ URL</value>
-        <value xml:lang="vi">Tên tập tin dữ liệu hoặc URL</value>
-        <value xml:lang="zh">数据文件名称或网址</value>
-        <value xml:lang="zh-TW">資料檔案名稱或網址</value>
-    </property>
-    <property key="WebtoolsDataFileSavedTo">
-        <value xml:lang="de">Datendatei gespeichert in:</value>
-        <value xml:lang="en">Data File saved to: </value>
-        <value xml:lang="fr">Fichier de données sauvé sous : </value>
-        <value xml:lang="it">File dati salvati in: </value>
-        <value xml:lang="ja">データファイルを保存しました:</value>
-        <value xml:lang="pt">Arquivo de Dados salvo para:</value>
-        <value xml:lang="th">บันทึกไฟล์: </value>
-        <value xml:lang="vi">Tập tin dữ liệu được lưu tới: </value>
-        <value xml:lang="zh">数据文件保存到：</value>
-        <value xml:lang="zh-TW">資料檔保存到:</value>
-    </property>
-    <property key="WebtoolsDataFileTools">
-        <value xml:lang="de">Datendatei Tools</value>
-        <value xml:lang="en">Data File Tools</value>
-        <value xml:lang="fr">Outils de fichier de données</value>
-        <value xml:lang="it">Strumenti per file dati</value>
-        <value xml:lang="ja">データファイルツール</value>
-        <value xml:lang="pt">Ferramentas de arquivo de dados</value>
-        <value xml:lang="ro">Instrumente pentru File Dati</value>
-        <value xml:lang="th">เครื่องมือไฟล์ข้อมูล</value>
-        <value xml:lang="vi">Công cụ tập tin dữ liệu</value>
-        <value xml:lang="zh">数据文件工具</value>
-        <value xml:lang="zh-TW">資料檔工具</value>
-    </property>
-    <property key="WebtoolsDataIsUrl">
-        <value xml:lang="de">Ist URI/URL?</value>
-        <value xml:lang="en">Is URL?</value>
-        <value xml:lang="fr">Est une URL ? </value>
-        <value xml:lang="it">è una URL?</value>
-        <value xml:lang="ja">URLを指定?</value>
-        <value xml:lang="pt">Ã‰ URL?</value>
-        <value xml:lang="th">เป็น URL?</value>
-        <value xml:lang="vi">Có phải liên kết (URL)?</value>
-        <value xml:lang="zh">是网址吗？</value>
-        <value xml:lang="zh-TW">是網址嗎？</value>
-    </property>
-    <property key="WebtoolsDataSaveToFile">
-        <value xml:lang="de">Speichern in eine Datei</value>
-        <value xml:lang="en">Save to File</value>
-        <value xml:lang="fr">Sauver dans un fichier</value>
-        <value xml:lang="it">Salva su file</value>
-        <value xml:lang="ja">ファイルに保存</value>
-        <value xml:lang="pt">Salvar para arquivo</value>
-        <value xml:lang="th">บันทึกที่ไฟล์</value>
-        <value xml:lang="vi">Lưu tới tập tin</value>
-        <value xml:lang="zh">保存到文件</value>
-        <value xml:lang="zh-TW">保存到檔</value>
-    </property>
-    <property key="WebtoolsDataSaveToXml">
-        <value xml:lang="de">Speichern in eine Entity-XML-Datei</value>
-        <value xml:lang="en">Save to Entity XML File</value>
-        <value xml:lang="fr">Sauver dans un  fichier XML d'entité(s)</value>
-        <value xml:lang="it">Salva su file entità XML</value>
-        <value xml:lang="ja">エンティティXMLファイルに保存</value>
-        <value xml:lang="pt">Salvar em arquivo XML de Entidade</value>
-        <value xml:lang="th">บันทึกที่ไฟล์ Entity XML</value>
-        <value xml:lang="vi">Lưu tới Tập tin XML thực thể</value>
-        <value xml:lang="zh">保存到实体XML文件</value>
-        <value xml:lang="zh-TW">保存到資料實體XML檔</value>
     </property>
     <property key="WebtoolsDbName">
         <value xml:lang="de">DB-Name</value>
@@ -1978,6 +1798,18 @@
         <value xml:lang="zh">静态版本</value>
         <value xml:lang="zh-TW">靜態版本</value>
     </property>
+    <property key="WebtoolsEntitySelection">
+        <value xml:lang="en">Entities to export</value>
+    </property>
+    <property key="WebtoolsEntitySelectionAll">
+        <value xml:lang="en">All entities (not views)</value>
+    </property>
+    <property key="WebtoolsEntitySelectionChecked">
+        <value xml:lang="en">Entity names checked below</value>
+    </property>
+    <property key="WebtoolsEntitySelectionPackages">
+        <value xml:lang="en">All entities of the selected packages (not views)</value>
+    </property>
     <property key="WebtoolsEntitySyncDump">
         <value xml:lang="de">Dump der Entitätensynchronisierung</value>
         <value xml:lang="en">Entity Sync Dump</value>
@@ -1989,19 +1821,6 @@
         <value xml:lang="vi">Kết xuất đồng bộ thực thể</value>
         <value xml:lang="zh">实体同步堆栈</value>
         <value xml:lang="zh-TW">資料實體同步堆疊</value>
-    </property>
-    <property key="WebtoolsEntitySyncStatus">
-        <value xml:lang="de">Status der Entitätensynchronisierung</value>
-        <value xml:lang="en">Entity Sync Status</value>
-        <value xml:lang="fr">Statut de synchro. des entités</value>
-        <value xml:lang="it">Stato sincronizzazioni entità</value>
-        <value xml:lang="ja">エンティティ同期ステータス</value>
-        <value xml:lang="pt">Estado de sincronia da entidade</value>
-        <value xml:lang="ro">Stat Sincronizatii Entitate</value>
-        <value xml:lang="th">สถานะของ Entity Sync </value>
-        <value xml:lang="vi">Trạng thái đồng bộ</value>
-        <value xml:lang="zh">实体同步状态</value>
-        <value xml:lang="zh-TW">資料實體同步狀態</value>
     </property>
     <property key="WebtoolsEntityView">
         <value xml:lang="de">View Entity</value>
@@ -2025,6 +1844,302 @@
         <value xml:lang="zh">实体XML表述</value>
         <value xml:lang="zh-TW">資料實體XML表述</value>
     </property>
+    <property key="WebtoolsEncryptValue">
+        <value xml:lang="en">Encrypt Value</value>
+    </property>
+    <property key="WebtoolsSecretManagerTools">
+        <value xml:lang="en">Secret Manager Tools</value>
+    </property>
+    <property key="WebtoolsEncryptValueInfo">
+        <value xml:lang="en">Encrypt a secret value with AES-256-GCM (using the server's OFBIZ_MASTER_KEY) and store
+            the result either in a SystemProperty record or in framework/base/config/passwords.properties.
+            The encrypted value is not displayed. If the target SystemProperty record or
+            passwords.properties entry already exists, it is updated with the new encrypted value;
+            otherwise it is created.</value>
+    </property>
+    <property key="WebtoolsSecretSystemPropertyRequiredInfo">
+        <value xml:lang="en">For SystemProperty: Resource ID and Property ID are required. Lookup Key
+            is optional.</value>
+    </property>
+    <property key="WebtoolsSecretPasswordsFileRequiredInfo">
+        <value xml:lang="en">For passwords.properties: Lookup Key is always required.
+            Leave Resource ID and Property ID empty to write only to passwords.properties
+            (entityengine.xml jdbc-password-lookup use-case).
+            Provide all four fields to also update the matching property file on disk
+            (sets &lt;propertyId&gt;=LOOKUP(&lt;lookupKey&gt;)) and refresh the in-memory
+            property cache — no server restart needed.</value>
+    </property>
+    <property key="WebtoolsSecretTarget">
+        <value xml:lang="en">Store In</value>
+    </property>
+    <property key="WebtoolsSecretTargetSystemProperty">
+        <value xml:lang="en">SystemProperty entity</value>
+    </property>
+    <property key="WebtoolsSecretTargetPasswordsFile">
+        <value xml:lang="en">passwords.properties</value>
+    </property>
+    <property key="WebtoolsSecretSystemResourceId">
+        <value xml:lang="en">System Resource ID (SystemProperty)</value>
+    </property>
+    <property key="WebtoolsSecretSystemPropertyId">
+        <value xml:lang="en">System Property ID (SystemProperty)</value>
+    </property>
+    <property key="WebtoolsSecretFileResourceId">
+        <value xml:lang="en">Resource ID (Property File)</value>
+    </property>
+    <property key="WebtoolsSecretFilePropertyId">
+        <value xml:lang="en">Property ID (Property File)</value>
+    </property>
+    <property key="WebtoolsSecretLookupKey">
+        <value xml:lang="en">Lookup Key</value>
+    </property>
+    <property key="WebtoolsSecretLookupKeyInfo">
+        <value xml:lang="en">Required for passwords.properties. When Resource ID and Property ID are empty,
+            stored as jdbc-password.&lt;lookupKey&gt; (entityengine.xml use-case). When all four fields are
+            provided, stored as &lt;lookupKey&gt; directly (property file use-case).
+            Optional for SystemProperty: if set, the plain key is stored in systemPropertyLookup
+            so a configured remote secret provider is tried first.</value>
+    </property>
+    <property key="WebtoolsSecretValue">
+        <value xml:lang="en">Secret Value</value>
+    </property>
+    <property key="WebtoolsSecretEncryptAndSave">
+        <value xml:lang="en">Encrypt and Save</value>
+    </property>
+    <property key="WebtoolsSecretCsvUploadInfo">
+        <value xml:lang="en">Or upload a CSV file to create multiple secrets at once:</value>
+    </property>
+    <property key="WebtoolsSecretCsvColumns">
+        <value xml:lang="en">Columns (header row required): target, systemResourceId, systemPropertyId, lookupKey, secretValue</value>
+    </property>
+    <property key="WebtoolsSecretCsvTargetInfo">
+        <value xml:lang="en">target is SYSTEM_PROPERTY or PASSWORDS_FILE; leave unused columns empty</value>
+    </property>
+    <property key="WebtoolsSecretCsvFile">
+        <value xml:lang="en">CSV File</value>
+    </property>
+    <property key="WebtoolsSecretUploadAndEncrypt">
+        <value xml:lang="en">Upload and Encrypt</value>
+    </property>
+    <property key="WebtoolsSecretConfirmValue">
+        <value xml:lang="en">Confirm Secret Value</value>
+    </property>
+    <property key="WebtoolsSecretConfirmValueMismatch">
+        <value xml:lang="en">Secret Value and Confirm Secret Value must match.</value>
+    </property>
+    <property key="WebtoolsSecretFlushCacheInfo">
+        <value xml:lang="en">Force an immediate re-fetch from the secret provider by flushing all cached values.
+            Use this after rotating a secret so the new value is picked up without restarting OFBiz.</value>
+    </property>
+    <property key="WebtoolsSecretFlushCache">
+        <value xml:lang="en">Flush Secret Cache</value>
+    </property>
+    <property key="WebtoolsSecretReloadProviderInfo">
+        <value xml:lang="en">Re-discover the active secret provider via ServiceLoader. Use this after deploying
+            a new vault plugin jar or editing that plugin's own connection settings, without restarting OFBiz.</value>
+    </property>
+    <property key="WebtoolsSecretReloadProvider">
+        <value xml:lang="en">Reload Secret Provider</value>
+    </property>
+    <property key="WebtoolsSecretSyncInfo">
+        <value xml:lang="en">Fetch the current value of a key from the active secret provider and re-encrypt it into
+            the local fallback snapshot. Use this after rotating a secret in the remote vault to keep the local
+            ENC(...) fallback (used when the vault is unreachable) up to date.</value>
+    </property>
+    <property key="WebtoolsSecretSync">
+        <value xml:lang="en">Sync From Provider</value>
+    </property>
+    <property key="WebtoolsSecretTestConnectionInfo">
+        <value xml:lang="en">Verify that the active secret provider is reachable by resolving a known key.
+            If the key exists the secret value is confirmed but never displayed.
+            A "key not found" response still confirms vault connectivity.</value>
+    </property>
+    <property key="WebtoolsSecretTestKey">
+        <value xml:lang="en">Test Key</value>
+    </property>
+    <property key="WebtoolsSecretTestConnection">
+        <value xml:lang="en">Test Connection</value>
+    </property>
+    <property key="WebtoolsSecretActiveProvider">
+        <value xml:lang="en">Active Secret Provider</value>
+    </property>
+    <property key="WebtoolsSecretUsageStatsInfo">
+        <value xml:lang="en">Secret lookup statistics since the last JVM start. Hit = served from cache; Miss = fetched from provider.</value>
+    </property>
+    <property key="WebtoolsSecretUsageStatsRefresh">
+        <value xml:lang="en">Show Usage Stats</value>
+    </property>
+    <property key="WebtoolsSecretUsageStatsReset">
+        <value xml:lang="en">Reset Stats</value>
+    </property>
+    <property key="WebtoolsSecretUsageTotalHits">
+        <value xml:lang="en">Cache Hits</value>
+    </property>
+    <property key="WebtoolsSecretUsageTotalMisses">
+        <value xml:lang="en">Provider Fetches</value>
+    </property>
+    <property key="WebtoolsSecretUsageTotalLookups">
+        <value xml:lang="en">Total Lookups</value>
+    </property>
+    <property key="WebtoolsSecretUsageCachedKeys">
+        <value xml:lang="en">Keys In Cache</value>
+    </property>
+    <property key="WebtoolsSecretUsageKey">
+        <value xml:lang="en">Secret Key</value>
+    </property>
+    <property key="WebtoolsSecretUsageHits">
+        <value xml:lang="en">Cache Hits</value>
+    </property>
+    <property key="WebtoolsSecretUsageMisses">
+        <value xml:lang="en">Provider Fetches</value>
+    </property>
+    <property key="WebtoolsSecretUsageTotal">
+        <value xml:lang="en">Total</value>
+    </property>
+    <property key="WebtoolsSecretUsageLastAccessed">
+        <value xml:lang="en">Last Accessed</value>
+    </property>
+    <property key="WebtoolsSecretUsageStatsTitle">
+        <value xml:lang="en">Secret Usage Statistics</value>
+    </property>
+    <property key="WebtoolsSecretUsageStatsFullView">
+        <value xml:lang="en">View full stats</value>
+    </property>
+    <property key="WebtoolsSecretUsageStatsResetInfo">
+        <value xml:lang="en">Reset all counters to zero. Useful to observe clean post-rotation metrics without a JVM restart.</value>
+    </property>
+    <property key="WebtoolsSecretUsageNoStats">
+        <value xml:lang="en">No secret lookups recorded since the last JVM start or stats reset.</value>
+    </property>
+    <property key="WebtoolsSecretProviderReachable">
+        <value xml:lang="en">Reachable</value>
+    </property>
+    <property key="WebtoolsSecretProviderUnreachable">
+        <value xml:lang="en">Unreachable (check server logs)</value>
+    </property>
+    <property key="WebtoolsSecretAuditLog">
+        <value xml:lang="en">Secret Audit Log</value>
+    </property>
+    <property key="WebtoolsSecretAuditPermissionError">
+        <value xml:lang="en">You do not have permission to view the Secret Audit Log. The SECRET_AUDIT_VIEW or ENTITY_MAINT permission is required.</value>
+    </property>
+    <property key="WebtoolsSecretAuditFilterUser">
+        <value xml:lang="en">User Login ID</value>
+    </property>
+    <property key="WebtoolsSecretAuditFilterAction">
+        <value xml:lang="en">Action</value>
+    </property>
+    <property key="WebtoolsSecretAuditFilterOutcome">
+        <value xml:lang="en">Outcome</value>
+    </property>
+    <property key="WebtoolsSecretAuditFilterKey">
+        <value xml:lang="en">Secret Key Ref</value>
+    </property>
+    <property key="WebtoolsSecretAuditFilterFrom">
+        <value xml:lang="en">Date From</value>
+    </property>
+    <property key="WebtoolsSecretAuditFilterTo">
+        <value xml:lang="en">Date To</value>
+    </property>
+    <property key="WebtoolsSecretAuditShowing">
+        <value xml:lang="en">Showing</value>
+    </property>
+    <property key="WebtoolsSecretAuditOf">
+        <value xml:lang="en">of</value>
+    </property>
+    <property key="WebtoolsSecretAuditTimestamp">
+        <value xml:lang="en">Timestamp</value>
+    </property>
+    <property key="WebtoolsSecretAuditUser">
+        <value xml:lang="en">User</value>
+    </property>
+    <property key="WebtoolsSecretAuditAction">
+        <value xml:lang="en">Action</value>
+    </property>
+    <property key="WebtoolsSecretAuditOutcome">
+        <value xml:lang="en">Outcome</value>
+    </property>
+    <property key="WebtoolsSecretAuditErrorCategory">
+        <value xml:lang="en">Error Category</value>
+    </property>
+    <property key="WebtoolsSecretAuditKey">
+        <value xml:lang="en">Secret Key Ref</value>
+    </property>
+    <property key="WebtoolsSecretAuditTarget">
+        <value xml:lang="en">Target</value>
+    </property>
+    <property key="WebtoolsSecretAuditAccessMode">
+        <value xml:lang="en">Access Mode</value>
+    </property>
+    <property key="WebtoolsSecretAuditProvider">
+        <value xml:lang="en">Provider</value>
+    </property>
+    <property key="WebtoolsSecretAuditDeployMode">
+        <value xml:lang="en">Deploy Mode</value>
+    </property>
+    <property key="WebtoolsSecretAuditResourceId">
+        <value xml:lang="en">Resource ID</value>
+    </property>
+    <property key="WebtoolsSecretAuditPropertyId">
+        <value xml:lang="en">Property ID</value>
+    </property>
+    <property key="WebtoolsSecretAuditNoRows">
+        <value xml:lang="en">No audit records found matching the filter criteria.</value>
+    </property>
+    <property key="WebtoolsSecretAuditClientIp">
+        <value xml:lang="en">Client IP</value>
+    </property>
+    <property key="WebtoolsSecretAuditK8sNoticeTitle">
+        <value xml:lang="en">K8s Injected Mode</value>
+    </property>
+    <property key="WebtoolsSecretAuditK8sNoticeBody">
+        <value xml:lang="en">OFBiz is running in K8S_INJECTED deployment mode. Vault-level FETCH events are emitted by the external secret operator (CSI driver, ESO, or Vault Agent) and are not recorded here. Only admin actions (STORE, SYNC, FLUSH_CACHE, etc.) appear in this log.</value>
+    </property>
+    <property key="WebtoolsSecretAuditExportTitle">
+        <value xml:lang="en">Export to CSV</value>
+    </property>
+    <property key="WebtoolsSecretAuditExportButton">
+        <value xml:lang="en">Download CSV</value>
+    </property>
+    <property key="WebtoolsSecretAuditExportHint">
+        <value xml:lang="en">Date range required. Maximum export window: 90 days. Maximum rows per file: 50,000 (a header comment is added if the cap is hit — narrow the range and re-export).</value>
+    </property>
+    <property key="WebtoolsSecretAuditRetentionTitle">
+        <value xml:lang="en">Retention &amp; Phase 2 Settings</value>
+    </property>
+    <property key="WebtoolsSecretAuditRetentionDays">
+        <value xml:lang="en">Retention period</value>
+    </property>
+    <property key="WebtoolsSecretAuditRetentionDaysSuffix">
+        <value xml:lang="en">days (PCI-DSS 4.0 §10.7 minimum: 365)</value>
+    </property>
+    <property key="WebtoolsSecretAuditRetentionBatch">
+        <value xml:lang="en">Purge batch size</value>
+    </property>
+    <property key="WebtoolsSecretAuditRetentionNextRun">
+        <value xml:lang="en">Next scheduled purge</value>
+    </property>
+    <property key="WebtoolsSecretAuditRetentionFetchEvents">
+        <value xml:lang="en">FETCH / ROTATION_POLL logging</value>
+    </property>
+    <property key="WebtoolsSecretAuditRetentionCacheHits">
+        <value xml:lang="en">CACHE_HIT logging</value>
+    </property>
+    <property key="WebtoolsSecretAuditRetentionHint">
+        <value xml:lang="en">To change the retention period or batch size, update the secret.audit.retention.days / secret.audit.purge.batch.size SystemProperty rows and restart the purge job. To enable Phase 2 logging, set secret.audit.log.fetch.events=true or secret.audit.log.cache.hits=true in security.properties and restart OFBiz.</value>
+    </property>
+    <property key="WebtoolsSecretAuditRetentionSave">
+        <value xml:lang="en">Save Retention Settings</value>
+    </property>
+    <property key="WebtoolsSecretAuditFilterProvider">
+        <value xml:lang="en">Provider</value>
+    </property>
+    <property key="WebtoolsSecretAuditFilterDeployMode">
+        <value xml:lang="en">Deploy Mode</value>
+    </property>
+    <property key="WebtoolsSecretAuditLogLink">
+        <value xml:lang="en">View Secret Audit Log</value>
+    </property>
     <property key="WebtoolsEntityXMLTools">
         <value xml:lang="de">Entität XML Tools</value>
         <value xml:lang="en">Entity XML Tools</value>
@@ -2046,59 +2161,6 @@
         <value xml:lang="pt">Nome de Env</value>
         <value xml:lang="zh">环境名称</value>
         <value xml:lang="zh-TW">環境名稱</value>
-    </property>
-    <property key="WebtoolsEomodelErrorGettingEntityNames">
-        <value xml:lang="en">ERROR: getting entity names: ${errorString}</value>
-        <value xml:lang="fr">ERREUR: Lors de l'optention des noms d'entité ({errorString})</value>
-        <value xml:lang="it">ERRORE: ottenendo i nomi delle entità: ${errorString}</value>
-        <value xml:lang="ja">エラー: エンティティ名の取得中: ${errorString}</value>
-        <value xml:lang="vi">Lỗi: lấy tên Thực thể: ${errorString}</value>
-        <value xml:lang="zh">错误：获取实体名称：${errorString}</value>
-        <value xml:lang="zh-TW">錯誤:獲取機構名稱:${errorString}</value>
-    </property>
-    <property key="WebtoolsEomodelExported">
-        <value xml:lang="en">Exported eomodeld file for ${entityNamesSize} entities to: ${eomodeldFullPath}</value>
-        <value xml:lang="fr">Fichier EoModel exporté avec ${entityNamesSize} entités vers ${eomodeldFullPath}</value>
-        <value xml:lang="it">Esportato file eomodeld per ${entityNamesSize} entità in: ${eomodeldFullPath}</value>
-        <value xml:lang="ja">${entityNamesSize} エンティティに対するEOMODELDファイルをエクスポートしました: ${eomodeldFullPath}</value>
-        <value xml:lang="vi">Đã kết xuất eomodeld tập tin cho ${entityNamesSize} Thực thể tới: ${eomodeldFullPath}</value>
-        <value xml:lang="zh">为 ${entityNamesSize} 个实体导出eomodeld格式文件到：${eomodeldFullPath}</value>
-        <value xml:lang="zh-TW">為 ${entityNamesSize} 個資料實體匯出eomodeld格式檔到:${eomodeldFullPath}</value>
-    </property>
-    <property key="WebtoolsEomodelFileOrDirectoryNotFound">
-        <value xml:lang="en">ERROR: file/directory not found: ${errorString}</value>
-        <value xml:lang="fr">ERREUR: ficher/dossier non trouvé (${errorString})</value>
-        <value xml:lang="it">ERRORE: file/directory non trovata: ${errorString}</value>
-        <value xml:lang="ja">エラー: ファイル/ディレクトリが見つかりません: ${errorString}</value>
-        <value xml:lang="vi">Lỗi: Tập tin / Thư mục không tìm thấy: ${errorString}</value>
-        <value xml:lang="zh">错误：没有找到文件/目录：${errorString}</value>
-        <value xml:lang="zh-TW">錯誤:沒有找到檔/目錄:${errorString}</value>
-    </property>
-    <property key="WebtoolsEomodelFullPathIsNotADirectory">
-        <value xml:lang="en">eomodel Full Path is not a directory: ${eomodeldFullPath}</value>
-        <value xml:lang="fr">Le chemin absolu donnée (${eomodeldFullPath}) n'est pas un dossier</value>
-        <value xml:lang="it">eomodel path completo non è una directory: ${eomodeldFullPath}</value>
-        <value xml:lang="ja">EOMODELのフルパスがディレクトリではありません: ${eomodeldFullPath}</value>
-        <value xml:lang="vi">Đường dẫn đầy đủ eomodel không phải là thư mục: ${eomodeldFullPath}</value>
-        <value xml:lang="zh">eomodel完整路径不是一个目录：${eomodeldFullPath}</value>
-        <value xml:lang="zh-TW">eomodel完整路徑不是一個目錄:${eomodeldFullPath}</value>
-    </property>
-    <property key="WebtoolsEomodelFullPathIsNotWriteable">
-        <value xml:lang="en">eomodel Full Path is not write-able: ${eomodeldFullPath}</value>
-        <value xml:lang="fr">Le chemin absolu donnée (${eomodeldFullPath}) n'est pas ouvert en écriture</value>
-        <value xml:lang="it">eomodel path completo non è scrivibile: ${eomodeldFullPath}</value>
-        <value xml:lang="ja">EOMODELのフルパスが書き込み可能ではありません: ${eomodeldFullPath}</value>
-        <value xml:lang="zh">eomodel完整路径不可写：${eomodeldFullPath}</value>
-        <value xml:lang="zh-TW">eomodel完整路徑不可寫:${eomodeldFullPath}</value>
-    </property>
-    <property key="WebtoolsEomodelSavingFileError">
-        <value xml:lang="en">ERROR saving file: ${errorString}</value>
-        <value xml:lang="fr">ERREUR lors de la sauvegarde du fichier (${eomodeldFullPath})</value>
-        <value xml:lang="it">ERRORE durante il salvataggio del file: ${errorString}</value>
-        <value xml:lang="ja">ファイルの保存中にエラー: ${errorString}</value>
-        <value xml:lang="vi">Lỗi lưu tập tin: ${errorString}</value>
-        <value xml:lang="zh">保存文件错误：${errorString}</value>
-        <value xml:lang="zh-TW">保存檔錯誤:${errorString}</value>
     </property>
     <property key="WebtoolsErrorLogLevel">
         <value xml:lang="de">Fehler</value>
@@ -2204,18 +2266,6 @@
         <value xml:lang="vi">Kết xuất</value>
         <value xml:lang="zh">导出</value>
         <value xml:lang="zh-TW">匯出</value>
-    </property>
-    <property key="WebtoolsExportEntityEoModelBundle">
-        <value xml:lang="de">Entitäten EOModellBundle Export</value>
-        <value xml:lang="en">Export Entity EOModelBundle</value>
-        <value xml:lang="fr">Exporter l'entité EOModelBundle</value>
-        <value xml:lang="it">Esporta entità EOModelBundle</value>
-        <value xml:lang="ja">エンティテイEOModelBundleをエクスポート</value>
-        <value xml:lang="pt">Exportar Entidade EOModelBundle</value>
-        <value xml:lang="th">ส่งออก Entity EOModelBundle</value>
-        <value xml:lang="vi">Kết xuất Thực thể EOModelBundle</value>
-        <value xml:lang="zh">导出实体EOModelBundle</value>
-        <value xml:lang="zh-TW">匯出資料實體EOModelBundle</value>
     </property>
     <property key="WebtoolsExportFromDataSource">
         <value xml:lang="de">XML Export aus der Datenquelle</value>
@@ -3372,19 +3422,6 @@
         <value xml:lang="zh">把行数限制为</value>
         <value xml:lang="zh-TW">把行數限制為</value>
     </property>
-    <property key="WebtoolsLoadOfflineData">
-        <value xml:lang="de">Offline-Daten laden</value>
-        <value xml:lang="en">Load Offline Data</value>
-        <value xml:lang="fr">Chargement de données différées</value>
-        <value xml:lang="it">Carica dati offline</value>
-        <value xml:lang="ja">オフラインデータをロード</value>
-        <value xml:lang="pt">Carregar dados offline</value>
-        <value xml:lang="ro">Incarca Date Oflin</value>
-        <value xml:lang="th">โหลดข้อมูลออฟไลน์</value>
-        <value xml:lang="vi">Tải Ngoại tuyến dữ liệu</value>
-        <value xml:lang="zh">载入离线数据</value>
-        <value xml:lang="zh-TW">載入離線資料</value>
-    </property>
     <property key="WebtoolsLocation">
         <value xml:lang="de">Ort</value>
         <value xml:lang="en">Location</value>
@@ -3623,58 +3660,6 @@
         <value xml:lang="vi">Các công cụ thiết lập khác</value>
         <value xml:lang="zh">其它安装工具</value>
         <value xml:lang="zh-TW">其他安裝工具</value>
-    </property>
-    <property key="WebtoolsMisses">
-        <value xml:lang="de">Fehler/nicht gefunden/Abgelaufen/Referenz</value>
-        <value xml:lang="en">Misses/NF/EXP/SR</value>
-        <value xml:lang="fr">Echecs/Non trouvés/Exp./Réf. symb.</value>
-        <value xml:lang="it">Perse/Non trovate/Scadute/Riferimento soft</value>
-        <value xml:lang="ja">損失/対象なし/失効/シンボル参照</value>
-        <value xml:lang="pt">Falta/NÃ£o encontrado/expiradoReferÃªncia simbÃ³lica</value>
-        <value xml:lang="ro">Pierdute, negasite, Expirate Curatirea Referinte </value>
-        <value xml:lang="th">Misses/NF/EXP/SR</value>
-        <value xml:lang="vi">Thiếu/NF/EXP/SR</value>
-        <value xml:lang="zh">错失/未找到/过期/软引用</value>
-        <value xml:lang="zh-TW">錯失/未找到/過期/軟參考</value>
-    </property>
-    <property key="WebtoolsMissesExpire">
-        <value xml:lang="de">Abgelaufen</value>
-        <value xml:lang="en">Expire</value>
-        <value xml:lang="fr">Expire</value>
-        <value xml:lang="it">Scadute</value>
-        <value xml:lang="ja">失効</value>
-        <value xml:lang="pt">Expirar</value>
-        <value xml:lang="ro">Expirare</value>
-        <value xml:lang="th">หมดอายุ</value>
-        <value xml:lang="vi">Hết hạn</value>
-        <value xml:lang="zh">过期</value>
-        <value xml:lang="zh-TW">過期</value>
-    </property>
-    <property key="WebtoolsMissesNotFound">
-        <value xml:lang="de">Nicht gefunden</value>
-        <value xml:lang="en">Not Found</value>
-        <value xml:lang="fr">Non trouvé</value>
-        <value xml:lang="it">Non trovate</value>
-        <value xml:lang="ja">対象なし</value>
-        <value xml:lang="pt">NÃ£o encontrado</value>
-        <value xml:lang="ro">Ne Gasite</value>
-        <value xml:lang="th">ไม่พบ</value>
-        <value xml:lang="vi">Không tìm thấy</value>
-        <value xml:lang="zh">未找到</value>
-        <value xml:lang="zh-TW">未找到</value>
-    </property>
-    <property key="WebtoolsMissesSoftReference">
-        <value xml:lang="de">Referenz</value>
-        <value xml:lang="en">Soft Reference</value>
-        <value xml:lang="fr">Référence symbolique</value>
-        <value xml:lang="it">Riferimento soft</value>
-        <value xml:lang="ja">ソフト参照</value>
-        <value xml:lang="pt">ReferÃªncia simbÃ³lica</value>
-        <value xml:lang="ro">Curatirea Referinte</value>
-        <value xml:lang="th">Soft Reference</value>
-        <value xml:lang="vi">Tham chiếu sắp xếp</value>
-        <value xml:lang="zh">软引用</value>
-        <value xml:lang="zh-TW">軟參考</value>
     </property>
     <property key="WebtoolsMissesTotal">
         <value xml:lang="de">Fehler</value>
@@ -4178,6 +4163,9 @@
         <value xml:lang="vi">Kiểm thử hiệu năng</value>
         <value xml:lang="zh">性能测试</value>
         <value xml:lang="zh-TW">性能測試</value>
+    </property>
+    <property key="WebtoolsSecretPermissionError">
+        <value xml:lang="en">You do not have permission to manage secrets. The SECRET_MAINT or ENTITY_MAINT permission is required.</value>
     </property>
     <property key="WebtoolsPermissionError">
         <value xml:lang="de">WebTools Autorisierungsfehler</value>
@@ -4938,19 +4926,6 @@
         <value xml:lang="zh">保存值</value>
         <value xml:lang="zh-TW">保存值</value>
     </property>
-    <property key="WebtoolsServiceWSDL">
-        <value xml:lang="de">WSDL Dienstdefinition</value>
-        <value xml:lang="en">WSDL Service definition</value>
-        <value xml:lang="fr">Définition WSDL de service</value>
-        <value xml:lang="it">Definizione servizio WSDL</value>
-        <value xml:lang="ja">WSDLサービス定義</value>
-        <value xml:lang="pt">DefiniÃ§Ã£o de serviÃ§o WSDL</value>
-        <value xml:lang="ro">Definitie Serviciu WSDL</value>
-        <value xml:lang="th">รายละเอียด WSDL Service </value>
-        <value xml:lang="vi">Định nghĩa Webservice (WSDL)</value>
-        <value xml:lang="zh">WSDL服务定义</value>
-        <value xml:lang="zh-TW">WSDL服務定義</value>
-    </property>
     <property key="WebtoolsServicesFound">
         <value xml:lang="de">Gefunden Dienste</value>
         <value xml:lang="en">Services Found</value>
@@ -4986,19 +4961,6 @@
         <value xml:lang="vi">Thiết lập</value>
         <value xml:lang="zh">设置</value>
         <value xml:lang="zh-TW">設置</value>
-    </property>
-    <property key="WebtoolsShowShowWSDL">
-        <value xml:lang="de">WSDL zeigen</value>
-        <value xml:lang="en">Show wsdl</value>
-        <value xml:lang="fr">Montrer WSDL</value>
-        <value xml:lang="it">Mostra WSDL</value>
-        <value xml:lang="ja">WSDLの表示</value>
-        <value xml:lang="pt">Mostrar wsdl</value>
-        <value xml:lang="ro">Afiseaza wsdl</value>
-        <value xml:lang="th">แสดง wsdl</value>
-        <value xml:lang="vi">Xem WSDL</value>
-        <value xml:lang="zh">显示WSDL</value>
-        <value xml:lang="zh-TW">顯示WSDL</value>
     </property>
     <property key="WebtoolsSingleFilename">
         <value xml:lang="de">Einzelner Dateiname</value>
@@ -5493,58 +5455,6 @@
         <value xml:lang="zh">同步</value>
         <value xml:lang="zh-TW">同步</value>
     </property>
-    <property key="WebtoolsSyncAcceptOffline">
-        <value xml:lang="de">Offline Synchronisierung erlauben</value>
-        <value xml:lang="en">Accept Offline Sync</value>
-        <value xml:lang="fr">Accepter la synchro. en différé</value>
-        <value xml:lang="it">Accetta sincronizzazione offline</value>
-        <value xml:lang="ja">オフライン同期を受付</value>
-        <value xml:lang="pt">Aceitar sincronizaÃ§Ã£o offline</value>
-        <value xml:lang="ro">Accepta Sincronizare Offline</value>
-        <value xml:lang="th">ยอมรับการไม่สามารถติดต่อได้</value>
-        <value xml:lang="vi">Cho phép đồng bộ (sync) ngoại tuyến (offline).</value>
-        <value xml:lang="zh">接受离线同步</value>
-        <value xml:lang="zh-TW">接受離線同步</value>
-    </property>
-    <property key="WebtoolsSyncRejectOffline">
-        <value xml:lang="de">Offline Synchroinisierung ablehen</value>
-        <value xml:lang="en">Reject Offline Sync</value>
-        <value xml:lang="fr">Rejeter la synchro. en différé</value>
-        <value xml:lang="it">Rifiuta sincronizzazione offline</value>
-        <value xml:lang="ja">オフライン同期を拒否</value>
-        <value xml:lang="pt">Rejeitar sincronia Offline</value>
-        <value xml:lang="ro">Refuza Sincronizarea Offline</value>
-        <value xml:lang="th">ปฏิเสธการไม่สามารถติดต่อได้</value>
-        <value xml:lang="vi">Từ chối đồng bộ (sync) ngoại tuyến (offline).</value>
-        <value xml:lang="zh">拒绝离线同步</value>
-        <value xml:lang="zh-TW">拒絕離線同步</value>
-    </property>
-    <property key="WebtoolsSyncResetRunStatus">
-        <value xml:lang="de">Laufstatus zurücksetzen</value>
-        <value xml:lang="en">Reset Run Status</value>
-        <value xml:lang="fr">Remettre à zéro le statut d'exécution</value>
-        <value xml:lang="it">Esegui azzeramento stato</value>
-        <value xml:lang="ja">実行ステータスをリセット</value>
-        <value xml:lang="pt">Redefinir Estado de execuÃ§Ã£o</value>
-        <value xml:lang="ro">Executa Azerarea Stat</value>
-        <value xml:lang="th">เปลี่ยนสถานะการทำงาน</value>
-        <value xml:lang="vi">Khởi tạo lại trạng thái thực thi</value>
-        <value xml:lang="zh">重置运行状态</value>
-        <value xml:lang="zh-TW">重置執行狀態</value>
-    </property>
-    <property key="WebtoolsSyncRunOffline">
-        <value xml:lang="de">Offline Synchronisierung starten</value>
-        <value xml:lang="en">Run Offline Sync</value>
-        <value xml:lang="fr">Exécuter la synchro. en différé</value>
-        <value xml:lang="it">Esegui sincronizzazione offline</value>
-        <value xml:lang="ja">オフライン同期を実行</value>
-        <value xml:lang="pt">Executar sincronia Offline</value>
-        <value xml:lang="ro">Executa Sincronizarea Offline</value>
-        <value xml:lang="th">ดำเนินการไม่สามารถติดต่อได้</value>
-        <value xml:lang="vi">Thực hiện Đồng bộ ngoại tuyến</value>
-        <value xml:lang="zh">运行离线同步</value>
-        <value xml:lang="zh-TW">執行離線同步</value>
-    </property>
     <property key="WebtoolsTTL">
         <value xml:lang="en">TTL</value>
         <value xml:lang="fr">Péremption</value>
@@ -5973,19 +5883,6 @@
         <value xml:lang="vi">Với Khóa chính</value>
         <value xml:lang="zh">主键</value>
         <value xml:lang="zh-TW">主鍵</value>
-    </property>
-    <property key="WebtoolsWorkWithDataFiles">
-        <value xml:lang="de">Mit Datendateien arbeiten</value>
-        <value xml:lang="en">Work With Data Files</value>
-        <value xml:lang="fr">Travailler avec les fichiers de données</value>
-        <value xml:lang="it">Lavorare con i files dati</value>
-        <value xml:lang="ja">データファイルで</value>
-        <value xml:lang="pt">Trabalhar com arquivos de dados</value>
-        <value xml:lang="ro">Lucreaza cu Fisierele de Date</value>
-        <value xml:lang="th">ทำงานกับข้อมูลไฟล์</value>
-        <value xml:lang="vi">Làm việc với Tập tin dữ liệu</value>
-        <value xml:lang="zh">数据文件</value>
-        <value xml:lang="zh-TW">資料檔</value>
     </property>
     <property key="WebtoolsWroteNRecordsToXMLFile">
         <value xml:lang="de">Es wurden ${numberWritten} Datensätze in die Datei ${parameters.filename} geschrieben.</value>

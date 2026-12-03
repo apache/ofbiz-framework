@@ -19,9 +19,9 @@
 package org.apache.ofbiz.product.catalog.category
 
 import org.apache.ofbiz.base.util.HttpRequestFileUpload
-import org.apache.ofbiz.base.util.UtilProperties
 import org.apache.ofbiz.base.util.string.FlexibleStringExpander
 import org.apache.ofbiz.entity.util.EntityUtilProperties
+import org.apache.ofbiz.service.ServiceUtil
 
 if (productCategory) {
     context.productCategoryType = productCategory.getRelatedOne('ProductCategoryType', false)
@@ -60,6 +60,15 @@ fileType = request.getParameter('up_load_file_type')
 if (fileType) {
     context.fileType = fileType
 
+    // the upload changes stored data, so require the same permission as the matching update service;
+    // run the check in its own transaction so a refusal does not mark the screen transaction for rollback
+    Map permissionResult = dispatcher.runSync('checkProductRelatedPermission',
+            [mainAction: 'UPDATE', resourceDescription: 'UploadCategoryImage', userLogin: userLogin], -1, true)
+    if (!permissionResult.hasPermission) {
+        request.setAttribute('_ERROR_MESSAGE_', ServiceUtil.getErrorMessage(permissionResult))
+        return
+    }
+
     String fileLocation = filenameExpander.expandString([location: 'categories', type: fileType, id: productCategoryId])
     String filePathPrefix = ''
     String filenameToUse = fileLocation
@@ -78,7 +87,7 @@ if (fileType) {
     if (!java.nio.file.Paths.get(imageServerPath + '/' + filePathPrefix).normalize()
             .startsWith(java.nio.file.Paths.get(imageServerPath).normalize())) {
         logError('Path traversal attempt detected in category image upload')
-        return error(UtilProperties.getMessage('SecurityUiLabels', 'SupportedImageFormats', locale))
+        return error('SecurityUiLabels', 'SupportedImageFormats')
     }
     defaultFileName = filenameToUse + '_temp'
     uploadObject = new HttpRequestFileUpload()
@@ -90,7 +99,7 @@ if (fileType) {
         } catch (Exception e) {
             logError(e, "error deleting existing file (not necessarily a problem, except if it's a webshell!)")
         }
-        String errorMessage = UtilProperties.getMessage('SecurityUiLabels', 'SupportedImageFormats', locale)
+        String errorMessage = label('SecurityUiLabels', 'SupportedImageFormats')
         logError(errorMessage)
         return error(errorMessage)
     }

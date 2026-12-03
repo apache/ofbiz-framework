@@ -1,4 +1,4 @@
-/*******************************************************************************
+/*
  * Licensed to the Apache Software Foundation (ASF) under one
  * or more contributor license agreements.  See the NOTICE file
  * distributed with this work for additional information
@@ -21,7 +21,9 @@ package org.apache.ofbiz.service.calendar;
 import java.io.Serializable;
 import java.util.Collections;
 import java.util.Date;
+import java.util.Iterator;
 import java.util.Set;
+import java.util.SortedSet;
 import java.util.TreeSet;
 
 import org.apache.ofbiz.base.util.Debug;
@@ -55,6 +57,35 @@ public class TemporalExpressions implements Serializable {
     public static final int SEQUENCE_MINUTE_RANGE = 200;
     public static final int SEQUENCE_MONTH_RANGE = 600;
 
+    /** Compares two member sets element by element, in evaluation order. */
+    private static int compareMembers(Set<TemporalExpression> members, Set<TemporalExpression> otherMembers) {
+        Iterator<TemporalExpression> iter = new TreeSet<>(members).iterator();
+        Iterator<TemporalExpression> otherIter = new TreeSet<>(otherMembers).iterator();
+        while (iter.hasNext() && otherIter.hasNext()) {
+            int result = iter.next().compareTo(otherIter.next());
+            if (result != 0) {
+                return result;
+            }
+        }
+        return Boolean.compare(iter.hasNext(), otherIter.hasNext());
+    }
+
+    /** Returns the sequence of the included expression, which Difference and Substitution adopt. */
+    private static int sequenceOfIncluded(TemporalExpression included) {
+        if (included == null) {
+            throw new IllegalArgumentException("included argument cannot be null");
+        }
+        return included.getSequence();
+    }
+
+    /** Returns an unmodifiable copy of a member set, in evaluation order. */
+    private static SortedSet<TemporalExpression> sortedMembers(Set<TemporalExpression> expressionSet) {
+        if (expressionSet == null) {
+            throw new IllegalArgumentException("expressionSet argument cannot be null");
+        }
+        return Collections.unmodifiableSortedSet(new TreeSet<>(expressionSet));
+    }
+
     /** A temporal expression that represents a range of dates. */
     public static class DateRange extends TemporalExpression {
         private static final String MODULE = DateRange.class.getName();
@@ -65,11 +96,8 @@ public class TemporalExpressions implements Serializable {
         }
 
         public DateRange(Date start, Date end) {
+            super(SEQUENCE_DATE_RANGE);
             this.range = new org.apache.ofbiz.base.util.DateRange(start, end);
-            this.setSequence(SEQUENCE_DATE_RANGE);
-            if (Debug.verboseOn()) {
-                Debug.logVerbose("Created " + this, MODULE);
-            }
         }
 
         @Override
@@ -80,7 +108,7 @@ public class TemporalExpressions implements Serializable {
         @Override
         public int hashCode() {
             final int prime = 31;
-            int result = super.hashCode();
+            int result = getClass().hashCode();
             result = prime * result + ((range == null) ? 0 : range.hashCode());
             return result;
         }
@@ -98,6 +126,11 @@ public class TemporalExpressions implements Serializable {
                 }
             }
             return false;
+        }
+
+        @Override
+        protected int compareToSameClass(TemporalExpression other) {
+            return this.range.compareTo(((DateRange) other).range);
         }
 
         @Override
@@ -145,6 +178,7 @@ public class TemporalExpressions implements Serializable {
          * @param occurrence An integer in the range of -5 to 5, excluding zero
          */
         public DayInMonth(int dayOfWeek, int occurrence) {
+            super(sequence(dayOfWeek, occurrence));
             if (dayOfWeek < Calendar.SUNDAY || dayOfWeek > Calendar.SATURDAY) {
                 throw new IllegalArgumentException("Invalid day argument");
             }
@@ -153,16 +187,16 @@ public class TemporalExpressions implements Serializable {
             }
             this.dayOfWeek = dayOfWeek;
             this.occurrence = occurrence;
+        }
+
+        private static int sequence(int dayOfWeek, int occurrence) {
             int result = occurrence;
             if (result < 0) {
                 // Make negative values a higher sequence
                 // Example: Last Monday should come after first Monday
                 result += 11;
             }
-            this.setSequence(SEQUENCE_DAY_IN_MONTH + (result * 10) + dayOfWeek);
-            if (Debug.verboseOn()) {
-                Debug.logVerbose("Created " + this, MODULE);
-            }
+            return SEQUENCE_DAY_IN_MONTH + (result * 10) + dayOfWeek;
         }
 
         @Override
@@ -196,7 +230,7 @@ public class TemporalExpressions implements Serializable {
         @Override
         public int hashCode() {
             final int prime = 31;
-            int result = super.hashCode();
+            int result = getClass().hashCode();
             result = prime * result + dayOfWeek;
             result = prime * result + occurrence;
             return result;
@@ -219,9 +253,16 @@ public class TemporalExpressions implements Serializable {
         }
 
         @Override
+        protected int compareToSameClass(TemporalExpression other) {
+            DayInMonth that = (DayInMonth) other;
+            int result = Integer.compare(this.dayOfWeek, that.dayOfWeek);
+            return result != 0 ? result : Integer.compare(this.occurrence, that.occurrence);
+        }
+
+        @Override
         public Calendar first(Calendar cal) {
             int month = cal.get(Calendar.MONTH);
-            Calendar first = alignDayOfWeek((Calendar) cal.clone());
+            Calendar first = alignDayOfWeek(cal.clone());
             if (first.before(cal)) {
                 first.set(Calendar.DAY_OF_MONTH, 1);
                 if (first.get(Calendar.MONTH) == month) {
@@ -253,14 +294,14 @@ public class TemporalExpressions implements Serializable {
             }
             int month = cal.get(Calendar.MONTH);
             int dom = cal.get(Calendar.DAY_OF_MONTH);
-            Calendar next = (Calendar) cal.clone();
+            Calendar next = cal.clone();
             alignDayOfWeek(next);
             return dom == next.get(Calendar.DAY_OF_MONTH) && next.get(Calendar.MONTH) == month;
         }
 
         @Override
         public boolean isSubstitutionCandidate(Calendar cal, TemporalExpression expressionToTest) {
-            Calendar checkCal = (Calendar) cal.clone();
+            Calendar checkCal = cal.clone();
             checkCal.add(Calendar.DAY_OF_MONTH, -1);
             while (!includesDate(checkCal)) {
                 if (expressionToTest.includesDate(checkCal)) {
@@ -274,7 +315,7 @@ public class TemporalExpressions implements Serializable {
         @Override
         public Calendar next(Calendar cal, ExpressionContext context) {
             int month = cal.get(Calendar.MONTH);
-            Calendar next = alignDayOfWeek((Calendar) cal.clone());
+            Calendar next = alignDayOfWeek(cal.clone());
             if (next.before(cal) || next.equals(cal)) {
                 next.set(Calendar.DAY_OF_MONTH, 1);
                 if (next.get(Calendar.MONTH) == month) {
@@ -306,18 +347,15 @@ public class TemporalExpressions implements Serializable {
          * @param end An integer in the range of 1 to 31
          */
         public DayOfMonthRange(int start, int end) {
+            super(SEQUENCE_DOM_RANGE + start);
             if (start < 1 || start > end) {
                 throw new IllegalArgumentException("Invalid start argument");
             }
             if (end < 1 || end > 31) {
                 throw new IllegalArgumentException("Invalid end argument");
             }
-            this.setSequence(SEQUENCE_DOM_RANGE + start);
             this.start = start;
             this.end = end;
-            if (Debug.verboseOn()) {
-                Debug.logVerbose("Created " + this, MODULE);
-            }
         }
 
         @Override
@@ -328,7 +366,7 @@ public class TemporalExpressions implements Serializable {
         @Override
         public int hashCode() {
             final int prime = 31;
-            int result = super.hashCode();
+            int result = getClass().hashCode();
             result = prime * result + end;
             result = prime * result + start;
             return result;
@@ -351,8 +389,15 @@ public class TemporalExpressions implements Serializable {
         }
 
         @Override
+        protected int compareToSameClass(TemporalExpression other) {
+            DayOfMonthRange that = (DayOfMonthRange) other;
+            int result = Integer.compare(this.start, that.start);
+            return result != 0 ? result : Integer.compare(this.end, that.end);
+        }
+
+        @Override
         public Calendar first(Calendar cal) {
-            Calendar first = (Calendar) cal.clone();
+            Calendar first = cal.clone();
             while (!includesDate(first)) {
                 first.add(Calendar.DAY_OF_MONTH, 1);
             }
@@ -381,7 +426,7 @@ public class TemporalExpressions implements Serializable {
 
         @Override
         public boolean isSubstitutionCandidate(Calendar cal, TemporalExpression expressionToTest) {
-            Calendar checkCal = (Calendar) cal.clone();
+            Calendar checkCal = cal.clone();
             checkCal.add(Calendar.DAY_OF_MONTH, -1);
             while (!includesDate(checkCal)) {
                 if (expressionToTest.includesDate(checkCal)) {
@@ -394,7 +439,7 @@ public class TemporalExpressions implements Serializable {
 
         @Override
         public Calendar next(Calendar cal, ExpressionContext context) {
-            Calendar next = (Calendar) cal.clone();
+            Calendar next = cal.clone();
             next.add(Calendar.DAY_OF_MONTH, 1);
             while (!includesDate(next)) {
                 next.add(Calendar.DAY_OF_MONTH, 1);
@@ -425,18 +470,15 @@ public class TemporalExpressions implements Serializable {
          * to <code>Calendar.SATURDAY</code>
          */
         public DayOfWeekRange(int start, int end) {
+            super(SEQUENCE_DOW_RANGE + start);
             if (start < Calendar.SUNDAY || start > Calendar.SATURDAY) {
                 throw new IllegalArgumentException("Invalid start argument");
             }
             if (end < Calendar.SUNDAY || end > Calendar.SATURDAY) {
                 throw new IllegalArgumentException("Invalid end argument");
             }
-            this.setSequence(SEQUENCE_DOW_RANGE + start);
             this.start = start;
             this.end = end;
-            if (Debug.verboseOn()) {
-                Debug.logVerbose("Created " + this, MODULE);
-            }
         }
 
         @Override
@@ -447,7 +489,7 @@ public class TemporalExpressions implements Serializable {
         @Override
         public int hashCode() {
             final int prime = 31;
-            int result = super.hashCode();
+            int result = getClass().hashCode();
             result = prime * result + end;
             result = prime * result + start;
             return result;
@@ -470,8 +512,15 @@ public class TemporalExpressions implements Serializable {
         }
 
         @Override
+        protected int compareToSameClass(TemporalExpression other) {
+            DayOfWeekRange that = (DayOfWeekRange) other;
+            int result = Integer.compare(this.start, that.start);
+            return result != 0 ? result : Integer.compare(this.end, that.end);
+        }
+
+        @Override
         public Calendar first(Calendar cal) {
-            Calendar first = (Calendar) cal.clone();
+            Calendar first = cal.clone();
             while (!includesDate(first)) {
                 first.add(Calendar.DAY_OF_MONTH, 1);
             }
@@ -498,7 +547,7 @@ public class TemporalExpressions implements Serializable {
             if (dow == this.start || dow == this.end) {
                 return true;
             }
-            Calendar compareCal = (Calendar) cal.clone();
+            Calendar compareCal = cal.clone();
             while (compareCal.get(Calendar.DAY_OF_WEEK) != this.start) {
                 compareCal.add(Calendar.DAY_OF_MONTH, 1);
             }
@@ -513,7 +562,7 @@ public class TemporalExpressions implements Serializable {
 
         @Override
         public boolean isSubstitutionCandidate(Calendar cal, TemporalExpression expressionToTest) {
-            Calendar checkCal = (Calendar) cal.clone();
+            Calendar checkCal = cal.clone();
             checkCal.add(Calendar.DAY_OF_MONTH, -1);
             while (!includesDate(checkCal)) {
                 if (expressionToTest.includesDate(checkCal)) {
@@ -526,7 +575,7 @@ public class TemporalExpressions implements Serializable {
 
         @Override
         public Calendar next(Calendar cal, ExpressionContext context) {
-            Calendar next = (Calendar) cal.clone();
+            Calendar next = cal.clone();
             if (includesDate(next)) {
                 if (context.isDayBumped()) {
                     context.setDayBumped(false);
@@ -536,9 +585,6 @@ public class TemporalExpressions implements Serializable {
             }
             while (!includesDate(next)) {
                 next.add(Calendar.DAY_OF_MONTH, 1);
-            }
-            if (cal.get(Calendar.MONTH) != next.get(Calendar.MONTH)) {
-                context.setMonthBumped(true);
             }
             return next;
         }
@@ -556,18 +602,12 @@ public class TemporalExpressions implements Serializable {
         private final TemporalExpression included;
 
         public Difference(TemporalExpression included, TemporalExpression excluded) {
-            if (included == null) {
-                throw new IllegalArgumentException("included argument cannot be null");
+            super(sequenceOfIncluded(included));
+            if (excluded == null) {
+                throw new IllegalArgumentException("excluded argument cannot be null");
             }
             this.included = included;
             this.excluded = excluded;
-            if (containsExpression(this)) {
-                throw new IllegalArgumentException("recursive expression");
-            }
-            this.setSequence(included.getSequence());
-            if (Debug.verboseOn()) {
-                Debug.logVerbose("Created " + this, MODULE);
-            }
         }
 
         @Override
@@ -576,14 +616,9 @@ public class TemporalExpressions implements Serializable {
         }
 
         @Override
-        protected boolean containsExpression(TemporalExpression expression) {
-            return this.included.containsExpression(expression) || this.excluded.containsExpression(expression);
-        }
-
-        @Override
         public int hashCode() {
             final int prime = 31;
-            int result = super.hashCode();
+            int result = getClass().hashCode();
             result = prime * result + ((excluded == null) ? 0 : excluded.hashCode());
             result = prime * result + ((included == null) ? 0 : included.hashCode());
             return result;
@@ -603,6 +638,13 @@ public class TemporalExpressions implements Serializable {
                 }
             }
             return false;
+        }
+
+        @Override
+        protected int compareToSameClass(TemporalExpression other) {
+            Difference that = (Difference) other;
+            int result = this.included.compareTo(that.included);
+            return result != 0 ? result : this.excluded.compareTo(that.excluded);
         }
 
         @Override
@@ -668,6 +710,7 @@ public class TemporalExpressions implements Serializable {
          * @param freqCount A positive integer
          */
         public Frequency(Date start, int freqType, int freqCount) {
+            super(SEQUENCE_FREQ + freqType);
             if (freqType != Calendar.SECOND && freqType != Calendar.MINUTE
                     && freqType != Calendar.HOUR && freqType != Calendar.DAY_OF_MONTH
                     && freqType != Calendar.MONTH && freqType != Calendar.YEAR) {
@@ -681,12 +724,8 @@ public class TemporalExpressions implements Serializable {
             } else {
                 this.start = new Date();
             }
-            this.setSequence(SEQUENCE_FREQ + freqType);
             this.freqType = freqType;
             this.freqCount = freqCount;
-            if (Debug.verboseOn()) {
-                Debug.logVerbose("Created " + this, MODULE);
-            }
         }
 
         @Override
@@ -697,7 +736,7 @@ public class TemporalExpressions implements Serializable {
         @Override
         public int hashCode() {
             final int prime = 31;
-            int result = super.hashCode();
+            int result = getClass().hashCode();
             result = prime * result + freqCount;
             result = prime * result + freqType;
             result = prime * result + ((start == null) ? 0 : start.hashCode());
@@ -718,6 +757,16 @@ public class TemporalExpressions implements Serializable {
                 }
             }
             return false;
+        }
+
+        @Override
+        protected int compareToSameClass(TemporalExpression other) {
+            Frequency that = (Frequency) other;
+            int result = this.start.compareTo(that.start);
+            if (result == 0) {
+                result = Integer.compare(this.freqType, that.freqType);
+            }
+            return result != 0 ? result : Integer.compare(this.freqCount, that.freqCount);
         }
 
         @Override
@@ -758,7 +807,7 @@ public class TemporalExpressions implements Serializable {
 
         @Override
         public boolean isSubstitutionCandidate(Calendar cal, TemporalExpression expressionToTest) {
-            Calendar checkCal = (Calendar) cal.clone();
+            Calendar checkCal = cal.clone();
             checkCal.add(this.freqType, -this.freqCount);
             while (!includesDate(checkCal)) {
                 if (expressionToTest.includesDate(checkCal)) {
@@ -786,7 +835,7 @@ public class TemporalExpressions implements Serializable {
         protected Calendar prepareCal(Calendar cal) {
             // Performs a "sane" skip forward in time - avoids time consuming loops
             // like incrementing every second from Jan 1 2000 until today
-            Calendar skip = (Calendar) cal.clone();
+            Calendar skip = cal.clone();
             skip.setTime(this.start);
             long deltaMillis = cal.getTimeInMillis() - this.start.getTime();
             if (deltaMillis < 1000) {
@@ -838,6 +887,7 @@ public class TemporalExpressions implements Serializable {
          * @param end An integer in the range of 0 to 23.
          */
         public HourRange(int start, int end) {
+            super(SEQUENCE_HOUR_RANGE + start);
             if (start < 0 || start > 23) {
                 throw new IllegalArgumentException("Invalid start argument");
             }
@@ -846,10 +896,6 @@ public class TemporalExpressions implements Serializable {
             }
             this.start = start;
             this.end = end;
-            this.setSequence(SEQUENCE_HOUR_RANGE + start);
-            if (Debug.verboseOn()) {
-                Debug.logVerbose("Created " + this, MODULE);
-            }
         }
 
         @Override
@@ -860,7 +906,7 @@ public class TemporalExpressions implements Serializable {
         @Override
         public int hashCode() {
             final int prime = 31;
-            int result = super.hashCode();
+            int result = getClass().hashCode();
             result = prime * result + end;
             result = prime * result + start;
             return result;
@@ -883,8 +929,15 @@ public class TemporalExpressions implements Serializable {
         }
 
         @Override
+        protected int compareToSameClass(TemporalExpression other) {
+            HourRange that = (HourRange) other;
+            int result = Integer.compare(this.start, that.start);
+            return result != 0 ? result : Integer.compare(this.end, that.end);
+        }
+
+        @Override
         public Calendar first(Calendar cal) {
-            Calendar first = (Calendar) cal.clone();
+            Calendar first = cal.clone();
             while (!includesDate(first)) {
                 first.add(Calendar.HOUR_OF_DAY, 1);
             }
@@ -930,7 +983,7 @@ public class TemporalExpressions implements Serializable {
             if (hour == this.start || hour == this.end) {
                 return true;
             }
-            Calendar compareCal = (Calendar) cal.clone();
+            Calendar compareCal = cal.clone();
             compareCal.set(Calendar.HOUR_OF_DAY, this.start);
             while (compareCal.get(Calendar.HOUR_OF_DAY) != this.end) {
                 if (compareCal.get(Calendar.HOUR_OF_DAY) == hour) {
@@ -943,7 +996,7 @@ public class TemporalExpressions implements Serializable {
 
         @Override
         public boolean isSubstitutionCandidate(Calendar cal, TemporalExpression expressionToTest) {
-            Calendar checkCal = (Calendar) cal.clone();
+            Calendar checkCal = cal.clone();
             checkCal.add(Calendar.HOUR_OF_DAY, -1);
             while (!includesDate(checkCal)) {
                 if (expressionToTest.includesDate(checkCal)) {
@@ -956,7 +1009,7 @@ public class TemporalExpressions implements Serializable {
 
         @Override
         public Calendar next(Calendar cal, ExpressionContext context) {
-            Calendar next = (Calendar) cal.clone();
+            Calendar next = cal.clone();
             if (includesDate(next)) {
                 if (context.isHourBumped()) {
                     return next;
@@ -968,9 +1021,6 @@ public class TemporalExpressions implements Serializable {
             }
             if (cal.get(Calendar.DAY_OF_MONTH) != next.get(Calendar.DAY_OF_MONTH)) {
                 context.setDayBumped(true);
-                if (cal.get(Calendar.MONTH) != next.get(Calendar.MONTH)) {
-                    context.setMonthBumped(true);
-                }
             }
             return next;
         }
@@ -988,27 +1038,24 @@ public class TemporalExpressions implements Serializable {
         private final Set<TemporalExpression> expressionSet;
 
         public Intersection(Set<TemporalExpression> expressionSet) {
-            if (expressionSet == null) {
-                throw new IllegalArgumentException("expressionSet argument cannot be null");
+            super(sequence(expressionSet));
+            this.expressionSet = sortedMembers(expressionSet);
+        }
+
+        private static int sequence(Set<TemporalExpression> expressionSet) {
+            SortedSet<TemporalExpression> members = sortedMembers(expressionSet);
+            if (members.isEmpty()) {
+                return Integer.MAX_VALUE;
             }
-            this.expressionSet = expressionSet;
-            if (containsExpression(this)) {
-                throw new IllegalArgumentException("recursive expression");
+            // Aggregate member expression sequences in a way that will
+            // ensure the proper evaluation sequence for the entire collection
+            int result = 0;
+            TemporalExpression[] exprArray = members.toArray(new TemporalExpression[members.size()]);
+            for (int i = exprArray.length - 1; i >= 0; i--) {
+                result *= 10;
+                result += exprArray[i].getSequence();
             }
-            if (!this.expressionSet.isEmpty()) {
-                // Aggregate member expression sequences in a way that will
-                // ensure the proper evaluation sequence for the entire collection
-                int result = 0;
-                TemporalExpression[] exprArray = this.expressionSet.toArray(new TemporalExpression[this.expressionSet.size()]);
-                for (int i = exprArray.length - 1; i >= 0; i--) {
-                    result *= 10;
-                    result += exprArray[i].getSequence();
-                }
-                this.setSequence(result);
-            }
-            if (Debug.verboseOn()) {
-                Debug.logVerbose("Created " + this, MODULE);
-            }
+            return result;
         }
 
         @Override
@@ -1017,19 +1064,9 @@ public class TemporalExpressions implements Serializable {
         }
 
         @Override
-        protected boolean containsExpression(TemporalExpression expression) {
-            for (TemporalExpression setItem : this.expressionSet) {
-                if (setItem.containsExpression(expression)) {
-                    return true;
-                }
-            }
-            return false;
-        }
-
-        @Override
         public int hashCode() {
             final int prime = 31;
-            int result = super.hashCode();
+            int result = getClass().hashCode();
             result = prime * result + ((expressionSet == null) ? 0 : expressionSet.hashCode());
             return result;
         }
@@ -1050,8 +1087,13 @@ public class TemporalExpressions implements Serializable {
         }
 
         @Override
+        protected int compareToSameClass(TemporalExpression other) {
+            return compareMembers(this.expressionSet, ((Intersection) other).expressionSet);
+        }
+
+        @Override
         public Calendar first(Calendar cal) {
-            Calendar first = (Calendar) cal.clone();
+            Calendar first = cal.clone();
             for (TemporalExpression expression : this.expressionSet) {
                 first = expression.first(first);
                 if (first == null) {
@@ -1069,7 +1111,7 @@ public class TemporalExpressions implements Serializable {
          * @return The member expression <code>Set</code>
          */
         public Set<TemporalExpression> getExpressionSet() {
-            return Collections.unmodifiableSet(this.expressionSet);
+            return this.expressionSet;
         }
 
         @Override
@@ -1094,7 +1136,7 @@ public class TemporalExpressions implements Serializable {
 
         @Override
         public Calendar next(Calendar cal, ExpressionContext context) {
-            Calendar next = (Calendar) cal.clone();
+            Calendar next = cal.clone();
             for (TemporalExpression expression : this.expressionSet) {
                 next = expression.next(next, context);
                 if (next == null) {
@@ -1128,6 +1170,7 @@ public class TemporalExpressions implements Serializable {
          * @param end An integer in the range of 0 to 59.
          */
         public MinuteRange(int start, int end) {
+            super(SEQUENCE_MINUTE_RANGE + start);
             if (start < 0 || start > 59) {
                 throw new IllegalArgumentException("Invalid start argument");
             }
@@ -1136,10 +1179,6 @@ public class TemporalExpressions implements Serializable {
             }
             this.start = start;
             this.end = end;
-            this.setSequence(SEQUENCE_MINUTE_RANGE + start);
-            if (Debug.verboseOn()) {
-                Debug.logVerbose("Created " + this, MODULE);
-            }
         }
 
         @Override
@@ -1150,7 +1189,7 @@ public class TemporalExpressions implements Serializable {
         @Override
         public int hashCode() {
             final int prime = 31;
-            int result = super.hashCode();
+            int result = getClass().hashCode();
             result = prime * result + end;
             result = prime * result + start;
             return result;
@@ -1173,8 +1212,15 @@ public class TemporalExpressions implements Serializable {
         }
 
         @Override
+        protected int compareToSameClass(TemporalExpression other) {
+            MinuteRange that = (MinuteRange) other;
+            int result = Integer.compare(this.start, that.start);
+            return result != 0 ? result : Integer.compare(this.end, that.end);
+        }
+
+        @Override
         public Calendar first(Calendar cal) {
-            Calendar first = (Calendar) cal.clone();
+            Calendar first = cal.clone();
             while (!includesDate(first)) {
                 first.add(Calendar.MINUTE, 1);
             }
@@ -1220,7 +1266,7 @@ public class TemporalExpressions implements Serializable {
             if (minute == this.start || minute == this.end) {
                 return true;
             }
-            Calendar compareCal = (Calendar) cal.clone();
+            Calendar compareCal = cal.clone();
             compareCal.set(Calendar.MINUTE, this.start);
             while (compareCal.get(Calendar.MINUTE) != this.end) {
                 if (compareCal.get(Calendar.MINUTE) == minute) {
@@ -1233,7 +1279,7 @@ public class TemporalExpressions implements Serializable {
 
         @Override
         public boolean isSubstitutionCandidate(Calendar cal, TemporalExpression expressionToTest) {
-            Calendar checkCal = (Calendar) cal.clone();
+            Calendar checkCal = cal.clone();
             checkCal.add(Calendar.MINUTE, -1);
             while (!includesDate(checkCal)) {
                 if (expressionToTest.includesDate(checkCal)) {
@@ -1246,7 +1292,7 @@ public class TemporalExpressions implements Serializable {
 
         @Override
         public Calendar next(Calendar cal, ExpressionContext context) {
-            Calendar next = (Calendar) cal.clone();
+            Calendar next = cal.clone();
             if (includesDate(next)) {
                 next.add(Calendar.MINUTE, 1);
             }
@@ -1257,9 +1303,6 @@ public class TemporalExpressions implements Serializable {
                 context.setHourBumped(true);
                 if (cal.get(Calendar.DAY_OF_MONTH) != next.get(Calendar.DAY_OF_MONTH)) {
                     context.setDayBumped(true);
-                    if (cal.get(Calendar.MONTH) != next.get(Calendar.MONTH)) {
-                        context.setMonthBumped(true);
-                    }
                 }
             }
             return next;
@@ -1288,18 +1331,15 @@ public class TemporalExpressions implements Serializable {
          * to <code>Calendar.UNDECIMBER</code>
          */
         public MonthRange(int start, int end) {
+            super(SEQUENCE_MONTH_RANGE + start);
             if (start < Calendar.JANUARY || start > Calendar.UNDECIMBER) {
                 throw new IllegalArgumentException("Invalid start argument");
             }
             if (end < Calendar.JANUARY || end > Calendar.UNDECIMBER) {
                 throw new IllegalArgumentException("Invalid end argument");
             }
-            this.setSequence(SEQUENCE_MONTH_RANGE + start);
             this.start = start;
             this.end = end;
-            if (Debug.verboseOn()) {
-                Debug.logVerbose("Created " + this, MODULE);
-            }
         }
 
         @Override
@@ -1310,7 +1350,7 @@ public class TemporalExpressions implements Serializable {
         @Override
         public int hashCode() {
             final int prime = 31;
-            int result = super.hashCode();
+            int result = getClass().hashCode();
             result = prime * result + end;
             result = prime * result + start;
             return result;
@@ -1333,8 +1373,15 @@ public class TemporalExpressions implements Serializable {
         }
 
         @Override
+        protected int compareToSameClass(TemporalExpression other) {
+            MonthRange that = (MonthRange) other;
+            int result = Integer.compare(this.start, that.start);
+            return result != 0 ? result : Integer.compare(this.end, that.end);
+        }
+
+        @Override
         public Calendar first(Calendar cal) {
-            Calendar first = (Calendar) cal.clone();
+            Calendar first = cal.clone();
             first.set(Calendar.DAY_OF_MONTH, 1);
             while (!includesDate(first)) {
                 first.add(Calendar.MONTH, 1);
@@ -1362,7 +1409,7 @@ public class TemporalExpressions implements Serializable {
             if (month == this.start || month == this.end) {
                 return true;
             }
-            Calendar compareCal = (Calendar) cal.clone();
+            Calendar compareCal = cal.clone();
             while (compareCal.get(Calendar.MONTH) != this.start) {
                 compareCal.add(Calendar.MONTH, 1);
             }
@@ -1377,7 +1424,7 @@ public class TemporalExpressions implements Serializable {
 
         @Override
         public boolean isSubstitutionCandidate(Calendar cal, TemporalExpression expressionToTest) {
-            Calendar checkCal = (Calendar) cal.clone();
+            Calendar checkCal = cal.clone();
             checkCal.add(Calendar.MONTH, -1);
             while (!includesDate(checkCal)) {
                 if (expressionToTest.includesDate(checkCal)) {
@@ -1390,7 +1437,7 @@ public class TemporalExpressions implements Serializable {
 
         @Override
         public Calendar next(Calendar cal, ExpressionContext context) {
-            Calendar next = (Calendar) cal.clone();
+            Calendar next = cal.clone();
             next.set(Calendar.DAY_OF_MONTH, 1);
             next.add(Calendar.MONTH, 1);
             while (!includesDate(next)) {
@@ -1437,9 +1484,7 @@ public class TemporalExpressions implements Serializable {
         private final TemporalExpression substitute;
 
         public Substitution(TemporalExpression included, TemporalExpression excluded, TemporalExpression substitute) {
-            if (included == null) {
-                throw new IllegalArgumentException("included argument cannot be null");
-            }
+            super(sequenceOfIncluded(included));
             if (excluded == null) {
                 throw new IllegalArgumentException("excluded argument cannot be null");
             }
@@ -1449,13 +1494,6 @@ public class TemporalExpressions implements Serializable {
             this.included = included;
             this.excluded = excluded;
             this.substitute = substitute;
-            if (containsExpression(this)) {
-                throw new IllegalArgumentException("recursive expression");
-            }
-            this.setSequence(included.getSequence());
-            if (Debug.verboseOn()) {
-                Debug.logVerbose("Created " + this, MODULE);
-            }
         }
 
         @Override
@@ -1464,14 +1502,9 @@ public class TemporalExpressions implements Serializable {
         }
 
         @Override
-        protected boolean containsExpression(TemporalExpression expression) {
-            return this.included.containsExpression(expression) || this.excluded.containsExpression(expression);
-        }
-
-        @Override
         public int hashCode() {
             final int prime = 31;
-            int result = super.hashCode();
+            int result = getClass().hashCode();
             result = prime * result + ((excluded == null) ? 0 : excluded.hashCode());
             result = prime * result + ((included == null) ? 0 : included.hashCode());
             result = prime * result + ((substitute == null) ? 0 : substitute.hashCode());
@@ -1492,6 +1525,16 @@ public class TemporalExpressions implements Serializable {
                 }
             }
             return false;
+        }
+
+        @Override
+        protected int compareToSameClass(TemporalExpression other) {
+            Substitution that = (Substitution) other;
+            int result = this.included.compareTo(that.included);
+            if (result == 0) {
+                result = this.excluded.compareTo(that.excluded);
+            }
+            return result != 0 ? result : this.substitute.compareTo(that.substitute);
         }
 
         @Override
@@ -1556,20 +1599,13 @@ public class TemporalExpressions implements Serializable {
         private final Set<TemporalExpression> expressionSet;
 
         public Union(Set<TemporalExpression> expressionSet) {
-            if (expressionSet == null) {
-                throw new IllegalArgumentException("expressionSet argument cannot be null");
-            }
-            this.expressionSet = expressionSet;
-            if (containsExpression(this)) {
-                throw new IllegalArgumentException("recursive expression");
-            }
-            if (!this.expressionSet.isEmpty()) {
-                TemporalExpression that = this.expressionSet.iterator().next();
-                this.setSequence(that.getSequence());
-            }
-            if (Debug.verboseOn()) {
-                Debug.logVerbose("Created " + this, MODULE);
-            }
+            super(sequence(expressionSet));
+            this.expressionSet = sortedMembers(expressionSet);
+        }
+
+        private static int sequence(Set<TemporalExpression> expressionSet) {
+            SortedSet<TemporalExpression> members = sortedMembers(expressionSet);
+            return members.isEmpty() ? Integer.MAX_VALUE : members.first().getSequence();
         }
 
         @Override
@@ -1578,19 +1614,9 @@ public class TemporalExpressions implements Serializable {
         }
 
         @Override
-        protected boolean containsExpression(TemporalExpression expression) {
-            for (TemporalExpression setItem : this.expressionSet) {
-                if (setItem.containsExpression(expression)) {
-                    return true;
-                }
-            }
-            return false;
-        }
-
-        @Override
         public int hashCode() {
             final int prime = 31;
-            int result = super.hashCode();
+            int result = getClass().hashCode();
             result = prime * result + ((expressionSet == null) ? 0 : expressionSet.hashCode());
             return result;
         }
@@ -1611,6 +1637,11 @@ public class TemporalExpressions implements Serializable {
         }
 
         @Override
+        protected int compareToSameClass(TemporalExpression other) {
+            return compareMembers(this.expressionSet, ((Union) other).expressionSet);
+        }
+
+        @Override
         public Calendar first(Calendar cal) {
             for (TemporalExpression expression : this.expressionSet) {
                 Calendar first = expression.first(cal);
@@ -1626,7 +1657,7 @@ public class TemporalExpressions implements Serializable {
          * @return The member expression <code>Set</code>
          */
         public Set<TemporalExpression> getExpressionSet() {
-            return Collections.unmodifiableSet(this.expressionSet);
+            return this.expressionSet;
         }
 
         @Override

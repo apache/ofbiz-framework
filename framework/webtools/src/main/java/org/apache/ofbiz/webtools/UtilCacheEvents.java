@@ -1,4 +1,4 @@
-/*******************************************************************************
+/*
  * Licensed to the Apache Software Foundation (ASF) under one
  * or more contributor license agreements.  See the NOTICE file
  * distributed with this work for additional information
@@ -88,7 +88,7 @@ public final class UtilCacheEvents {
         if (utilCache != null) {
             Object key = null;
 
-            Iterator<?> ksIter = utilCache.getCacheLineKeys().iterator();
+            Iterator<?> ksIter = utilCache.keys().iterator();
             int curNum = 0;
 
             while (ksIter.hasNext()) {
@@ -274,15 +274,9 @@ public final class UtilCacheEvents {
         UtilCache<?, ?> utilCache = UtilCache.findCache(name);
 
         if (utilCache != null) {
-            if (maxInMemory != null) {
-                utilCache.setMaxInMemory(maxInMemory);
-            }
-            if (expireTime != null) {
-                utilCache.setExpireTime(expireTime);
-            }
-            if (useSoftReferenceStr != null) {
-                utilCache.setUseSoftReference("true".equals(useSoftReferenceStr));
-            }
+            // one call, so the cache is rebuilt once for all the changed settings
+            utilCache.setSettings(maxInMemory != null ? Long.valueOf(maxInMemory) : null, expireTime,
+                    useSoftReferenceStr != null ? "true".equals(useSoftReferenceStr) : null);
         }
         return "success";
     }

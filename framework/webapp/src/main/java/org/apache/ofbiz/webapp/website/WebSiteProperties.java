@@ -1,4 +1,4 @@
-/*******************************************************************************
+/*
  * Licensed to the Apache Software Foundation (ASF) under one
  * or more contributor license agreements.  See the NOTICE file
  * distributed with this work for additional information
@@ -177,6 +177,10 @@ public final class WebSiteProperties {
     }
 
     private String addPortOffset(String port, int offset) {
+        if (port.isEmpty()) {
+            // not configured, the port is taken from the request or a default later on
+            return port;
+        }
         Integer value = Integer.valueOf(port);
         value += offset;
         return value.toString();

@@ -30,18 +30,20 @@ import org.apache.ofbiz.product.config.ProductConfigWorker
 import org.apache.ofbiz.product.config.ProductConfigWrapper
 import org.apache.ofbiz.service.ExecutionServiceException
 import org.apache.ofbiz.service.ModelService
+import org.apache.ofbiz.service.ServiceErrorException
 import org.apache.ofbiz.service.ServiceUtil
 
 /**
  * Set the Quote status to ordered.
  */
 Map checkUpdateQuoteStatus() {
-    GenericValue quote = from('Quote').where(parameters).queryOne()
-    if (!quote) {
-        return error(UtilProperties.getMessage('OrderErrorUiLabels', 'OrderQuoteDoesNotExists', locale))
+    require(security.hasEntityPermission('ORDERMGR', '_UPDATE', userLogin) as boolean,
+            'OrderErrorUiLabels', 'OrderSecurityErrorToRunCheckUpdateQuoteStatus')
+    try {
+        update('Quote').where(parameters).set([statusId: 'QUO_ORDERED'])
+    } catch (ServiceErrorException e) {
+        fail('OrderErrorUiLabels', 'OrderQuoteDoesNotExists')
     }
-    quote.statusId = 'QUO_ORDERED'
-    quote.store()
     return success()
 }
 
@@ -77,15 +79,12 @@ Map getNextQuoteId() {
         quoteId = parameters.quoteId
         if (quoteId) {
             GenericValue quote = from('Quote').where('quoteId', quoteId).queryOne()
-            if (quote) {
-                // Return alert if ID already exists
-                return error(UtilProperties.getMessage('OrderErrorUiLabels', 'OrderQuoteIdAlreadyExists', [quoteId: quoteId], locale))
-            }
+            // Return alert if ID already exists
+            require(!(quote), 'OrderErrorUiLabels', 'OrderQuoteIdAlreadyExists', [quoteId: quoteId])
             // Check the provided ID
             String errorMessage = UtilValidate.checkValidDatabaseId(quoteId)
-            if (errorMessage) {
-                return error(UtilProperties.getMessage('OrderErrorUiLabels', 'OrderQuoteGetNextIdError', locale) + errorMessage)
-            }
+            boolean isQuoteIdValid = !errorMessage
+            require(isQuoteIdValid, label('OrderErrorUiLabels', 'OrderQuoteGetNextIdError') + errorMessage)
         } else {
             quoteId = delegator.getNextSeqId('Quote')
         }
@@ -115,11 +114,10 @@ Map quoteSequenceEnforced() {
  * Create a new Quote.
  */
 Map createQuote() {
-    if (parameters.partyId
-            && parameters.partyId != userLogin.partyId
-            && !security.hasEntityPermission('ORDERMGR', '_CREATE', userLogin)) {
-        return error(UtilProperties.getMessage('OrderErrorUiLabels', 'OrderSecurityErrorToRunCreateQuote', locale))
-    }
+    require(!parameters.partyId
+            || parameters.partyId == userLogin.partyId
+            || security.hasEntityPermission('ORDERMGR', '_CREATE', userLogin),
+            'OrderErrorUiLabels', 'OrderSecurityErrorToRunCreateQuote')
 
     // Create new entity and create all the fields.
     GenericValue newEntity = makeValue('Quote', parameters)
@@ -170,11 +168,11 @@ Map createQuote() {
  * @return quoteId
  */
 Map updateQuote() {
-    if (!security.hasEntityPermission('ORDERMGR', '_UPDATE', userLogin)) {
-        return error(UtilProperties.getMessage('OrderErrorUiLabels', 'OrderSecurityErrorToRunUpdateQuote', locale))
-    }
-    quoteId = parameters.quoteId
+    require(security.hasEntityPermission('ORDERMGR', '_UPDATE', userLogin) as boolean,
+            'OrderErrorUiLabels', 'OrderSecurityErrorToRunUpdateQuote')
+    String quoteId = parameters.quoteId
     GenericValue quote = from('Quote').where('quoteId', quoteId).queryOne()
+    require(quote as boolean, 'OrderErrorUiLabels', 'OrderQuoteDoesNotExists')
 
     parameters.statusId = parameters.statusId ?: quote.statusId
 
@@ -185,27 +183,24 @@ Map updateQuote() {
         if (!validChange) {
             logError("The status change from ${quote.statusId} to ${parameters.statusId} is not a valid change")
             // FIXME : LABEL :D
-            return error(UtilProperties.getMessage('OrderErrorUiLabels', 'OrderQuoteStatusChangeIsNotValid', locale))
+            fail('OrderErrorUiLabels', 'OrderQuoteStatusChangeIsNotValid')
         }
     }
 
     quote.setNonPKFields(parameters)
     quote.store()
 
-    return success(UtilProperties.getMessage('OrderUiLabels', 'OrderOrderQuoteUpdatedSuccessfully', locale))
+    return success('OrderUiLabels', 'OrderOrderQuoteUpdatedSuccessfully')
 }
 
 /**
  * Copy an existing Quote.
  */
 Map copyQuote() {
-    if (!security.hasEntityPermission('ORDERMGR', '_CREATE', userLogin)) {
-        return error(UtilProperties.getMessage('OrderErrorUiLabels', 'OrderSecurityErrorToRunCopyQuote', locale))
-    }
+    require(security.hasEntityPermission('ORDERMGR', '_CREATE', userLogin) as boolean,
+            'OrderErrorUiLabels', 'OrderSecurityErrorToRunCopyQuote')
     GenericValue quote = from('Quote').where(parameters).queryOne()
-    if (!quote) {
-        return error(UtilProperties.getMessage('OrderErrorUiLabels', 'OrderQuoteDoesNotExists', locale))
-    }
+    require(quote as boolean, 'OrderErrorUiLabels', 'OrderQuoteDoesNotExists')
     Map serviceResult = run service: 'createQuote', with: [*:quote, statusId: null]
     String quoteIdTo = serviceResult.quoteId
 
@@ -213,9 +208,10 @@ Map copyQuote() {
     if (parameters.copyQuoteItems == 'Y') {
         List quoteItems = quote.getRelated('QuoteItem', null, null, false)
         for (GenericValue quoteItem : quoteItems) {
-            Map serviceContext = dctx.makeValidContext('createQuoteItem', ModelService.IN_PARAM,
-                    [*: quoteItem, quoteId: quoteIdTo, userLogin: userLogin])
-            serviceResult = dispatcher.runSync('createQuoteItem', serviceContext)
+            Map serviceContext = dctx.makeValidContext('copyQuoteItem', ModelService.IN_PARAM,
+                    [quoteId: quoteItem.quoteId, quoteItemSeqId: quoteItem.quoteItemSeqId, quoteIdTo: quoteIdTo,
+                     copyQuoteAdjustments: parameters.copyQuoteAdjustments, userLogin: userLogin])
+            serviceResult = dispatcher.runSync('copyQuoteItem', serviceContext)
             if (ServiceUtil.isError(serviceResult)) {
                 return serviceResult
             }
@@ -323,22 +319,19 @@ Map ensureWorkEffortAndCreateQuoteWorkEffort() {
  */
 Map createQuoteItem() {
     GenericValue quote = from('Quote').where(parameters).queryOne()
-    if (!quote) {
-        return error(UtilProperties.getMessage('OrderErrorUiLabels', 'OrderQuoteDoesNotExists', locale))
-    }
-    if (!security.hasEntityPermission('ORDERMGR', '_CREATE', userLogin)) {
-        return error(UtilProperties.getMessage('OrderErrorUiLabels', 'OrderSecurityErrorToRunCreateQuoteItem', locale))
-    }
+    require(quote as boolean, 'OrderErrorUiLabels', 'OrderQuoteDoesNotExists')
+    require(!quote.partyId
+            || quote.partyId == userLogin.partyId
+            || security.hasEntityPermission('ORDERMGR', '_CREATE', userLogin),
+            'OrderErrorUiLabels', 'OrderSecurityErrorToRunCreateQuoteItem')
     GenericValue quoteItem = delegator.makeValidValue('QuoteItem', parameters)
     if (!quoteItem.quoteItemSeqId) {
         delegator.setNextSubSeqId(quoteItem, 'quoteItemSeqId', 5, 1)
     }
 
-    if (!parameters.quoteUnitPrice && parameters.productId) {
-        GenericValue product = from('Product').where(parameters).cache().queryOne()
-        if (product?.isVirtual == 'Y') {
-            return error(UtilProperties.getMessage('OrderErrorUiLabels', 'OrderCannotAddVirtualProductToQuote', locale))
-        }
+    if (parameters.quoteUnitPrice == null && parameters.productId) {
+        GenericValue product = from('Product').where('productId', parameters.productId).cache().queryOne()
+        require(product?.isVirtual != 'Y', 'OrderErrorUiLabels', 'OrderCannotAddVirtualProductToQuote')
         if (product?.productTypeId?.startsWith('AGGREGATED')
                 && parameters.configId) {
             ProductConfigWrapper configWrapper = ProductConfigWorker.loadProductConfigWrapper(delegator, dispatcher, parameters.configId,
@@ -361,17 +354,15 @@ Map createQuoteItem() {
  * Update an existing QuoteItem.
  */
 Map updateQuoteItem() {
-    if (!security.hasEntityPermission('ORDERMGR', '_UPDATE', userLogin)) {
-        return error(UtilProperties.getMessage('OrderErrorUiLabels', 'OrderSecurityErrorToRunUpdateQuoteItem', locale))
-    }
+    require(security.hasEntityPermission('ORDERMGR', '_UPDATE', userLogin) as boolean,
+            'OrderErrorUiLabels', 'OrderSecurityErrorToRunUpdateQuoteItem')
 
     Map pksQuoteItem = [quoteId: parameters.quoteId, quoteItemSeqId: parameters.quoteItemSeqId]
-    GenericValue quoteItem = from('QuoteItem').where(pksQuoteItem).queryOne()
-    if (!quoteItem) {
-        return error(UtilProperties.getMessage('OrderErrorUiLabels', 'OrderQuoteItemDoesNotExists', locale))
+    try {
+        update('QuoteItem').where(pksQuoteItem).set(parameters)
+    } catch (ServiceErrorException e) {
+        fail('OrderErrorUiLabels', 'OrderQuoteItemDoesNotExists')
     }
-    quoteItem.setNonPKFields(parameters)
-    quoteItem.store()
     return success()
 }
 
@@ -379,13 +370,13 @@ Map updateQuoteItem() {
  * Remove a QuoteItem.
  */
 Map removeQuoteItem() {
+    require(security.hasEntityPermission('ORDERMGR', '_DELETE', userLogin) as boolean,
+            'OrderErrorUiLabels', 'OrderSecurityErrorToRunRemoveQuoteItem')
     Map pksQuoteItem = [quoteId: parameters.quoteId, quoteItemSeqId: parameters.quoteItemSeqId]
     GenericValue quoteItem = from('QuoteItem').where(pksQuoteItem).queryOne()
-    if (!quoteItem) {
-        return error(UtilProperties.getMessage('OrderErrorUiLabels', 'OrderQuoteItemDoesNotExists', locale))
-    }
-    delegator.removeByAnd('QuoteTerm', pksQuoteItem)
-    delegator.removeByAnd('QuoteAdjustment', pksQuoteItem)
+    require(quoteItem as boolean, 'OrderErrorUiLabels', 'OrderQuoteItemDoesNotExists')
+    delete('QuoteTerm').where(pksQuoteItem)
+    delete('QuoteAdjustment').where(pksQuoteItem)
     quoteItem.remove()
     return success()
 }
@@ -394,31 +385,34 @@ Map removeQuoteItem() {
  * Copy an existing QuoteItem.
  */
 Map copyQuoteItem() {
-    if (!security.hasEntityPermission('ORDERMGR', '_CREATE', userLogin)) {
-        return error(UtilProperties.getMessage('OrderErrorUiLabels', 'OrderSecurityErrorToRunCopyQuoteItem', locale))
-    }
+    require(security.hasEntityPermission('ORDERMGR', '_CREATE', userLogin) as boolean,
+            'OrderErrorUiLabels', 'OrderSecurityErrorToRunCopyQuoteItem')
     GenericValue quoteItem = from('QuoteItem').where(parameters).queryOne()
-    if (!quoteItem) {
-        return error(UtilProperties.getMessage('OrderUiLabels', 'OrderQuoteItemDoesNotExists', locale))
-    }
+    require(quoteItem as boolean, 'OrderErrorUiLabels', 'OrderQuoteItemDoesNotExists')
+    String quoteIdTo = parameters.quoteIdTo ?: quoteItem.quoteId
     Map input = [
         userLogin: userLogin,
         *: quoteItem,
-        quoteId: parameters.quoteIdTo,
-        quoteItemSeqId: parameters.quoteItemSeqIdTo
+        quoteId: quoteIdTo,
+        quoteItemSeqId: parameters.quoteItemSeqIdTo ?: quoteItem.quoteItemSeqId
     ]
     if (!parameters.quoteIdTo && !parameters.quoteItemSeqIdTo) {
         input.quoteItemSeqId = null
     }
     Map serviceResult = run service: 'createQuoteItem', with: input
+    if (ServiceUtil.isError(serviceResult)) {
+        return serviceResult
+    }
+    String targetQuoteId = serviceResult.quoteId
+    String targetQuoteItemSeqId = serviceResult.quoteItemSeqId
     if (parameters.copyQuoteAdjustments == 'Y') {
         List quoteAdjustments = quoteItem.getRelated('QuoteAdjustment', null, null, false)
         for (GenericValue quoteAdjustment : quoteAdjustments) {
             Map serviceContext = dctx.makeValidContext('createQuoteAdjustment', ModelService.IN_PARAM,
-                    [*: quoteAdjustment, quoteId: parameters.quoteIdTo, quoteItemSeqId: parameters.quoteItemSeqIdTo, userLogin: userLogin])
-            serviceResult = dispatcher.runSync('createQuoteAdjustment', serviceContext)
-            if (ServiceUtil.isError(serviceResult)) {
-                return serviceResult
+                    [*: quoteAdjustment, quoteId: targetQuoteId, quoteItemSeqId: targetQuoteItemSeqId, userLogin: userLogin])
+            Map adjResult = dispatcher.runSync('createQuoteAdjustment', serviceContext)
+            if (ServiceUtil.isError(adjResult)) {
+                return adjResult
             }
         }
     }
@@ -430,39 +424,45 @@ Map copyQuoteItem() {
  * Create a new Quote and QuoteItem for a given CustRequest.
  */
 Map createQuoteAndQuoteItemForRequest() {
-    if (!security.hasEntityPermission('ORDERMGR', '_CREATE', userLogin)) {
-        return error(UtilProperties.getMessage('OrderErrorUiLabels', 'OrderSecurityErrorToRunCreateQuoteAndQuoteItemForRequest', locale))
-    }
+    require(security.hasEntityPermission('ORDERMGR', '_CREATE', userLogin) as boolean,
+            'OrderErrorUiLabels', 'OrderSecurityErrorToRunCreateQuoteAndQuoteItemForRequest')
     GenericValue custRequest = from('CustRequest').where(parameters).queryOne()
     GenericValue custRequestItem = from('CustRequestItem').where(parameters).queryOne()
-    if (!custRequest) {
-        return error(UtilProperties.getMessage('OrderErrorUiLabels', 'OrderErrorCustRequestWithIdDoesntExist', locale))
-    }
+    require(custRequest as boolean, 'OrderErrorUiLabels', 'OrderErrorCustRequestWithIdDoesntExist')
 
     Map input = [
         userLogin: userLogin,
         *: parameters,
-        *: custRequest,
         quoteTypeId: 'PROPOSAL',
         partyId: custRequest.fromPartyId,
         quoteName: custRequest.custRequestName,
-        currencyUomId: custRequest.maximumAmountUomId
+        description: custRequest.description,
+        currencyUomId: custRequest.maximumAmountUomId,
+        productStoreId: custRequest.productStoreId,
+        salesChannelEnumId: custRequest.salesChannelEnumId
     ]
     input.statusId = input.statusId ?: 'QUO_CREATED'
     Map serviceResult = run service: 'createQuote', with: input
     String quoteId = serviceResult.quoteId
 
+    // the quote item fields submitted by the caller take precedence over the ones of the request item
     serviceResult = run service: 'createQuoteItem', with: [
-        *: custRequestItem,
-        comments: custRequestItem.story,
+        *: (custRequestItem ?: [:]),
+        *: parameters.findAll { key, value -> value != null },
+        comments: custRequestItem?.story ?: parameters.comments,
         quoteId: quoteId
     ]
     String quoteItemSeqId = serviceResult.quoteItemSeqId
 
-    // copy the roles from the request to the quote
+    // copy the roles from the request to the quote, createQuote may already have added the request taker
     List custRequestParties = from('CustRequestParty').where(custRequestId: custRequest.custRequestId).queryList()
     custRequestParties?.each { GenericValue custPartyRole ->
-        serviceResult = run service: 'createQuoteRole', with: [*: custPartyRole, quoteId: quoteId]
+        GenericValue existingQuoteRole = from('QuoteRole')
+                .where(quoteId: quoteId, partyId: custPartyRole.partyId, roleTypeId: custPartyRole.roleTypeId)
+                .queryOne()
+        if (!existingQuoteRole) {
+            serviceResult = run service: 'createQuoteRole', with: [*: custPartyRole, quoteId: quoteId]
+        }
     }
 
     return [successMessage: null, quoteId: quoteId, quoteItemSeqId: quoteItemSeqId]
@@ -477,11 +477,10 @@ Map createQuoteFromCart() {
     Map createQuoteInMap = parameters
     createQuoteInMap.partyId = cart.getPartyId()
 
-    if (createQuoteInMap.partyId
-            && createQuoteInMap.partyId != userLogin.partyId
-            && !security.hasEntityPermission('ORDERMGR', '_CREATE', userLogin)) {
-        return error(UtilProperties.getMessage('OrderErrorUiLabels', 'OrderSecurityErrorToRunCreateQuoteFromCart', locale))
-    }
+    require(!createQuoteInMap.partyId
+            || createQuoteInMap.partyId == userLogin.partyId
+            || security.hasEntityPermission('ORDERMGR', '_CREATE', userLogin),
+            'OrderErrorUiLabels', 'OrderSecurityErrorToRunCreateQuoteFromCart')
 
     createQuoteInMap.currencyUomId = cart.getCurrency()
     createQuoteInMap.salesChannelEnumId = cart.getChannelType()
@@ -526,12 +525,12 @@ Map createQuoteFromCart() {
             //and the quoteItemSeqId is assigned to the shopping cart item (as orderItemSeqId)
             item.setOrderItemSeqId(serviceQuoteItemResult.quoteItemSeqId)
         }
-        if (parameters.applyStorePromotions != 'N') {
-            cart.makeAllQuoteAdjustments()?.each { GenericValue adjustment ->
-                adjustment.quoteId = quote.quoteId
-                adjustment.quoteAdjustmentId = delegator.getNextSeqId('QuoteAdjustment')
-                adjustment.create()
-            }
+    }
+    if (parameters.applyStorePromotions != 'N') {
+        cart.makeAllQuoteAdjustments()?.each { GenericValue adjustment ->
+            adjustment.quoteId = quote.quoteId
+            adjustment.quoteAdjustmentId = delegator.getNextSeqId('QuoteAdjustment')
+            adjustment.create()
         }
     }
     return [successMessage: null, quoteId: quote.quoteId]
@@ -553,19 +552,19 @@ Map createQuoteFromShoppingList() {
  * Auto update a QuoteItem price.
  */
 Map autoUpdateQuotePrice() {
-    if (!security.hasEntityPermission('ORDERMGR', '_UPDATE', userLogin)) {
-        return error(UtilProperties.getMessage('OrderErrorUiLabels', 'OrderSecurityErrorToRunAutoUpdateQuotePrice', locale))
+    require(security.hasEntityPermission('ORDERMGR', '_UPDATE', userLogin) as boolean,
+            'OrderErrorUiLabels', 'OrderSecurityErrorToRunAutoUpdateQuotePrice')
+    Map fieldsToSet = [:]
+    if (parameters.manualQuoteUnitPrice != null) {
+        fieldsToSet.quoteUnitPrice = parameters.manualQuoteUnitPrice
+    } else if (parameters.defaultQuoteUnitPrice != null) {
+        fieldsToSet.quoteUnitPrice = parameters.defaultQuoteUnitPrice
     }
-    GenericValue quoteItem = from('QuoteItem').where(parameters).queryOne()
-    if (!quoteItem) {
-        return error(UtilProperties.getMessage('OrderUiLabels', 'OrderQuoteItemDoesNotExists', locale))
+    try {
+        update('QuoteItem').where(parameters).set(fieldsToSet)
+    } catch (ServiceErrorException e) {
+        fail('OrderErrorUiLabels', 'OrderQuoteItemDoesNotExists')
     }
-    if (parameters.manualQuoteUnitPrice) {
-        quoteItem.quoteUnitPrice = parameters.manualQuoteUnitPrice
-    } else if (parameters.defaultQuoteUnitPrice) {
-        quoteItem.quoteUnitPrice = parameters.defaultQuoteUnitPrice
-    }
-    quoteItem.store()
     return success()
 }
 
@@ -573,16 +572,16 @@ Map autoUpdateQuotePrice() {
  * Create a Quote from a CustRequest.
  */
 Map createQuoteFromCustRequest() {
-    if (!security.hasEntityPermission('ORDERMGR', '_CREATE', userLogin)) {
-        return error(UtilProperties.getMessage('OrderErrorUiLabels', 'OrderSecurityErrorToRunCreateQuoteFromCustRequest', locale))
-    }
+    require(security.hasEntityPermission('ORDERMGR', '_CREATE', userLogin) as boolean,
+            'OrderErrorUiLabels', 'OrderSecurityErrorToRunCreateQuoteFromCustRequest')
 
     GenericValue custRequest = from('CustRequest').where('custRequestId', parameters.custRequestId).queryOne()
+    require(custRequest as boolean, 'OrderErrorUiLabels', 'OrderErrorCustRequestWithIdDoesntExist',
+            [custRequestId: parameters.custRequestId])
 
     // Error if request type not equals to RF_QUOTE or RF_PUR_QUOTE
-    if (custRequest.custRequestTypeId != 'RF_QUOTE' && custRequest.custRequestTypeId != 'RF_PUR_QUOTE') {
-        return error(UtilProperties.getMessage('OrderErrorUiLabels', 'OrderQuoteNotARequest', locale))
-    }
+    require(custRequest.custRequestTypeId == 'RF_QUOTE' || custRequest.custRequestTypeId == 'RF_PUR_QUOTE',
+            'OrderErrorUiLabels', 'OrderQuoteNotARequest')
 
     Map createQuoteInMap = [
         partyId: custRequest.fromPartyId,
@@ -606,7 +605,7 @@ Map createQuoteFromCustRequest() {
     Map serviceResult = run service: 'createQuote', with: createQuoteInMap
     String quoteId = serviceResult.quoteId
 
-    exprdCond = [
+    List exprdCond = [
             EntityCondition.makeCondition('custRequestId', custRequest.custRequestId),
             EntityCondition.makeCondition('statusId', EntityOperator.NOT_EQUAL, 'CRQ_CANCELLED'),
             EntityCondition.makeCondition('statusId', EntityOperator.NOT_EQUAL, 'CRQ_REJECTED')
@@ -617,13 +616,15 @@ Map createQuoteFromCustRequest() {
         run service: 'createQuoteItem', with: [*:custRequestItem, quoteId: quoteId]
     }
 
-    // Roles
+    // Roles (The REQ_TAKER role is automatically added by the createQuote service)
     custRequest.getRelated('CustRequestParty', null, null, false)?.each { GenericValue custRequestParty ->
-        run service: 'createQuoteRole', with: [
-                quoteId: quoteId,
-                partyId: custRequestParty.partyId,
-                roleTypeId: custRequestParty.roleTypeId
-        ]
+        if (custRequestParty.roleTypeId != 'REQ_TAKER') {
+            run service: 'createQuoteRole', with: [
+                    quoteId: quoteId,
+                    partyId: custRequestParty.partyId,
+                    roleTypeId: custRequestParty.roleTypeId
+            ]
+        }
     }
 
     return [successMessage: null, quoteId: quoteId]
@@ -633,14 +634,11 @@ Map createQuoteFromCustRequest() {
  * Auto create QuoteAdjustments.
  */
 Map autoCreateQuoteAdjustments() {
-    if (!security.hasEntityPermission('ORDERMGR', '_CREATE', userLogin)) {
-        return error(UtilProperties.getMessage('OrderErrorUiLabels', 'OrderSecurityErrorToRunAutoCreateQuoteAdjustments', locale))
-    }
+    require(security.hasEntityPermission('ORDERMGR', '_CREATE', userLogin) as boolean,
+            'OrderErrorUiLabels', 'OrderSecurityErrorToRunAutoCreateQuoteAdjustments')
     String quoteId = parameters.quoteId
     GenericValue quote = from('Quote').where('quoteId', quoteId).queryOne()
-    if (!quote) {
-        return error(UtilProperties.getMessage('OrderErrorUiLabels', 'OrderQuoteDoesNotExists', locale))
-    }
+    require(quote as boolean, 'OrderErrorUiLabels', 'OrderQuoteDoesNotExists')
 
     // All existing promo quote items are removed.
     quote.getRelated('QuoteItem', [isPromo: 'Y'], null, false)?.each { GenericValue quoteItem ->
@@ -698,8 +696,9 @@ Map createQuoteNote() {
     Map serviceContext = dctx.makeValidContext('createNote', ModelService.IN_PARAM, [*: parameters, note: parameters.noteInfo])
     Map serviceResult = dispatcher.runSync('createNote', serviceContext)
     if (ServiceUtil.isError(serviceResult)) {
-        return error(UtilProperties.getMessage('OrderErrorUiLabels', 'OrderProblemCreatingTheNoteNoNoteIdReturned', locale))
+        return serviceResult
     }
+    require(serviceResult.noteId as boolean, 'OrderErrorUiLabels', 'OrderProblemCreatingTheNoteNoNoteIdReturned')
     GenericValue quoteNote = makeValue('QuoteNote')
     quoteNote.quoteId = parameters.quoteId
     quoteNote.noteId = serviceResult.noteId
@@ -708,9 +707,22 @@ Map createQuoteNote() {
 }
 
 /**
+ * Update a note associated with a quote
+ */
+Map updateQuoteNote() {
+    if (!from('QuoteNote').where(quoteId: parameters.quoteId, noteId: parameters.noteId).queryOne()) {
+        return error(label('OrderErrorUiLabels', 'OrderQuoteNoteNotFound', parameters))
+    }
+    Map serviceResult = dispatcher.runSync('updateNote', dctx.makeValidContext('updateNote', ModelService.IN_PARAM, parameters))
+    return ServiceUtil.isError(serviceResult) ? serviceResult : success()
+}
+
+/**
  * Create a Quote adjustment
  */
 Map createQuoteAdjustment() {
+    require(security.hasEntityPermission('ORDERMGR', '_CREATE', userLogin) as boolean,
+            'OrderErrorUiLabels', 'OrderSecurityErrorToRunCreateQuoteAdjustment')
     GenericValue quoteAdjustment = makeValue('QuoteAdjustment', parameters)
     quoteAdjustment.quoteAdjustmentId = delegator.getNextSeqId('QuoteAdjustment')
     quoteAdjustment.createdByUserLogin = userLogin.userLoginId

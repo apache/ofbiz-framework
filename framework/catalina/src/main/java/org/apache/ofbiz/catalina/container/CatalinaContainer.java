@@ -1,4 +1,4 @@
-/*******************************************************************************
+/*
  * Licensed to the Apache Software Foundation (ASF) under one
  * or more contributor license agreements.  See the NOTICE file
  * distributed with this work for additional information
@@ -322,7 +322,7 @@ public class CatalinaContainer implements Container {
         ReplicationTransmitter trans = new ReplicationTransmitter();
         try {
             MultiPointSender mps = (MultiPointSender) Class.forName(ContainerConfig.getPropertyValue(clusterProp,
-                    "replication-mode", "org.apache.catalina.tribes.transport.bio.PooledMultiSender")).getDeclaredConstructor().newInstance();
+                    "replication-mode", "org.apache.catalina.tribes.transport.nio.PooledParallelSender")).getDeclaredConstructor().newInstance();
             trans.setTransport(mps);
         } catch (Exception exc) {
             throw new ContainerException("Cluster configuration requires a valid replication-mode property: " + exc.getMessage());
@@ -376,10 +376,8 @@ public class CatalinaContainer implements Container {
             throws ContainerException {
         List<Valve> engineValves = new ArrayList<>();
 
-        // configure the CrossSubdomainSessionValve
-        if (ContainerConfig.getPropertyValue(engineConfig, "enable-cross-subdomain-sessions", false)) {
-            engineValves.add(new CrossSubdomainSessionValve());
-        }
+        // populates Log4j2 ThreadContext with requestId/visitId/userLoginId for log correlation
+        engineValves.add(new CorrelationValve());
 
         // configure the SslAcceleratorValve
         String sslAcceleratorPortStr = ContainerConfig.getPropertyValue(engineConfig, "ssl-accelerator-port", null);
@@ -614,6 +612,11 @@ public class CatalinaContainer implements Container {
 
         if (clusterProp != null && contextIsDistributable) {
             context.setManager(prepareClusterManager(clusterProp));
+        }
+
+        // share the session with all the subdomains by setting the domain of the session cookie
+        if (ContainerConfig.getPropertyValue(retrieveTomcatEngineConfig(configuration), "enable-cross-subdomain-sessions", false)) {
+            context.setCookieProcessor(new CrossSubdomainSessionCookieProcessor(context));
         }
 
         StandardRoot resources = new StandardRoot(context);

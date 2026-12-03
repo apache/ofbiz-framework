@@ -1,4 +1,4 @@
-/*******************************************************************************
+/*
  * Licensed to the Apache Software Foundation (ASF) under one
  * or more contributor license agreements.  See the NOTICE file
  * distributed with this work for additional information
@@ -23,6 +23,7 @@ import java.lang.reflect.InvocationTargetException;
 import java.util.List;
 import java.util.Map;
 import java.util.concurrent.ConcurrentHashMap;
+import java.util.concurrent.atomic.AtomicBoolean;
 import java.util.concurrent.atomic.AtomicReference;
 
 import org.apache.ofbiz.base.config.GenericConfigException;
@@ -38,10 +39,19 @@ import org.apache.ofbiz.service.config.model.Server;
 
 /**
  * JmsListenerFactory
+ * @deprecated since 26.11, removed with the JMS service engine (OFBIZ-13829); servers clear each other's caches through
+ *             the cache invalidation bus instead, see {@code org.apache.ofbiz.entity.cache.EntityCacheInvalidator}.
  */
-public class JmsListenerFactory implements Runnable {
+@Deprecated(since = "26.11", forRemoval = true)
+@SuppressWarnings("removal") // uses the other JMS classes, deprecated with it
+public final class JmsListenerFactory implements Runnable {
 
     private static final String MODULE = JmsListenerFactory.class.getName();
+    private static final String DEPRECATION = "; it is deprecated and will be removed after 26.11 (OFBIZ-13829). To clear caches across servers, "
+            + "select org.apache.ofbiz.entity.cache.EntityCacheInvalidator as the delegator's distributed-cache-clear-class-name "
+            + "and install a cache invalidation bus provider plugin; see UPGRADING.md.";
+    /** The deprecation is logged once, when the first listener is loaded; listeners are loaded again every 20 seconds. */
+    private static final AtomicBoolean DEPRECATION_LOGGED = new AtomicBoolean();
 
     public static final String TOPIC_LISTENER_CLASS = "org.apache.ofbiz.service.jms.JmsTopicListener";
     public static final String QUEUE_LISTENER_CLASS = "org.apache.ofbiz.service.jms.JmsQueueListener";
@@ -51,26 +61,32 @@ public class JmsListenerFactory implements Runnable {
 
     private static final AtomicReference<JmsListenerFactory> JL_FACTORY_REF = new AtomicReference<>(null);
 
-    private Delegator delegator;
-    private boolean firstPass = true;
-    private int loadable = 0;
-    private int connected = 0;
-    private Thread thread;
+    private final Delegator delegator;
+    // set by closeListeners; once set, the loader thread stops and no listener is (re)connected
+    private volatile boolean closed = false;
+    private volatile Thread thread;
 
 
     public static JmsListenerFactory getInstance(Delegator delegator) {
         JmsListenerFactory instance = JL_FACTORY_REF.get();
         if (instance == null) {
-            instance = new JmsListenerFactory(delegator);
-            if (!JL_FACTORY_REF.compareAndSet(null, instance)) {
+            JmsListenerFactory created = new JmsListenerFactory(delegator);
+            if (JL_FACTORY_REF.compareAndSet(null, created)) {
+                // only the published instance runs the loader thread
+                created.start();
+                instance = created;
+            } else {
                 instance = JL_FACTORY_REF.get();
             }
         }
         return instance;
     }
 
-    public JmsListenerFactory(Delegator delegator) {
+    private JmsListenerFactory(Delegator delegator) {
         this.delegator = delegator;
+    }
+
+    private void start() {
         thread = new Thread(this, this.toString());
         thread.setDaemon(false);
         thread.start();
@@ -79,24 +95,22 @@ public class JmsListenerFactory implements Runnable {
     @Override
     public void run() {
         Debug.logInfo("Starting JMS Listener Factory Thread", MODULE);
-        while (firstPass || connected < loadable) {
-            if (Debug.verboseOn()) {
-                Debug.logVerbose("First Pass: " + firstPass + " Connected: " + connected + " Available: " + loadable, MODULE);
-            }
+        while (!closed) {
             this.loadListeners();
-            if (loadable == 0) {
-                // if there is nothing to do then we can break without sleeping
-                break;
+            if (listeners.values().stream().allMatch(GenericMessageListener::isConnected)) {
+                // nothing to load, or every listener is connected
+                Debug.logInfo("JMS Listener Factory Thread Finished; All listeners connected.", MODULE);
+                return;
             }
-            firstPass = false;
             try {
                 Thread.sleep(20000);
             } catch (InterruptedException ie) {
-                Debug.logError(ie, MODULE);
+                if (!closed) {
+                    Debug.logError(ie, MODULE);
+                }
             }
-            continue;
         }
-        Debug.logInfo("JMS Listener Factory Thread Finished; All listeners connected.", MODULE);
+        Debug.logInfo("JMS Listener Factory Thread Finished; listeners closed.", MODULE);
     }
 
     // Load the JMS listeners
@@ -118,6 +132,9 @@ public class JmsListenerFactory implements Runnable {
                             serverKey.append(server.getTopicQueue());
                             // store the server element
                             servers.put(serverKey.toString(), server);
+                            if (!DEPRECATION_LOGGED.getAndSet(true)) {
+                                Debug.logWarning("A JMS listener is configured for " + serverKey + DEPRECATION, MODULE);
+                            }
                             // load the listener
                             GenericMessageListener listener = loadListener(serverKey.toString(), server);
 
@@ -176,15 +193,15 @@ public class JmsListenerFactory implements Runnable {
                     if (listener != null) {
                         listeners.put(serverKey, listener);
                     }
-                    loadable++;
                 }
             }
 
         }
-        if (listener != null && !listener.isConnected()) {
+        if (listener != null && !closed && !listener.isConnected()) {
             listener.load();
-            if (listener.isConnected()) {
-                connected++;
+            if (closed) {
+                // closeListeners ran while this listener was connecting
+                listener.close();
             }
         }
         return listener;
@@ -209,9 +226,22 @@ public class JmsListenerFactory implements Runnable {
      * @throws GenericServiceException
      */
     public void closeListeners() throws GenericServiceException {
-        loadable = 0;
-        for (String serverKey: listeners.keySet()) {
-            closeListener(serverKey);
+        closed = true;
+        Thread loader = thread;
+        if (loader != null) {
+            // wake the loader thread from its retry sleep, or a connection attempt, so that it ends now
+            loader.interrupt();
+        }
+        for (Map.Entry<String, GenericMessageListener> entry: listeners.entrySet()) {
+            if (entry.getValue() instanceof AbstractJmsListener jmsListener) {
+                jmsListener.stopReconnecting();
+            }
+            try {
+                closeListener(entry.getKey());
+            } catch (GenericServiceException e) {
+                // keep closing the other listeners
+                Debug.logError(e, "Unable to close the JMS listener " + entry.getKey(), MODULE);
+            }
         }
     }
 

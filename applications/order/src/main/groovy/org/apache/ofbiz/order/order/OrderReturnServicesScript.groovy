@@ -218,6 +218,16 @@ Map createReturnItem() {
             logInfo('Return item is an Order Item - ' + orderItem.orderItemSeqId)
         }
     }
+    if (orderItem && !security.hasEntityPermission('ORDERMGR', '_CREATE', parameters.userLogin)) {
+        // the ReturnHeader was only authorized via fromPartyId == userLogin.partyId above;
+        // make sure that party actually has a role on the order the selected item belongs to
+        GenericValue orderRole = from('OrderRole')
+                .where(orderId: orderItem.orderId, partyId: returnHeader.fromPartyId)
+                .queryFirst()
+        if (!orderRole) {
+            return informError('OrderSecurityErrorToRunCreateReturnItem')
+        }
+    }
     /*
      * get the returnableQuantity and returnablePrice:
      * for orderItems, it's found by getReturnableQuantity;
@@ -232,7 +242,7 @@ Map createReturnItem() {
         // the user is only allowed to set a returnPrice if he has ORDERMGR_CREATE privilege,
         // otherwise only the returnablePrice calculated by service is used
         if (!security.hasEntityPermission('ORDERMGR', '_CREATE', parameters.userLogin)) {
-            returnablePrice = parameters.returnPrice
+            parameters.returnPrice = returnablePrice
         }
         // make sure the returnQuantity is not greater than the returnableQuantity
         // from service or the quantity on the original orderItem
@@ -298,7 +308,7 @@ Map updateReturnItem() {
         ctx << returnAdjustment
         ctx.originalReturnPrice = originalReturnPrice
         ctx.originalReturnQuantity = originalReturnQuantity
-        ctx.ReturnTypeId = returnItem.returnTypeId
+        ctx.returnTypeId = returnItem.returnTypeId
         run service: 'updateReturnAdjustment', with: ctx
     }
     return result
@@ -402,7 +412,7 @@ Map updateReturnStatusFromReceipt() {
          */
         for (GenericValue receipt : shipmentReceipts) {
             GenericValue shipment = delegator.getRelatedOne('Shipment', receipt, false)
-            if (shipment.shipmentId) {
+            if (shipment?.shipmentId) {
                 if ('RETURN_RECEIVED' != shipment.statusId) {
                     run service: 'updateShipment', with: [shipmentId: shipment.shipmentId,
                                                           statusId: 'PURCH_SHIP_RECEIVED']
@@ -425,7 +435,7 @@ Map quickReturnFromOrder() {
     GenericValue returnItemTypeMapping
 
     if (!security.hasEntityPermission('ORDERMGR', '_CREATE', parameters.userLogin)
-            && !parameters.fromPartyId == userLogin.partyId) {
+            && parameters.fromPartyId != userLogin.partyId) {
         return informError('OrderSecurityErrorToRunQuickReturnFromOrder')
     }
 
@@ -528,14 +538,14 @@ Map quickReturnFromOrder() {
             run service: 'createReturnAdjustment', with: returnAdjCtx
         }
     }
-    // very important: if countNewReturnItemx is not set,
+    // very important: if countNewReturnItems is not set,
     // getOrderAvailableReturnedTotal would not count the return items we just created
-    Map orderAvailableCtx = [orderId: orderHeader.orderId, countNewReturnItemx: true]
+    Map orderAvailableCtx = [orderId: orderHeader.orderId, countNewReturnItems: true]
     Map serviceResultART = run service: 'getOrderAvailableReturnedTotal', with: orderAvailableCtx
-    BigDecimal availableReturnTotal = serviceResult.availableReturnTotal
+    BigDecimal availableReturnTotal = serviceResultART.availableReturnTotal
     BigDecimal returnTotal = serviceResultART.returnTotal
     BigDecimal orderTotal = serviceResultART.orderTotal
-    logInfo("OrderTotal [${orderTotal}] - ReturnTotal [${returnTotal}] = available Return Total [${}]")
+    logInfo("OrderTotal [${orderTotal}] - ReturnTotal [${returnTotal}] = available Return Total [${availableReturnTotal}]")
 
     // create a manual balance adjustment based on the difference between order total and return total
     if (availableReturnTotal != (BigDecimal.ZERO)) {
@@ -781,7 +791,7 @@ Map createExchangeOrderAssoc() {
             orderItemAssocMap.shipGroupSeqId = '_NA_'
             orderItemAssocMap.toShipGroupSeqId = '_NA_'
             orderItemAssocMap.orderItemAssocTypeId = 'EXCHANGE'
-            GenericValue orderItemAssoc = makeValue('OrderItemAsscoc')
+            GenericValue orderItemAssoc = makeValue('OrderItemAssoc')
             orderItemAssoc.setPKFields(orderItemAssocMap)
             GenericValue orderItemAssocValue = from('OrderItemAssoc').where(orderItemAssoc).queryOne()
             if (!orderItemAssocValue) {
@@ -874,7 +884,6 @@ Map createReturnStatus() {
 Map updateReturnContactMech() {
     GenericValue returnContactMechMap = makeValue('ReturnContactMech')
     returnContactMechMap.setPKFields(parameters)
-    GenericValue returnHeader = from('ReturnHeader').where(parameters).queryOne()
     Map createReturnContactMechMap = [returnId: parameters.returnId,
         contactMechPurposeTypeId: parameters.contactMechPurposeTypeId,
         contactMechId: parameters.contactMechId]
@@ -882,10 +891,12 @@ Map updateReturnContactMech() {
     // If returnContactMechList value is null then create new entry in ReturnContactMech entity
     if (!returnContactMechList) {
         if (parameters.contactMechPurposeTypeId == 'SHIPPING_LOCATION') {
-            returnHeader.originContactMechId = createReturnContactMechMap.contactMechId
-            returnHeader.store()
+            update('ReturnHeader').where(parameters).set([originContactMechId: createReturnContactMechMap.contactMechId])
         }
         run service: 'createReturnContactMech', with: createReturnContactMechMap
+        run service: 'deleteReturnContactMech', with: [returnId: parameters.returnId,
+                                                       contactMechId: parameters.oldContactMechId,
+                                                       contactMechPurposeTypeId: parameters.contactMechPurposeTypeId]
     }
     returnContactMechMap.store()
     return success()

@@ -19,11 +19,6 @@
     under the License.
 -->
 <resource xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="https://ofbiz.apache.org/dtds/ofbiz-properties.xsd">
-    <property key="BirtOrderReportsWarning">
-        <value xml:lang="en">Four Birt reports (Last 3 Months Sales, Sales, Sales Order Discount Code, Product Demand) require to feed the BI data base (note that the bi.properties file will need to be updated after September 2026). Then only new approved orders will be taken into account.</value>
-        <value xml:lang="fr">Quatre tableau créés par Birt (Ventes des 3 derniers mois, Ventes, Ventes par codes promotionels, Demandes par produit) nécessitent d'alimenter la base de données d'Inform. décis. (notez aussi la nécessaire màj du fichier bi.properties après septembre 2026). Ensuite seules les commandes nouvellement approuvées seront prises en compte.</value>
-        <value xml:lang="zh">4个Birt报告（最近3个月销售、销售、销售订单折扣优惠码、产品需求）要求提供BI数据库（注意：bi.properites文件需要在2026年9月后进行更新）。只会统计新批准的那些订单。</value>
-    </property>
     <property key="DeleteOrderItemShipGroup">
         <value xml:lang="de">Versandgruppe löschen</value>
         <value xml:lang="en">Delete this ship group</value>
@@ -4169,23 +4164,6 @@
         <value xml:lang="zh">厂家直送</value>
         <value xml:lang="zh-TW">供應商直送</value>
     </property>
-    <property key="OrderEcommerce">
-        <value xml:lang="ar">التجارة الإلكترونية</value>
-        <value xml:lang="de">Ecommerce</value>
-        <value xml:lang="en">Ecommerce</value>
-        <value xml:lang="es">Comercio electrónico</value>
-        <value xml:lang="fr">Commerce électronique</value>
-        <value xml:lang="it">E-commerce</value>
-        <value xml:lang="ja">Eコマース</value>
-        <value xml:lang="nl">Ecommerce</value>
-        <value xml:lang="pt-BR">Comércio eletrônico</value>
-        <value xml:lang="ro">Ecomerce</value>
-        <value xml:lang="ru">Ecommerce</value>
-        <value xml:lang="th">พาณิชย์อิเล็กทรอนิกส์</value>
-        <value xml:lang="vi">Thương mại điện tử</value>
-        <value xml:lang="zh">电子商务</value>
-        <value xml:lang="zh-TW">電子商務</value>
-    </property>
     <property key="OrderEditItems">
         <value xml:lang="ar">تعديل البنود</value>
         <value xml:lang="de">Elemente bearbeiten</value>
@@ -6476,32 +6454,6 @@
         <value xml:lang="vi">Không có địa chỉ nào</value>
         <value xml:lang="zh">没有有效地址</value>
         <value xml:lang="zh-TW">沒有有效位址</value>
-    </property>
-    <property key="OrderNoAgreementFoundWithIdNotDoingPromotions">
-        <value xml:lang="ar">لا يوجد اتفاقية ذات دليل ليس بها ترويجات</value>
-        <value xml:lang="de">Keine Vereinbarung mit dieser ID gefunden. Es werden keine Aktionen angewendet</value>
-        <value xml:lang="en">No Agreement Found With Id Not Doing Promotions</value>
-        <value xml:lang="fr">Pas d'accord trouvé avec cette référence. Aucune promotion activée</value>
-        <value xml:lang="it">Nessun contratto trovato con questo id nessuna promozione verrà creata</value>
-        <value xml:lang="ja">プロモーションをしていないIDで同意書はありません</value>
-        <value xml:lang="nl">Geen contract gevonden; promos worden niet toegepast</value>
-        <value xml:lang="pt-BR">Nenhum acordo encontrado com ID sem fazer promoções</value>
-        <value xml:lang="vi">Không có 'thỏa thuận' nào với Id và không thực hiện Khuyến mãi</value>
-        <value xml:lang="zh">没有找到带有不做促销的标识的合同</value>
-        <value xml:lang="zh-TW">找不到帶有不做促銷識別的合約</value>
-    </property>
-    <property key="OrderNoAgreementItemFoundForAgreementWithIdNotDoingPromotions">
-        <value xml:lang="ar">لا يوجد بند اتفاقية ذو دليل ليس به ترويجات</value>
-        <value xml:lang="de">Kein Vereinbarungselement mit dieser ID gefunden. Es werden keine Aktionen angewendet</value>
-        <value xml:lang="en">No Agreement Item Found With Id Not Doing Promotions</value>
-        <value xml:lang="fr">Pas ligne d'accord trouvée avec cette référence. Aucune promotion activée</value>
-        <value xml:lang="it">Nessuna riga contratto trovata con questo id nessuna promozione verrà creata</value>
-        <value xml:lang="ja">プロモーションをしていないIDで同意書はありません</value>
-        <value xml:lang="nl">Geen contractregel gevonden; promos worden niet toegepast</value>
-        <value xml:lang="pt-BR">Nenhum artigo encontrado com ID sem fazer promoções</value>
-        <value xml:lang="vi">Không có 'điều khoản thỏa thuận' nào với Id và không thực hiện Khuyến mãi</value>
-        <value xml:lang="zh">没有找到带有不做促销的标识的合同条款</value>
-        <value xml:lang="zh-TW">找不到帶有不做促銷的識別的合約條款</value>
     </property>
     <property key="OrderNoChannel">
         <value xml:lang="ar">لا يوجد قناة</value>
@@ -9380,6 +9332,9 @@
         <value xml:lang="zh-CN">订购的</value>
         <value xml:lang="zh-TW">已訂購的</value>
     </property>
+    <property key="OrderOrigOrdered">
+    <value xml:lang="en">Orig. Ordered</value>
+    </property>
     <property key="OrderOrderedUnits">
         <value xml:lang="en">Ordered Units</value>
         <value xml:lang="nl">Bestelde eenheden</value>
@@ -10018,7 +9973,7 @@
         <value xml:lang="en">Received quantity</value>
         <value xml:lang="es">Cantidad recibida</value>
         <value xml:lang="fr">Quantité reçue</value>
-        <value xml:lang="it">Quantit  Ricevuta</value>
+        <value xml:lang="it">Quantità ricevuta</value>
         <value xml:lang="ja">受取数量</value>
         <value xml:lang="nl">Gereserveerde hoeveelheid</value>
         <value xml:lang="pt-BR">Quantidade recebida</value>
@@ -10052,7 +10007,7 @@
         <value xml:lang="en">Rejected quantity</value>
         <value xml:lang="es">Cantidad rechazada</value>
         <value xml:lang="fr">Quantité refusée</value>
-        <value xml:lang="it">Quantit  Scartata</value>
+        <value xml:lang="it">Quantità scartata</value>
         <value xml:lang="ja">否認数量</value>
         <value xml:lang="nl">Geweigerde hoeveelheid</value>
         <value xml:lang="pt-BR">Quantidade rejeitada</value>
@@ -10318,6 +10273,19 @@
         <value xml:lang="zh">产品</value>
         <value xml:lang="zh-TW">產品</value>
     </property>
+    <property key="OrderProductNotConfigured">
+        <value xml:lang="da">Produktet er ikke konfigureret</value>
+        <value xml:lang="en">Product not configured</value>
+        <value xml:lang="fr">Article non configuré</value>
+        <value xml:lang="it">Prodotto non configurato</value>
+        <value xml:lang="ja">製品は設定されていません</value>
+        <value xml:lang="nl">Product niet geconfigureerd</value>
+        <value xml:lang="pt-BR">Produto não configurado</value>
+        <value xml:lang="ro">Produsul nu este configurat</value>
+        <value xml:lang="vi">Sản phẩm chưa được cấu hình</value>
+        <value xml:lang="zh">产品没有配置</value>
+        <value xml:lang="zh-TW">產品沒有配置</value>
+    </property>
     <property key="OrderProductStore">
         <value xml:lang="ar">محل السلعة</value>
         <value xml:lang="de">Laden</value>
@@ -10502,7 +10470,7 @@
         <value xml:lang="en">Purchase Order</value>
         <value xml:lang="es">Pedido de compra</value>
         <value xml:lang="fr">Commande d'achat</value>
-        <value xml:lang="it">Ordine Acquisto</value>
+        <value xml:lang="it">Ordine d'acquisto</value>
         <value xml:lang="ja">購買注文</value>
         <value xml:lang="nl">Inkooporder</value>
         <value xml:lang="pt-BR">Pedido de compra</value>
@@ -10573,7 +10541,7 @@
         <value xml:lang="en">Qty</value>
         <value xml:lang="es">Cant.</value>
         <value xml:lang="fr">Qté</value>
-        <value xml:lang="it">Qnt</value>
+        <value xml:lang="it">Qtà</value>
         <value xml:lang="ja">数量</value>
         <value xml:lang="nl">Aantal</value>
         <value xml:lang="pt-BR">Quant.</value>
@@ -10592,7 +10560,7 @@
         <value xml:lang="es">Cant. Cancelada</value>
         <value xml:lang="fr">Qté annulée</value>
         <value xml:lang="hi-IN">कुल सामान ख़ारिज</value>
-        <value xml:lang="it">Qnt annullata</value>
+        <value xml:lang="it">Qtà annullata</value>
         <value xml:lang="ja">取消数</value>
         <value xml:lang="nl">Aantal geannuleerd</value>
         <value xml:lang="pt-BR">Quant. cancelada</value>
@@ -10612,7 +10580,7 @@
         <value xml:lang="es">Cant. Ordenada</value>
         <value xml:lang="fr">Qté commandée</value>
         <value xml:lang="hi-IN">कुल सामान आर्डर</value>
-        <value xml:lang="it">Qnt ordinata</value>
+        <value xml:lang="it">Qtà ordinata</value>
         <value xml:lang="ja">注文数</value>
         <value xml:lang="nl">Aantal besteld</value>
         <value xml:lang="pt-BR">Quantidade pedida</value>
@@ -10630,7 +10598,7 @@
         <value xml:lang="en">Qty Picked</value>
         <value xml:lang="es">Cant. recogida</value>
         <value xml:lang="fr">Qté choisie</value>
-        <value xml:lang="it">Qnt scelta</value>
+        <value xml:lang="it">Qtà scelta</value>
         <value xml:lang="ja">ピッキング数</value>
         <value xml:lang="nl">Qty gePICKt</value>
         <value xml:lang="pt-BR">Quantidade recolhida</value>
@@ -10648,7 +10616,7 @@
         <value xml:lang="es">Cant. enviada</value>
         <value xml:lang="fr">Qté expédiée</value>
         <value xml:lang="hi-IN">कुल सामान भेजने योग्य</value>
-        <value xml:lang="it">Qnt spedita</value>
+        <value xml:lang="it">Qtà spedita</value>
         <value xml:lang="ja">発送数</value>
         <value xml:lang="nl">Aantal verzonden</value>
         <value xml:lang="pt-BR">Quant. enviada</value>
@@ -10684,7 +10652,7 @@
         <value xml:lang="en">Qty Cncld</value>
         <value xml:lang="es">Cant. cancelada</value>
         <value xml:lang="fr">Qté annulée</value>
-        <value xml:lang="it">Qnt Canc.</value>
+        <value xml:lang="it">Qtà canc.</value>
         <value xml:lang="ja">取消数</value>
         <value xml:lang="nl">Aantal geannuleerd</value>
         <value xml:lang="pt-BR">Quant. cancelada</value>
@@ -10700,7 +10668,7 @@
         <value xml:lang="de">Verlauf der Artikelmenge</value>
         <value xml:lang="en">Item Quantity History</value>
         <value xml:lang="fr">Historique quantité d'article</value>
-        <value xml:lang="it">Storia quantità riga</value>
+        <value xml:lang="it">Storico della quantità di riga</value>
         <value xml:lang="ja">アイテム数量履歴</value>
         <value xml:lang="nl">Historie aantallen</value>
         <value xml:lang="pt-BR">Histórico de quantidade de item</value>
@@ -10715,7 +10683,7 @@
         <value xml:lang="en">In Group</value>
         <value xml:lang="es">En grupo</value>
         <value xml:lang="fr">En groupe</value>
-        <value xml:lang="it">Qnt. gruppo sped.</value>
+        <value xml:lang="it">Nel gruppo</value>
         <value xml:lang="ja">グループ</value>
         <value xml:lang="nl">In groep</value>
         <value xml:lang="pt-BR">No grupo</value>
@@ -10747,7 +10715,7 @@
         <value xml:lang="en">Qty Purch</value>
         <value xml:lang="es">Cant. compra</value>
         <value xml:lang="fr">Qté achat</value>
-        <value xml:lang="it">Qnt Acquisto</value>
+        <value xml:lang="it">Qtà d'acquisto</value>
         <value xml:lang="ja">購入数</value>
         <value xml:lang="nl">Aantal inkoop</value>
         <value xml:lang="pt-BR">Quant. compra</value>
@@ -15212,6 +15180,9 @@
         <value xml:lang="zh">浏览订单历史</value>
         <value xml:lang="zh-CN">查看订单历史</value>
         <value xml:lang="zh-TW">檢視訂單歷史</value>
+    </property>
+    <property key="OrderViewOrdersPdf">
+        <value xml:lang="en">View PDF</value>
     </property>
     <property key="OrderViewPermissionError">
         <value xml:lang="ar">ليس لديك صلاحية مشاهدة هذه الصفحة (تحتاج إلى "ORDERMGR_VIEW" أو "ORDERMGR_PURCHASE_VIEW" أو "ORDERMGR_ADMIN").</value>

@@ -1,4 +1,4 @@
-/*******************************************************************************
+/*
  * Licensed to the Apache Software Foundation (ASF) under one
  * or more contributor license agreements.  See the NOTICE file
  * distributed with this work for additional information
@@ -93,10 +93,10 @@ public class RequestWrapper extends HttpServletRequestWrapper {
                 return len;
             }
 
-            @Override
             /**
              * Needed by Servlet 3.1 No worry this is not used in OFBiz code
              */
+            @Override
             public boolean isFinished() {
                 return false;
             }

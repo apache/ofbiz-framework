@@ -32,9 +32,11 @@ class CategoryTests implements JupiterTestHelper {
     @Test
     @Order(1)
     void testAddProductCategoryToCategory() {
+        String productCategoryId = testParams.productCategoryId ?: 'TPC'
+        String parentProductCategoryId = testParams.parentProductCategoryId ?: 'TPCP'
         Map serviceCtx = [
-                productCategoryId: 'TPC',
-                parentProductCategoryId: 'TPCP',
+                productCategoryId: productCategoryId,
+                parentProductCategoryId: parentProductCategoryId,
                 fromDate: UtilDateTime.nowTimestamp(),
                 userLogin: userLogin
         ]
@@ -42,16 +44,20 @@ class CategoryTests implements JupiterTestHelper {
         Map serviceResult = dispatcher.runSync('addProductCategoryToCategory', serviceCtx)
         assert ServiceUtil.isSuccess(serviceResult)
 
-        GenericValue prodCategory = from('ProductCategoryRollup').where('productCategoryId', 'TPC', 'parentProductCategoryId', 'TPCP').queryFirst()
+        GenericValue prodCategory = from('ProductCategoryRollup')
+                .where('productCategoryId', productCategoryId, 'parentProductCategoryId', parentProductCategoryId)
+                .queryFirst()
         assert prodCategory != null
     }
 
     @Test
     @Order(2)
     void testGetProductCategoryAndLimitedMembers() {
+        String productCategoryId = testParams.productCategoryId ?: '101'
+        String prodCatalogId = testParams.prodCatalogId ?: 'DemoCatalog'
         Map serviceCtx = [
-                productCategoryId: '101',
-                prodCatalogId: 'DemoCatalog',
+                productCategoryId: productCategoryId,
+                prodCatalogId: prodCatalogId,
                 defaultViewSize: 10,
                 limitView: true,
                 userLogin: userLogin
@@ -62,10 +68,66 @@ class CategoryTests implements JupiterTestHelper {
 
         assert serviceResult.productCategoryMembers != null
         assert serviceResult.productCategory != null
-        assert serviceResult.productCategory.productCategoryId == '101'
+        assert serviceResult.productCategory.productCategoryId == productCategoryId
 
-        List<GenericValue> productCategoryMemberList = from('ProductCategoryMember').where('productCategoryId', '101').queryList()
+        List<GenericValue> productCategoryMemberList = from('ProductCategoryMember').where('productCategoryId', productCategoryId).queryList()
         assert productCategoryMemberList.containsAll(serviceResult.productCategoryMembers)
+    }
+
+    @Test
+    @Order(3)
+    void testUpdateProductCategory() {
+        String productCategoryId = testParams.productCategoryId ?: 'TPC'
+        String newDescription = 'Updated Long Test Product Category Description'
+        Map serviceCtx = [
+                productCategoryId: productCategoryId,
+                productCategoryTypeId: 'TEST_CATEGORY',
+                longDescription: newDescription,
+                userLogin: userLogin
+        ]
+        Map serviceResult = dispatcher.runSync('updateProductCategory', serviceCtx)
+        assert ServiceUtil.isSuccess(serviceResult)
+
+        GenericValue productCategory = from('ProductCategory').where('productCategoryId', productCategoryId).queryOne()
+        assert productCategory.longDescription == newDescription
+    }
+
+    @Test
+    @Order(4)
+    void testUpdateProductCategoryNotFoundIsSilentNoOp() {
+        Map serviceCtx = [
+                productCategoryId: 'DoesNotExist12345',
+                productCategoryTypeId: 'TEST_CATEGORY',
+                longDescription: 'should never be applied',
+                userLogin: userLogin
+        ]
+        Map serviceResult = dispatcher.runSync('updateProductCategory', serviceCtx)
+        assert ServiceUtil.isSuccess(serviceResult)
+
+        GenericValue productCategory = from('ProductCategory').where('productCategoryId', 'DoesNotExist12345').queryOne()
+        assert productCategory == null
+    }
+
+    @Test
+    @Order(5)
+    void testUpdateContentSEOForCategoryUpdatesExistingTitle() {
+        String productCategoryId = testParams.productCategoryId ?: 'TPCP'
+
+        Map firstCallCtx = [productCategoryId: productCategoryId, title: 'First SEO Title', userLogin: userLogin]
+        Map firstCallResult = dispatcher.runSync('updateContentSEOForCategory', firstCallCtx)
+        assert ServiceUtil.isSuccess(firstCallResult)
+
+        Map secondCallCtx = [productCategoryId: productCategoryId, title: 'Second SEO Title', userLogin: userLogin]
+        Map secondCallResult = dispatcher.runSync('updateContentSEOForCategory', secondCallCtx)
+        assert ServiceUtil.isSuccess(secondCallResult)
+
+        GenericValue productCategoryContent = from('ProductCategoryContentAndInfo')
+                .where('productCategoryId', productCategoryId, 'prodCatContentTypeId', 'PAGE_TITLE')
+                .queryFirst()
+        GenericValue electronicText = from('ElectronicText')
+                .where('dataResourceId', productCategoryContent.dataResourceId)
+                .queryOne()
+        assert electronicText.textData == 'Second SEO Title'
     }
 
 }

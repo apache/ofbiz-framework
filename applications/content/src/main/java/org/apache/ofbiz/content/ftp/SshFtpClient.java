@@ -1,4 +1,4 @@
-/*******************************************************************************
+/*
  * Licensed to the Apache Software Foundation (ASF) under one
  * or more contributor license agreements.  See the NOTICE file
  * distributed with this work for additional information
@@ -35,8 +35,6 @@ import org.apache.sshd.sftp.client.SftpClientFactory;
  * Basic client to copy files to an ssh ftp server
  */
 public class SshFtpClient implements FtpClientInterface {
-
-    private static final String MODULE = SshFtpClient.class.getName();
 
     private final SshClient client;
     private SftpClient sftp;

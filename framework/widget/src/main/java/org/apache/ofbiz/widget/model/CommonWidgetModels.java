@@ -1,4 +1,4 @@
-/*******************************************************************************
+/*
  * Licensed to the Apache Software Foundation (ASF) under one
  * or more contributor license agreements.  See the NOTICE file
  * distributed with this work for additional information
@@ -457,7 +457,7 @@ public final class CommonWidgetModels {
             this.styleExdr = FlexibleStringExpander.getInstance("");
             this.targetExdr = FlexibleStringExpander.getInstance(target);
             this.targetWindowExdr = FlexibleStringExpander.getInstance("");
-            this.textExdr = FlexibleStringExpander.getInstance((String) portalPage.get("portalPageName", locale));
+            this.textExdr = FlexibleStringExpander.getLiteral((String) portalPage.get("portalPageName", locale));
             this.urlMode = "intra-app";
             this.size = null;
             this.requestConfirmation = false;
@@ -697,6 +697,19 @@ public final class CommonWidgetModels {
         }
 
         /**
+         * Creates a parameter whose value is taken literally and never evaluated as an expression, for values that were
+         * computed or come from a request.
+         * @param paramName the name of the parameter
+         * @param paramValue the value of the parameter
+         * @return the parameter
+         */
+        public static Parameter literal(String paramName, String paramValue) {
+            Parameter parameter = new Parameter(paramName, "", false);
+            parameter.value = FlexibleStringExpander.getLiteral(paramValue);
+            return parameter;
+        }
+
+        /**
          * Gets from field.
          * @return the from field
          */
@@ -774,14 +787,15 @@ public final class CommonWidgetModels {
     public static class ParameterFactory {
 
         /**
-         * For an entry map return a parameter after convert correctly the value
+         * For an entry map return a parameter after convert correctly the value. The value is taken literally and is
+         * never evaluated as an expression, as it is not part of a widget definition.
          * @param entry
          * @return
          */
         public static Parameter create(Map.Entry<String, Object> entry) {
             try {
-                return new CommonWidgetModels.Parameter(entry.getKey(),
-                        (String) ObjectType.simpleTypeOrObjectConvert(entry.getValue(), "String", null, null), false);
+                return CommonWidgetModels.Parameter.literal(entry.getKey(),
+                        (String) ObjectType.simpleTypeOrObjectConvert(entry.getValue(), "String", null, null));
             } catch (GeneralException e) {
                 throw new RuntimeException(e);
             }
@@ -792,9 +806,6 @@ public final class CommonWidgetModels {
     public static Map<String, Object> propagateCallbackInParameterMap(Map<String, Object> context, boolean propagateMyCallback,
             ModelForm.UpdateArea callBack) {
         Map<String, Object> fullParameterMap = new HashMap<String, Object>();
-
-        // If the parameter contains the map, the call back will be automatically manage by the form
-        if (fullParameterMap.containsKey("_FORM_NAME_")) return fullParameterMap;
 
         String currentJwtCallback = WidgetWorker.getJwtCallback(context);
         if (callBack != null && propagateMyCallback) {

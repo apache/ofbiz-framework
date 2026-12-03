@@ -1,4 +1,4 @@
-/*******************************************************************************
+/*
  * Licensed to the Apache Software Foundation (ASF) under one
  * or more contributor license agreements.  See the NOTICE file
  * distributed with this work for additional information
@@ -26,7 +26,7 @@ import java.util.Locale;
 import java.util.Map;
 import java.util.concurrent.ConcurrentHashMap;
 
-import javax.transaction.Transaction;
+import jakarta.transaction.Transaction;
 
 import org.apache.ofbiz.base.config.GenericConfigException;
 import org.apache.ofbiz.base.util.Debug;
@@ -86,11 +86,16 @@ public final class ServiceDispatcher {
     private Delegator delegator = null;
     private GenericEngineFactory factory = null;
     private Security security = null;
-    private Map<String, DispatchContext> localContext = new HashMap<>();
+    // ConcurrentHashMap: register()/deregister() are synchronized, but getLocalContext(),
+    // getLocalDispatcher() and containsContext() read this on every service call without
+    // locking, so the map itself must tolerate a reader racing a concurrent writer.
+    private Map<String, DispatchContext> localContext = new ConcurrentHashMap<>();
     private Map<String, List<GenericServiceCallback>> callbacks = new HashMap<>();
     private JobManager jm = null;
+    @SuppressWarnings("removal") // JMS, deprecated, removed by OFBIZ-13829
     private JmsListenerFactory jlf = null;
 
+    @SuppressWarnings("removal") // JMS, deprecated, removed by OFBIZ-13829
     private ServiceDispatcher(Delegator delegator, boolean enableJM, boolean enableJMS) {
         factory = new GenericEngineFactory(this);
         ServiceGroupReader.readConfig();
@@ -105,14 +110,18 @@ public final class ServiceDispatcher {
                 Debug.logError(e, "[ServiceDispatcher.init] : No instance of security implementation found.", MODULE);
             }
 
-        // clean up the service semaphores of same instance
-            try {
-                int rn = delegator.removeByAnd("ServiceSemaphore", "lockedByInstanceId", JobManager.INSTANCE_ID);
-                if (rn > 0) {
-                    Debug.logInfo("[ServiceDispatcher.init] : Clean up " + rn + " service semaphors.", MODULE);
+            // clean up the service semaphores of same instance, once per instance from the original delegator:
+            // a test delegator would record the removal and recreate the rows on rollback, including locks of
+            // services running at that moment
+            if (delegator.getOriginalDelegatorName().equals(delegator.getDelegatorName())) {
+                try {
+                    int rn = delegator.removeByAnd("ServiceSemaphore", "lockedByInstanceId", JobManager.INSTANCE_ID);
+                    if (rn > 0) {
+                        Debug.logInfo("[ServiceDispatcher.init] : Clean up " + rn + " service semaphors.", MODULE);
+                    }
+                } catch (GenericEntityException e) {
+                    Debug.logError(e, MODULE);
                 }
-            } catch (GenericEntityException e) {
-                Debug.logError(e, MODULE);
             }
         }
 
@@ -861,7 +870,10 @@ public final class ServiceDispatcher {
     /**
      * Gets the JmsListenerFactory which holds the message listeners.
      * @return JmsListenerFactory
+     * @deprecated since 26.11, removed with the JMS service engine (OFBIZ-13829)
      */
+    @Deprecated(since = "26.11", forRemoval = true)
+    @SuppressWarnings("removal") // JMS, deprecated, removed by OFBIZ-13829
     public JmsListenerFactory getJMSListenerFactory() {
         return this.jlf;
     }
@@ -1101,7 +1113,9 @@ public final class ServiceDispatcher {
      * Enables/Disables the JMS listeners globally
      * (this will not effect any dispatchers already running)
      * @param enable
+     * @deprecated since 26.11, removed with the JMS service engine (OFBIZ-13829)
      */
+    @Deprecated(since = "26.11", forRemoval = true)
     public static void enableJMS(boolean enable) {
         ServiceDispatcher.enableJMS = enable;
     }

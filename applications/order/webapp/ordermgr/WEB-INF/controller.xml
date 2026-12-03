@@ -82,7 +82,7 @@ under the License.
     </request-map>
     <request-map uri="sendconfirmationmail">
         <security https="true" auth="true"/>
-        <event type="service" path="" invoke="sendMail"/>
+        <event type="service" path="" invoke="sendOrderConfirmationMail"/>
         <response name="success" type="view" value="orderview"/>
         <response name="error" type="view" value="SendConfirmationMail"/>
     </request-map>
@@ -156,6 +156,12 @@ under the License.
         <security https="true" auth="true"/>
         <event type="service" path="" invoke="massCreateFileForOrders"/>
         <response name="success" type="request-redirect" value="findorders"/>
+        <response name="error" type="view" value="findorders"/>
+    </request-map>
+    <request-map uri="orders.pdf">
+        <security https="true" auth="true"/>
+        <event type="java" path="org.apache.ofbiz.order.order.OrderEvents" invoke="viewOrdersPdf"/>
+        <response name="success" type="none"/>
         <response name="error" type="view" value="findorders"/>
     </request-map>
 
@@ -674,7 +680,7 @@ under the License.
         <response name="error" type="request" value="orderentry"/>
     </request-map>
     <request-map uri="quickadd">
-        <security https="false" auth="false"/>
+        <security https="true" auth="true"/>
         <response name="success" type="view" value="quickadd"/>
     </request-map>
 
@@ -1342,7 +1348,6 @@ under the License.
     </request-map>
     <request-map uri="ViewRequest"><security https="true" auth="true"/><response name="success" type="view" value="ViewRequest"/></request-map>
     <request-map uri="EditRequest"><security https="true" auth="true"/><response name="success" type="view" value="EditRequest"/></request-map>
-    <request-map uri="EditRequestCustomer"><security https="true" auth="true"/><response name="success" type="view" value="EditRequestCustomer"/></request-map>
     
     <!-- CustRequest Content -->
     <request-map uri="EditCustRequestContent">
@@ -1654,7 +1659,7 @@ under the License.
     </request-map>
     <request-map uri="updateQuoteNote">
         <security https="true" auth="true"/>
-        <event type="service" invoke="updateNote"/>
+        <event type="service" invoke="updateQuoteNote"/>
         <response name="success" type="request-redirect" value="ListQuoteNotes"><redirect-parameter name="quoteId"/></response>
         <response name="error" type="view" value="ListQuoteNotes"/>
     </request-map>
@@ -1960,8 +1965,8 @@ under the License.
     <request-map uri="deleteCustomerTaxAuthInfo">
         <security https="true" auth="true"/>
         <event type="service" invoke="deletePartyTaxAuthInfo"/>
-        <response name="success" type="view" value="viewprofile"/>
-        <response name="error" type="view" value="viewprofile"/>
+        <response name="success" type="view" value="checkoutshippingaddress"/>
+        <response name="error" type="view" value="checkoutshippingaddress"/>
     </request-map>
 
     <request-map uri="AddOrderAttachments">
@@ -2044,7 +2049,7 @@ under the License.
     <view-map name="category" type="screen" page="component://order/widget/ordermgr/OrderEntryCatalogScreens.xml#category"/>
     <view-map name="product" type="screen" page="component://order/widget/ordermgr/OrderEntryCatalogScreens.xml#product"/>
     <view-map name="compareProducts" type="screen" page="component://order/widget/ordermgr/OrderEntryCatalogScreens.xml#compareProducts"/>
-    <view-map name="quickadd" type="screen" page="component://order/widget/ordermgr/OrderEntryCatalogScreens.xml#quickadd" auth="false"/>
+    <view-map name="quickadd" type="screen" page="component://order/widget/ordermgr/OrderEntryCatalogScreens.xml#quickadd"/>
     <view-map name="AddGiftCertificate" type="screen" page="component://order/widget/ordermgr/OrderEntryCartScreens.xml#AddGiftCertificate"/>
 
     <view-map name="custsetting" type="screen" page="component://order/widget/ordermgr/OrderEntryOrderScreens.xml#CustSettings"/>
@@ -2120,7 +2125,6 @@ under the License.
               page="component://order/widget/ordermgr/CustRequestScreens.xml#FindRequest"/>
     <view-map name="ViewRequest" type="screen" page="component://order/widget/ordermgr/CustRequestScreens.xml#ViewRequest"/>
     <view-map name="EditRequest" type="screen" page="component://order/widget/ordermgr/CustRequestScreens.xml#EditRequest"/>
-    <view-map name="EditRequestCustomer" type="screen" page="component://order/widget/ordermgr/CustRequestScreens.xml#EditRequestCustomer"/>
     <view-map name="EditRequestItem" type="screen" page="component://order/widget/ordermgr/CustRequestScreens.xml#EditRequestItem"/>
     <view-map name="RequestItems" type="screen" page="component://order/widget/ordermgr/CustRequestScreens.xml#RequestItems"/>
     <view-map name="RequestRoles" type="screen" page="component://order/widget/ordermgr/CustRequestScreens.xml#RequestRoles"/>

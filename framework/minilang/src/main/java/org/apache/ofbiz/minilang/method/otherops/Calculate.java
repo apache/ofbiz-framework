@@ -1,4 +1,4 @@
-/*******************************************************************************
+/*
  * Licensed to the Apache Software Foundation (ASF) under one
  * or more contributor license agreements.  See the NOTICE file
  * distributed with this work for additional information
@@ -42,8 +42,6 @@ import org.w3c.dom.Element;
  * @see <a href="https://cwiki.apache.org/confluence/display/OFBIZ/Mini+Language+-+minilang+-+simple-method+-+Reference">Mini-language Reference</a>
  */
 public final class Calculate extends MethodOperation {
-
-    private static final String MODULE = Calculate.class.getName();
 
     public static final int TYPE_DOUBLE = 1;
     public static final int TYPE_FLOAT = 2;

@@ -1,4 +1,4 @@
-/*******************************************************************************
+/*
  * Licensed to the Apache Software Foundation (ASF) under one
  * or more contributor license agreements.  See the NOTICE file
  * distributed with this work for additional information
@@ -62,6 +62,7 @@ import org.apache.ofbiz.entity.util.EntityUtil;
 import org.apache.ofbiz.entity.util.EntityUtilProperties;
 import org.apache.ofbiz.order.order.OrderReadHelper;
 import org.apache.ofbiz.product.product.ProductWorker;
+import org.apache.ofbiz.security.Security;
 import org.apache.ofbiz.service.DispatchContext;
 import org.apache.ofbiz.service.GenericServiceException;
 import org.apache.ofbiz.service.LocalDispatcher;
@@ -1799,9 +1800,13 @@ public class InvoiceServices {
 
                         // If part of the order was paid via credit card, try to charge it for the additional shipping
                         List<GenericValue> orderPaymentPreferences = null;
+                        // releaseOrderPaymentPreference and authOrderPaymentPreference require accounting permission; run them as
+                        // the "system" user since this re-authorization is part of invoicing the shipment
+                        GenericValue systemUserLogin = null;
                         try {
                             orderPaymentPreferences = EntityQuery.use(delegator).from("OrderPaymentPreference")
                                     .where("orderId", orderId, "paymentMethodTypeId", "CREDIT_CARD").queryList();
+                            systemUserLogin = EntityQuery.use(delegator).from("UserLogin").where("userLoginId", "system").cache().queryOne();
                         } catch (GenericEntityException e) {
                             Debug.logError(e, "Problem getting OrderPaymentPreference records", MODULE);
                             return ServiceUtil.returnError(UtilProperties.getMessage(RESOURCE,
@@ -1836,7 +1841,7 @@ public class InvoiceServices {
                                         try {
                                             prefReleaseResult = dispatcher.runSync("releaseOrderPaymentPreference", UtilMisc.toMap(
                                                     "orderPaymentPreferenceId", orderPaymentPreference.getString("orderPaymentPreferenceId"),
-                                                    "userLogin", context.get("userLogin")));
+                                                    "userLogin", systemUserLogin));
                                         } catch (GenericServiceException e) {
                                             Debug.logError(e, "Trouble calling releaseOrderPaymentPreference service", MODULE);
                                             return ServiceUtil.returnError(UtilProperties.getMessage(RESOURCE,
@@ -1874,7 +1879,7 @@ public class InvoiceServices {
                             try {
                                 // Use an overrideAmount because the maxAmount wasn't set on the OrderPaymentPreference
                                 authResult = dispatcher.runSync("authOrderPaymentPreference", UtilMisc.toMap("orderPaymentPreferenceId",
-                                        orderPaymentPreferenceId, "overrideAmount", totalNewAuthAmount, "userLogin", context.get("userLogin")));
+                                        orderPaymentPreferenceId, "overrideAmount", totalNewAuthAmount, "userLogin", systemUserLogin));
                                 if (ServiceUtil.isError(authResult)) {
                                     return ServiceUtil.returnError(UtilProperties.getMessage(RESOURCE,
                                             "AccountingTroubleCallingAuthOrderPaymentPreferenceService", locale));
@@ -2685,7 +2690,13 @@ public class InvoiceServices {
     public static Map<String, Object> updatePaymentApplicationDefBd(DispatchContext dctx, Map<String, Object> context) {
         Delegator delegator = dctx.getDelegator();
         Locale locale = (Locale) context.get("locale");
+        Security security = dctx.getSecurity();
+        GenericValue userLogin = (GenericValue) context.get("userLogin");
 
+        if (!security.hasEntityPermission("ACCOUNTING", "_UPDATE", userLogin)) {
+            return ServiceUtil.returnError(UtilProperties.getMessage("AccountingUiLabels",
+                    "AccountingPaymentAuthorizationFailed", locale));
+        }
         if (DECIMALS == -1 || ROUNDING == null) {
             return ServiceUtil.returnError(UtilProperties.getMessage(RESOURCE,
                     "AccountingAritmeticPropertiesNotConfigured", locale));

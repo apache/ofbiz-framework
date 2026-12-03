@@ -1,4 +1,4 @@
-/*******************************************************************************
+/*
  * Licensed to the Apache Software Foundation (ASF) under one
  * or more contributor license agreements.  See the NOTICE file
  * distributed with this work for additional information
@@ -21,21 +21,14 @@ package org.apache.ofbiz.entity.connection;
 import java.sql.Connection;
 import java.sql.Driver;
 import java.sql.SQLException;
+import java.time.Duration;
 import java.util.HashMap;
 import java.util.Map;
 import java.util.Properties;
 import java.util.concurrent.ConcurrentHashMap;
 
-import javax.transaction.TransactionManager;
+import jakarta.transaction.TransactionManager;
 
-import org.apache.commons.dbcp2.DriverConnectionFactory;
-import org.apache.commons.dbcp2.PoolableConnection;
-import org.apache.commons.dbcp2.PoolableConnectionFactory;
-import org.apache.commons.dbcp2.managed.LocalXAConnectionFactory;
-import org.apache.commons.dbcp2.managed.PoolableManagedConnectionFactory;
-import org.apache.commons.dbcp2.managed.XAConnectionFactory;
-import org.apache.commons.pool2.impl.GenericObjectPool;
-import org.apache.commons.pool2.impl.GenericObjectPoolConfig;
 import org.apache.ofbiz.base.util.Debug;
 import org.apache.ofbiz.entity.GenericEntityConfException;
 import org.apache.ofbiz.entity.GenericEntityException;
@@ -45,6 +38,14 @@ import org.apache.ofbiz.entity.config.model.JdbcElement;
 import org.apache.ofbiz.entity.datasource.GenericHelperInfo;
 import org.apache.ofbiz.entity.transaction.TransactionFactoryLoader;
 import org.apache.ofbiz.entity.transaction.TransactionUtil;
+import org.apache.tomcat.dbcp.dbcp2.DriverConnectionFactory;
+import org.apache.tomcat.dbcp.dbcp2.PoolableConnection;
+import org.apache.tomcat.dbcp.dbcp2.PoolableConnectionFactory;
+import org.apache.tomcat.dbcp.dbcp2.managed.LocalXAConnectionFactory;
+import org.apache.tomcat.dbcp.dbcp2.managed.PoolableManagedConnectionFactory;
+import org.apache.tomcat.dbcp.dbcp2.managed.XAConnectionFactory;
+import org.apache.tomcat.dbcp.pool2.impl.GenericObjectPool;
+import org.apache.tomcat.dbcp.pool2.impl.GenericObjectPoolConfig;
 
 /**
  * Apache Commons DBCP connection factory.
@@ -58,10 +59,14 @@ public class DBCPConnectionFactory implements ConnectionFactory {
     // from DebugManagedDataSource
     protected static final ConcurrentHashMap<String, DebugManagedDataSource<? extends Connection>> DS_CACHE =
             new ConcurrentHashMap<>();
+    // set by closeAll() when OFBiz shuts down, so that no new pool gets created afterwards (see OFBIZ-13686)
+    private static volatile boolean closed = false;
 
-    @SuppressWarnings("deprecation")
     @Override
     public Connection getConnection(GenericHelperInfo helperInfo, JdbcElement abstractJdbc) throws SQLException, GenericEntityException {
+        if (closed) {
+            throw new SQLException("The datasources have been closed, OFBiz is shutting down");
+        }
         String cacheKey = helperInfo.getHelperFullName();
         DebugManagedDataSource<? extends Connection> mds = DS_CACHE.get(cacheKey);
         if (mds != null) {
@@ -104,7 +109,7 @@ public class DBCPConnectionFactory implements ConnectionFactory {
         cfProps.put("password", jdbcPassword);
 
         // create the connection factory
-        org.apache.commons.dbcp2.ConnectionFactory cf = new DriverConnectionFactory(jdbcDriver, jdbcUri, cfProps);
+        org.apache.tomcat.dbcp.dbcp2.ConnectionFactory cf = new DriverConnectionFactory(jdbcDriver, jdbcUri, cfProps);
 
         // wrap it with a LocalXAConnectionFactory
         XAConnectionFactory xacf = new LocalXAConnectionFactory(txMgr, cf);
@@ -136,13 +141,13 @@ public class DBCPConnectionFactory implements ConnectionFactory {
         // settings for idle connections
         poolConfig.setMaxIdle(maxIdle);
         poolConfig.setMinIdle(minSize);
-        poolConfig.setTimeBetweenEvictionRunsMillis(jdbcElement.getTimeBetweenEvictionRunsMillis());
-        poolConfig.setMinEvictableIdleTimeMillis(-1); // disabled in favour of setSoftMinEvictableIdleTimeMillis(...)
-        poolConfig.setSoftMinEvictableIdleTimeMillis(jdbcElement.getSoftMinEvictableIdleTimeMillis());
+        poolConfig.setTimeBetweenEvictionRuns(Duration.ofMillis(jdbcElement.getTimeBetweenEvictionRunsMillis()));
+        poolConfig.setMinEvictableIdleDuration(Duration.ofMillis(-1)); // disabled in favour of setSoftMinEvictableIdleDuration(...)
+        poolConfig.setSoftMinEvictableIdleDuration(Duration.ofMillis(jdbcElement.getSoftMinEvictableIdleTimeMillis()));
         poolConfig.setNumTestsPerEvictionRun(maxSize); // test all the idle connections
         // settings for when the pool is exhausted
         poolConfig.setBlockWhenExhausted(true); // the thread requesting the connection waits if no connection is available
-        poolConfig.setMaxWaitMillis(jdbcElement.getPoolSleeptime()); // throw an exception if, after getPoolSleeptime() ms,
+        poolConfig.setMaxWait(Duration.ofMillis(jdbcElement.getPoolSleeptime())); // throw an exception if, after getPoolSleeptime() ms,
         // no connection is available for the requesting thread
         // settings for the execution of the validation query
         poolConfig.setTestOnCreate(jdbcElement.getTestOnCreate());
@@ -152,6 +157,11 @@ public class DBCPConnectionFactory implements ConnectionFactory {
 
         GenericObjectPool<PoolableConnection> pool = new GenericObjectPool<>(factory, poolConfig);
         factory.setPool(pool);
+        try {
+            pool.preparePool();
+        } catch (Exception e) {
+            Debug.logWarning("Could not pre-warm connection pool: " + e.getMessage(), MODULE);
+        }
 
         mds = new DebugManagedDataSource<>(pool, xacf.getTransactionRegistry());
         mds.setAccessToUnderlyingConnectionAllowed(true);
@@ -159,13 +169,28 @@ public class DBCPConnectionFactory implements ConnectionFactory {
         // cache the pool
         DS_CACHE.putIfAbsent(cacheKey, mds);
         mds = DS_CACHE.get(cacheKey);
+        if (closed) {
+            // closeAll() ran while this pool was being created
+            DS_CACHE.remove(cacheKey, mds);
+            mds.close();
+            throw new SQLException("The datasources have been closed, OFBiz is shutting down");
+        }
 
         return TransactionUtil.getCursorConnection(helperInfo, mds.getConnection());
     }
 
     @Override
     public void closeAll() {
-        // no methods on the pool to shutdown; so just clearing for GC
+        closed = true;
+        // Closing the pools closes every pooled connection, which is what lets an embedded database such as H2
+        // close its files cleanly: H2 only does so when its last connection is closed (see OFBIZ-13686).
+        DS_CACHE.forEach((helperName, mds) -> {
+            try {
+                mds.close();
+            } catch (SQLException e) {
+                Debug.logError(e, "Error closing the connection pool for " + helperName, MODULE);
+            }
+        });
         DS_CACHE.clear();
     }
 

@@ -1,4 +1,4 @@
-/*******************************************************************************
+/*
  * Licensed to the Apache Software Foundation (ASF) under one
  * or more contributor license agreements.  See the NOTICE file
  * distributed with this work for additional information
@@ -44,7 +44,6 @@ import org.w3c.dom.Element;
  *
  */
 public class DynamicViewEntity {
-    private static final String MODULE = DynamicViewEntity.class.getName();
 
     /** The entity-name of the Entity */
     private String entityName = "DynamicViewEntity";
@@ -85,8 +84,7 @@ public class DynamicViewEntity {
      * @return the model view entity
      */
     public ModelViewEntity makeModelViewEntity(Delegator delegator) {
-        ModelViewEntity modelViewEntity = new ModelViewEntity(this, delegator.getModelReader());
-        return modelViewEntity;
+        return ModelViewEntity.createFromDynamicView(this, delegator.getModelReader());
     }
 
     /**

@@ -1,4 +1,4 @@
-/*******************************************************************************
+/*
  * Licensed to the Apache Software Foundation (ASF) under one
  * or more contributor license agreements.  See the NOTICE file
  * distributed with this work for additional information
@@ -56,17 +56,6 @@ public class ServiceEngineTests implements JupiterTestHelper {
         assertEquals("set message to condition in message", result.get("message"));
         result = getDispatcher().runSync("ping", UtilMisc.toMap("message", "other"));
         assertEquals("other", result.get("message"));
-    }
-
-    /**
-     * Test a basic clojure invocation
-     * @throws Exception the exception
-     */
-    @Test
-    @Order(3)
-    public void testBasicClojureInvocation() throws Exception {
-        Map<String, Object> result = getDispatcher().runSync("testClojureSvc", UtilMisc.toMap("message", "Unit Test"));
-        assertEquals(ModelService.RESPOND_SUCCESS, result.get(ModelService.RESPONSE_MESSAGE), "Service result success");
     }
 
 }

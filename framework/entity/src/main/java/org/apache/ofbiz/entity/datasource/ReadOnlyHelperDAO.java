@@ -1,4 +1,4 @@
-/*******************************************************************************
+/*
  * Licensed to the Apache Software Foundation (ASF) under one
  * or more contributor license agreements.  See the NOTICE file
  * distributed with this work for additional information
@@ -40,8 +40,6 @@ import org.apache.ofbiz.entity.util.EntityListIterator;
  *
  */
 public class ReadOnlyHelperDAO implements GenericHelper {
-
-    private static final String MODULE = ReadOnlyHelperDAO.class.getName();
 
     private GenericDAO genericDAO;
     private GenericHelperInfo helperInfo;

@@ -1,4 +1,4 @@
-/*******************************************************************************
+/*
  * Licensed to the Apache Software Foundation (ASF) under one
  * or more contributor license agreements.  See the NOTICE file
  * distributed with this work for additional information
@@ -32,6 +32,8 @@ import java.util.Set;
 import java.util.concurrent.atomic.AtomicInteger;
 import java.util.stream.Collectors;
 
+import javax.xml.parsers.ParserConfigurationException;
+
 import org.apache.ofbiz.base.conversion.ConversionException;
 import org.apache.ofbiz.base.conversion.JSONConverters;
 import org.apache.ofbiz.base.lang.JSON;
@@ -62,6 +64,7 @@ import org.apache.ofbiz.widget.renderer.VisualTheme;
 import org.codehaus.groovy.control.CompilationFailedException;
 import org.w3c.dom.Element;
 import org.w3c.dom.Node;
+import org.xml.sax.SAXException;
 
 /**
  * Abstract base class for the &lt;form&gt; and &lt;grid&gt; elements.
@@ -197,11 +200,11 @@ public abstract class ModelForm extends ModelWidget {
     private final Set<String> useWhenFields;
 
     /** XML Constructor */
-    protected ModelForm(Element formElement, String formLocation, ModelReader entityModelReader,
-                        VisualTheme visualTheme, DispatchContext dispatchContext, String defaultType) {
+    ModelForm(Element formElement, String formLocation, ModelReader entityModelReader,
+              VisualTheme visualTheme, DispatchContext dispatchContext, String defaultType, ModelForm parentModel) {
         super(formElement);
         this.formLocation = formLocation;
-        parentModel = getParentModel(formElement, entityModelReader, visualTheme, dispatchContext);
+        this.parentModel = parentModel;
         int defaultViewSizeInt = DEFAULT_PAGE_SIZE;
         String viewSize = formElement.getAttribute("view-size");
         if (viewSize.isEmpty()) {
@@ -428,7 +431,7 @@ public abstract class ModelForm extends ModelWidget {
             if ("paginate".equals(updateArea.getEventType())) {
                 int index = onPaginateUpdateAreas.indexOf(updateArea);
                 if (index != -1) {
-                    if (!updateArea.areaTarget.isEmpty()) {
+                    if (!updateArea.getAreaTarget().isEmpty()) {
                         onPaginateUpdateAreas.set(index, updateArea);
                     } else {
                         // blank target indicates a removing override
@@ -447,7 +450,7 @@ public abstract class ModelForm extends ModelWidget {
             } else if ("sort-column".equals(updateArea.getEventType())) {
                 int index = onSortColumnUpdateAreas.indexOf(updateArea);
                 if (index != -1) {
-                    if (!updateArea.areaTarget.isEmpty()) {
+                    if (!updateArea.getAreaTarget().isEmpty()) {
                         onSortColumnUpdateAreas.set(index, updateArea);
                     } else {
                         // blank target indicates a removing override
@@ -621,7 +624,7 @@ public abstract class ModelForm extends ModelWidget {
         ArrayList<AutoFieldsService> autoFieldsServices = new ArrayList<>();
         ArrayList<AutoFieldsEntity> autoFieldsEntities = new ArrayList<>();
         ArrayList<SortField> sortOrderFields = new ArrayList<>();
-        this.defaultFieldGroup = new FieldGroup(null, this, sortOrderFields, fieldGroupMap);
+        this.defaultFieldGroup = new FieldGroup(null, sortOrderFields, fieldGroupMap);
         for (Element autoFieldsServiceElement : UtilXml.childElementList(formElement, "auto-fields-service")) {
             AutoFieldsService autoFieldsService = new AutoFieldsService(autoFieldsServiceElement);
             autoFieldsServices.add(autoFieldsService);
@@ -645,7 +648,7 @@ public abstract class ModelForm extends ModelWidget {
         // get the sort-order
         Element sortOrderElement = UtilXml.firstChildElement(formElement, "sort-order");
         if (sortOrderElement != null) {
-            FieldGroup lastFieldGroup = new FieldGroup(null, this, sortOrderFields, fieldGroupMap);
+            FieldGroup lastFieldGroup = new FieldGroup(null, sortOrderFields, fieldGroupMap);
             fieldGroupList.add(lastFieldGroup);
             // read in sort-field
             for (Element sortFieldElement : UtilXml.childElementList(sortOrderElement)) {
@@ -662,12 +665,12 @@ public abstract class ModelForm extends ModelWidget {
                 } else if ("banner".equals(tagName)) {
                     Banner thisBanner = new Banner(sortFieldElement);
                     fieldGroupList.add(thisBanner);
-                    lastFieldGroup = new FieldGroup(null, this, sortOrderFields, fieldGroupMap);
+                    lastFieldGroup = new FieldGroup(null, sortOrderFields, fieldGroupMap);
                     fieldGroupList.add(lastFieldGroup);
                 } else if ("field-group".equals(tagName)) {
-                    FieldGroup thisFieldGroup = new FieldGroup(sortFieldElement, this, sortOrderFields, fieldGroupMap);
+                    FieldGroup thisFieldGroup = new FieldGroup(sortFieldElement, sortOrderFields, fieldGroupMap);
                     fieldGroupList.add(thisFieldGroup);
-                    lastFieldGroup = new FieldGroup(null, this, sortOrderFields, fieldGroupMap);
+                    lastFieldGroup = new FieldGroup(null, sortOrderFields, fieldGroupMap);
                     fieldGroupList.add(lastFieldGroup);
                 }
             }
@@ -1534,8 +1537,83 @@ public abstract class ModelForm extends ModelWidget {
         return field;
     }
 
-    protected abstract ModelForm getParentModel(Element formElement, ModelReader entityModelReader,
-                                                VisualTheme visualTheme, DispatchContext dispatchContext);
+    /**
+     * Resolves the form or grid that a &lt;form&gt; or &lt;grid&gt; element extends. A parent with the widget's own tag
+     * is looked for first, then, for backwards compatibility, one with the other tag.
+     * @param widgetElement the element of the form or grid being built
+     * @param widgetTag "form" or "grid", the tag of the model being built
+     * @param widgetLocation the location of the file that holds the element, also the location of a parent found in that file
+     * @param entityModelReader the entity model reader
+     * @param visualTheme the visual theme
+     * @param dispatchContext the dispatch context
+     * @return the parent model, or null if the element extends nothing or the parent cannot be found
+     */
+    static ModelForm resolveParentModel(Element widgetElement, String widgetTag, String widgetLocation,
+                                        ModelReader entityModelReader, VisualTheme visualTheme, DispatchContext dispatchContext) {
+        String parentName = widgetElement.getAttribute("extends");
+        if (parentName.isEmpty()) {
+            return null;
+        }
+        String otherTag = "grid".equals(widgetTag) ? "form" : "grid";
+        String parentResource = widgetElement.getAttribute("extends-resource");
+        ModelForm parentModel = null;
+        if (!parentResource.isEmpty()) {
+            try {
+                FlexibleStringExpander parentResourceExp = FlexibleStringExpander.getInstance(parentResource);
+                Map<String, String> visualRessources = UtilMisc.toMap(
+                        "commonFormLocations", visualTheme.getModelTheme().getModelCommonForms());
+                parentResource = parentResourceExp.expandString(visualRessources);
+                parentModel = getModelFromLocation(widgetTag, parentResource, parentName, entityModelReader, visualTheme,
+                        dispatchContext);
+            } catch (Exception e) {
+                Debug.logError(e, "Failed to load parent " + widgetTag + " definition '" + parentName
+                        + "' at resource '" + parentResource + "'", MODULE);
+            }
+            if (parentModel == null) {
+                try {
+                    parentModel = getModelFromLocation(otherTag, parentResource, parentName, entityModelReader, visualTheme,
+                            dispatchContext);
+                } catch (Exception e) {
+                    Debug.logError(e, "Failed to load parent " + widgetTag + " definition '" + parentName
+                            + "' at resource '" + parentResource + "'", MODULE);
+                }
+            }
+        } else if (!parentName.equals(widgetElement.getAttribute("name"))) {
+            // try to find the parent definition in the same file, in its forms element when it is a compound widgets file
+            Element rootElement = widgetElement.getOwnerDocument().getDocumentElement();
+            if (!"forms".equalsIgnoreCase(rootElement.getTagName())) {
+                rootElement = UtilXml.firstChildElement(rootElement, "forms");
+            }
+            Element parentElement = UtilXml.firstChildElement(rootElement, widgetTag, "name", parentName);
+            String parentTag = widgetTag;
+            if (parentElement == null) {
+                parentElement = UtilXml.firstChildElement(rootElement, otherTag, "name", parentName);
+                parentTag = otherTag;
+            }
+            if (parentElement == null) {
+                Debug.logError("Failed to find parent " + widgetTag + " definition '" + parentName + "' in same document.",
+                        MODULE);
+            } else if ("grid".equals(parentTag)) {
+                parentModel = GridFactory.createModelGrid(parentElement, entityModelReader, visualTheme, dispatchContext,
+                        widgetLocation, parentName);
+            } else {
+                parentModel = FormFactory.createModelForm(parentElement, entityModelReader, visualTheme, dispatchContext,
+                        widgetLocation, parentName);
+            }
+        } else {
+            Debug.logError("Recursive " + widgetTag + " definition found for '" + widgetElement.getAttribute("name") + ".'",
+                    MODULE);
+        }
+        return parentModel;
+    }
+
+    private static ModelForm getModelFromLocation(String tag, String resourceName, String name, ModelReader entityModelReader,
+            VisualTheme visualTheme, DispatchContext dispatchContext)
+            throws IOException, SAXException, ParserConfigurationException {
+        return "grid".equals(tag)
+                ? GridFactory.getGridFromLocation(resourceName, name, entityModelReader, visualTheme, dispatchContext)
+                : FormFactory.getFormFromLocation(resourceName, name, entityModelReader, visualTheme, dispatchContext);
+    }
 
     /**
      * Gets parent form location.
@@ -2000,7 +2078,7 @@ public abstract class ModelForm extends ModelWidget {
         }
     }
 
-    public static class Banner implements FieldGroupBase {
+    public static final class Banner implements FieldGroupBase {
         private final FlexibleStringExpander style;
         private final FlexibleStringExpander text;
         private final FlexibleStringExpander textStyle;
@@ -2095,7 +2173,7 @@ public abstract class ModelForm extends ModelWidget {
         }
     }
 
-    public static class FieldGroup implements FieldGroupBase {
+    public static final class FieldGroup implements FieldGroupBase {
         private static AtomicInteger baseSeqNo = new AtomicInteger(0);
         private static final String BASE_ID = "_G";
         private final String id;
@@ -2103,11 +2181,8 @@ public abstract class ModelForm extends ModelWidget {
         private final String title;
         private final boolean collapsible;
         private final boolean initiallyCollapsed;
-        private final ModelForm modelForm;
 
-        public FieldGroup(Element sortOrderElement, ModelForm modelForm, List<SortField> sortOrderFields,
-                Map<String, FieldGroupBase> fieldGroupMap) {
-            this.modelForm = modelForm;
+        private FieldGroup(Element sortOrderElement, List<SortField> sortOrderFields, Map<String, FieldGroupBase> fieldGroupMap) {
             String id;
             String style = "";
             String title = "";
@@ -2186,14 +2261,15 @@ public abstract class ModelForm extends ModelWidget {
          * Render end string.
          * @param writer             the writer
          * @param context            the context
+         * @param modelForm          the form being rendered
          * @param formStringRenderer the form string renderer
          * @throws IOException the io exception
          */
-        public void renderEndString(Appendable writer, Map<String, Object> context, FormStringRenderer formStringRenderer)
-                throws IOException {
+        public void renderEndString(Appendable writer, Map<String, Object> context, ModelForm modelForm,
+                FormStringRenderer formStringRenderer) throws IOException {
             formStringRenderer.renderFormatSingleWrapperClose(writer, context, modelForm);
             if (!modelForm.fieldGroupList.isEmpty()) {
-                if (shouldUse(context)) {
+                if (shouldUse(context, modelForm)) {
                     formStringRenderer.renderFieldGroupClose(writer, context, this);
                 }
             }
@@ -2203,13 +2279,14 @@ public abstract class ModelForm extends ModelWidget {
          * Render start string.
          * @param writer             the writer
          * @param context            the context
+         * @param modelForm          the form being rendered
          * @param formStringRenderer the form string renderer
          * @throws IOException the io exception
          */
-        public void renderStartString(Appendable writer, Map<String, Object> context, FormStringRenderer formStringRenderer)
-                throws IOException {
+        public void renderStartString(Appendable writer, Map<String, Object> context, ModelForm modelForm,
+                FormStringRenderer formStringRenderer) throws IOException {
             if (!modelForm.fieldGroupList.isEmpty()) {
-                if (shouldUse(context)) {
+                if (shouldUse(context, modelForm)) {
                     formStringRenderer.renderFieldGroupOpen(writer, context, this);
                 }
             }
@@ -2219,9 +2296,10 @@ public abstract class ModelForm extends ModelWidget {
         /**
          * Should use boolean.
          * @param context the context
+         * @param modelForm the form being rendered
          * @return the boolean
          */
-        public boolean shouldUse(Map<String, Object> context) {
+        public boolean shouldUse(Map<String, Object> context, ModelForm modelForm) {
             for (String fieldName : modelForm.fieldGroupMap.keySet()) {
                 FieldGroupBase group = modelForm.fieldGroupMap.get(fieldName);
                 if (group instanceof FieldGroup) {
@@ -2239,7 +2317,7 @@ public abstract class ModelForm extends ModelWidget {
         }
     }
 
-    public interface FieldGroupBase {
+    public sealed interface FieldGroupBase permits Banner, FieldGroup {
     }
 
     public static class SortField {
@@ -2287,8 +2365,8 @@ public abstract class ModelForm extends ModelWidget {
      */
     public static class UpdateArea {
         private final String eventType;
-        private final String areaId;
-        private final String areaTarget;
+        private final FlexibleStringExpander areaIdExdr;
+        private final FlexibleStringExpander areaTargetExdr;
         private final String defaultServiceName;
         private final String defaultEntityName;
         private final CommonWidgetModels.AutoEntityParameters autoEntityParameters;
@@ -2305,8 +2383,8 @@ public abstract class ModelForm extends ModelWidget {
          */
         public UpdateArea(Element updateAreaElement, String defaultServiceName, String defaultEntityName) {
             this.eventType = updateAreaElement.getAttribute("event-type");
-            this.areaId = updateAreaElement.getAttribute("area-id");
-            this.areaTarget = updateAreaElement.getAttribute("area-target");
+            this.areaIdExdr = FlexibleStringExpander.getInstance(updateAreaElement.getAttribute("area-id"));
+            this.areaTargetExdr = FlexibleStringExpander.getInstance(updateAreaElement.getAttribute("area-target"));
             this.defaultServiceName = defaultServiceName;
             this.defaultEntityName = defaultEntityName;
             List<? extends Element> parameterElementList = UtilXml.childElementList(updateAreaElement, "parameter");
@@ -2352,14 +2430,8 @@ public abstract class ModelForm extends ModelWidget {
          * @param areaTarget The target URL called to update the area
          */
         public UpdateArea(String eventType, String areaId, String areaTarget) {
-            this.eventType = eventType;
-            this.areaId = areaId;
-            this.areaTarget = areaTarget;
-            this.defaultServiceName = null;
-            this.defaultEntityName = null;
-            this.parameterList = Collections.emptyList();
-            this.autoServiceParameters = null;
-            this.autoEntityParameters = null;
+            this(eventType, FlexibleStringExpander.getInstance(areaId), FlexibleStringExpander.getInstance(areaTarget),
+                    Collections.emptyList());
         }
 
         /** String constructor.
@@ -2369,14 +2441,43 @@ public abstract class ModelForm extends ModelWidget {
          */
         public UpdateArea(String eventType, String areaId, String areaTarget,
                           List<CommonWidgetModels.Parameter> parameterList) {
+            this(eventType, FlexibleStringExpander.getInstance(areaId), FlexibleStringExpander.getInstance(areaTarget),
+                    parameterList);
+        }
+
+        private UpdateArea(String eventType, FlexibleStringExpander areaIdExdr, FlexibleStringExpander areaTargetExdr,
+                           List<CommonWidgetModels.Parameter> parameterList) {
             this.eventType = eventType;
-            this.areaId = areaId;
-            this.areaTarget = areaTarget;
+            this.areaIdExdr = areaIdExdr;
+            this.areaTargetExdr = areaTargetExdr;
             this.defaultServiceName = null;
             this.defaultEntityName = null;
             this.parameterList = parameterList;
             this.autoServiceParameters = null;
             this.autoEntityParameters = null;
+        }
+
+        /** Creates an update area whose area id and target are already evaluated values, such as the ones of a callback
+         * token, so that they are taken literally and never evaluated as an expression.
+         * @param areaId The evaluated id of the widget element to be updated
+         * @param areaTarget The evaluated target URL called to update the area
+         * @param parameterList The list of parameters, whose values are taken as they are by the caller
+         * @return the update area
+         */
+        public static UpdateArea literal(String eventType, String areaId, String areaTarget,
+                                         List<CommonWidgetModels.Parameter> parameterList) {
+            return new UpdateArea(eventType, FlexibleStringExpander.getLiteral(areaId),
+                    FlexibleStringExpander.getLiteral(areaTarget), parameterList);
+        }
+
+        /** Creates an update area without parameters whose area id and target are already evaluated values, so that they
+         * are taken literally and never evaluated as an expression.
+         * @param areaId The evaluated id of the widget element to be updated
+         * @param areaTarget The evaluated target URL called to update the area
+         * @return the update area
+         */
+        public static UpdateArea literal(String eventType, String areaId, String areaTarget) {
+            return literal(eventType, areaId, areaTarget, Collections.emptyList());
         }
 
         @Override
@@ -2389,7 +2490,16 @@ public abstract class ModelForm extends ModelWidget {
          * @return the area id
          */
         public String getAreaId() {
-            return areaId;
+            return areaIdExdr.getOriginal();
+        }
+
+        /**
+         * Gets area id, evaluated.
+         * @param context the context
+         * @return the area id
+         */
+        public String getAreaId(Map<String, ? extends Object> context) {
+            return areaIdExdr.expandString(context);
         }
 
         /**
@@ -2398,7 +2508,7 @@ public abstract class ModelForm extends ModelWidget {
          * @return the area target
          */
         public String getAreaTarget(Map<String, ? extends Object> context) {
-            return FlexibleStringExpander.expandString(areaTarget, context);
+            return areaTargetExdr.expandString(context);
         }
 
         /**
@@ -2431,7 +2541,7 @@ public abstract class ModelForm extends ModelWidget {
 
         @Override
         public int hashCode() {
-            return areaId.hashCode();
+            return areaIdExdr.getOriginal().hashCode();
         }
 
         /**
@@ -2439,7 +2549,7 @@ public abstract class ModelForm extends ModelWidget {
          * @return the area target
          */
         public String getAreaTarget() {
-            return areaTarget;
+            return areaTargetExdr.getOriginal();
         }
 
         /**
@@ -2490,7 +2600,7 @@ public abstract class ModelForm extends ModelWidget {
             Delegator delegator = (Delegator) context.get("delegator");
 
             Map<String, String> claims = UtilMisc.toMap(
-                    "areaId", WidgetWorker.getScreenStack(context).resolveScreenAreaId(getAreaId()),
+                    "areaId", WidgetWorker.getScreenStack(context).resolveScreenAreaId(getAreaId(context)),
                     "areaTarget", getAreaTarget(context));
 
             // Propagate on the callback parameters use by pagination list
@@ -2538,7 +2648,8 @@ public abstract class ModelForm extends ModelWidget {
                     Debug.logWarning("Failed to convert JSON to with " + claims.get("parameters"), MODULE);
                 }
             }
-            return new UpdateArea("", areaId, areaTarget,
+            // what is in the token was evaluated when the token was created, so it is taken literally
+            return UpdateArea.literal("", areaId, areaTarget,
                     parameters != null
                             ? parameters.entrySet()
                             .stream()

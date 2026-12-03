@@ -1,4 +1,4 @@
-/*******************************************************************************
+/*
  * Licensed to the Apache Software Foundation (ASF) under one
  * or more contributor license agreements.  See the NOTICE file
  * distributed with this work for additional information
@@ -27,12 +27,14 @@ import java.net.HttpURLConnection;
 import java.net.URL;
 import java.net.URLConnection;
 import java.nio.charset.StandardCharsets;
-import java.security.cert.CertificateException;
+import java.security.KeyStore;
 import java.util.Base64;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
+
+import javax.net.ssl.HostnameVerifier;
 
 /**
  * Send HTTP GET/POST requests.
@@ -43,11 +45,11 @@ public class HttpClient {
 
     private static final String MODULE = HttpClient.class.getName();
 
-    private int hostVerification = SSLUtil.getHostCertNormalCheck();
+    private HostnameVerifier hostnameVerifier = null;
     private int timeout = 30000;
     private boolean debug = false;
     private boolean lineFeed = true;
-    private boolean trustAny = false;
+    private KeyStore trustStore = null;
     private boolean followRedirects = true;
     private boolean keepAlive = false;
 
@@ -220,24 +222,27 @@ public class HttpClient {
         return this.clientCertAlias;
     }
 
-    /** Sets the server hostname verification level */
-    public void setHostVerificationLevel(int level) {
-        this.hostVerification = level;
+    /** Sets the verifier used to check the server host name of HTTPS connections; {@code null} (the default) means the default verification */
+    public void setHostnameVerifier(HostnameVerifier hostnameVerifier) {
+        this.hostnameVerifier = hostnameVerifier;
     }
 
-    /** Returns the current server hostname verification level */
-    public int getHostVerificationLevel() {
-        return this.hostVerification;
+    /** Returns the verifier used to check the server host name of HTTPS connections, or {@code null} for the default verification */
+    public HostnameVerifier getHostnameVerifier() {
+        return this.hostnameVerifier;
     }
 
-    /** Allow untrusted server certificates */
-    public void setAllowUntrusted(boolean trustAny) {
-        this.trustAny = trustAny;
+    /**
+     * Sets an extra truststore whose certificates are trusted, in addition to the system and the configured truststores.
+     * Server certificates are always validated; {@code null} (the default) means no extra certificates are trusted.
+     */
+    public void setTrustStore(KeyStore trustStore) {
+        this.trustStore = trustStore;
     }
 
-    /** Do we trust any certificate */
-    public boolean getAllowUntrusted() {
-        return this.trustAny;
+    /** Returns the extra truststore whose certificates are trusted, or {@code null} for none */
+    public KeyStore getTrustStore() {
+        return this.trustStore;
     }
 
     /**
@@ -435,10 +440,6 @@ public class HttpClient {
     }
 
     private InputStream sendHttpRequestStream(String method) throws HttpClientException {
-        return sendHttpRequestStream(method, false);
-    }
-
-    private InputStream sendHttpRequestStream(String method, boolean overrideTrust) throws HttpClientException {
         // setup some SSL variables
         SSLUtil.loadJsseProperties(this.debug);
 
@@ -456,22 +457,19 @@ public class HttpClient {
         }
 
         // Append the arguments to the query string if GET.
+        String localUrl = url;
         if ("get".equalsIgnoreCase(method) && arguments != null) {
-            if (url.contains("?")) {
-                url = url + "&" + arguments;
+            if (localUrl.contains("?")) {
+                localUrl = localUrl + "&" + arguments;
             } else {
-                url = url + "?" + arguments;
+                localUrl = localUrl + "?" + arguments;
             }
         }
 
         // Create the URL and open the connection.
         try {
-            requestUrl = UtilURL.fromUrlString(url);
-            if (overrideTrust) {
-                con = URLConnector.openUntrustedConnection(requestUrl, timeout, clientCertAlias, hostVerification);
-            } else {
-                con = URLConnector.openConnection(requestUrl, timeout, clientCertAlias, hostVerification);
-            }
+            requestUrl = UtilURL.fromUrlString(localUrl);
+            con = URLConnector.openConnection(requestUrl, timeout, clientCertAlias, hostnameVerifier, trustStore);
             if (Debug.verboseOn() || debug) {
                 Debug.logVerbose("Connection opened to : " + requestUrl.toExternalForm(), MODULE);
             }
@@ -553,10 +551,6 @@ public class HttpClient {
 
             in = con.getInputStream();
         } catch (IOException ioe) {
-            if ((trustAny && !overrideTrust) && (ioe.getCause() instanceof CertificateException)) {
-                Debug.logWarning(ioe.getCause(), MODULE);
-                return sendHttpRequestStream(method, true);
-            }
             if ((con instanceof HttpURLConnection)) {
                 try {
                     in = ((HttpURLConnection) con).getErrorStream();

@@ -1,4 +1,4 @@
-/*******************************************************************************
+/*
  * Licensed to the Apache Software Foundation (ASF) under one
  * or more contributor license agreements.  See the NOTICE file
  * distributed with this work for additional information
@@ -52,12 +52,15 @@ public class RecurrenceInfo {
         if (!"RecurrenceInfo".equals(info.getEntityName())) {
             throw new RecurrenceInfoException("Invalid RecurrenceInfo Value object.");
         }
-        init();
+        load();
     }
 
     /** Initializes the rules for this RecurrenceInfo object. */
     public void init() throws RecurrenceInfoException {
+        load();
+    }
 
+    private void load() throws RecurrenceInfoException {
         if (info.get("startDateTime") == null) {
             throw new RecurrenceInfoException("Recurrence startDateTime cannot be null.");
         }
@@ -65,11 +68,7 @@ public class RecurrenceInfo {
         // Get start date
         long startTime = info.getTimestamp("startDateTime").getTime();
 
-        if (startTime > 0) {
-            int nanos = info.getTimestamp("startDateTime").getNanos();
-
-            startTime += (nanos / 1000000);
-        } else {
+        if (startTime <= 0) {
             throw new RecurrenceInfoException("Recurrence startDateTime must have a value.");
         }
         startDate = new Date(startTime);
@@ -363,7 +362,7 @@ public class RecurrenceInfo {
             if (result == 0) {
                 return null;
             }
-            Calendar first = (Calendar) cal.clone();
+            Calendar first = cal.clone();
             first.setTimeInMillis(result);
             return first;
         }
@@ -377,7 +376,7 @@ public class RecurrenceInfo {
             if (result == 0) {
                 return null;
             }
-            Calendar next = (Calendar) cal.clone();
+            Calendar next = cal.clone();
             next.setTimeInMillis(result);
             return next;
         }

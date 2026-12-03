@@ -165,7 +165,7 @@ Map reserveWorkEffortInventory() {
             String errMsg = ("Product Identity Mismatch: Item [${inventoryItemId}] belongs to "
                     + "[${item.productId}], but you are reserving for [${productId}].")
             logError("reserveWorkEffortInventory - FAILED: ${errMsg}")
-            return error(errMsg)
+            fail(errMsg)
         }
     }
 
@@ -222,7 +222,7 @@ Map reserveWorkEffortInventoryItem() {
             String errMsg = ("Product Identity Mismatch: Item [${inventoryItemId}] is for product "
                     + "[${item.productId}], but the task requires [${productId}].")
             logError("reserveWorkEffortInventoryItem - FAILED: ${errMsg}")
-            return error(errMsg)
+            fail(errMsg)
         }
 
         /*
@@ -627,6 +627,7 @@ Map getProductionRunTaskForceIssueImpact() {
                 EntityCondition.makeCondition(productId: productId, facilityId: facilityId),
                 EntityCondition.makeCondition('workEffortId', EntityOperator.NOT_EQUAL, workEffortId)
             ], EntityOperator.AND))
+            .orderBy('createdStamp')
             .queryList()
             .each { res ->
                 if (res.get('productId') != productId) {
@@ -653,6 +654,7 @@ Map getProductionRunTaskForceIssueImpact() {
         // 4.2 Sales Order Reservations
         from('OrderItemShipGrpInvResAndItem')
             .where('productId', productId, 'facilityId', facilityId)
+            .orderBy('createdStamp')
             .queryList()
             .each { res ->
                 if (res.get('productId') != productId) {

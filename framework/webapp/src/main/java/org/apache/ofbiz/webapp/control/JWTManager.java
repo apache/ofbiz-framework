@@ -24,14 +24,13 @@ import java.security.interfaces.RSAPublicKey;
 import java.sql.Timestamp;
 import java.util.Calendar;
 import java.util.HashMap;
+import java.util.List;
 import java.util.Map;
 import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.TimeUnit;
 
-import jakarta.servlet.ServletContext;
-import jakarta.servlet.http.HttpServletRequest;
-import jakarta.servlet.http.HttpServletResponse;
-import jakarta.ws.rs.core.HttpHeaders;
+import org.apache.ofbiz.security.login.AuthenticationContext;
+import org.apache.ofbiz.security.login.MfaServices;
 
 import org.apache.ofbiz.base.util.Debug;
 import org.apache.ofbiz.base.util.StringUtil;
@@ -63,12 +62,18 @@ import com.auth0.jwt.exceptions.JWTVerificationException;
 import com.auth0.jwt.interfaces.Claim;
 import com.auth0.jwt.interfaces.DecodedJWT;
 
+import jakarta.servlet.ServletContext;
+import jakarta.servlet.http.HttpServletRequest;
+import jakarta.servlet.http.HttpServletResponse;
+import jakarta.ws.rs.core.HttpHeaders;
+
 
 /**
  * This class manages the single sign-on authentication through JWT tokens between OFBiz applications.
  */
 public class JWTManager {
     private static final String MODULE = JWTManager.class.getName();
+    private static final String RESOURCE = "SecurityextUiLabels";
 
     // Static map of thread-safe JwkProvider instances for each delegator.
     private static volatile Map<String, JwkProvider> jwkProviders = new ConcurrentHashMap<>();
@@ -81,7 +86,7 @@ public class JWTManager {
             synchronized (JWTManager.class) {
                 localRef = jwkProviders.get(delegator.getDelegatorName());
                 if (localRef == null) {
-                    String issuer = EntityUtilProperties.getPropertyValue("security", "security.token.issuer", "", delegator);
+                    String issuer = getProperty("security", "security.token.issuer", "", delegator);
                     String jwksUrl = issuer + "/protocol/openid-connect/certs";
                     localRef = new JwkProviderBuilder(URI.create(jwksUrl).toURL())
                             .cached(10, 24, TimeUnit.HOURS)   // cache up to 10 keys for 24h
@@ -111,10 +116,14 @@ public class JWTManager {
     public static String checkJWTLogin(HttpServletRequest request, HttpServletResponse response) {
         Delegator delegator = (Delegator) request.getAttribute("delegator");
 
-        if (!"true".equals(EntityUtilProperties.getPropertyValue("security", "security.internal.sso.enabled", "false", delegator))) {
+        if (!"true".equals(getProperty("security", "security.internal.sso.enabled", "false", delegator))) {
             if (Debug.verboseOn()) {
                 Debug.logVerbose("Internal single sign on is disabled.", MODULE);
             }
+            return "success";
+        }
+
+        if (LoginWorker.isMfaInProgress(request)) {
             return "success";
         }
 
@@ -133,6 +142,11 @@ public class JWTManager {
 
         // get userLoginId from the token and retrieve the corresponding userLogin from the database
         GenericValue userLogin = getUserlogin(delegator, claims);
+        if (userLogin != null && !LoginWorker.isUserLoginActive(userLogin)) {
+            Debug.logWarning("The user login " + userLogin.getString("userLoginId")
+                    + " of the JWT token is disabled, no single sign on user login possible.", MODULE);
+            return "success";
+        }
 
         if (UtilValidate.isNotEmpty(userLogin)) {
             // check userLogin base permission and if it is enabled
@@ -150,6 +164,66 @@ public class JWTManager {
         if (!storeUserlogin(userLogin)) {
             // We could not store the UserLogin GenericValue (very unlikely), stop the process, details are in log
             return "success";
+        }
+
+        boolean mfaEnabled = Boolean.parseBoolean(getProperty("security",
+                "security.login.authFactor.enable", "false", delegator))
+                || MfaServices.hasActiveFactor(delegator, userLogin.getString("userLoginId"));
+        if (mfaEnabled) {
+            LocalDispatcher dispatcher = (LocalDispatcher) request.getAttribute("dispatcher");
+            if (dispatcher == null) {
+                dispatcher = WebAppUtil.makeWebappDispatcher(request.getSession().getServletContext(), delegator);
+            }
+            AuthenticationContext authCtx = new AuthenticationContext(AuthenticationContext.METHOD_JWT, claims);
+            Map<String, Object> policyResult;
+            try {
+                policyResult = dispatcher.runSync("isUserLoginMfaRequired",
+                        UtilMisc.toMap("userLoginId", userLogin.getString("userLoginId"), "authenticationContext", authCtx));
+            } catch (GenericServiceException e) {
+                Debug.logError(e, "Unable to evaluate MFA policy for JWT authentication", MODULE);
+                // Fail closed: "userLogin" was already set in the session above (before this policy
+                // check could run), so denying the request here must also remove it -- otherwise the
+                // session stays logged in despite the "error" response, the same gap already closed for
+                // the required=true branch below, which removes it before returning authFactorRequired.
+                request.getSession().removeAttribute("userLogin");
+                request.setAttribute("_ERROR_MESSAGE_", UtilProperties.getMessage(RESOURCE, "loginevents.mfa_unable_to_complete_login",
+                        UtilHttp.getLocale(request)));
+                return "error";
+            }
+            if (ServiceUtil.isError(policyResult)) {
+                Debug.logError("Error evaluating MFA policy for user [" + userLogin.getString("userLoginId")
+                        + "]: " + ServiceUtil.getErrorMessage(policyResult), MODULE);
+                request.getSession().removeAttribute("userLogin");
+                request.setAttribute("_ERROR_MESSAGE_", UtilProperties.getMessage(RESOURCE, "loginevents.mfa_unable_to_complete_login",
+                        UtilHttp.getLocale(request)));
+                return "error";
+            }
+            if (Boolean.TRUE.equals(policyResult.get("required"))) {
+                // MFA is required and token lacks external assurance: step-up challenge required
+                request.getSession().removeAttribute("userLogin");
+                request.getSession().setAttribute(MfaServices.PENDING_USER, userLogin.getString("userLoginId"));
+                Map<String, Object> challengeResult;
+                try {
+                    challengeResult = dispatcher.runSync("createUserLoginMfaChallenge",
+                            UtilMisc.toMap("userLogin", userLogin, "request", request));
+                } catch (GenericServiceException e) {
+                    Debug.logError(e, "Unable to start MFA challenge for JWT login", MODULE);
+                    request.setAttribute("_ERROR_MESSAGE_", UtilProperties.getMessage(RESOURCE, "loginevents.mfa_unable_to_complete_login",
+                            UtilHttp.getLocale(request)));
+                    return "error";
+                }
+                request.setAttribute("_ERROR_MESSAGE_", UtilProperties.getMessage(RESOURCE,
+                        "loginevents.mfa_authentication_factor_required_to_complete_sign_in", UtilHttp.getLocale(request)));
+                if (Boolean.TRUE.equals(challengeResult.get("mustEnroll"))) {
+                    return "authFactorEnrollmentRequired";
+                }
+                return "authFactorRequired";
+            }
+            if (Boolean.TRUE.equals(policyResult.get("mfaSatisfied"))) {
+                request.getSession().setAttribute(MfaServices.MFA_VERIFIED_AT, System.currentTimeMillis());
+                MfaServices.recordAuthenticationEvent(delegator, userLogin.getString("userLoginId"),
+                        "MFA_EXTERNAL_ASSURANCE", AuthenticationContext.METHOD_JWT, null);
+            }
         }
 
         LoginWorker.doBasicLogin(userLogin, request, response);
@@ -271,9 +345,9 @@ public class JWTManager {
     public static Map<String, Object> validateToken(Delegator delegator, String jwtToken, String keySalt) {
         JWTVerifier verifier = null;
         // Retrieve configured issuer (if present, assume external JWK-based validation)
-        String issuer = EntityUtilProperties.getPropertyValue("security", "security.token.issuer", "", delegator);
+        String issuer = getProperty("security", "security.token.issuer", "", delegator);
         if (UtilValidate.isNotEmpty(issuer)) {
-            String audience = EntityUtilProperties.getPropertyValue("security", "security.token.audience", "", delegator);
+            String audience = getProperty("security", "security.token.audience", "", delegator);
             try {
                 // Decode the token to extract the Key ID (kid)
                 DecodedJWT decodedJWT = JWT.decode(jwtToken);
@@ -319,7 +393,22 @@ public class JWTManager {
             Map<String, Claim> claims = jwt.getClaims();
             //OK, we can trust this JWT
             for (Map.Entry<String, Claim> entry : claims.entrySet()) {
-                result.put(entry.getKey(), entry.getValue().asString());
+                Claim claim = entry.getValue();
+                if (!claim.isNull()) {
+                    List<String> list = null;
+                    try {
+                        list = claim.asList(String.class);
+                    } catch (Exception ignored) {
+                    }
+                    if (list != null) {
+                        result.put(entry.getKey(), list);
+                    } else {
+                        result.put(entry.getKey(), claim.asString());
+                    }
+                }
+            }
+            if (jwt.getIssuer() != null) {
+                result.put("iss", jwt.getIssuer());
             }
             return result;
         } catch (JWTVerificationException e) {
@@ -355,8 +444,8 @@ public class JWTManager {
      * @param claims the map containing the JWT claims
      * @return a JWT token
      */
-    public static String createJwt(Delegator delegator, Map<String, String> claims) {
-        int expirationTime = Integer.parseInt(EntityUtilProperties.getPropertyValue("security", "security.jwt.token.expireTime", "1800", delegator));
+    public static String createJwt(Delegator delegator, Map<String, ?> claims) {
+        int expirationTime = Integer.parseInt(getProperty("security", "security.jwt.token.expireTime", "1800", delegator));
         return createJwt(delegator, claims, expirationTime);
     }
 
@@ -366,7 +455,7 @@ public class JWTManager {
      * @param expireTime the expiration time in seconds
      * @return a JWT token
      */
-    public static String createJwt(Delegator delegator, Map<String, String> claims, int expireTime) {
+    public static String createJwt(Delegator delegator, Map<String, ?> claims, int expireTime) {
         return createJwt(delegator, claims, null, expireTime);
     }
 
@@ -377,9 +466,9 @@ public class JWTManager {
      * @param expireTime the expiration time in seconds
      * @return a JWT token
      */
-    public static String createJwt(Delegator delegator, Map<String, String> claims, String keySalt, int expireTime) {
+    public static String createJwt(Delegator delegator, Map<String, ?> claims, String keySalt, int expireTime) {
         if (expireTime <= 0) {
-            expireTime = Integer.parseInt(EntityUtilProperties.getPropertyValue("security", "security.jwt.token.expireTime", "1800", delegator));
+            expireTime = Integer.parseInt(getProperty("security", "security.jwt.token.expireTime", "1800", delegator));
         }
 
         String key = JWTManager.getJWTKey(delegator, keySalt);
@@ -393,8 +482,15 @@ public class JWTManager {
                 .withIssuedAt(now)
                 .withExpiresAt(cal.getTime())
                 .withIssuer("ApacheOFBiz");
-        for (Map.Entry<String, String> entry : claims.entrySet()) {
-            builder.withClaim(entry.getKey(), entry.getValue());
+        for (Map.Entry<String, ?> entry : claims.entrySet()) {
+            Object val = entry.getValue();
+            if (val instanceof List<?>) {
+                builder.withClaim(entry.getKey(), (List<?>) val);
+            } else if (val instanceof String[]) {
+                builder.withArrayClaim(entry.getKey(), (String[]) val);
+            } else if (val != null) {
+                builder.withClaim(entry.getKey(), String.valueOf(val));
+            }
         }
 
         return builder.sign(Algorithm.HMAC512(key));
@@ -467,14 +563,14 @@ public class JWTManager {
     }
 
     /**
-     * Validate the token usingJWTManager::validateToken
+     * Validate the token usingJWTManager::validateAccessToken
      * If it fails, returns a ModelService.ERROR_MESSAGE in the result
      * @param jwtToken The JWT which normally contains the userLoginId
      * @param key the secret key to decrypt the token
      * @return Map of name, value pairs composing the result
      */
     private static Map<String, Object> validateJwtToken(Delegator delegator, String jwtToken) {
-        Map<String, Object> result = validateToken(delegator, jwtToken);
+        Map<String, Object> result = validateAccessToken(delegator, jwtToken);
         if (result.containsKey(ModelService.ERROR_MESSAGE)) {
             // Something unexpected happened here
             Debug.logWarning("There was a problem with the JWT token, no single sign on user login possible.", MODULE);
@@ -482,10 +578,12 @@ public class JWTManager {
         return result;
     }
 
-    public static String createRefreshToken(Delegator delegator, String userLoginId) {
-        int refreshTokenExpireTime = Integer.parseInt(EntityUtilProperties.getPropertyValue("security",
+    public static String createRefreshToken(Delegator delegator, Map<String, ?> claims) {
+        int refreshTokenExpireTime = Integer.parseInt(getProperty("security",
                 "security.jwt.refresh.token.expireTime", "86400", delegator));
-        return createJwt(delegator, UtilMisc.toMap("userLoginId", userLoginId, "type", "refresh"), refreshTokenExpireTime);
+        Map<String, Object> refreshClaims = new HashMap<>(claims);
+        refreshClaims.put("type", "refresh");
+        return createJwt(delegator, refreshClaims, refreshTokenExpireTime);
     }
 
     public static Map<String, Object> validateRefreshToken(Delegator delegator, String refreshToken) {
@@ -494,5 +592,28 @@ public class JWTManager {
             return ServiceUtil.returnError("Invalid refresh token.");
         }
         return claims;
+    }
+
+    /**
+     * Validates a JWT for use as an access credential, rejecting it if it is a refresh token.
+     * Refresh tokens are signed with the same key as access tokens but carry a much longer
+     * expiration, so they must never be accepted outside the dedicated refresh flow.
+     * @param delegator the delegator
+     * @param jwtToken the JWT to validate
+     * @return the token claims if it is a valid, non-refresh token, or an error entry otherwise
+     */
+    public static Map<String, Object> validateAccessToken(Delegator delegator, String jwtToken) {
+        Map<String, Object> claims = validateToken(delegator, jwtToken);
+        if (!claims.containsKey(ModelService.ERROR_MESSAGE) && "refresh".equals(claims.get("type"))) {
+            return ServiceUtil.returnError("Invalid access token.");
+        }
+        return claims;
+    }
+
+    private static String getProperty(String resource, String name, String defaultValue, Delegator delegator) {
+        if (delegator != null) {
+            return EntityUtilProperties.getPropertyValue(resource, name, defaultValue, delegator);
+        }
+        return UtilProperties.getPropertyValue(resource, name, defaultValue);
     }
 }

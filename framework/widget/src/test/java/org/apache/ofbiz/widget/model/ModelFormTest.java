@@ -26,15 +26,21 @@ import java.util.Map;
 import org.apache.ofbiz.base.conversion.ConversionException;
 import org.apache.ofbiz.base.conversion.JSONConverters;
 import org.apache.ofbiz.base.util.UtilMisc;
+import org.apache.ofbiz.base.util.UtilXml;
 import org.apache.ofbiz.entity.Delegator;
 import org.apache.ofbiz.entity.GenericEntityException;
 import org.apache.ofbiz.entity.GenericValue;
 import org.apache.ofbiz.webapp.control.JWTManager;
+import org.apache.ofbiz.widget.renderer.FormStringRenderer;
 import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.mockito.Mockito;
+import org.w3c.dom.Element;
 import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.ArgumentMatchers.same;
+import static org.mockito.Mockito.never;
+import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
 public final class ModelFormTest {
@@ -88,6 +94,66 @@ public final class ModelFormTest {
         CommonWidgetModels.Parameter parameter = getParameterOnly(updateArea);
         Assertions.assertEquals(parameter.getName(), "entry1", "Parameters key name isn't the same");
         Assertions.assertEquals(parameter.getValue().toString(), "[1, 2]", "Parameters value isn't the same");
+    }
+
+    @Test
+    public void testGridExtendingMissingParentInSameFileLoadsWithoutParent() throws Exception {
+        ModelGrid grid = new ModelGrid(widgetExtendingMissingParent("grid"), "test", null, null, null);
+        Assertions.assertNull(grid.getParentModelForm(), "Grid should have no parent");
+    }
+
+    @Test
+    public void testFormExtendingMissingParentInSameFileLoadsWithoutParent() throws Exception {
+        ModelSingleForm form = new ModelSingleForm(widgetExtendingMissingParent("form"), "test", null, null, null);
+        Assertions.assertNull(form.getParentModelForm(), "Form should have no parent");
+    }
+
+    private static Element widgetExtendingMissingParent(String tagName) throws Exception {
+        String xml = "<forms><" + tagName + " name=\"Child\" extends=\"Missing\"/></forms>";
+        return UtilXml.firstChildElement(UtilXml.readXmlDocument(xml, false, true).getDocumentElement(), tagName);
+    }
+
+    @Test
+    public void testInheritedFieldGroupRendersWithChildForm() throws Exception {
+        String xml = "<forms>"
+                + "<form name=\"Parent\" type=\"single\">"
+                + "<field name=\"a\"><display/></field>"
+                + "<sort-order><field-group title=\"Group\"><sort-field name=\"a\"/></field-group></sort-order>"
+                + "</form>"
+                + "<form name=\"Child\" type=\"single\" extends=\"Parent\"/>"
+                + "</forms>";
+        Element rootElement = UtilXml.readXmlDocument(xml, false, true).getDocumentElement();
+        ModelSingleForm child = new ModelSingleForm(UtilXml.childElementList(rootElement, "form").get(1), "test",
+                null, null, null);
+        ModelForm parent = child.getParentModelForm();
+        Assertions.assertNotNull(parent, "Child should have a parent");
+        ModelForm.FieldGroup fieldGroup = (ModelForm.FieldGroup) child.getFieldGroupMap().get("a");
+        Assertions.assertTrue(child.getFieldGroupList().contains(fieldGroup), "Field group should be in the child list");
+
+        FormStringRenderer renderer = Mockito.mock(FormStringRenderer.class);
+        StringBuilder writer = new StringBuilder();
+        fieldGroup.renderStartString(writer, context, child, renderer);
+        fieldGroup.renderEndString(writer, context, child, renderer);
+        verify(renderer).renderFormatSingleWrapperOpen(same(writer), same(context), same(child));
+        verify(renderer).renderFormatSingleWrapperClose(same(writer), same(context), same(child));
+        verify(renderer, never()).renderFormatSingleWrapperOpen(any(), any(), same(parent));
+    }
+
+    @Test
+    public void testInheritedFieldKeepsIgnoreWhen() throws Exception {
+        String xml = "<forms>"
+                + "<form name=\"Parent\" type=\"single\">"
+                + "<field name=\"a\" ignore-when=\"true\"><display/></field>"
+                + "</form>"
+                + "<form name=\"Child\" type=\"single\" extends=\"Parent\"/>"
+                + "</forms>";
+        Element rootElement = UtilXml.readXmlDocument(xml, false, true).getDocumentElement();
+        ModelSingleForm child = new ModelSingleForm(UtilXml.childElementList(rootElement, "form").get(1), "test",
+                null, null, null);
+        ModelFormField field = child.getFieldList().get(0);
+        Assertions.assertEquals("true", field.getIgnoreWhen(context), "Inherited field should keep ignore-when");
+        ModelFormField copy = ModelFormField.from(new ModelFormFieldBuilder(new ModelFormFieldBuilder(field)));
+        Assertions.assertEquals("true", copy.getIgnoreWhen(context), "Copied builder should keep ignore-when");
     }
 
     private static CommonWidgetModels.Parameter getParameterOnly(ModelForm.UpdateArea updateArea) {

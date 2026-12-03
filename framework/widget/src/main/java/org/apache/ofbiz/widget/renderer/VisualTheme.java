@@ -1,4 +1,4 @@
-/*******************************************************************************
+/*
  * Licensed to the Apache Software Foundation (ASF) under one
  * or more contributor license agreements.  See the NOTICE file
  * distributed with this work for additional information
@@ -35,7 +35,6 @@ import org.w3c.dom.Element;
 @SuppressWarnings("serial")
 public final class VisualTheme implements Serializable {
 
-    private static final String MODULE = VisualTheme.class.getName();
     private ModelTheme modelTheme;
     private final String visualThemeId;
     private final List<String> screenshots;

@@ -1,4 +1,4 @@
-/*******************************************************************************
+/*
  * Licensed to the Apache Software Foundation (ASF) under one
  * or more contributor license agreements.  See the NOTICE file
  * distributed with this work for additional information
@@ -127,7 +127,7 @@ public final class RestListResponseBuilder {
     }
 
     private boolean hasNext() {
-        return totalCount > ((long) pageIndex + 1L) * pageSize;
+        return totalCount > (pageIndex + 1L) * pageSize;
     }
 
     private long getTotalPages() {

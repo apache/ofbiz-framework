@@ -65,5 +65,7 @@ under the License.
         location="webapp/ordermgr"
         base-permission="OFBTOOLS,ORDERMGR"
         mount-point="/ordermgr"/>
-</ofbiz-component>
 
+    <!-- rendered content caches: local, since nothing removes their entries when the content changes -->
+    <cache name="order.content.rendered" policy="local"/>
+</ofbiz-component>

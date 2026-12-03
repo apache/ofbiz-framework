@@ -32,11 +32,8 @@ under the License.
 
     <!-- Entity Engine Extension Services -->
     <service name="distributedClearAllEntityCaches" engine="jms" location="serviceMessenger" invoke="clearAllEntityCaches" auth="true">
-        <description>Clear All Entity Engine Caches for all Servers listening to the topic</description>
+        <description>Clear All Entity Engine Caches for all Servers listening to the topic. Deprecated: the JMS service engine will be removed after 26.11 (OFBIZ-13829)</description>
     </service>
-    <!-- Below uses Group/HTTP engine
-    <service name="distributedClearAllEntityCaches" engine="group" location="distributedClearAllEntityCaches" invoke=""/>
-    -->
     <service name="clearAllEntityCaches" engine="java" export="true"
             location="org.apache.ofbiz.entityext.cache.EntityCacheServices" invoke="clearAllEntityCaches" auth="true">
         <description>Clears all values from all Entity Engine caches. By default does not distribute.</description>
@@ -44,12 +41,9 @@ under the License.
     </service>
 
     <service name="distributedClearCacheLineByValue" engine="jms" location="serviceMessenger" invoke="clearCacheLineByValue" auth="true">
-        <description>Clear Cache Line by value for all Servers listening to the topic</description>
+        <description>Clear Cache Line by value for all Servers listening to the topic. Deprecated: the JMS service engine will be removed after 26.11 (OFBIZ-13829)</description>
         <attribute name="value" type="org.apache.ofbiz.entity.GenericValue" mode="IN" optional="false"/>
     </service>
-    <!-- Below uses Group/HTTP engine
-    <service name="distributedClearCacheLineByValue" engine="group" location="distributedClearCacheLineByValue" invoke=""/>
-    -->
     <service name="clearCacheLineByValue" engine="java" export="true"
             location="org.apache.ofbiz.entityext.cache.EntityCacheServices" invoke="clearCacheLine" auth="true">
         <description>Clear Cache Line with a value (GenericValue); this is the preferred method since the all, by primary key and by and caches will be cleared. By default does not distribute.</description>
@@ -58,12 +52,9 @@ under the License.
     </service>
 
     <service name="distributedClearCacheLineByDummyPK" engine="jms" location="serviceMessenger" invoke="clearCacheLineByDummyPK" auth="true">
-        <description>Clear Cache Line by dummyPK for all Servers listening to the topic</description>
+        <description>Clear Cache Line by dummyPK for all Servers listening to the topic. Deprecated: the JMS service engine will be removed after 26.11 (OFBIZ-13829)</description>
         <attribute name="dummyPK" type="GenericEntity" mode="IN" optional="false"/>
     </service>
-    <!-- Below uses Group/HTTP engine
-    <service name="distributedClearCacheLineByDummyPK" engine="group" location="distributedClearCacheLineByDummyPK" invoke=""/>
-    -->
     <service name="clearCacheLineByDummyPK" engine="java" export="true"
             location="org.apache.ofbiz.entityext.cache.EntityCacheServices" invoke="clearCacheLine" auth="true">
         <description>Clear Cache Line with a dummyPK (GenericEntity); clears that all cache entry and depending on whether the dummyPK is a primaryKey or not this clears the by primary key cache or the specified entry in the by and cache. By default does not distribute.</description>
@@ -72,13 +63,10 @@ under the License.
     </service>
 
     <service name="distributedClearCacheLineByPrimaryKey" engine="jms" location="serviceMessenger" invoke="clearCacheLineByPrimaryKey" auth="true">
-        <description>Clear Cache Line by primaryKey for all Servers listening to the topic</description>
+        <description>Clear Cache Line by primaryKey for all Servers listening to the topic. Deprecated: the JMS service engine will be removed after 26.11 (OFBIZ-13829)</description>
         <attribute name="primaryKey" type="GenericPK" mode="IN" optional="false"/>
         <attribute name="distribute" type="Boolean" mode="IN" optional="true"/>
     </service>
-    <!-- Below uses Group/HTTP engine
-    <service name="distributedClearCacheLineByPrimaryKey" engine="group" location="distributedClearCacheLineByPrimaryKey" invoke=""/>
-    -->
     <service name="clearCacheLineByPrimaryKey" engine="java" export="true"
             location="org.apache.ofbiz.entityext.cache.EntityCacheServices" invoke="clearCacheLine" auth="true">
         <description>Clear Cache Line with a primaryKey (GenericPK); clears the all and by primary key caches. By default does not distribute.</description>
@@ -87,7 +75,7 @@ under the License.
     </service>
 
     <service name="distributedClearCacheLineByCondition" engine="jms" location="serviceMessenger" invoke="clearCacheLineByCondition" auth="true">
-        <description>Clear Cache Line by condition for all Servers listening to the topic</description>
+        <description>Clear Cache Line by condition for all Servers listening to the topic. Deprecated: the JMS service engine will be removed after 26.11 (OFBIZ-13829)</description>
         <attribute name="entityName" type="String" mode="IN" optional="false"/>
         <attribute name="condition" type="org.apache.ofbiz.entity.condition.EntityCondition" mode="IN" optional="false"/>
         <attribute name="distribute" type="Boolean" mode="IN" optional="true"/>
@@ -98,24 +86,6 @@ under the License.
         <attribute name="entityName" type="String" mode="IN" optional="false"/>
         <attribute name="condition" type="org.apache.ofbiz.entity.condition.EntityCondition" mode="IN" optional="false"/>
         <attribute name="distribute" type="Boolean" mode="IN" optional="true"/>
-    </service>
-
-    <!-- HTTP Engine localhost cache clearing (example: duplicate entire block for each server) -->
-    <service name="localhostClearAllEntityCaches" engine="http"
-            location="eedcc-test" invoke="clearAllEntityCaches">
-        <implements service="clearAllEntityCaches"/>
-    </service>
-    <service name="localhostClearCacheLineByValue" engine="http"
-            location="eedcc-test" invoke="clearCacheLineByValue">
-        <implements service="clearCacheLineByValue"/>
-    </service>
-    <service name="localhostClearCacheLineByDummyPK" engine="http"
-            location="eedcc-test" invoke="clearCacheLineByDummyPK">
-        <implements service="clearCacheLineByDummyPK"/>
-    </service>
-    <service name="localhostClearCacheLineByPrimaryKey" engine="http"
-            location="eedcc-test" invoke="clearCacheLineByPrimaryKey">
-        <implements service="clearCacheLineByPrimaryKey"/>
     </service>
 
     <!-- Index/Key Services -->
@@ -215,108 +185,9 @@ under the License.
         <permission-service service-name="entitySyncPermissionCheck" main-action="DELETE"/>
         <auto-attributes include="pk" mode="IN" optional="false"/>
     </service>
-    <service name="updateOfflineEntitySync" engine="java"
-            location="org.apache.ofbiz.entityext.synchronization.EntitySyncServices" invoke="updateOfflineEntitySync" auth="true">
-        <description>Not implemented.</description>
-    </service>
-
     <service name="cleanSyncRemoveInfo" engine="java"
             location="org.apache.ofbiz.entityext.synchronization.EntitySyncServices" invoke="cleanSyncRemoveInfo" auth="true" transaction-timeout="600">
-        <description>Clean EntitySyncRemove Info - Generally should be run asynchronously after each sync run, or periodically run on a schedule</description>
-    </service>
-    <service name="resetEntitySyncStatus" engine="groovy"
-            location="component://entityext/src/main/groovy/org/apache/ofbiz/entityext/EntitySyncServices.groovy" invoke="resetEntitySyncStatus" auth="true" transaction-timeout="600">
-        <description>Generally run manually to reset the status of an EntitySync when it has "crashed". Update a EntitySync, set the Status to ESR_NOT_STARTED, but ONLY if running (ie in ESR_RUNNING)</description>
-        <permission-service service-name="entitySyncPermissionCheck" main-action="UPDATE"/>
-        <attribute name="entitySyncId" type="String" mode="IN" optional="false"/>
-    </service>
-
-    <service name="runOfflineEntitySync" engine="java"
-            location="org.apache.ofbiz.entityext.synchronization.EntitySyncServices" invoke="runOfflineEntitySync" auth="true" use-transaction="false">
-        <attribute name="entitySyncId" type="String" mode="IN" optional="false"/>
-        <attribute name="fileName" type="String" mode="IN" optional="true"><!-- if not specified defaults to "offline_entitySync-" + entitySyncId + "-" + [current date/time in yyyyMMddHHmmss format] + ".xml" --></attribute>
-    </service>
-    <service name="loadOfflineEntitySyncData" engine="java"
-            location="org.apache.ofbiz.entityext.synchronization.EntitySyncServices" invoke="loadOfflineSyncData" auth="true" use-transaction="false">
-        <attribute name="xmlFileName" type="String" mode="IN" optional="false"/>
-    </service>
-
-    <!-- Entity Remote Synchronization services -->
-    <service name="runEntitySync" engine="java" auth="true" use-transaction="false"
-            location="org.apache.ofbiz.entityext.synchronization.EntitySyncServices" invoke="runEntitySync">
-        <description>Run Entity Sync</description>
-        <attribute name="entitySyncId" type="String" mode="IN" optional="false"/>
-    </service>
-    <service name="storeEntitySyncData" engine="java" location="org.apache.ofbiz.entityext.synchronization.EntitySyncServices" invoke="storeEntitySyncData"
-            export="true" auth="true" require-new-transaction="true" transaction-timeout="900">
-        <description>Run Entity Sync</description>
-        <attribute name="entitySyncId" type="String" mode="IN" optional="false"/>
-        <attribute name="valuesToCreate" type="List" mode="IN" optional="false"/>
-        <attribute name="valuesToStore" type="List" mode="IN" optional="false"/>
-        <attribute name="keysToRemove" type="List" mode="IN" optional="false"/>
-        <attribute name="delegatorName" type="String" mode="IN" optional="true"/>
-        <attribute name="toCreateInserted" type="Long" mode="OUT" optional="false"/>
-        <attribute name="toCreateUpdated" type="Long" mode="OUT" optional="false"/>
-        <attribute name="toCreateNotUpdated" type="Long" mode="OUT" optional="false"/>
-        <attribute name="toStoreInserted" type="Long" mode="OUT" optional="false"/>
-        <attribute name="toStoreUpdated" type="Long" mode="OUT" optional="false"/>
-        <attribute name="toStoreNotUpdated" type="Long" mode="OUT" optional="false"/>
-        <attribute name="toRemoveDeleted" type="Long" mode="OUT" optional="false"/>
-        <attribute name="toRemoveAlreadyDeleted" type="Long" mode="OUT" optional="false"/>
-    </service>
-
-    <!-- Services for Entity Sync Data Pulling -->
-    <service name="runPullEntitySync" engine="java" auth="true" use-transaction="false"
-            location="org.apache.ofbiz.entityext.synchronization.EntitySyncServices" invoke="runPullEntitySync">
-        <description>Run Entity Sync Pulling Data From a Remote Server</description>
-        <attribute name="entitySyncId" type="String" mode="IN" optional="false"/>
-        <attribute name="remotePullAndReportEntitySyncDataName" type="String" mode="IN" optional="false"/>
-        <attribute name="localDelegatorName" type="String" mode="IN" optional="true"/>
-        <attribute name="remoteDelegatorName" type="String" mode="IN" optional="true"/>
-    </service>
-    <service name="pullAndReportEntitySyncData" engine="java" auth="true" export="true" use-transaction="false"
-            location="org.apache.ofbiz.entityext.synchronization.EntitySyncServices" invoke="pullAndReportEntitySyncData">
-        <description>Pull And Report Entity Sync Data</description>
-        <attribute name="entitySyncId" type="String" mode="IN" optional="false"/>
-        <attribute name="delegatorName" type="String" mode="IN" optional="true"/>
-        <!-- fields for returned values to store on the calling machine, note that after storing these this service MUST be called with the results to finalize it! -->
-        <attribute name="valuesToCreate" type="List" mode="OUT" optional="true"/>
-        <attribute name="valuesToStore" type="List" mode="OUT" optional="true"/>
-        <attribute name="keysToRemove" type="List" mode="OUT" optional="true"/>
-        <!-- fields for results of storage on the calling machine -->
-        <attribute name="startDate" type="Timestamp" mode="INOUT" optional="true"/>
-        <attribute name="toCreateInserted" type="Long" mode="IN" optional="true"/>
-        <attribute name="toCreateUpdated" type="Long" mode="IN" optional="true"/>
-        <attribute name="toCreateNotUpdated" type="Long" mode="IN" optional="true"/>
-        <attribute name="toStoreInserted" type="Long" mode="IN" optional="true"/>
-        <attribute name="toStoreUpdated" type="Long" mode="IN" optional="true"/>
-        <attribute name="toStoreNotUpdated" type="Long" mode="IN" optional="true"/>
-        <attribute name="toRemoveDeleted" type="Long" mode="IN" optional="true"/>
-        <attribute name="toRemoveAlreadyDeleted" type="Long" mode="IN" optional="true"/>
-    </service>
-
-    <!-- Services to call store (Push) remotely -->
-    <service name="remoteStoreEntitySyncDataHttp" engine="http" auth="true" use-transaction="false" transaction-timeout="7200"
-            location="entity-sync-http" invoke="storeEntitySyncData">
-        <description>Remotely Store Entity Sync Date</description>
-        <implements service="storeEntitySyncData"/>
-    </service>
-    <service name="remoteStoreEntitySyncDataRmi" engine="rmi" auth="true" use-transaction="false" transaction-timeout="7200"
-            location="entity-sync-rmi" invoke="storeEntitySyncData">
-        <description>Remotely Store Entity Sync Data</description>
-        <implements service="storeEntitySyncData"/>
-    </service>
-
-    <!-- Services to call Pull and Report remotely -->
-    <service name="remotePullAndReportEntitySyncDataHttp" engine="http" auth="true" use-transaction="false"
-            location="entity-sync-http" invoke="pullAndReportEntitySyncData">
-        <description>Remotely Pull And Report Entity Sync Data</description>
-        <implements service="pullAndReportEntitySyncData"/>
-    </service>
-    <service name="remotePullAndReportEntitySyncDataRmi" engine="rmi" auth="true" use-transaction="false"
-            location="entity-sync-rmi" invoke="pullAndReportEntitySyncData">
-        <description>Remotely Pull And Report Entity Sync Data</description>
-        <implements service="pullAndReportEntitySyncData"/>
+        <description>Delete EntitySyncRemove records older than the largest keepRemoveInfoHours of the EntitySync records; run daily by job 8200</description>
     </service>
 
     <!-- TestingSubtype services -->

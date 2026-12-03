@@ -1,4 +1,4 @@
-/*******************************************************************************
+/*
  * Licensed to the Apache Software Foundation (ASF) under one
  * or more contributor license agreements.  See the NOTICE file
  * distributed with this work for additional information
@@ -21,9 +21,7 @@ package org.apache.ofbiz.widget.renderer.macro;
 import java.net.URI;
 import java.util.Iterator;
 import java.util.List;
-import java.util.Locale;
 import java.util.Map;
-import java.util.stream.Collectors;
 
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
@@ -32,7 +30,6 @@ import org.apache.ofbiz.base.util.UtilGenerics;
 import org.apache.ofbiz.base.util.UtilHttp;
 import org.apache.ofbiz.base.util.UtilMisc;
 import org.apache.ofbiz.base.util.UtilValidate;
-import org.apache.ofbiz.base.util.string.FlexibleStringExpander;
 import org.apache.ofbiz.webapp.control.RequestHandler;
 import org.apache.ofbiz.widget.WidgetWorker;
 import org.apache.ofbiz.widget.model.CommonWidgetModels;
@@ -67,8 +64,9 @@ public class MacroCommonRenderer {
             String targetToCall;
             String parametersToForward;
 
-            // 1. areaId to update, use the screen stack with the potential area given by the update area element
-            areaIdToUpdate = WidgetWorker.getScreenStack(ctx).resolveScreenAreaId(updateArea.getAreaId());
+            // 1. areaId to update, use the screen stack with the potential area given by the update area element.
+            //     It is the only part that is an expression; the target and the parameters are expanded below.
+            areaIdToUpdate = WidgetWorker.getScreenStack(ctx).resolveScreenAreaId(updateArea.getAreaId(ctx));
 
             // 2. the target, if the updateArea haven't the information and we are on event link to the pagination,
             //     will ask to the parent model the pagination target
@@ -90,6 +88,9 @@ public class MacroCommonRenderer {
                 parameters.putAll(UtilGenerics.cast(extraParams));
             }
             parameters.putAll(UtilGenerics.cast(updateArea.getParameterMap(ctx)));
+            if (parameters.containsKey("_FORM_NAME_")) {
+                parameters.remove("JWT_CALLBACK");
+            }
             UtilHttp.canonicalizeParameterMap(parameters);
             parametersToForward = UtilHttp.urlEncodeArgs(parameters, false);
 
@@ -104,16 +105,7 @@ public class MacroCommonRenderer {
                 sb.append(",");
             }
         }
-        Locale locale = UtilMisc.ensureLocale(context.get("locale"));
-        return FlexibleStringExpander.expandString(sb.toString(), context, locale);
-    }
-
-    private static String buildParamStringFromMap(Map<String, Object> extraParamsAsMap) {
-        if (extraParamsAsMap == null) return "";
-        final Map<String, Object> extraParamsAsMapConverted = extraParamsAsMap;
-        return extraParamsAsMap.keySet().stream()
-                .map(key -> key + "=" + extraParamsAsMapConverted.get(key))
-                .collect(Collectors.joining("&"));
+        return sb.toString();
     }
 
     /**
@@ -130,7 +122,7 @@ public class MacroCommonRenderer {
         HttpServletResponse response = (HttpServletResponse) context.get("response");
         switch (linkType) {
         case "update-area":
-            ModelForm.UpdateArea resolveUpdateArea = new ModelForm.UpdateArea("onclick",
+            ModelForm.UpdateArea resolveUpdateArea = ModelForm.UpdateArea.literal("onclick",
                     WidgetWorker.getScreenStack(context).resolveScreenAreaId(link.getTargetWindow(context)),
                     link.getTarget(context));
             linkUrl = createAjaxParamsFromUpdateAreas(UtilMisc.toList(resolveUpdateArea),

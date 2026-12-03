@@ -19,19 +19,14 @@
 package org.apache.ofbiz.entity.util;
 
 import java.io.IOException;
-import java.nio.charset.StandardCharsets;
 import java.security.Key;
-import java.security.NoSuchAlgorithmException;
-import java.security.SecureRandom;
 import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.ConcurrentMap;
 
 import org.apache.commons.codec.binary.Base64;
-import org.apache.ofbiz.base.crypto.DesCrypt;
-import org.apache.ofbiz.base.crypto.HashCrypt;
+import org.apache.commons.codec.digest.DigestUtils;
 import org.apache.ofbiz.base.util.Debug;
 import org.apache.ofbiz.base.util.GeneralException;
-import org.apache.ofbiz.base.util.StringUtil;
 import org.apache.ofbiz.base.util.UtilObject;
 import org.apache.ofbiz.base.util.UtilValidate;
 import org.apache.ofbiz.entity.Delegator;
@@ -43,9 +38,6 @@ import org.apache.ofbiz.entity.transaction.TransactionUtil;
 import org.apache.shiro.crypto.cipher.AesCipherService;
 import org.apache.shiro.crypto.cipher.OperationMode;
 import org.apache.shiro.crypto.cipher.PaddingScheme;
-import org.apache.shiro.crypto.hash.DefaultHashService;
-import org.apache.shiro.crypto.hash.HashRequest;
-import org.apache.shiro.crypto.hash.HashService;
 
 public final class EntityCrypto {
 
@@ -55,17 +47,12 @@ public final class EntityCrypto {
     private final ConcurrentMap<String, byte[]> keyMap = new ConcurrentHashMap<>();
     private final StorageHandler[] handlers;
 
-    private static final SecureRandom SECURE_RANDOM = new SecureRandom();
-
     public EntityCrypto(Delegator delegator, String kekText) throws EntityCryptoException {
         this.delegator = delegator;
         byte[] kek;
         kek = UtilValidate.isNotEmpty(kekText) ? Base64.decodeBase64(kekText) : null;
         handlers = new StorageHandler[] {
-            new ShiroStorageHandler(kek),
-            new SaltedBase64StorageHandler(kek),
-            NORMAL_HASH_STORAGE_HANDLER,
-            OLD_FUNNY_HASH_STORAGE_HANDLER,
+            new ShiroStorageHandler(kek)
         };
     }
 
@@ -127,22 +114,7 @@ public final class EntityCrypto {
         try {
             return doDecrypt(keyName, encryptMethod, encryptedString, handlers[0]);
         } catch (Exception e) {
-            /*
-            When the field is encrypted with the old algorithm (3-DES), the new Shiro code will fail to decrypt it (using AES) and then it will
-            throw an org.apache.shiro.crypto.cipher.CryptoException that is a RuntimeException.
-            For backward compatibility we want instead to catch the exception and decrypt the code using the old algorithm.
-             */
-            Debug.logInfo("Decrypt with DES key from standard key name hash failed, trying old/funny variety of key name hash", MODULE);
-            for (int i = 1; i < handlers.length; i++) {
-                try {
-                    // try using the old/bad hex encoding approach; this is another path the code may take, ie if there
-                    // is an exception thrown in decrypt
-                    return doDecrypt(keyName, encryptMethod, encryptedString, handlers[i]);
-                } catch (GeneralException e1) {
-                    // NOTE: this throws the original exception back, not the new one if it fails using the other approach
-                    //throw new EntityCryptoException(e);
-                }
-            }
+            // Shiro signals decryption failures with org.apache.shiro.crypto.CryptoException, which is a RuntimeException
             throw new EntityCryptoException(e);
         }
     }
@@ -229,29 +201,32 @@ public final class EntityCrypto {
     }
 
     protected static final class ShiroStorageHandler extends StorageHandler {
-        private final HashService hashService;
         private final AesCipherService cipherService;
-        private final AesCipherService saltedCipherService;
+        private final AesCipherService legacyCipherService;
         private final byte[] kek;
 
         protected ShiroStorageHandler(byte[] kek) {
-            hashService = new DefaultHashService();
             cipherService = new AesCipherService();
-            cipherService.setMode(OperationMode.ECB);
-            cipherService.setPaddingScheme(PaddingScheme.PKCS5);
-            saltedCipherService = new AesCipherService();
+            // Kept only to decrypt values written before the fix for OFBIZ-13599, which forced AES into ECB
+            // mode (no IV, deterministic ciphertext) instead of using AesCipherService's safer default.
+            // Never used for new encryption; existing ECB values are migrated via the reencryptFields service.
+            legacyCipherService = new AesCipherService();
+            legacyCipherService.setMode(OperationMode.ECB);
+            legacyCipherService.setPaddingScheme(PaddingScheme.PKCS5);
             this.kek = kek;
         }
 
         @Override
         protected Key generateNewKey() {
-            return saltedCipherService.generateNewKey();
+            return cipherService.generateNewKey();
         }
 
         @Override
         protected String getHashedKeyName(String originalKeyName) {
-            HashRequest hashRequest = new HashRequest.Builder().setSource(originalKeyName).build();
-            return hashService.computeHash(hashRequest).toBase64();
+            // Base64(SHA-512(UTF-8 key name)), unsalted and single-pass: the EntityKeyStore lookup key, so it must
+            // never change. This is what Shiro 1.x's DefaultHashService computed by default; Shiro 2.x+ defaults
+            // to a salted argon2 hash instead, which would orphan every stored key.
+            return Base64.encodeBase64String(DigestUtils.sha512(originalKeyName));
         }
 
         @Override
@@ -263,7 +238,7 @@ public final class EntityCrypto {
         protected byte[] decodeKeyBytes(String keyText) throws GeneralException {
             byte[] keyBytes = Base64.decodeBase64(keyText);
             if (kek != null) {
-                keyBytes = saltedCipherService.decrypt(keyBytes, kek).getClonedBytes();
+                keyBytes = cipherService.decrypt(keyBytes, kek).getClonedBytes();
             }
             return keyBytes;
         }
@@ -271,7 +246,7 @@ public final class EntityCrypto {
         @Override
         protected String encodeKey(byte[] key) throws GeneralException {
             if (kek != null) {
-                return saltedCipherService.encrypt(key, kek).toBase64();
+                return cipherService.encrypt(key, kek).toBase64();
             } else {
                 return Base64.encodeBase64String(key);
             }
@@ -279,160 +254,20 @@ public final class EntityCrypto {
 
         @Override
         protected byte[] decryptValue(byte[] key, EncryptMethod encryptMethod, String encryptedString) throws GeneralException {
-            switch (encryptMethod) {
-            case SALT:
-                return saltedCipherService.decrypt(Base64.decodeBase64(encryptedString), key).getClonedBytes();
-            default:
-                return cipherService.decrypt(Base64.decodeBase64(encryptedString), key).getClonedBytes();
-            }
-        }
-
-        @Override
-        protected String encryptValue(EncryptMethod encryptMethod, byte[] key, byte[] objBytes) throws GeneralException {
-            switch (encryptMethod) {
-            case SALT:
-                return saltedCipherService.encrypt(objBytes, key).toBase64();
-            default:
-                return cipherService.encrypt(objBytes, key).toBase64();
-            }
-        }
-    }
-
-    protected abstract static class LegacyStorageHandler extends StorageHandler {
-        @Override
-        protected Key generateNewKey() throws EntityCryptoException {
+            byte[] encryptedBytes = Base64.decodeBase64(encryptedString);
             try {
-                return DesCrypt.generateKey();
-            } catch (NoSuchAlgorithmException e) {
-                throw new EntityCryptoException(e);
+                return cipherService.decrypt(encryptedBytes, key).getClonedBytes();
+            } catch (Exception e) {
+                // Fall back to the legacy ECB decrypt for values written before the fix for OFBIZ-13599;
+                // see the comment on legacyCipherService above.
+                Debug.logInfo("Decrypt with current cipher failed, trying legacy ECB cipher", MODULE);
+                return legacyCipherService.decrypt(encryptedBytes, key).getClonedBytes();
             }
-        }
-
-        @Override
-        protected byte[] decodeKeyBytes(String keyText) throws GeneralException {
-            return StringUtil.fromHexString(keyText);
-        }
-
-        @Override
-        protected String encodeKey(byte[] key) {
-            return StringUtil.toHexString(key);
-        }
-
-        @Override
-        protected byte[] decryptValue(byte[] key, EncryptMethod encryptMethod, String encryptedString) throws GeneralException {
-            return DesCrypt.decrypt(DesCrypt.getDesKey(key), StringUtil.fromHexString(encryptedString));
         }
 
         @Override
         protected String encryptValue(EncryptMethod encryptMethod, byte[] key, byte[] objBytes) throws GeneralException {
-            return StringUtil.toHexString(DesCrypt.encrypt(DesCrypt.getDesKey(key), objBytes));
-        }
-    }
-
-    protected static final StorageHandler OLD_FUNNY_HASH_STORAGE_HANDLER = new LegacyStorageHandler() {
-        @Override
-        protected String getHashedKeyName(String originalKeyName) {
-            return HashCrypt.digestHashOldFunnyHex(null, originalKeyName);
-        }
-
-        @Override
-        protected String getKeyMapPrefix(String hashedKeyName) {
-            return "{funny-hash}";
-        }
-    };
-
-    protected static final StorageHandler NORMAL_HASH_STORAGE_HANDLER = new LegacyStorageHandler() {
-        @Override
-        protected String getHashedKeyName(String originalKeyName) {
-            return HashCrypt.digestHash("SHA", originalKeyName.getBytes());
-        }
-
-        @Override
-        protected String getKeyMapPrefix(String hashedKeyName) {
-            return "{normal-hash}";
-        }
-    };
-
-    protected static final class SaltedBase64StorageHandler extends StorageHandler {
-        private final Key kek;
-
-        protected SaltedBase64StorageHandler(byte[] kek) throws EntityCryptoException {
-            Key key = null;
-            if (kek != null) {
-                try {
-                    key = DesCrypt.getDesKey(kek);
-                } catch (GeneralException e) {
-                    Debug.logInfo("Invalid key-encryption-key specified for SaltedBase64StorageHandler; the key is probably "
-                            + "valid for the newer ShiroStorageHandler", MODULE);
-                }
-            }
-            this.kek = key;
-        }
-
-        @Override
-        protected Key generateNewKey() throws EntityCryptoException {
-            try {
-                return DesCrypt.generateKey();
-            } catch (NoSuchAlgorithmException e) {
-                throw new EntityCryptoException(e);
-            }
-        }
-
-        @Override
-        protected String getHashedKeyName(String originalKeyName) {
-            return HashCrypt.digestHash64("SHA", originalKeyName.getBytes(StandardCharsets.UTF_8));
-        }
-
-        @Override
-        protected String getKeyMapPrefix(String hashedKeyName) {
-            return "{salted-base64}";
-        }
-
-        @Override
-        protected byte[] decodeKeyBytes(String keyText) throws GeneralException {
-            byte[] keyBytes = Base64.decodeBase64(keyText);
-            if (kek != null) {
-                keyBytes = DesCrypt.decrypt(kek, keyBytes);
-            }
-            return keyBytes;
-        }
-
-        @Override
-        protected String encodeKey(byte[] key) throws GeneralException {
-            if (kek != null) {
-                key = DesCrypt.encrypt(kek, key);
-            }
-            return Base64.encodeBase64String(key);
-        }
-
-        @Override
-        protected byte[] decryptValue(byte[] key, EncryptMethod encryptMethod, String encryptedString) throws GeneralException {
-            byte[] allBytes = DesCrypt.decrypt(DesCrypt.getDesKey(key), Base64.decodeBase64(encryptedString));
-            int length = allBytes[0];
-            byte[] objBytes = new byte[allBytes.length - 1 - length];
-            System.arraycopy(allBytes, 1 + length, objBytes, 0, objBytes.length);
-            return objBytes;
-        }
-
-        @Override
-        protected String encryptValue(EncryptMethod encryptMethod, byte[] key, byte[] objBytes) throws GeneralException {
-            byte[] saltBytes;
-            switch (encryptMethod) {
-            case SALT:
-                // random length 5-16
-                saltBytes = new byte[5 + SECURE_RANDOM.nextInt(11)];
-                SECURE_RANDOM.nextBytes(saltBytes);
-                break;
-            default:
-                saltBytes = new byte[0];
-                break;
-            }
-            byte[] allBytes = new byte[1 + saltBytes.length + objBytes.length];
-            allBytes[0] = (byte) saltBytes.length;
-            System.arraycopy(saltBytes, 0, allBytes, 1, saltBytes.length);
-            System.arraycopy(objBytes, 0, allBytes, 1 + saltBytes.length, objBytes.length);
-            String result = Base64.encodeBase64String(DesCrypt.encrypt(DesCrypt.getDesKey(key), allBytes));
-            return result;
+            return cipherService.encrypt(objBytes, key).toBase64();
         }
     }
 }

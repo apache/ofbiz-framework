@@ -26,7 +26,16 @@ under the License.
                 <xs:element minOccurs="0" maxOccurs="unbounded" ref="mapping"/>
             </xs:sequence>
             <xs:attribute name="name" type="xs:string" use="required"/>
-            <xs:attribute name="path" type="xs:string" use="required"/>
+            <xs:attribute name="apiGroupPath" type="xs:string" use="required">
+                <xs:annotation>
+                    <xs:documentation>
+                        Defines a common path variable, that will be shared among different APIs.
+                        APIs belonging to the same group define the same apiGroupPath.
+                        The apiGroupName is the first path segment after the mountpoint.
+                        If unset, will default to api.
+                    </xs:documentation>
+                </xs:annotation>
+            </xs:attribute>
             <xs:attribute name="displayName" type="xs:string"/>
             <xs:attribute name="description" type="xs:string"/>
             <xs:attribute name="publish" type="xs:boolean" default="true"/>
@@ -44,12 +53,17 @@ under the License.
             <xs:attribute name="description" type="xs:string"/>
             <xs:attribute name="publish" type="xs:boolean" default="true"/>
             <xs:attribute name="auth" type="xs:boolean" default="true"/>
+            <xs:attribute name="primaryPermission" type="xs:string"/>
+            <xs:attribute name="mainAction" type="xs:string"/>
+            <xs:attribute name="customHeaders" type="xs:string"/>
         </xs:complexType>
     </xs:element>
     <xs:element name="operation">
         <xs:complexType>
             <xs:sequence>
                 <xs:element minOccurs="1" maxOccurs="1" ref="service"/>
+                <xs:element minOccurs="0" maxOccurs="unbounded" ref="queryParam"/>
+                <xs:element minOccurs="0" maxOccurs="unbounded" ref="example"/>
             </xs:sequence>
             <xs:attribute name="verb" use="required">
                 <xs:simpleType>
@@ -81,11 +95,50 @@ under the License.
             <xs:attribute name="path" type="xs:string" use="optional"/>
             <xs:attribute name="description" type="xs:string"/>
             <xs:attribute name="auth" type="xs:boolean" default="true"/>
+            <xs:attribute name="addApiResponses" type="xs:string"/>
+            <xs:attribute name="primaryPermission" type="xs:string"/>
+            <xs:attribute name="mainAction" type="xs:string"/>
+            <xs:attribute name="customHeaders" type="xs:string"/>
         </xs:complexType>
     </xs:element>
     <xs:element name="service">
         <xs:complexType>
             <xs:attribute name="name" type="xs:string" use="required"/>
+        </xs:complexType>
+    </xs:element>
+    <xs:element name="queryParam">
+        <xs:complexType>
+            <xs:attribute name="name" type="xs:string" use="required"/>
+            <xs:attribute name="description" use="optional"/>
+            <xs:attribute name="type" use="optional" default="string">
+                <xs:simpleType>
+                    <xs:restriction base="xs:token">
+                        <xs:enumeration value="string"/>
+                        <xs:enumeration value="number"/>
+                        <xs:enumeration value="integer"/>
+                        <xs:enumeration value="boolean"/>
+                        <xs:enumeration value="array"/>
+                        <xs:enumeration value="object"/>
+                    </xs:restriction>
+                </xs:simpleType>
+            </xs:attribute>
+        </xs:complexType>
+    </xs:element>
+    <xs:element name="example">
+        <xs:complexType>
+            <xs:simpleContent>
+                <xs:extension base="xs:string">
+                    <xs:attribute name="type" use="optional" default="response">
+                        <xs:simpleType>
+                            <xs:restriction base="xs:token">
+                                <xs:enumeration value="response"/>
+                                <xs:enumeration value="parameter"/>
+                            </xs:restriction>
+                        </xs:simpleType>
+                    </xs:attribute>
+                <xs:attribute name="code" type="xs:string" use="required"/>
+                </xs:extension>
+            </xs:simpleContent>
         </xs:complexType>
     </xs:element>
     <xs:element name="mapping">

@@ -65,15 +65,19 @@ For more details about OFBiz please visit the OFBiz Documentation page:
 > **Note** -
 > If you are in China you may encounter network issues or proxy settings. This is unrelated to OFBiz.
 
+> **Note** -
+> If you are upgrading from an earlier release, read [UPGRADING.md](UPGRADING.md) and
+> [applications/UPGRADING.md](applications/UPGRADING.md).
+
 
 ## System requirements
 
 The only requirements to run OFBiz are
 
-* to have the Java Development Kit (JDK) version 17 installed on your system
+* to have the Java Development Kit (JDK) version 25 installed on your system
 (not just the JRE, but the full JDK) that you can download from the link below.
 Make sure to set the `$JAVA_HOME` environment variable.
-[JDK download](https://adoptopenjdk.net/).
+[JDK download](https://adoptium.net/).
 [To know more about the JDK](https://medium.com/@javachampions/java-is-still-free-2-0-0-6b9aa8d6d244)
 
 > **Warning** -
@@ -496,7 +500,7 @@ parameters are passed:
 
 ### Testing tasks
 
-<!-- tag: testingtasks -->
+<!-- tag::testingtasks[] -->
 
 #### Execute all unit tests (no need access to the DB)
 
@@ -545,6 +549,19 @@ Listens on port **5005**
 
 `gradlew "ofbiz --test component=entity --test loglevel=verbose" --debug-jvm`
 
+#### Execute a single test method within an integration test case
+
+Requires `case=` (method= narrows that case's class down to one method, so case= is
+needed to identify which class that is), and only applies when `case=` resolves to a
+`jupiter-test-suite` (JUnit 5) class.
+
+> **Warning** -
+> A method run alone this way can behave differently than it does as part of the whole
+> class, if that class has methods that implicitly depend on declaration order or on a
+> sibling method's side effects.
+
+`gradlew "ofbiz --test component=entity --test suitename=entitytests --test case=entity-query-tests --test method=testSpecificMethod"`
+
 #### Execute an integration test suite
 
 `gradlew "ofbiz --test component=entity --test suitename=entitytests"`
@@ -565,7 +582,7 @@ Listens on port **5005**
 
 `gradlew "ofbiz --test component=entity" --debug-jvm`
 
-<!-- endtag: testingtasks -->
+<!-- end::testingtasks[] -->
 
 
 ### Miscellaneous tasks
@@ -591,8 +608,8 @@ Create an admin user with login name MyUserName and default password with value
 
 #### Compile Java without using Xlint output
 
-By default Xlint prints output of all warnings detected by the compiler, if you
-want to silence them
+By default Xlint prints output of all warnings detected by the compiler, and any
+warning fails the build. If you want to silence them and let the build pass
 
 `gradlew -PXlint:none build`
 
@@ -736,6 +753,29 @@ Create a new plugin. The following project parameters are passed:
 
 The above command creates a new plugin in /plugins/myplugin
 
+### Declare plugin dependencies
+
+A plugin declares the libraries it needs in its own build.gradle with the
+`pluginLibsCompile`, `pluginLibsRuntime` and `pluginLibsCompileOnly`
+configurations. Plugin sources are compiled by the root project, so these
+libraries are resolved with the root project's repositories, and a
+`repositories {}` block in the plugin's build.gradle is ignored. A plugin that
+needs a library from a repository the root build does not declare adds that
+repository to the root project, preferably restricted to the groups it serves:
+
+```groovy
+rootProject.repositories {
+    maven {
+        url = 'https://repo.example.com/maven/'
+        content { includeGroup 'com.example' }
+    }
+}
+
+dependencies {
+    pluginLibsCompile 'com.example:mylib:1.0.0'
+}
+```
+
 ### Push a plugin to a repository
 
 This task publishes an OFBiz plugin into a maven package and then uploads it to
@@ -845,7 +885,7 @@ source code.
 
 The following provides more details on the included cryptographic software:
 
-* Various classes in OFBiz, including DesCrypt, HashCrypt, and BlowFishCrypt use
+* Various classes in OFBiz, including HashCrypt, and BlowFishCrypt use
 libraries from the Sun Java JDK API including java.security.* and javax.crypto.*
 (the JCE, Java Cryptography Extensions API)
 * Other classes such as HttpClient and various related ones use the JSSE (Java

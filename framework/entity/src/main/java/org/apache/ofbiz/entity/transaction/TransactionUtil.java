@@ -1,4 +1,4 @@
-/*******************************************************************************
+/*
  * Licensed to the Apache Software Foundation (ASF) under one
  * or more contributor license agreements.  See the NOTICE file
  * distributed with this work for additional information
@@ -29,17 +29,17 @@ import java.util.Map;
 import java.util.concurrent.Callable;
 
 import javax.sql.XAConnection;
-import javax.transaction.HeuristicMixedException;
-import javax.transaction.HeuristicRollbackException;
-import javax.transaction.InvalidTransactionException;
-import javax.transaction.NotSupportedException;
-import javax.transaction.RollbackException;
-import javax.transaction.Status;
-import javax.transaction.Synchronization;
-import javax.transaction.SystemException;
-import javax.transaction.Transaction;
-import javax.transaction.TransactionManager;
-import javax.transaction.UserTransaction;
+import jakarta.transaction.HeuristicMixedException;
+import jakarta.transaction.HeuristicRollbackException;
+import jakarta.transaction.InvalidTransactionException;
+import jakarta.transaction.NotSupportedException;
+import jakarta.transaction.RollbackException;
+import jakarta.transaction.Status;
+import jakarta.transaction.Synchronization;
+import jakarta.transaction.SystemException;
+import jakarta.transaction.Transaction;
+import jakarta.transaction.TransactionManager;
+import jakarta.transaction.UserTransaction;
 import javax.transaction.xa.XAException;
 import javax.transaction.xa.XAResource;
 import javax.transaction.xa.Xid;
@@ -489,7 +489,7 @@ public final class TransactionUtil implements Status {
 
     public static String getTransactionStateString(int state) {
         /*
-         * javax.transaction.Status
+         * jakarta.transaction.Status
          * STATUS_ACTIVE           0
          * STATUS_MARKED_ROLLBACK  1
          * STATUS_PREPARED         2
@@ -650,7 +650,6 @@ public final class TransactionUtil implements Status {
     // =======================================
     // TRANSACTION BEGIN STACK
     // =======================================
-    @SuppressWarnings("deprecation")
     private static void pushTransactionBeginStackSave(Exception e) {
         // use the ThreadLocal one because it is more reliable than the all threads Map
         List<Exception> el = transactionBeginStackSave.get();
@@ -661,7 +660,7 @@ public final class TransactionUtil implements Status {
         el.add(0, e);
 
         if (Debug.infoOn()) {
-            Long curThreadId = Thread.currentThread().getId();
+            Long curThreadId = Thread.currentThread().threadId();
             List<Exception> ctEl = allThreadsTransactionBeginStackSave.get(curThreadId);
             if (ctEl == null) {
                 ctEl = new LinkedList<>();
@@ -671,11 +670,10 @@ public final class TransactionUtil implements Status {
         }
     }
 
-    @SuppressWarnings("deprecation")
     private static Exception popTransactionBeginStackSave() {
         if (Debug.infoOn()) {
             // do the unofficial all threads Map one first, and don't do a real return
-            Long curThreadId = Thread.currentThread().getId();
+            Long curThreadId = Thread.currentThread().threadId();
             List<Exception> ctEl = allThreadsTransactionBeginStackSave.get(curThreadId);
             if (UtilValidate.isNotEmpty(ctEl)) {
                 ctEl.remove(0);
@@ -743,7 +741,6 @@ public final class TransactionUtil implements Status {
         setTransactionBeginStack(e);
     }
 
-    @SuppressWarnings("deprecation")
     private static void setTransactionBeginStack(Exception newExc) {
         if (transactionBeginStack.get() != null) {
             Exception e = transactionBeginStack.get();
@@ -754,15 +751,14 @@ public final class TransactionUtil implements Status {
         }
         transactionBeginStack.set(newExc);
         if (Debug.infoOn()) {
-            Long curThreadId = Thread.currentThread().getId();
+            Long curThreadId = Thread.currentThread().threadId();
             allThreadsTransactionBeginStack.put(curThreadId, newExc);
         }
     }
 
-    @SuppressWarnings("deprecation")
     private static Exception clearTransactionBeginStack() {
         if (Debug.infoOn()) {
-            Long curThreadId = Thread.currentThread().getId();
+            Long curThreadId = Thread.currentThread().threadId();
             allThreadsTransactionBeginStack.remove(curThreadId);
         }
         Exception e = transactionBeginStack.get();

@@ -51,6 +51,22 @@ under the License.
         <description>Send a order confirmation</description>
         <implements service="orderNotificationInterface"/>
     </service>
+    <service name="sendOrderConfirmationMail" engine="groovy"
+            location="component://order/src/main/groovy/org/apache/ofbiz/order/order/OrderServicesScript.groovy" invoke="sendOrderConfirmationMail">
+        <description>Send an order confirmation email written in the order manager, using the configured mail server</description>
+        <required-permissions join-type="AND">
+            <check-permission permission="ORDERMGR" action="_SEND_CONFIRMATION"/>
+        </required-permissions>
+        <attribute name="orderId" type="String" mode="IN" optional="false"/>
+        <attribute name="partyId" type="String" mode="IN" optional="true"/>
+        <attribute name="sendTo" type="String" mode="IN" optional="false"/>
+        <attribute name="sendCc" type="String" mode="IN" optional="true"/>
+        <attribute name="sendBcc" type="String" mode="IN" optional="true"/>
+        <attribute name="sendFrom" type="String" mode="IN" optional="true"/>
+        <attribute name="subject" type="String" mode="IN" optional="false" allow-html="safe"/>
+        <attribute name="body" type="String" mode="IN" optional="false" allow-html="any"/>
+        <attribute name="contentType" type="String" mode="IN" optional="true"/>
+    </service>
     <service name="sendOrderChangeNotification" engine="java" require-new-transaction="true" max-retry="3"
             location="org.apache.ofbiz.order.order.OrderServices" invoke="sendOrderChangeNotification">
         <description>Send a order notification</description>
@@ -239,6 +255,12 @@ under the License.
         <implements service="permissionInterface"/>
     </service>
 
+    <service name="orderItemShipGroupPermissionCheck" engine="simple"
+            location="component://order/minilang/order/OrderSimpleMethods.xml" invoke="orderItemShipGroupPermissionCheck">
+        <description>Permission service for the creation, editing and removal of order item ship groups</description>
+        <implements service="permissionInterface"/>
+    </service>
+
     <service name="createOrderAdjustment" default-entity-name="OrderAdjustment" engine="entity-auto" invoke="create">
         <description>Creates a new order adjustment record</description>
         <permission-service service-name="orderAdjustmentPermissionCheck" main-action="CREATE"/>
@@ -299,9 +321,12 @@ under the License.
         <attribute name="paymentId" type="String" mode="OUT" optional="false"/>
     </service>
 
-    <service name="updateTrackingNumber" engine="java"
+    <service name="updateTrackingNumber" engine="java" auth="true"
             location="org.apache.ofbiz.order.order.OrderServices" invoke="updateTrackingNumber">
         <description>Sets the tracking number on a shipment preference</description>
+        <required-permissions join-type="AND">
+            <check-permission permission="ORDERMGR" action="_UPDATE"/>
+        </required-permissions>
         <attribute name="orderId" type="String" mode="IN" optional="false">
             <type-validate>
                 <fail-property resource="OrderErrorUiLabels" property="OrderRequiredFieldMissingOrderId"/>
@@ -606,6 +631,9 @@ under the License.
         <attribute name="note" type="String" mode="IN" allow-html="safe"/>
         <attribute name="internalNote" type="String" mode="IN"/>
         <attribute name="noteName" type="String" mode="IN" optional="true"/>
+        <attribute name="noteParty" type="String" mode="IN" optional="true">
+            <description>The party recorded as the author of the note; when empty, the party of the user</description>
+        </attribute>
     </service>
 
   <service name="updateOrderNote" default-entity-name="OrderHeaderNote" engine="entity-auto" invoke="update" auth="true">
@@ -1111,7 +1139,6 @@ under the License.
 
         <attribute name="billingAccountId" type="String" mode="IN" optional="true"/>
         <attribute name="finAccountId" type="String" mode="IN" optional="true"/>
-        <attribute name="cardNumber" type="String" mode="IN" optional="true"/>
         <attribute name="accountNumber" type="String" mode="IN" optional="true"/>
         <attribute name="paymentStatusId" type="String" mode="IN" optional="true"/>
 
@@ -1477,6 +1504,7 @@ under the License.
              location="org.apache.ofbiz.order.order.OrderServices"
              invoke="deleteOrderItemShipGroup">
         <description>delete Order Item Ship Group </description>
+        <permission-service service-name="orderItemShipGroupPermissionCheck" main-action="DELETE"/>
         <auto-attributes include="pk" mode="IN" optional="false"/>
     </service>
 
@@ -1484,6 +1512,7 @@ under the License.
              location="org.apache.ofbiz.order.order.OrderServices"
              invoke="addOrderItemShipGroupAssoc">
         <description>add Order Item Ship Group Assoc and if order item ship group not exit, create it before</description>
+        <permission-service service-name="orderItemShipGroupPermissionCheck" main-action="CREATE"/>
         <implements service="addOrderItemShipGroup" optional="true"/>
         <auto-attributes include="pk" mode="IN" optional="false"/>
         <auto-attributes include="nonpk" mode="IN" optional="true"/>
@@ -1492,6 +1521,7 @@ under the License.
              location="org.apache.ofbiz.order.order.OrderServices"
              invoke="updateOrderItemShipGroupAssoc">
         <description>update OrderItem from OISG, totalQuantity is used only if controller is a multi services </description>
+        <permission-service service-name="orderItemShipGroupPermissionCheck" main-action="UPDATE"/>
         <auto-attributes include="all" mode="IN" optional="true"/>
         <attribute name="totalQuantity" type="BigDecimal"  mode="INOUT"  optional="true"/>
         <attribute name="rowCount" type="Integer" mode="IN" optional="true"/>
@@ -1499,6 +1529,7 @@ under the License.
     </service>
     <service name="deleteOrderItemShipGroupAssoc" engine="entity-auto" auth="true" default-entity-name="OrderItemShipGroupAssoc" invoke="delete">
         <description>delete Order Item Ship Group Assoc</description>
+        <permission-service service-name="orderItemShipGroupPermissionCheck" main-action="DELETE"/>
         <auto-attributes include="pk" mode="IN" optional="false"/>
     </service>
 
@@ -1720,6 +1751,9 @@ under the License.
     <service name="updateAllocationPlanItems" engine="java" auth="true"
              location="org.apache.ofbiz.order.order.OrderServices" invoke="updateAllocationPlanItems">
         <description>Update Allocation Plan Items</description>
+        <required-permissions join-type="AND">
+            <check-permission permission="ORDERMGR" action="_UPDATE"/>
+        </required-permissions>
         <attribute name="planId" type="String" mode="IN"/>
         <attribute name="orderIdMap" type="Map" mode="IN" string-map-prefix="oim_"/>
         <attribute name="orderItemSeqIdMap" type="Map" mode="IN" string-map-prefix="oisim_"/>

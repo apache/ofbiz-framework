@@ -1,4 +1,4 @@
-/*******************************************************************************
+/*
  * Licensed to the Apache Software Foundation (ASF) under one
  * or more contributor license agreements.  See the NOTICE file
  * distributed with this work for additional information
@@ -19,9 +19,13 @@
 package org.apache.ofbiz.ws.rs.core;
 
 import java.io.File;
+import java.util.ArrayList;
 import java.util.Collection;
 import java.util.HashMap;
+import java.util.HashSet;
+import java.util.List;
 import java.util.Map;
+import java.util.Set;
 import java.util.logging.Level;
 import java.util.logging.Logger;
 
@@ -29,7 +33,6 @@ import org.apache.ofbiz.base.component.ComponentConfig;
 import org.apache.ofbiz.base.component.ComponentException;
 import org.apache.ofbiz.base.util.Debug;
 import org.apache.ofbiz.base.util.UtilValidate;
-import org.apache.ofbiz.ws.rs.ServiceRequestFilter;
 import org.apache.ofbiz.ws.rs.annotation.Secured;
 import org.apache.ofbiz.ws.rs.filters.ServiceContextCleanupFilter;
 import org.apache.ofbiz.ws.rs.model.ModelApi;
@@ -40,7 +43,10 @@ import org.apache.ofbiz.ws.rs.process.ServiceRequestHandler;
 import org.glassfish.jersey.jackson.JacksonFeature;
 import org.glassfish.jersey.logging.LoggingFeature;
 import org.glassfish.jersey.media.multipart.MultiPartFeature;
+import org.glassfish.jersey.message.DeflateEncoder;
+import org.glassfish.jersey.message.GZipEncoder;
 import org.glassfish.jersey.server.ResourceConfig;
+import org.glassfish.jersey.server.filter.EncodingFilter;
 import org.glassfish.jersey.server.model.Resource;
 import org.glassfish.jersey.server.model.ResourceMethod;
 
@@ -49,7 +55,7 @@ import jakarta.ws.rs.core.MediaType;
 
 public class OFBizApiConfig extends ResourceConfig {
     private static final String MODULE = OFBizApiConfig.class.getName();
-    private static final Map<String, ModelApi> MICRO_APIS = new HashMap<>();
+    private static final Map<String, List<ModelApi>> MICRO_APIS = new HashMap<>();
 
     /**
      * Configures the OFBiz JAX-RS application by registering built-in resource
@@ -58,21 +64,33 @@ public class OFBizApiConfig extends ResourceConfig {
      * directory.
      */
     public OFBizApiConfig() {
-        packages("org.apache.ofbiz.ws.rs.resources");
-        packages("org.apache.ofbiz.ws.rs.security.auth");
-        packages("org.apache.ofbiz.ws.rs.spi.impl");
-        // packages("io.swagger.v3.jaxrs2.integration.resources"); //commenting it out
+        super(createResourceConfig());
+    }
+
+    private static ResourceConfig createResourceConfig() {
+        ResourceConfig config = new ResourceConfig();
+        config.packages("org.apache.ofbiz.ws.rs.resources");
+        config.packages("org.apache.ofbiz.ws.rs.security.auth");
+        config.packages("org.apache.ofbiz.ws.rs.spi.impl");
+        // config.packages("io.swagger.v3.jaxrs2.integration.resources"); //commenting it out
         // to generate customized OpenApi Spec
-        register(JacksonFeature.class);
-        register(ServiceRequestFilter.class);
-        register(MultiPartFeature.class);
-        register(ServiceContextCleanupFilter.class);
-        //property(ServerProperties.TRACING, "ALL");
+        config.register(JacksonFeature.class);
+        config.register(MultiPartFeature.class);
+        config.register(ServiceContextCleanupFilter.class);
+        //config.property(ServerProperties.TRACING, "ALL");
         if (Debug.verboseOn()) {
-            register(new LoggingFeature(Logger.getLogger(LoggingFeature.DEFAULT_LOGGER_NAME), Level.INFO,
-                    LoggingFeature.Verbosity.PAYLOAD_ANY, 10000));
+            // headers only, the ones carrying credentials or tokens being redacted: bodies can hold credentials and tokens
+            config.register(LoggingFeature.builder()
+                    .withLogger(Logger.getLogger(LoggingFeature.DEFAULT_LOGGER_NAME))
+                    .level(Level.INFO)
+                    .verbosity(LoggingFeature.Verbosity.HEADERS_ONLY)
+                    .redactHeaders(List.of("Authorization", "Proxy-Authorization", "Cookie", "Set-Cookie", "Refresh-Token"))
+                    .build());
         }
-        registerDSLResources();
+        registerDSLResources(config);
+        EncodingFilter.enableFor(config, GZipEncoder.class);
+        EncodingFilter.enableFor(config, DeflateEncoder.class);
+        return config;
     }
 
     /**
@@ -84,16 +102,16 @@ public class OFBizApiConfig extends ResourceConfig {
      *
      * @return registered API definitions
      */
-    public static Map<String, ModelApi> getModelApis() {
+    public static Map<String, List<ModelApi>> getModelApis() {
         return MICRO_APIS;
     }
 
-    private void registerDSLResources() {
+    private static void registerDSLResources(ResourceConfig config) {
         loadApiDefinitions();
-        traverseAndRegisterApiDefinitions();
+        traverseAndRegisterApiDefinitions(config);
     }
 
-    private void loadApiDefinitions() {
+    private static void loadApiDefinitions() {
         Collection<ComponentConfig> components = ComponentConfig.getAllComponents();
         for (ComponentConfig component : components) {
             String componentName = component.getComponentName();
@@ -110,17 +128,12 @@ public class OFBizApiConfig extends ResourceConfig {
                 for (File restXmlFile : restXmlFiles) {
                     ModelApi api = ModelApiReader.getModelApi(restXmlFile);
                     if (!api.isPublish()) {
-                        Debug.logInfo("API %s[%s] is declared non-publish, ignoring...", api.getName(), api.getPath(), MODULE);
+                        Debug.logInfo("API %s[%s] is declared non-publish, ignoring...", api.getName(), api.getApiGroupPath(), MODULE);
                         continue;
                     }
-                    String path = api.getPath();
-                    if (MICRO_APIS.containsKey(path)) {
-                        Debug.logWarning("Duplicate REST API definition for path: %s at: %s, overriding component: %s",
-                                path, restXmlFile, componentName, MODULE);
-                    } else {
-                        Debug.logInfo("Processing REST API path: %s from component: %s", path, componentName, MODULE);
-                    }
-                    MICRO_APIS.put(path, api);
+                    String path = api.getApiGroupPath();
+                    Debug.logInfo("Adding API %s to group: %s from component: %s", api.getName(), path, componentName, MODULE);
+                    MICRO_APIS.computeIfAbsent(path, k -> new ArrayList<>()).add(api);
                 }
             } catch (ComponentException | RuntimeException e) {
                 Debug.logError(e, MODULE);
@@ -128,30 +141,47 @@ public class OFBizApiConfig extends ResourceConfig {
         }
     }
 
-    private void traverseAndRegisterApiDefinitions() {
+    private static void traverseAndRegisterApiDefinitions(ResourceConfig config) {
         if (UtilValidate.isEmpty(MICRO_APIS)) {
             Debug.logInfo("No API definitions to process", MODULE);
             return;
         }
 
-        MICRO_APIS.forEach((apiPath, modelApi) -> {
-            Debug.logInfo("Registering Resource Definitions from API - " + apiPath, MODULE);
-            for (ModelResource resource : modelApi.getResources()) {
-                String resourcePath = buildCleanPath(apiPath, resource.getPath());
-                registerModelResource(resource, resourcePath);
+        MICRO_APIS.forEach((groupPath, apis) -> {
+            Set<String> registeredSignatures = new HashSet<>();
+            for (ModelApi modelApi : apis) {
+                Debug.logInfo("Registering Resource Definitions from API - " + modelApi.getName()
+                        + " in group: " + groupPath, MODULE);
+                for (ModelResource resource : modelApi.getResources()) {
+                    String resourcePath = buildCleanPath(groupPath, resource.getPath());
+                    registerModelResource(config, resource, resourcePath, registeredSignatures, modelApi.getName());
+                }
             }
         });
     }
-    private void registerModelResource(ModelResource modelResource, String basePath) {
+    private static void registerModelResource(ResourceConfig config, ModelResource modelResource, String basePath,
+            Set<String> registeredSignatures, String owningApiName) {
         if (!modelResource.isPublish()) return;
 
         Resource.Builder resourceBuilder = Resource.builder("/" + basePath)
                 .name(modelResource.getName());
 
         for (ModelOperation op : modelResource.getOperations()) {
+            String serviceName = op.getService();
             String verb = op.getVerb().toUpperCase();
-            boolean isOtherThanGet = verb.matches(HttpMethod.POST + "|" + HttpMethod.PUT + "|" + HttpMethod.PATCH);
             String opPath = op.getPath();
+            String fullPath = UtilValidate.isEmpty(opPath) ? basePath : buildCleanPath(basePath, opPath);
+            String signature = verb + " " + fullPath;
+
+            // Fail fast if api groups define identical endpoints
+            if (!registeredSignatures.add(signature)) {
+                throw new IllegalStateException("REST path collision in group '" + basePath
+                        + "': " + signature + " is already registered by another API"
+                        + " (conflict while processing " + owningApiName + ")");
+            }
+
+            ServiceRequestHandler requestHandler = new ServiceRequestHandler(serviceName, op.getPrimaryPermission(), op.getMainAction());
+            boolean isOtherThanGet = verb.matches(HttpMethod.POST + "|" + HttpMethod.PUT + "|" + HttpMethod.PATCH);
 
             ResourceMethod.Builder methodBuilder;
             if (UtilValidate.isEmpty(opPath)) {
@@ -168,21 +198,21 @@ public class OFBizApiConfig extends ResourceConfig {
             if (op.isAuth()) {
                 methodBuilder.nameBindings(Secured.class);
             }
-            methodBuilder.handledBy(new ServiceRequestHandler(op.getService()));
+            methodBuilder.handledBy(requestHandler);
         }
 
         // Register the current resource
-        registerResources(resourceBuilder.build());
+        config.registerResources(resourceBuilder.build());
 
         // Recursively process nested sub-resources
         if (UtilValidate.isNotEmpty(modelResource.getSubResources())) {
             for (ModelResource sub : modelResource.getSubResources()) {
                 String subPath = buildCleanPath(basePath, sub.getPath());
-                registerModelResource(sub, subPath);
+                registerModelResource(config, sub, subPath, registeredSignatures, owningApiName);
             }
         }
     }
-    private String buildCleanPath(String... parts) {
+    private static String buildCleanPath(String... parts) {
         StringBuilder pathBuilder = new StringBuilder();
         for (String part : parts) {
             if (part == null || part.trim().isEmpty()) continue;

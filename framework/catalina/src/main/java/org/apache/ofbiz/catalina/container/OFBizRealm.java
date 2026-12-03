@@ -1,4 +1,4 @@
-/*******************************************************************************
+/*
  * Licensed to the Apache Software Foundation (ASF) under one
  * or more contributor license agreements.  See the NOTICE file
  * distributed with this work for additional information
@@ -49,11 +49,8 @@ public class OFBizRealm extends RealmBase {
     }
 
     @Override
-    @SuppressWarnings("deprecation")
     protected Principal getPrincipal(String username) {
         List<String> roles = new ArrayList<>();
-        return new GenericPrincipal(username,
-                getPassword(username),
-                roles);
+        return new GenericPrincipal(username, roles);
     }
 }

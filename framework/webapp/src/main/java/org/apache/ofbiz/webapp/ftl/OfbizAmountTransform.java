@@ -1,4 +1,4 @@
-/*******************************************************************************
+/*
  * Licensed to the Apache Software Foundation (ASF) under one
  * or more contributor license agreements.  See the NOTICE file
  * distributed with this work for additional information
@@ -31,8 +31,6 @@ import org.apache.ofbiz.base.util.UtilGenerics;
  *    * format force to UtilFormatOut.AMOUNT_FORMAT
  */
 public class OfbizAmountTransform extends OfbizNumberTransform {
-
-    private static final String MODULE = OfbizAmountTransform.class.getName();
 
     @Override
     public Writer getWriter(Writer out, @SuppressWarnings("rawtypes") Map args) {

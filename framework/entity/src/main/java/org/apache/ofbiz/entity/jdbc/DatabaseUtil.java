@@ -1,4 +1,4 @@
-/*******************************************************************************
+/*
  * Licensed to the Apache Software Foundation (ASF) under one
  * or more contributor license agreements.  See the NOTICE file
  * distributed with this work for additional information
@@ -867,12 +867,11 @@ public class DatabaseUtil {
             // go through each table and make a ModelEntity object, add to list
             // for each entity make corresponding ModelField objects
             // then print out XML for the entities/fields
-            boolean isCaseSensitive = getIsCaseSensitive(messages);
             // iterate over the table names is alphabetical order
             for (String tableName : new TreeSet<>(colInfo.keySet())) {
                 Map<String, ColumnCheckInfo> colMap = colInfo.get(tableName);
                 Map<String, ReferenceCheckInfo> refMap = refInfo.get(tableName);
-                ModelEntity newEntity = new ModelEntity(tableName, colMap, refMap, modelFieldTypeReader, isCaseSensitive);
+                ModelEntity newEntity = ModelEntity.createFromDatabaseMetaData(tableName, colMap, refMap, modelFieldTypeReader);
                 newEntList.add(newEntity);
             }
         }
@@ -888,19 +887,6 @@ public class DatabaseUtil {
             schemaName = getSchemaName(dbData);
             return schemaName;
         }
-    }
-
-    private boolean getIsCaseSensitive(Collection<String> messages) {
-        boolean isCaseSensitive = false;
-        try (Connection connection = getConnectionLogged(messages)) {
-            DatabaseMetaData dbData = this.getDatabaseMetaData(connection, messages);
-            if (dbData != null) {
-                isCaseSensitive = dbData.supportsMixedCaseIdentifiers();
-            }
-        } catch (SQLException e) {
-            Debug.logError(e, "Error getting db meta data about case sensitive", MODULE);
-        }
-        return isCaseSensitive;
     }
 
     /**
@@ -1308,8 +1294,6 @@ public class DatabaseUtil {
                 // PK_NAME String => primary key name (may be null)
 
                 ccInfo.isPk = true;
-                ccInfo.pkSeq = rsPks.getShort("KEY_SEQ");
-                ccInfo.pkName = rsPks.getString("PK_NAME");
             } catch (SQLException e) {
                 String message = "Error getting primary key info for column. Error was:" + e.toString();
                 Debug.logError(message, MODULE);
@@ -1646,7 +1630,7 @@ public class DatabaseUtil {
             ModelFieldType type = modelFieldTypeReader.getModelFieldType(field.getType());
             if (type == null) {
                 return "Field type [" + type + "] not found for field [" + field.getName() + "] of entity [" + entity.getEntityName() + "], not "
-                       + "creating table.";
+                        + "creating table.";
             }
 
             sqlBuf.append(field.getColName());
@@ -1813,7 +1797,7 @@ public class DatabaseUtil {
 
         if (type == null) {
             return "Field type [" + type + "] not found for field [" + field.getName() + "] of entity [" + entity.getEntityName() + "], not adding "
-                   + "column.";
+                    + "column.";
         }
 
         StringBuilder sqlBuf = new StringBuilder("ALTER TABLE ");
@@ -1909,7 +1893,7 @@ public class DatabaseUtil {
 
         if (type == null) {
             return "Field type [" + type + "] not found for field [" + field.getName() + "] of entity [" + entity.getEntityName() + "], not "
-                   + "renaming column.";
+                    + "renaming column.";
         }
 
         StringBuilder sqlBuf = new StringBuilder("ALTER TABLE ");
@@ -2476,7 +2460,7 @@ public class DatabaseUtil {
                 return "SQL Exception while executing the following:\n" + sqlBuf.toString() + "\nError was: " + e.toString();
             } catch (GenericEntityException e) {
                 return "Unable to establish a connection with the database for helperName [" + this.helperInfo.getHelperFullName() + "]... Error "
-                       + "was: " + e.toString();
+                        + "was: " + e.toString();
             }
         } else {
             message = "No primary-key defined for table [" + entity.getEntityName() + "]";
@@ -3143,8 +3127,6 @@ public class DatabaseUtil {
         private int decimalDigits;
         private String isNullable; // YES/NO or "" = ie nobody knows
         private boolean isPk = false;
-        private int pkSeq;
-        private String pkName;
 
         /**
          * Gets decimal digits.
@@ -3365,12 +3347,10 @@ public class DatabaseUtil {
             this.count = count;
         }
 
-        private final Map<String, ModelEntity> modelEntities;
         private final List<String> messages = new LinkedList<>();
 
         protected AbstractCountingCallable(ModelEntity entity, Map<String, ModelEntity> modelEntities) {
             this.entity = entity;
-            this.modelEntities = modelEntities;
         }
 
         protected int updateData(Collection<String> messages) {

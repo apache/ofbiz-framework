@@ -7,7 +7,7 @@ you have already downloaded.
 
 If you want to include any plugins in your container image, you must
 download those plugins before running the build. (See the plugin
-documentation in README.adoc).
+documentation in README.md).
 
 === Quickstart
 
@@ -107,8 +107,8 @@ this environment variable contains a non-empty value.
 the docker-entrypoint.sh script to skip downloading of any database
 drivers.
 
-|OFBIZ_DISABLE_COMPONENTS |plugins/birt/ofbiz-component.xml |Commas
-seperated list of paths to ofbiz-component.xml files of the components
+|OFBIZ_DISABLE_COMPONENTS |_empty_ |Commas
+separated list of paths to ofbiz-component.xml files of the components
 that should not be loaded.
 |===
 
@@ -168,6 +168,13 @@ variables.
 
 To use the embedded H2 database, ensure all database related
 environment variables are unset.
+
+OFBiz closes the H2 database at the end of its shutdown. `+docker stop+`
+kills the container if it has not stopped within 10 seconds, in which case
+H2 is not closed and can lose recently committed data the next time it is
+opened. If the shutdown can take longer, for instance while jobs are still
+running, give the container more time with `+docker stop -t <seconds>+`, or
+`+stop_grace_period+` with Docker Compose.
 
 ===== PostgreSQL
 

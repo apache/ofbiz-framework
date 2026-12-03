@@ -18,86 +18,55 @@
 */
 package org.apache.ofbiz.order.customer
 
+import org.apache.ofbiz.base.util.UtilProperties
+import org.apache.ofbiz.service.ServiceUtil
+
+/**
+ * Map the shipToXxx request parameters to the fields of a postal address
+ * @return the address fields, or an error map when a required field is missing
+ */
 static Map shipToAddress(Map parameters) {
-    Map processedMap = [:]
-    if (parameters.shipToContactMechId) {
-        processedMap.contactMechId = parameters.shipToContactMechId
-    }
-    if (parameters.shipToName) {
-        processedMap.toName = parameters.shipToName
-    }
-    if (parameters.shipToAttnName) {
-        processedMap.attnName = parameters.shipToAttnName
-    }
-    if (parameters.shipToAddress1) {
-        processedMap.address1 = parameters.shipToAddress1
-    } else {
-        return error(label('PartyUiLabels', 'PartyAddressLine1MissingError'))
-    }
-    if (parameters.shipToAddress2) {
-        processedMap.address2 = parameters.shipToAddress2
-    }
-    if (parameters.shipToCity) {
-        processedMap.city = parameters.shipToCity
-    } else {
-        return error(label('PartyUiLabels', 'PartyCityMissing'))
-    }
-    if (parameters.shipToStateProvinceGeoId) {
-        processedMap.stateProvinceGeoId = parameters.shipToStateProvinceGeoId
-    } else {
-        return error(label('PartyUiLabels', 'PartyStateMissingError'))
-    }
-    if (parameters.shipToPostalCode) {
-        processedMap.postalCode = parameters.shipToPostalCode
-    } else {
-        return error(label('PartyUiLabels', 'PartyPostalInformationNotFound'))
-    }
-    if (parameters.shipToCountryGeoId) {
-        processedMap.countryGeoId = parameters.shipToCountryGeoId
-    } else {
-        return error(label('PartyUiLabels', 'PartyCountryMissing'))
-    }
-    return processedMap
+    return addressFields(parameters, 'shipTo')
 }
 
+/**
+ * Map the billToXxx request parameters to the fields of a postal address
+ * @return the address fields, or an error map when a required field is missing
+ */
 static Map billToAddress(Map parameters) {
+    return addressFields(parameters, 'billTo')
+}
+
+private static Map addressFields(Map parameters, String prefix) {
+    Locale locale = parameters.locale ?: Locale.getDefault()
     Map processedMap = [:]
-    if (parameters.billToContactMechId) {
-        processedMap.contactMechId = parameters.billToContactMechId
+    List<String> errorMessages = []
+    if (parameters["${prefix}ContactMechId"]) {
+        processedMap.contactMechId = parameters["${prefix}ContactMechId"]
     }
-    if (parameters.billToName) {
-        processedMap.toName = parameters.billToName
+    if (parameters["${prefix}Name"]) {
+        processedMap.toName = parameters["${prefix}Name"]
     }
-    if (parameters.billToAttnName) {
-        processedMap.attnName = parameters.billToAttnName
+    if (parameters["${prefix}AttnName"]) {
+        processedMap.attnName = parameters["${prefix}AttnName"]
     }
-    if (parameters.billToAddress1) {
-        processedMap.address1 = parameters.billToAddress1
-    } else {
-        return error(label('PartyUiLabels', 'PartyAddressLine1MissingError'))
+    // address2 is copied even when empty so that clearing it on an existing address takes effect
+    processedMap.address2 = parameters["${prefix}Address2"]
+    Map<String, List<String>> requiredFields = [
+            address1: ["${prefix}Address1", 'PartyUiLabels', 'PartyAddressLine1MissingError'],
+            city: ["${prefix}City", 'PartyUiLabels', 'PartyCityMissing'],
+            stateProvinceGeoId: ["${prefix}StateProvinceGeoId", 'PartyUiLabels', 'PartyStateMissingError'],
+            postalCode: ["${prefix}PostalCode", 'PartyUiLabels', 'PartyPostalInformationNotFound'],
+            countryGeoId: ["${prefix}CountryGeoId", 'CommonUiLabels', 'CommonCountryMissing']]
+    requiredFields.each { String field, List<String> source ->
+        if (parameters[source[0]]) {
+            processedMap[field] = parameters[source[0]]
+        } else {
+            errorMessages << UtilProperties.getMessage(source[1], source[2], locale)
+        }
     }
-    if (parameters.billToAddress2) {
-        processedMap.address2 = parameters.billToAddress2
-    }
-    if (parameters.billToCity) {
-        processedMap.city = parameters.billToCity
-    } else {
-        return error(label('PartyUiLabels', 'PartyCityMissing'))
-    }
-    if (parameters.billToStateProvinceGeoId) {
-        processedMap.stateProvinceGeoId = parameters.billToStateProvinceGeoId
-    } else {
-        return error(label('PartyUiLabels', 'PartyStateMissingError'))
-    }
-    if (parameters.billToPostalCode) {
-        processedMap.postalCode = parameters.billToPostalCode
-    } else {
-        return error(label('PartyUiLabels', 'PartyPostalInformationNotFound'))
-    }
-    if (parameters.billToCountryGeoId) {
-        processedMap.countryGeoId = parameters.billToCountryGeoId
-    } else {
-        return error(label('PartyUiLabels', 'PartyCountryMissing'))
+    if (errorMessages) {
+        return ServiceUtil.returnError(errorMessages)
     }
     return processedMap
 }

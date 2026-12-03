@@ -1,4 +1,4 @@
-/*******************************************************************************
+/*
  * Licensed to the Apache Software Foundation (ASF) under one
  * or more contributor license agreements.  See the NOTICE file
  * distributed with this work for additional information
@@ -48,7 +48,6 @@ import freemarker.template.TransformControl;
  */
 public class TraverseSubContentCacheTransform implements TemplateTransformModel {
 
-    private static final String MODULE = TraverseSubContentCacheTransform.class.getName();
     static final String[] UP_SAVE_KEY_NAMES = {"globalNodeTrail"};
     static final String[] SAVE_KEY_NAMES = {"contentId", "subContentId", "subDataResourceTypeId", "mimeTypeId", "whenMap",
             "locale", "wrapTemplateId", "encloseWrapText", "nullThruDatesOnly", "globalNodeTrail"};

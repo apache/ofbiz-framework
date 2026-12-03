@@ -41,9 +41,8 @@ Map createUpdateCustomerAndShippingAddress() {
     SimpleMapProcessor.runSimpleMapProcessor('component://party/minilang/contact/PartyContactMechMapProcs.xml',
             'emailAddress', parameters, emailAddressCtx, messages, context.locale)
     // Check errors
-    if (messages) {
-        return error(StringUtil.join(messages, ','))
-    }
+    boolean hasNoValidationErrors = !messages
+    require(hasNoValidationErrors, StringUtil.join(messages, ','))
 
     ShoppingCart shoppingCart = parameters.shoppingCart
     String partyId = parameters.partyId
@@ -57,10 +56,11 @@ Map createUpdateCustomerAndShippingAddress() {
     createUpdatePersonCtx.partyId = partyId
     Map serviceResultCUP = run service: 'createUpdatePerson', with: createUpdatePersonCtx
     partyId = serviceResultCUP.partyId
+    parameters.partyId = partyId
 
     Map partyRoleCtx = [partyId: partyId, roleTypeId: 'CUSTOMER']
     if (userLogin) {
-        if (userLogin.userLoginId == 'anonymos') {
+        if (userLogin.userLoginId == 'anonymous') {
             userLogin.partyId = partyId
         }
         partyRoleCtx.userLogin = userLogin
@@ -86,6 +86,7 @@ Map createUpdateCustomerAndShippingAddress() {
     result.shipToPhoneContactMechId = serviceResultCUPTN.contactMechId
 
     if (shipToPhoneContactMechId) {
+        shoppingCart.removeContactMechId('PHONE_SHIPPING')
         shoppingCart.addContactMechId('PHONE_SHIPPING', shipToPhoneContactMechId)
     }
     // Create Update email address
@@ -98,9 +99,11 @@ Map createUpdateCustomerAndShippingAddress() {
     result.emailContactMechId = serviceResultCUPEM.contactMechId
     result.partyId = partyId
     if (parameters.emailContactMechId) {
+        shoppingCart.removeContactMechId('ORDER_EMAIL')
         shoppingCart.addContactMechId('ORDER_EMAIL', parameters.emailContactMechId)
     }
     shoppingCart.setUserLogin(userLogin, dispatcher)
+    shoppingCart.removeContactMechId('SHIPPING_LOCATION')
     shoppingCart.addContactMechId('SHIPPING_LOCATION', parameters.shipToContactMechId)
     shoppingCart.setAllShippingContactMechId(parameters.shipToContactMechId)
     shoppingCart.setOrderPartyId(partyId)
@@ -118,11 +121,15 @@ Map createUpdateBillingAddressAndPaymentMethod() {
     SimpleMapProcessor.runSimpleMapProcessor('component://order/minilang/customer/CheckoutMapProcs.xml',
             'billToPhone', parameters, billToPhoneContext, messages, context.locale)
     // Check Errors
-    if (messages) {
-        return error(StringUtil.join(messages, ','))
-    }
+    boolean hasNoValidationErrors = !messages
+    require(hasNoValidationErrors, StringUtil.join(messages, ','))
 
     ShoppingCart shoppingCart = parameters.shoppingCart
+    // The caller may echo back the party already associated with this cart, but must never be able to introduce
+    // a different, unrelated partyId: doing so would let an anonymous caller attach billing/payment data to
+    // someone else's party.
+    require(!(parameters.partyId && parameters.partyId != shoppingCart?.getPartyId()),
+            'OrderErrorUiLabels', 'OrderPartyIdDoesNotMatchCartParty')
     GenericValue userLogin = shoppingCart.getUserLogin()
     String partyId = parameters.partyId
     // If registered user is coming then take partyId from userLogin
@@ -135,7 +142,7 @@ Map createUpdateBillingAddressAndPaymentMethod() {
         shipToContactMechId = shipToContactMechId ?: shoppingCart.getShippingContactMechId()
     }
     if (partyId) {
-        if (userLogin.userLoginId == 'anonymous') {
+        if (userLogin && userLogin.userLoginId == 'anonymous') {
             userLogin.partyId = partyId
         }
     }
@@ -149,6 +156,7 @@ Map createUpdateBillingAddressAndPaymentMethod() {
     parameters.billToContactMechId = serviceResultCUBA.contactMechId
     result.contactMechId = serviceResultCUBA.contactMechId
     if (parameters.billToContactMechId) {
+        shoppingCart.removeContactMechId('BILLING_LOCATION')
         shoppingCart.addContactMechId('BILLING_LOCATION', parameters.billToContactMechId)
     }
     // Create Update Billing Telecom Number
@@ -165,6 +173,7 @@ Map createUpdateBillingAddressAndPaymentMethod() {
     String billToPhoneContactMechId = serviceResultCUPTN.contactMechId
     result.billToPhoneContactMechId = serviceResultCUPTN.contactMechId
     if (billToPhoneContactMechId) {
+        shoppingCart.removeContactMechId('PHONE_BILLING')
         shoppingCart.addContactMechId('PHONE_BILLING', billToPhoneContactMechId)
     }
     // Create Update credit card
@@ -191,11 +200,18 @@ Map createUpdateBillingAddressAndPaymentMethod() {
  */
 Map setAnonUserLogin() {
     ShoppingCart shoppingCart = parameters.shoppingCart
+    // The caller may echo back the party already associated with this cart (e.g. a hidden form field on a
+    // later checkout step), but must never be able to introduce a different, unrelated partyId: doing so would let
+    // an anonymous caller attach their own checkout data to someone else's party.
+    String cartPartyId = shoppingCart.getPartyId()
+    if (parameters.partyId && parameters.partyId != cartPartyId) {
+        return error('OrderErrorUiLabels', 'OrderPartyIdDoesNotMatchCartParty')
+    }
     GenericValue userLogin = shoppingCart.getUserLogin()
     if (userLogin) {
         // If an anonymous user is coming back, update the party id in the userLogin object
-        if (userLogin.userLoginId == 'anonymous' && parameters.partyId) {
-            userLogin.partyId = parameters.partyId
+        if (userLogin.userLoginId == 'anonymous' && cartPartyId) {
+            userLogin.partyId = cartPartyId
         }
     } else {
         userLogin = from('UserLogin').where(userLoginId: 'anonymous').queryOne()

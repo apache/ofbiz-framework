@@ -66,6 +66,28 @@ under the License.
                                 <if-compare field="mainAction" value="UPDATE" operator="equals"/>
                             </condition>
                             <then>
+                                <!-- Associations carry workEffortIdFrom/workEffortIdTo instead of workEffortId; require the owner role on both ends. -->
+                                <if>
+                                    <condition>
+                                        <and>
+                                            <if-empty field="parameters.workEffortId"/>
+                                            <not><if-empty field="parameters.workEffortIdFrom"/></not>
+                                        </and>
+                                    </condition>
+                                    <then>
+                                        <set field="workEffortId" from-field="parameters.workEffortIdFrom"/>
+                                        <call-simple-method method-name="workEffortPartyOwnerRolePermission"/>
+                                        <if>
+                                            <condition>
+                                                <if-compare field="hasPermission" value="true" operator="equals"/>
+                                            </condition>
+                                            <then>
+                                                <set field="workEffortId" from-field="parameters.workEffortIdTo"/>
+                                                <call-simple-method method-name="workEffortPartyOwnerRolePermission"/>
+                                            </then>
+                                        </if>
+                                    </then>
+                                    <else>
                                 <!-- make sure we have role permission to update THIS workeffort -->
                                 <set field="workEffortId" from-field="parameters.workEffortId"/>
                                 <call-simple-method method-name="workEffortPartyOwnerRolePermission"/>
@@ -115,6 +137,8 @@ under the License.
                                         </if>
                                     </then>
                                 </if>
+                                    </else>
+                                </if>
                             </then>
                         </else-if>
                         </if>
@@ -128,6 +152,13 @@ under the License.
         <if-empty field="workEffortId">
             <!-- This should be case of create WorkEffort -->
             <set field="workEffortId" from-field="parameters.workEffortParentId"/>
+        </if-empty>
+        <if-empty field="workEffortId">
+            <!-- No work effort to verify ownership against: fail closed. -->
+            <property-to-field resource="WorkEffortUiLabels" property="WorkEffortNotInRolePermissionError" field="failMessage"/>
+            <set field="hasPermission" type="Boolean" value="false"/>
+            <field-to-result field="hasPermission"/>
+            <field-to-result field="failMessage"/>
         </if-empty>
         <while><condition><not><if-empty field="workEffortId"></if-empty></not></condition>
             <then>
@@ -217,30 +248,6 @@ under the License.
         </while>
     </simple-method>
 
-    <simple-method method-name="timesheetUpdatePermission" short-description="Check Permission to Update Timesheet">
-        <set field="parameters.mainAction" value="UPDATE"/>
-        <call-simple-method method-name="workEffortGenericPermission"/>
-        <check-errors/>
-        <if-compare-field field="parameters.partyId" operator="not-equals" to-field="userLogin.partyId">
-            <property-to-field resource="WorkEffortUiLabels" property="WorkEffortTimesheetNotInRolePermissionError" field="failMessage"/>
-            <set field="hasPermission" type="Boolean" value="false"/>
-            <field-to-result field="hasPermission"/>
-            <field-to-result field="failMessage"/>
-        </if-compare-field>
-        <if-not-empty field="workEffortId">
-            <set from-field="workEffortId" field="lookupRoleWorkEffortMap.workEffortId"/>
-            <set from-field="userLogin.partyId" field="lookupRoleWorkEffortMap.partyId"/>
-            <find-by-and entity-name="WorkEffortPartyAssignByRole" map="lookupRoleWorkEffortMap" list="roleParties"/>
-            <filter-list-by-date list="roleParties"/>
-            <if-empty field="roleParties">
-                <property-to-field resource="WorkEffortUiLabels" property="WorkEffortTimesheetNotInRolePermissionError" field="failMessage"/>
-                <set field="hasPermission" type="Boolean" value="false"/>
-                <field-to-result field="hasPermission"/>
-                <field-to-result field="failMessage"/>
-            </if-empty>
-        </if-not-empty>
-    </simple-method>
-
     <!-- check for party groups -->
     <!-- Get list of Party Groups in CAL_OWNER or CAL_DELEGATE with WorkEffort or its parents -->
     <simple-method method-name="workEffortPartyGroupRolePermission" short-description="Check if Party is party member of PartyGroup that is in CAL_OWNER or CAL_DELEGATE role with WorkEffort">
@@ -301,88 +308,6 @@ under the License.
                 </if-not-empty>
             </then>
         </while>
-    </simple-method>
-
-    <simple-method method-name="workEffortICalendarPermission" short-description="Check iCalendar Permission">
-        <!-- Note: the iCalendar servlet will call the permission service under two conditions - to grant
-             VIEW access to a calendar that isn't PUBLIC, or to grant CREATE or UPDATE access to a work effort -->
-        <log level="verbose" message="workEffortICalendarPermission invoked for workEffortId ${parameters.workEffortId},
-            user login partyId = ${userLogin.partyId}"/>
-        <call-simple-method method-name="workEffortManagerPermission"/>
-        <if>
-            <condition>
-                <and>
-                    <if-compare field="hasPermission" value="true" operator="equals"/>
-                    <not><if-empty field="parameters.workEffortId"/></not>
-                </and>
-            </condition>
-            <then>
-                <set field="hasPermission" value="false" type="Boolean"/>
-                <set field="workEffortId" from-field="parameters.workEffortId"/>
-                <entity-one entity-name="WorkEffort" value-field="workEffort"/>
-                <if-not-empty field="workEffort">
-                    <entity-condition entity-name="WorkEffortPartyAssignment" list="partyAssignments" filter-by-date="true">
-                        <condition-list combine="and">
-                            <condition-expr field-name="workEffortId" from-field="workEffortId"/>
-                            <condition-expr field-name="partyId" from-field="userLogin.partyId"/>
-                            <condition-expr field-name="statusId" value="PRTYASGN_ASSIGNED"/>
-                            <condition-list combine="or">
-                                <condition-expr field-name="roleTypeId" value="CAL_OWNER"/>
-                                <condition-expr field-name="roleTypeId" value="CAL_ORGANIZER"/>
-                                <condition-expr field-name="roleTypeId" value="CAL_DELEGATE"/>
-                            </condition-list>
-                        </condition-list>
-                    </entity-condition>
-                    <set field="isDelegate" value="false"/>
-                    <set field="isOwner" value="false"/>
-                    <set field="isOrganizer" value="false"/>
-                    <iterate list="partyAssignments" entry="partyAssignment">
-                        <if-compare field="partyAssignment.roleTypeId" operator="equals" value="CAL_OWNER">
-                            <set field="isDelegate" value="true"/>
-                            <set field="isOwner" value="true"/>
-                            <set field="isOrganizer" value="true"/>
-                        <else>
-                            <if-compare field="partyAssignment.roleTypeId" operator="equals" value="CAL_ORGANIZER">
-                                <set field="isOrganizer" value="true"/>
-                                <else>
-                                    <if-compare field="partyAssignment.roleTypeId" operator="equals" value="CAL_DELEGATE">
-                                        <set field="isDelegate" value="true"/>
-                                    </if-compare>
-                                </else>
-                            </if-compare>
-                        </else>
-                        </if-compare>
-                    </iterate>
-                    <if-compare field="workEffort.workEffortTypeId" operator="equals" value="PUBLISH_PROPS">
-                        <log level="verbose" message="Checking publish properties permission, isOwner = ${isOwner}, isDelegate = ${isDelegate}"/>
-                        <if>
-                            <condition>
-                                <or>
-                                    <!-- The user is the calendar owner -->
-                                    <if-compare field="isOwner" operator="equals" value="true"/>
-                                    <and>
-                                        <!-- The calendar is confidential and the user is a delegate of the calendar -->
-                                        <if-compare field="workEffort.scopeEnumId" operator="equals" value="WES_CONFIDENTIAL"/>
-                                        <if-compare field="isDelegate" operator="equals" value="true"/>
-                                    </and>
-                                </or>
-                            </condition>
-                        <then>
-                            <set field="hasPermission" value="true" type="Boolean"/>
-                        </then>
-                        </if>
-                    <else>
-                        <!-- RFC 2445 3.5 Only an ORGANIZER can update a VEVENT or VTODO. -->
-                        <log level="verbose" message="Checking work effort update permission, isOrganizer = ${isOrganizer}"/>
-                        <if-compare field="isOrganizer" operator="equals" value="true">
-                            <set field="hasPermission" value="true" type="Boolean"/>
-                        </if-compare>
-                    </else>
-                    </if-compare>
-                </if-not-empty>
-                <field-to-result field="hasPermission"/>
-            </then>
-        </if>
     </simple-method>
 
 </simple-methods>

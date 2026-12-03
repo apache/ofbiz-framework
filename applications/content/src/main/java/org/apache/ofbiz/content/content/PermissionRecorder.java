@@ -1,4 +1,4 @@
-/*******************************************************************************
+/*
  * Licensed to the Apache Software Foundation (ASF) under one
  * or more contributor license agreements.  See the NOTICE file
  * distributed with this work for additional information
@@ -48,8 +48,6 @@ public class PermissionRecorder {
     private GenericValue[] contentPurposeOperations;
     private String[] statusTargets;
     private String[] targetOperations;
-
-    private static final String MODULE = PermissionRecorder.class.getName();
 
     private static final String[] OP_FIELDS = {"contentPurposeTypeId", "contentOperationId", "roleTypeId", "statusId", "privilegeEnumId"};
     private static final String[] FIELD_TITLES = {"Purpose", "Operation", "Role", "Status", "Privilege"};

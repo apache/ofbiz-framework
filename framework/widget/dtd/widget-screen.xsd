@@ -473,7 +473,6 @@ under the License.
                 <xs:element minOccurs="0" ref="xml" />
                 <xs:element minOccurs="0" ref="text" />
                 <xs:element minOccurs="0" ref="csv" />
-                <xs:element minOccurs="0" ref="xls" />
             </xs:sequence>
         </xs:complexType>
     </xs:element>
@@ -494,13 +493,6 @@ under the License.
         </xs:complexType>
     </xs:element>
     <xs:element name="xml">
-        <xs:complexType>
-            <xs:sequence>
-                <xs:element minOccurs="0" maxOccurs="unbounded" ref="HtmlWidgets" />
-            </xs:sequence>
-        </xs:complexType>
-    </xs:element>
-    <xs:element name="xls">
         <xs:complexType>
             <xs:sequence>
                 <xs:element minOccurs="0" maxOccurs="unbounded" ref="HtmlWidgets" />
@@ -535,7 +527,8 @@ under the License.
         <xs:attribute type="xs:boolean" name="multi-block" use="optional" default="false">
             <xs:annotation>
                 <xs:documentation>
-                    Inline script will be rendered as external script at bottom of body tag.
+                    Deprecated: this attribute no longer has any effect, inline scripts are rendered where they
+                    appear in the template. It is only kept so that existing screens still validate.
                 </xs:documentation>
             </xs:annotation>
         </xs:attribute>

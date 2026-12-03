@@ -54,6 +54,12 @@ under the License.
             </condition>
             <link target="security"/>
         </menu-item>
+        <menu-item name="secretManager" title="${uiLabelMap.WebtoolsSecretManagerTools}">
+            <condition>
+                <if-service-permission service-name="entityMaintPermCheck" main-action="VIEW"/>
+            </condition>
+            <link target="EncryptValue"/>
+        </menu-item>
         <menu-item name="LayoutDemo" title="${uiLabelMap.WebtoolsLayoutDemo}">
             <link target="WebtoolsLayoutDemo" />
         </menu-item>
@@ -71,14 +77,8 @@ under the License.
 
     <menu name="ImportExportTabBar" extends="CommonTabBarMenu" extends-resource="component://common/widget/CommonMenus.xml"
           selected-menuitem-context-field-name="tabButtonItem">
-        <menu-item name="data" title="${uiLabelMap.WebtoolsDataFileTools}">
-            <link target="viewdatafile"/>
-        </menu-item>
         <menu-item name="ModelInduceFromDb" title="${uiLabelMap.WebtoolsInduceModelXMLFromDatabase}">
             <link target="ModelInduceFromDb"/>
-        </menu-item>
-        <menu-item name="entityEoModelBundle" title="${uiLabelMap.WebtoolsExportEntityEoModelBundle}">
-            <link target="EntityEoModelBundle"/>
         </menu-item>
         <menu-item name="xmlDsDump" title="${uiLabelMap.PageTitleEntityExport}">
             <link target="xmldsdump"/>
@@ -193,9 +193,6 @@ under the License.
         </menu-item>
         <menu-item name="EntitySQLProcessor" title="${uiLabelMap.PageTitleEntitySQLProcessor}">
             <link target="EntitySQLProcessor"/>
-        </menu-item>
-        <menu-item name="entitySyncStatus" title="${uiLabelMap.WebtoolsEntitySyncStatus}">
-            <link target="EntitySyncStatus"/>
         </menu-item>
         <menu-item name="checkDb" title="${uiLabelMap.WebtoolsCheckUpdateDatabase}">
             <link target="view/checkdb"/>

@@ -1,4 +1,4 @@
-/*******************************************************************************
+/*
  * Licensed to the Apache Software Foundation (ASF) under one
  * or more contributor license agreements.  See the NOTICE file
  * distributed with this work for additional information
@@ -37,8 +37,6 @@ import org.w3c.dom.Element;
  */
 @SuppressWarnings("serial")
 public class ByConditionFinder extends ListFinder {
-    private static final String MODULE = ByConditionFinder.class.getName();
-
     private Condition whereCondition;
     private Condition havingCondition;
 

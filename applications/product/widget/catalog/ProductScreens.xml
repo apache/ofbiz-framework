@@ -557,7 +557,7 @@ under the License.
                     <decorator-section name="body">
                         <screenlet title="${uiLabelMap.PageTitleEditProductQuickAdmin}">
                             <platform-specific>
-                                <html><html-template multi-block="true" location="component://product/template/product/QuickAddVariants.ftl"/></html>
+                                <html><html-template location="component://product/template/product/QuickAddVariants.ftl"/></html>
                             </platform-specific>
                         </screenlet>
                     </decorator-section>
@@ -580,7 +580,7 @@ under the License.
                         <section>
                             <widgets>
                                 <platform-specific>
-                                    <html><html-template multi-block="true" location="component://product/template/product/EditProductQuickAdmin.ftl"/></html>
+                                    <html><html-template location="component://product/template/product/EditProductQuickAdmin.ftl"/></html>
                                 </platform-specific>
                             </widgets>
                         </section>
@@ -926,8 +926,6 @@ under the License.
                 <set field="tabButtonItem" value="EditProductContent"/>
                 <set field="labelTitleProperty" value="ProductContent"/>
 
-                <set field="layoutSettings.javaScripts[]" value="/ecommerce/images/productAdditionalView.js" global="true"/>
-
                 <set field="productId" from-field="parameters.productId"/>
                 <entity-one entity-name="Product" value-field="product"/>
                 <script location="component://product/src/main/groovy/org/apache/ofbiz/product/catalog/product/EditProductContent.groovy"/>
@@ -946,7 +944,7 @@ under the License.
                         </screenlet>
                         <screenlet title="${uiLabelMap.ProductOverrideSimpleFields}">
                             <platform-specific>
-                                <html><html-template multi-block="true" location="component://product/template/product/EditProductContent.ftl"/></html>
+                                <html><html-template location="component://product/template/product/EditProductContent.ftl"/></html>
                             </platform-specific>
                         </screenlet>
                         <screenlet title="${uiLabelMap.ProductAddAdditionalImages}">
@@ -1335,7 +1333,7 @@ under the License.
                 <decorator-screen name="CommonProductDecorator" location="${parameters.productDecoratorLocation}">
                     <decorator-section name="body">
                         <platform-specific>
-                            <html><html-template multi-block="true" location="component://product/template/product/ViewProductOrders.ftl"/></html>
+                            <html><html-template location="component://product/template/product/ViewProductOrders.ftl"/></html>
                         </platform-specific>
                     </decorator-section>
                 </decorator-screen>

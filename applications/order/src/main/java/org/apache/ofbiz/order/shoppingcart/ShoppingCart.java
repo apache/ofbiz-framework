@@ -1,4 +1,4 @@
-/*******************************************************************************
+/*
  * Licensed to the Apache Software Foundation (ASF) under one
  * or more contributor license agreements.  See the NOTICE file
  * distributed with this work for additional information
@@ -204,68 +204,6 @@ public class ShoppingCart implements Iterable<ShoppingCartItem>, Serializable {
     /** don't allow empty constructor */
     protected ShoppingCart() { }
 
-    /** Creates a new cloned ShoppingCart Object. */
-    public ShoppingCart(ShoppingCart cart) {
-        this.delegator = cart.getDelegator();
-        this.dispatcher = cart.getDispatcher();
-        this.delegatorName = delegator.getDelegatorName();
-        this.productStoreId = cart.getProductStoreId();
-        this.doPromotions = cart.getDoPromotions();
-        this.poNumber = cart.getPoNumber();
-        this.orderId = cart.getOrderId();
-        this.orderName = "Copy of " + cart.getOrderName();
-        this.workEffortId = cart.getWorkEffortId();
-        this.firstAttemptOrderId = cart.getFirstAttemptOrderId();
-        this.billingAccountId = cart.getBillingAccountId();
-        this.agreementId = cart.getAgreementId();
-        this.quoteId = cart.getQuoteId();
-        this.orderAdditionalEmails = cart.getOrderAdditionalEmails();
-        this.adjustments.addAll(cart.getAdjustments());
-        this.contactMechIdsMap = new HashMap<>(cart.getOrderContactMechIds());
-        this.freeShippingProductPromoActions = new ArrayList<>(cart.getFreeShippingProductPromoActions());
-        this.desiredAlternateGiftByAction = cart.getAllDesiredAlternateGiftByActionCopy();
-        this.productPromoUseInfoList.addAll(cart.productPromoUseInfoList);
-        this.productPromoCodes = new HashSet<>(cart.productPromoCodes);
-        this.locale = cart.getLocale();
-        this.currencyUom = cart.getCurrency();
-        this.externalId = cart.getExternalId();
-        this.internalCode = cart.getInternalCode();
-        this.viewCartOnAdd = cart.viewCartOnAdd();
-        this.defaultShipAfterDate = cart.getDefaultShipAfterDate();
-        this.defaultShipBeforeDate = cart.getDefaultShipBeforeDate();
-        this.defaultReserveAfterDate = cart.getDefaultReserveAfterDate();
-        this.cancelBackOrderDate = cart.getCancelBackOrderDate();
-
-        this.terminalId = cart.getTerminalId();
-        this.transactionId = cart.getTransactionId();
-        this.autoOrderShoppingListId = cart.getAutoOrderShoppingListId();
-
-        // clone the additionalPartyRoleMap
-        this.additionalPartyRole = new HashMap<>();
-        for (Map.Entry<String, List<String>> me : cart.additionalPartyRole.entrySet()) {
-            this.additionalPartyRole.put(me.getKey(), new LinkedList<>(me.getValue()));
-        }
-
-        // clone the groups
-        for (ShoppingCartItemGroup itemGroup : cart.itemGroupByNumberMap.values()) {
-            // get the new parent group by number from the existing set; as before the parent must come before all children to work...
-            ShoppingCartItemGroup parentGroup = null;
-            if (itemGroup.getParentGroup() != null) {
-                parentGroup = this.getItemGroupByNumber(itemGroup.getParentGroup().getGroupNumber());
-            }
-            ShoppingCartItemGroup newGroup = new ShoppingCartItemGroup(itemGroup, parentGroup);
-            itemGroupByNumberMap.put(newGroup.getGroupNumber(), newGroup);
-        }
-
-        // clone the items
-        for (ShoppingCartItem item : cart.items()) {
-            cartLines.add(new ShoppingCartItem(item));
-        }
-
-        this.facilityId = cart.facilityId;
-        this.webSiteId = cart.webSiteId;
-    }
-
     /** Creates new empty ShoppingCart object. */
     public ShoppingCart(LocalDispatcher dispatcher, String productStoreId, String webSiteId, Locale locale, String currencyUom,
                         String billToCustomerPartyId, String billFromVendorPartyId) {
@@ -302,6 +240,17 @@ public class ShoppingCart implements Iterable<ShoppingCartItem>, Serializable {
         }
 
     }
+
+    /** Creates new empty ShoppingCart object for the given user logins and order party. */
+    protected ShoppingCart(LocalDispatcher dispatcher, String productStoreId, String webSiteId, Locale locale, String currencyUom,
+                           String billToCustomerPartyId, String billFromVendorPartyId, GenericValue userLogin, GenericValue autoUserLogin,
+                           String orderPartyId) {
+        this(dispatcher, productStoreId, webSiteId, locale, currencyUom, billToCustomerPartyId, billFromVendorPartyId);
+        this.userLogin = userLogin;
+        this.autoUserLogin = autoUserLogin;
+        this.orderPartyId = orderPartyId;
+    }
+
     public ShoppingCart(Delegator delegator, String productStoreId, String webSiteId, Locale locale, String currencyUom,
                         String billToCustomerPartyId, String billFromVendorPartyId) {
         this(getDispatcher(delegator), productStoreId, webSiteId, locale, currencyUom,
@@ -1153,10 +1102,8 @@ public class ShoppingCart implements Iterable<ShoppingCartItem>, Serializable {
         if (itemGroup == null) {
             ShoppingCartItemGroup parentGroup = addItemGroup(itemGroupValue.getRelatedOne("ParentOrderItemGroup", true));
             itemGroup = new ShoppingCartItemGroup(itemGroupNumber, itemGroupValue.getString("groupName"), parentGroup);
-            int parsedGroupNumber = Integer.parseInt(itemGroupNumber);
-            if (parsedGroupNumber > this.nextGroupNumber) {
-                this.nextGroupNumber = parsedGroupNumber + 1;
-            }
+            // new groups must be numbered after every loaded group
+            this.nextGroupNumber = Math.max(this.nextGroupNumber, Long.parseLong(itemGroupNumber) + 1);
             this.itemGroupByNumberMap.put(itemGroupNumber, itemGroup);
         }
         return itemGroup;
@@ -4468,14 +4415,6 @@ public class ShoppingCart implements Iterable<ShoppingCartItem>, Serializable {
         for (GenericValue orderAdjustment: this.getAdjustments()) {
 
             allAdjs.add(orderAdjustment);
-
-            if ("SHIPPING_CHARGES".equals(orderAdjustment.get("orderAdjustmentTypeId"))) {
-                Iterator<GenericValue> fsppas = this.freeShippingProductPromoActions.iterator();
-
-                //while (fsppas.hasNext()) {
-                    // TODO - we need to change the way free shipping promotions work
-                //}
-            }
         }
 
         // add all of the item adjustments to this list too
@@ -4487,14 +4426,6 @@ public class ShoppingCart implements Iterable<ShoppingCartItem>, Serializable {
 
                     orderAdjustment.set("orderItemSeqId", item.getOrderItemSeqId());
                     allAdjs.add(orderAdjustment);
-
-                    if ("SHIPPING_CHARGES".equals(orderAdjustment.get("orderAdjustmentTypeId"))) {
-                        Iterator<GenericValue> fsppas = this.freeShippingProductPromoActions.iterator();
-
-                        //while (fsppas.hasNext()) {
-                            // TODO - fix the free shipping promotions!!
-                        //}
-                    }
                 }
             }
         }
@@ -5146,12 +5077,6 @@ public class ShoppingCart implements Iterable<ShoppingCartItem>, Serializable {
         protected ShoppingCartItemGroup(String groupNumber, String groupName, ShoppingCartItemGroup parentGroup) {
             this.groupNumber = groupNumber;
             this.groupName = groupName;
-            this.parentGroup = parentGroup;
-        }
-
-        protected ShoppingCartItemGroup(ShoppingCartItemGroup itemGroup, ShoppingCartItemGroup parentGroup) {
-            this.groupNumber = itemGroup.groupNumber;
-            this.groupName = itemGroup.groupName;
             this.parentGroup = parentGroup;
         }
         /** get group number */

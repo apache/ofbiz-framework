@@ -1,4 +1,4 @@
-/*******************************************************************************
+/*
  * Licensed to the Apache Software Foundation (ASF) under one
  * or more contributor license agreements.  See the NOTICE file
  * distributed with this work for additional information
@@ -33,10 +33,7 @@ import java.io.InputStream;
 import java.io.OutputStream;
 import java.io.UnsupportedEncodingException;
 import java.net.FileNameMap;
-import java.net.URI;
-import java.net.URISyntaxException;
 import java.net.URLConnection;
-import java.net.URLDecoder;
 import java.net.URLEncoder;
 import java.nio.ByteBuffer;
 import java.nio.charset.Charset;
@@ -64,22 +61,11 @@ import java.util.function.Predicate;
 import java.util.stream.Collectors;
 import java.util.stream.Stream;
 
-import javax.net.ssl.SSLContext;
-
 import org.apache.commons.fileupload2.core.DiskFileItem;
 import org.apache.commons.fileupload2.core.DiskFileItemFactory;
 import org.apache.commons.fileupload2.core.FileItem;
 import org.apache.commons.fileupload2.core.FileUploadException;
-import org.apache.commons.fileupload2.jakarta.JakartaServletFileUpload;
-import org.apache.commons.lang.RandomStringUtils;
-import org.apache.http.NameValuePair;
-import org.apache.http.client.utils.URLEncodedUtils;
-import org.apache.http.conn.ssl.NoopHostnameVerifier;
-import org.apache.http.conn.ssl.SSLConnectionSocketFactory;
-import org.apache.http.conn.ssl.TrustSelfSignedStrategy;
-import org.apache.http.impl.client.CloseableHttpClient;
-import org.apache.http.impl.client.HttpClients;
-import org.apache.http.ssl.SSLContexts;
+import org.apache.commons.fileupload2.jakarta.servlet6.JakartaServletFileUpload;
 import org.apache.ofbiz.entity.Delegator;
 import org.apache.ofbiz.entity.util.EntityUtilProperties;
 import org.apache.ofbiz.webapp.control.ConfigXMLReader;
@@ -106,6 +92,8 @@ public final class UtilHttp {
     private static final String COMPOSITE_DELIMITER = "_c_";
     private static final int MULTI_ROW_DELIMITER_LENGTH = MULTI_ROW_DELIMITER.length();
     private static final int ROW_SUBMIT_PREFIX_LENGTH = ROW_SUBMIT_PREFIX.length();
+    private static final int MAX_MULTI_FORM_ROWS = UtilProperties.getPropertyAsInteger(
+            "general", "multiform.max.rows", 1000);
 
     private static final String SESSION_KEY_TIMEZONE = "timeZone";
     private static final String SESSION_KEY_THEME = "visualTheme";
@@ -164,12 +152,18 @@ public final class UtilHttp {
         // Pseudo-parameters passed in the URI path overrides the ones from the regular URI parameters
         params.putAll(getPathInfoOnlyParameterMap(req.getPathInfo(), pred));
 
-        // If nothing is found in the parameters, try to find something in the multi-part map.
-        Map<String, Object> multiPartMap = null;
-        try {
-            multiPartMap = params.isEmpty() ? getMultiPartParameterMap(req) : Collections.emptyMap();
-        } catch (FileUploadException e) {
-            throw new RuntimeException(e);
+        // If nothing is found in the parameters, try to find something in the multi-part map. The request body can only
+        // be read once, so reuse the multi-part map already parsed for this request.
+        Map<String, Object> multiPartMap = Collections.emptyMap();
+        if (params.isEmpty()) {
+            multiPartMap = UtilGenerics.cast(req.getAttribute("multiPartMap"));
+            if (multiPartMap == null) {
+                try {
+                    multiPartMap = getMultiPartParameterMap(req);
+                } catch (IOException e) {
+                    throw new RuntimeException(e);
+                }
+            }
         }
         params.putAll(multiPartMap);
         if (req.getAttribute("multiPartMap") == null) {
@@ -177,21 +171,6 @@ public final class UtilHttp {
         }
         if (Debug.verboseOn()) {
             Debug.logVerbose("Made Request Parameter Map with [" + params.size() + "] Entries", MODULE);
-        }
-
-        // Handles encoded queryStrings
-        String requestURI = req.getRequestURI();
-        if (params.isEmpty() && null != requestURI) {
-            try {
-                List<NameValuePair> nameValuePairs = URLEncodedUtils.parse(
-                        new URI(UtilHttp.encodeBlanks(URLDecoder.decode(requestURI, "UTF-8"))),
-                        Charset.forName("UTF-8"));
-                for (NameValuePair element : nameValuePairs) {
-                    params.put(element.getName(), element.getValue());
-                }
-            } catch (UnsupportedEncodingException | URISyntaxException e) {
-                Debug.logError("Can't handle encoded queryString " + requestURI, MODULE);
-            }
         }
         return canonicalizeParameterMap(params);
     }
@@ -218,13 +197,12 @@ public final class UtilHttp {
                 .setPath(tmpUploadRepository.getPath())
                 .get();
         JakartaServletFileUpload<DiskFileItem, DiskFileItemFactory> upload = new JakartaServletFileUpload<>(factory);
-        upload.setSizeMax(maxUploadSize);
+        upload.setMaxSize(maxUploadSize);
         return upload;
     }
 
-    public static Map<String, Object> getMultiPartParameterMap(HttpServletRequest request) throws FileUploadException {
+    public static Map<String, Object> getMultiPartParameterMap(HttpServletRequest request) throws IOException {
         Map<String, Object> multiPartMap = new HashMap<>();
-        Delegator delegator = (Delegator) request.getAttribute("delegator");
         HttpSession session = request.getSession();
         boolean isMultiPart = JakartaServletFileUpload.isMultipartContent(request);
         if (isMultiPart) {
@@ -830,6 +808,19 @@ public final class UtilHttp {
             requestUrl.append("?" + request.getQueryString());
         }
         return requestUrl.toString();
+    }
+
+    /**
+     * Returns the relative request URI plus query string, without scheme, host, or port.
+     *
+     * @param request the servlet request to read
+     * @return the relative request URI with query string, or {@code null} when the request is unavailable
+     */
+    public static String getRelativeRequestPath(HttpServletRequest request) {
+        if (request == null || UtilValidate.isEmpty(request.getRequestURI())) {
+            return null;
+        }
+        return request.getRequestURI() + (UtilValidate.isNotEmpty(request.getQueryString()) ? "?" + request.getQueryString() : "");
     }
 
     /**
@@ -1636,6 +1627,16 @@ public final class UtilHttp {
     }
 
     /**
+     * Removes the control characters, such as the carriage return and the line feed, from a value that is going to
+     * be set in a response header, so that the value cannot end the header or add another one.
+     * @param value the value to clean, may be null
+     * @return the value without control characters, or null if the value is null
+     */
+    public static String stripControlCharacters(String value) {
+        return value == null ? null : value.replaceAll("\\p{Cntrl}", "");
+    }
+
+    /**
      * Returns true if the user has JavaScript enabled.
      * @param request
      * @return whether javascript is enabled
@@ -1683,7 +1684,28 @@ public final class UtilHttp {
                 Debug.logWarning("Invalid value for row index found: " + maxRowIndex, MODULE);
             }
         }
+        if (rowCount > MAX_MULTI_FORM_ROWS) {
+            Debug.logWarning("Multi form row count " + rowCount + " exceeds the maximum "
+                    + MAX_MULTI_FORM_ROWS + ", clamping to it", MODULE);
+            rowCount = MAX_MULTI_FORM_ROWS;
+        }
         return rowCount;
+    }
+
+    /**
+     * Returns the suffix of the first row submitted by a multi form, to read a value that every row of the form
+     * carries: the first selected row when the form uses row submit and a row is selected, otherwise row 0.
+     */
+    public static String getMultiFormFirstRowSuffix(Map<String, ?> requestMap) {
+        if ("Y".equalsIgnoreCase(String.valueOf(requestMap.get("_useRowSubmit")))) {
+            int rowCount = getMultiFormRowCount(requestMap);
+            for (int i = 0; i < rowCount; i++) {
+                if ("Y".equalsIgnoreCase(String.valueOf(requestMap.get(ROW_SUBMIT_PREFIX + i)))) {
+                    return MULTI_ROW_DELIMITER + i;
+                }
+            }
+        }
+        return MULTI_ROW_DELIMITER + 0;
     }
 
     public static String stashParameterMap(HttpServletRequest request) {
@@ -1694,7 +1716,7 @@ public final class UtilHttp {
             session.setAttribute("_PARAM_MAP_STORE_", paramMapStore);
         }
         Map<String, Object> parameters = getParameterMap(request);
-        String paramMapId = RandomStringUtils.randomAlphanumeric(10);
+        String paramMapId = StringUtil.randomString(10, StringUtil.ALPHANUMERIC_CHARS);
         paramMapStore.put(paramMapId, parameters);
         return paramMapId;
     }
@@ -1736,32 +1758,6 @@ public final class UtilHttp {
     private static void setContentDisposition(final HttpServletResponse response, final String filename) {
         String dispositionType = UtilProperties.getPropertyValue("requestHandler", "content-disposition-type", "attachment");
         response.setHeader("Content-Disposition", String.format("%s; filename=\"%s\"", dispositionType, filename));
-    }
-
-    public static CloseableHttpClient getAllowAllHttpClient() {
-        return getAllowAllHttpClient("component://base/config/ofbizssl.jks", "changeit");
-    }
-
-    private static CloseableHttpClient getAllowAllHttpClient(String jksStoreFileName, String jksStorePassword) {
-        try {
-            // Trust own CA and all self-signed certs
-            SSLContext sslContext = SSLContexts.custom()
-                    .loadTrustMaterial(FileUtil.getFile(jksStoreFileName), jksStorePassword.toCharArray(),
-                            new TrustSelfSignedStrategy())
-                    .build();
-            // No host name verifier
-            SSLConnectionSocketFactory sslsf = new SSLConnectionSocketFactory(
-                    sslContext,
-                    NoopHostnameVerifier.INSTANCE);
-            CloseableHttpClient httpClient = HttpClients.custom()
-                    .setSSLSocketFactory(sslsf)
-                    .build();
-            return httpClient;
-        } catch (RuntimeException e) {
-            throw e;
-        } catch (Exception e) {
-            return HttpClients.createDefault();
-        }
     }
 
     public static String getMultiRowDelimiter() {
@@ -1820,4 +1816,7 @@ public final class UtilHttp {
         return allowedProtocolList;
     }
 
+    public static int getMaxMultiFormRowCount() {
+        return MAX_MULTI_FORM_ROWS;
+    }
 }

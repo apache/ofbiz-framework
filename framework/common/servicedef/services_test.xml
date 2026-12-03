@@ -31,12 +31,6 @@ under the License.
         <attribute name="message" type="String" mode="IN" optional="true"/>
         <attribute name="resp" type="String" mode="OUT"/>
     </service>
-    <service name="testSOAPScv" engine="java" export="true" validate="false" require-new-transaction="true"
-            location="org.apache.ofbiz.common.CommonServices" invoke="testSOAPService">
-        <description>Test SOAP service</description>
-        <attribute name="testing" type="org.apache.ofbiz.entity.GenericValue" mode="IN" optional="false"/>
-        <attribute name="testingNodes" type="List" mode="OUT" optional="true"/>
-    </service>
     <service name="blockingTestScv" engine="java" validate="false" require-new-transaction="true" transaction-timeout="20"
             location="org.apache.ofbiz.common.CommonServices" invoke="blockingTestService">
         <description>Blocking Test service</description>
@@ -47,22 +41,6 @@ under the License.
     <service name="testError" engine="java" export="true" validate="false" require-new-transaction="true" max-retry="1"
             location="org.apache.ofbiz.common.CommonServices" invoke="returnErrorService">
     </service>
-    <service name="testClojureSvc" engine="clojure" export="true" validate="false" require-new-transaction="true"
-             location="org.apache.ofbiz.common.clojure-test" invoke="test-clojure-svc">
-        <description>Test service</description>
-        <attribute name="defaultValue" type="Double" mode="IN" default-value="999.9999"/>
-        <attribute name="message" type="String" mode="IN" optional="true"/>
-        <attribute name="resp" type="String" mode="OUT"/>
-    </service>
-    <!-- Because of the danger of Java deserialization when using RMI, the RMI component has been disabled in the default configuration of OFBiz.
-         If you need RMI you just need to uncomment those places - See OFBIZ-6942 for details -->
-    <!-- see serviceengine.xml to configure the rmi location alias -->
-    <!-- <service name="testRmi" engine="rmi" validate="false"
-            location="main-rmi" invoke="testScv">
-        <implements service="testScv"/>
-    </service>
-    -->
-
     <service name="testRollback" engine="java" export="true" validate="false"
             location="org.apache.ofbiz.common.CommonServices" invoke="testRollbackListener">
         <description>Test service</description>
@@ -78,105 +56,25 @@ under the License.
 
     <service name="groupTest" engine="group" location="testGroup" invoke=""/>
 
-<!--     <service name="testHttp" engine="http" location="main-http" invoke="testScv">
-        <description>HTTP service wrapper around the test service</description>
-        <attribute name="message" type="String" mode="IN" optional="true"/>
-        <attribute name="resp" type="String" mode="OUT"/>
-    </service> -->
-
-<!--     <service name="testSoap" engine="soap" export="true" location="main-soap" invoke="testSOAPScv">
-        <description>SOAP service; calls the OFBiz test SOAP service</description>
-        <implements service="testSOAPScv"/>
-    </service>
-    
-    <service name="testSoapSimple" engine="soap" export="true" location="main-soap" invoke="testScv">
-        <description>simple SOAP service; calls the OFBiz test service</description>
-        <implements service="testScv"/>
-    </service>
-
-     test service for local loopback testing (OFBiz Client SOAP -> OFBiz Server SOAP)
-        https://ofbiz-vm2.apache.org:8443/webtools/control/SOAPService is the ultimate location for the testRemoteSoap
-        It's redirected from https://demo-trunk.ofbiz.apache.org/webtools/control/SOAPService by the HTTPD frontend installed by Puppet in the demo server, ie ofbiz-vm2.apache.org
-        We could use also http://demo-trunk.ofbiz.apache.org/webtools/control/SOAPService but HSTS would sent it to https anyway
-        So this can be used only against trunk demo and is not in the tests set to avoid a dependency on Internet
-    <service name="testRemoteSoap" engine="soap" export="true"
-        location="https://demo-trunk.ofbiz.apache.org/webtools/control/SOAPService"
-        invoke="testSoapSimple">
-        <attribute name="defaultValue" type="Double" mode="IN" default-value="999.9999"/>
-        <attribute name="message" type="String" mode="IN" optional="true"/>
-        <attribute name="resp" type="String" mode="OUT"/>
-    </service>
-
-    FIXME For now, not sure why, the 4 remote SOAP services below don't work
-    
-    the location = endpoint = SOAP action
-    invoke parameter is the name of the operation to invoke, for example LatLonListZipCode
-    invoke parameter is needed when there are several possible operations for the SOAP action
-    FIXME For now, not sure why, this remote SOAP service does not work
-    <service name="testRemoteSoap1" engine="soap" export="true"
-        location="http://www.weather.gov/forecasts/xml/SOAP_server/ndfdXMLserver.php"
-        invoke="LatLonListZipCode">
-        <description>A service to invoke the NWS web service</description>
-        <namespace>
-            http://www.weather.gov/forecasts/xml/DWMLgen/wsdl/ndfdXML.wsdl#LatLonListZipCode
-        </namespace>
-        <attribute name="ZipCode" type="String" mode="IN"/>
-        <attribute name="invoke" type="String" mode="IN" />
-        <attribute name="result" type="String" mode="OUT"/>
-    </service>
-    
-    the location = endpoint = SOAP action
-    invoke parameter is the name of the operation to invoke, for example LatLonListCityNames
-    invoke parameter is needed when there are several possible operations for the SOAP action
-    FIXME For now, not sure why, this remote SOAP service does not work
-    <service name="testRemoteSoap2" engine="soap" export="true"
-        location="http://www.weather.gov/forecasts/xml/SOAP_server/ndfdXMLserver.php"
-        invoke="LatLonListCityNames">
-        <description>A service to invoke the NWS web service</description>
-        <namespace>
-            http://www.weather.gov/forecasts/xml/DWMLgen/wsdl/ndfdXML.wsdl#LatLonListCityNames
-        </namespace>
-        <attribute name="CityName" type="String" mode="IN"/>
-        <attribute name="invoke" type="String" mode="IN" />
-        <attribute name="result" type="String" mode="OUT"/>
-    </service>
-
-    FIXME For now, not sure why, this remote SOAP service does not work
-    <service name="testRemoteSoap3" engine="soap" export="true"
-        location="http://www.restfulwebservices.net/wcf/EmailValidationService.svc"
-        invoke="EmailValidationService">
-        <attribute name="ZipCode" type="String" mode="IN"/>
-        <attribute name="invoke" type="String" mode="IN" />
-        <attribute name="result" type="String" mode="OUT"/>
-    </service>
-    
-    FIXME For now, not sure why, this remote SOAP service does not work
-    <service name="testRemoteSoap4" engine="soap" export="true"
-        location="http://www.webservicex.net/geoipservice.asmx"
-        invoke="GetGeoIPContext">
-        <attribute name="invoke" type="String" mode="IN" />
-        <attribute name="result" type="String" mode="OUT"/>
-    </service> -->
-
-    <service name="testGroovy" engine="groovy" location="component://common/src/test/groovy/org/apache/ofbizcommon/GroovyServiceTest.groovy" invoke="">
+    <service name="testGroovy" engine="groovy" location="component://common/src/test/groovy/org/apache/ofbiz/common/GroovyServiceTest.groovy" invoke="">
         <description>Test Groovy Script Service</description>
         <attribute name="message" type="String" mode="IN" optional="true"/>
         <attribute name="result" type="String" mode="OUT"/>
     </service>
 
-    <service name="testGroovyMethod" engine="groovy" location="component://common/src/test/groovy/org/apache/ofbizcommon/GroovyServiceTest.groovy" invoke="testMethod">
+    <service name="testGroovyMethod" engine="groovy" location="component://common/src/test/groovy/org/apache/ofbiz/common/GroovyServiceTest.groovy" invoke="testMethod">
         <description>Test Groovy Script Service Method Invocation</description>
         <attribute name="message" type="String" mode="IN" optional="true"/>
         <attribute name="result" type="String" mode="OUT"/>
     </service>
 
-    <service name="testScriptEngineGroovy" engine="script" location="component://common/src/test/groovy/org/apache/ofbizcommon/GroovyServiceTest.groovy" invoke="">
+    <service name="testScriptEngineGroovy" engine="script" location="component://common/src/test/groovy/org/apache/ofbiz/common/GroovyServiceTest.groovy" invoke="">
         <description>Test Script Engine With Groovy Script</description>
         <attribute name="message" type="String" mode="IN" optional="true"/>
         <attribute name="result" type="String" mode="OUT"/>
     </service>
 
-    <service name="testScriptEngineGroovyMethod" engine="script" location="component://common/src/test/groovy/org/apache/ofbizcommon/GroovyServiceTest.groovy" invoke="testMethod">
+    <service name="testScriptEngineGroovyMethod" engine="script" location="component://common/src/test/groovy/org/apache/ofbiz/common/GroovyServiceTest.groovy" invoke="testMethod">
         <description>Test Script Engine With Groovy Script Method Invocation</description>
         <attribute name="message" type="String" mode="IN" optional="true"/>
         <attribute name="result" type="String" mode="OUT"/>
@@ -196,12 +94,12 @@ under the License.
     </service>
 
     <service name="testJMSQueue" engine="jms" location="serviceMessenger" invoke="testScv">
-        <description>Test JMS Queue service</description>
+        <description>Test JMS Queue service. Deprecated: the JMS service engine will be removed after 26.11 (OFBIZ-13829)</description>
         <attribute name="message" type="String" mode="IN"/>
     </service>
 
     <service name="testJMSTopic" engine="jms" location="serviceMessenger" invoke="testScv">
-        <description>Test JMS Topic service</description>
+        <description>Test JMS Topic service. Deprecated: the JMS service engine will be removed after 26.11 (OFBIZ-13829)</description>
         <attribute name="message" type="String" mode="IN"/>
     </service>
 
@@ -265,11 +163,6 @@ under the License.
             location="org.apache.ofbiz.common.CommonServices" invoke="conditionFalseService">
         <description>ECA Condition Service - Return FALSE</description>
         <implements service="serviceEcaConditionInterface"/>
-    </service>
-
-    <service name="serviceStreamTest" engine="java" auth="false"
-            location="org.apache.ofbiz.common.CommonServices" invoke="streamTest">
-        <implements service="serviceStreamInterface"/>
     </service>
 
     <service name="ping" engine="java" export="true" require-new-transaction="true"

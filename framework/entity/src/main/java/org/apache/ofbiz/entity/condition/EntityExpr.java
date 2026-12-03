@@ -1,4 +1,4 @@
-/*******************************************************************************
+/*
  * Licensed to the Apache Software Foundation (ASF) under one
  * or more contributor license agreements.  See the NOTICE file
  * distributed with this work for additional information
@@ -143,7 +143,7 @@ public final class EntityExpr implements EntityCondition {
             Datasource datasourceInfo, Delegator delegator) {
         checkRhsType(modelEntity, delegator);
         StringBuilder sql = new StringBuilder();
-        operator.addSqlValue(sql, modelEntity, entityConditionParams, true, lhs, rhs, datasourceInfo);
+        operator.addSqlValue(sql, modelEntity, entityConditionParams, true, lhs, rhs, datasourceInfo, delegator);
         return sql.toString();
     }
 
@@ -179,7 +179,28 @@ public final class EntityExpr implements EntityCondition {
      * @param delegator the delegator used to check the condition expression
      */
     public void checkRhsType(ModelEntity modelEntity, Delegator delegator) {
-        if (EntityExpr.isNullField(rhs) || modelEntity == null || delegator == null) {
+        if (modelEntity == null) {
+            return;
+        }
+
+        String fieldName = null;
+        ModelField curField;
+        if (lhs instanceof EntityFieldValue) {
+            EntityFieldValue efv = (EntityFieldValue) lhs;
+            fieldName = efv.getFieldName();
+            curField = efv.getModelField(modelEntity);
+        } else {
+            // nothing to check
+            return;
+        }
+
+        if (curField == null) {
+            String msg = "FieldName " + fieldName + " not found for entity: " + modelEntity.getEntityName();
+            throw new IllegalArgumentException(msg);
+        }
+        // A null comparison has no value to type check, and the type checks below need the delegator
+        // running the query, so skip them in either case
+        if (EntityExpr.isNullField(rhs) || delegator == null) {
             return;
         }
 
@@ -200,22 +221,6 @@ public final class EntityExpr implements EntityCondition {
         }
 
         Delegator deleg = delegator;
-
-        String fieldName = null;
-        ModelField curField;
-        if (lhs instanceof EntityFieldValue) {
-            EntityFieldValue efv = (EntityFieldValue) lhs;
-            fieldName = efv.getFieldName();
-            curField = efv.getModelField(modelEntity);
-        } else {
-            // nothing to check
-            return;
-        }
-
-        if (curField == null) {
-            String msg = "FieldName " + fieldName + " not found for entity: " + modelEntity.getEntityName();
-            throw new IllegalArgumentException(msg);
-        }
         ModelFieldType type = null;
         try {
             type = deleg.getEntityFieldType(modelEntity, curField.getType());

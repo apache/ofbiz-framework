@@ -1889,6 +1889,9 @@
         <value xml:lang="zh">生成PDF时出错：${errorString}</value>
         <value xml:lang="zh-TW">產生PDF時出錯:${errorString}</value>
     </property>
+    <property key="ContentPDFInputMissing">
+        <value xml:lang="en">No PDF was given.</value>
+    </property>
     <property key="ContentPDFSurveyName">
         <value xml:lang="da">Rundspørge navn</value>
         <value xml:lang="en">PDF/Survey Name</value>
@@ -2947,28 +2950,6 @@
         <value xml:lang="zh">子模板</value>
         <value xml:lang="zh-TW">子模板</value>
     </property>
-    <property key="ContentTemplateImageCentered">
-        <value xml:lang="da">Billede centreret ovenover</value>
-        <value xml:lang="en">Image centered above</value>
-        <value xml:lang="fr">Image centrée au-dessus</value>
-        <value xml:lang="it">Immagine centrata sopra</value>
-        <value xml:lang="ja">画像を中央上部に</value>
-        <value xml:lang="pt">Imagem centrada acima</value>
-        <value xml:lang="vi">Ảnh căn giữa</value>
-        <value xml:lang="zh">图像居中置顶</value>
-        <value xml:lang="zh-TW">圖像置中置頂</value>
-    </property>
-    <property key="ContentTemplateImageLeft">
-        <value xml:lang="da">Billede til venstre, tekst flyder omkring</value>
-        <value xml:lang="en">Image left, text flows around.</value>
-        <value xml:lang="fr">Image à gauche, texte flottant autour</value>
-        <value xml:lang="it">Immagine a sinistra.</value>
-        <value xml:lang="ja">画像を左に、テキストは回り込む。</value>
-        <value xml:lang="pt">Imagem à esquerda, o texto flui ao redor.</value>
-        <value xml:lang="vi">Ảnh bên trái, chữ xung quanh</value>
-        <value xml:lang="zh">图像居左，文本环绕</value>
-        <value xml:lang="zh-TW">圖像置左,本文環繞</value>
-    </property>
     <property key="ContentTemplateInstanceChild">
         <value xml:lang="da">Forekomst af barn</value>
         <value xml:lang="en">Instance Child</value>
@@ -3001,17 +2982,6 @@
         <value xml:lang="vi">Khởi tạo mức gốc</value>
         <value xml:lang="zh">根实例</value>
         <value xml:lang="zh-TW">根實例</value>
-    </property>
-    <property key="ContentTemplateTextOnly">
-        <value xml:lang="da">Kun tekst</value>
-        <value xml:lang="en">Text only</value>
-        <value xml:lang="fr">Texte seulement</value>
-        <value xml:lang="it">Solo testo</value>
-        <value xml:lang="ja">テキストのみ</value>
-        <value xml:lang="pt">Somente texto</value>
-        <value xml:lang="vi">Chỉ nhập chữ</value>
-        <value xml:lang="zh">仅文本</value>
-        <value xml:lang="zh-TW">僅本文</value>
     </property>
     <property key="ContentTemplates">
         <value xml:lang="ar">نماذج</value>
@@ -4997,21 +4967,6 @@
         <value xml:lang="vi">Đường dẫn thay thế tới</value>
         <value xml:lang="zh">路径别名到</value>
         <value xml:lang="zh-TW">路徑別名到</value>
-    </property>
-    <property key="FormFieldTitle_pdfFileNameIn">
-        <value xml:lang="ar">اسم ملف Pdf الداخل</value>
-        <value xml:lang="da">Pdf fil navn ind</value>
-        <value xml:lang="de">PDF Dateiname Eingang</value>
-        <value xml:lang="en">Pdf File Name In</value>
-        <value xml:lang="fr">Nom de fichier PDF inclus</value>
-        <value xml:lang="it">Nome File Pdf Ingresso</value>
-        <value xml:lang="ja">PDFファイル名</value>
-        <value xml:lang="pt">Nome do arquivo PDF em</value>
-        <value xml:lang="ro">Nume Fisier Pdf Intrare</value>
-        <value xml:lang="th">ชื่อในไฟล์ Pdf</value>
-        <value xml:lang="vi">Tên tập tin PDF tại</value>
-        <value xml:lang="zh">PDF文件名在</value>
-        <value xml:lang="zh-TW">PDF檔案名在</value>
     </property>
     <property key="FormFieldTitle_privilegeEnumId">
         <value xml:lang="ar">تعريف تعداد الأفضلية</value>

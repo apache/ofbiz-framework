@@ -59,7 +59,6 @@ public class FinAccountPaymentServices {
     public static Map<String, Object> finAccountPreAuth(DispatchContext dctx, Map<String, Object> context) {
         LocalDispatcher dispatcher = dctx.getDispatcher();
         Delegator delegator = dctx.getDelegator();
-        GenericValue userLogin = (GenericValue) context.get("userLogin");
         Locale locale = (Locale) context.get("locale");
         GenericValue paymentPref = (GenericValue) context.get("orderPaymentPreference");
         String finAccountCode = (String) context.get("finAccountCode");
@@ -72,14 +71,18 @@ public class FinAccountPaymentServices {
             // check for an existing auth trans and cancel it
             GenericValue authTrans = PaymentGatewayServices.getAuthTransaction(paymentPref);
             if (authTrans != null) {
-                Map<String, Object> input = UtilMisc.toMap("userLogin", userLogin, "finAccountAuthId",
-                        authTrans.get("referenceNum"));
                 try {
+                    // expireFinAccountAuth requires accounting permission; run as the "system" user since this is a
+                    // trusted side effect of re-authorizing the order payment
+                    GenericValue systemUserLogin = EntityQuery.use(delegator).from("UserLogin").where("userLoginId", "system")
+                            .cache().queryOne();
+                    Map<String, Object> input = UtilMisc.toMap("userLogin", systemUserLogin, "finAccountAuthId",
+                            authTrans.get("referenceNum"));
                     Map<String, Object> result = dispatcher.runSync("expireFinAccountAuth", input);
                     if (ServiceUtil.isError(result)) {
                         return ServiceUtil.returnError(ServiceUtil.getErrorMessage(result));
                     }
-                } catch (GenericServiceException e) {
+                } catch (GenericEntityException | GenericServiceException e) {
                     Debug.logError(e, MODULE);
                     return ServiceUtil.returnError(e.getMessage());
                 }
@@ -262,8 +265,11 @@ public class FinAccountPaymentServices {
                     thruDate = UtilDateTime.getDayEnd(UtilDateTime.nowTimestamp(), 30L); // default 30 days for an auth
                 }
 
+                // createFinAccountAuth requires accounting permission; run as the "system" user since this is a trusted
+                // side effect of an already-validated financial-account payment authorization
+                GenericValue systemUserLogin = EntityQuery.use(delegator).from("UserLogin").where("userLoginId", "system").cache().queryOne();
                 Map<String, Object> tmpResult = dispatcher.runSync("createFinAccountAuth", UtilMisc.<String, Object>toMap("finAccountId",
-                        finAccountId, "amount", amount, "thruDate", thruDate, "userLogin", userLogin));
+                        finAccountId, "amount", amount, "thruDate", thruDate, "userLogin", systemUserLogin));
 
                 if (ServiceUtil.isError(tmpResult)) {
                     return ServiceUtil.returnError(ServiceUtil.getErrorMessage(tmpResult));
@@ -300,7 +306,7 @@ public class FinAccountPaymentServices {
 
     public static Map<String, Object> finAccountReleaseAuth(DispatchContext dctx, Map<String, Object> context) {
         LocalDispatcher dispatcher = dctx.getDispatcher();
-        GenericValue userLogin = (GenericValue) context.get("userLogin");
+        Delegator delegator = dctx.getDelegator();
         GenericValue paymentPref = (GenericValue) context.get("orderPaymentPreference");
         Locale locale = (Locale) context.get("locale");
 
@@ -314,7 +320,10 @@ public class FinAccountPaymentServices {
                         "AccountingFinAccountCannotFindAuthorization", locale));
             }
 
-            Map<String, Object> input = UtilMisc.toMap("userLogin", userLogin, "finAccountAuthId", authTransaction.get("referenceNum"));
+            // expireFinAccountAuth requires accounting permission; run as the "system" user since this is a
+            // trusted side effect of releasing the order payment authorization
+            GenericValue systemUserLogin = EntityQuery.use(delegator).from("UserLogin").where("userLoginId", "system").cache().queryOne();
+            Map<String, Object> input = UtilMisc.toMap("userLogin", systemUserLogin, "finAccountAuthId", authTransaction.get("referenceNum"));
             Map<String, Object> serviceResults = dispatcher.runSync("expireFinAccountAuth", input);
             // if there's an error, don't release
             if (ServiceUtil.isError(serviceResults)) {
@@ -327,7 +336,7 @@ public class FinAccountPaymentServices {
             result.put("releaseResult", Boolean.TRUE);
 
             return result;
-        } catch (GenericServiceException e) {
+        } catch (GenericEntityException | GenericServiceException e) {
             Debug.logError(e, e.getMessage(), MODULE);
             return ServiceUtil.returnError(err + e.getMessage());
         }
@@ -414,12 +423,15 @@ public class FinAccountPaymentServices {
         // should happen in same transaction to avoid conflict problems
         Map<String, Object> releaseResult;
         try {
-            releaseResult = dispatcher.runSync("expireFinAccountAuth", UtilMisc.<String, Object>toMap("userLogin", userLogin, "finAccountAuthId",
-                    finAccountAuthId));
+            // expireFinAccountAuth requires accounting permission; run as the "system" user since this is a
+            // trusted side effect of capturing the order payment
+            GenericValue systemUserLogin = EntityQuery.use(delegator).from("UserLogin").where("userLoginId", "system").cache().queryOne();
+            releaseResult = dispatcher.runSync("expireFinAccountAuth", UtilMisc.<String, Object>toMap("userLogin", systemUserLogin,
+                    "finAccountAuthId", finAccountAuthId));
             if (ServiceUtil.isError(releaseResult)) {
                 return ServiceUtil.returnError(ServiceUtil.getErrorMessage(releaseResult));
             }
-        } catch (GenericServiceException e) {
+        } catch (GenericEntityException | GenericServiceException e) {
             Debug.logError(e, MODULE);
             return ServiceUtil.returnError(e.getMessage());
         }
@@ -712,10 +724,14 @@ public class FinAccountPaymentServices {
                 // balance went below zero, set negative pending replenishment status so that no
                 // more auths or captures will go through until it is replenished
                 try {
-                    Map<String, Object> rollbackCtx = UtilMisc.toMap("userLogin", userLogin, "finAccountId",
+                    // updateFinAccount requires accounting permission; run as the "system" user since this is a
+                    // trusted side effect of an already-validated financial-account deposit
+                    GenericValue systemUserLogin = EntityQuery.use(delegator).from("UserLogin").where("userLoginId", "system")
+                            .cache().queryOne();
+                    Map<String, Object> rollbackCtx = UtilMisc.toMap("userLogin", systemUserLogin, "finAccountId",
                             finAccountId, "statusId", "FNACT_NEGPENDREPL");
                     dispatcher.addRollbackService("updateFinAccount", rollbackCtx, true);
-                } catch (GenericServiceException e) {
+                } catch (GenericEntityException | GenericServiceException e) {
                     Debug.logError(e, MODULE);
                     return ServiceUtil.returnError(e.getMessage());
                 }
@@ -828,10 +844,14 @@ public class FinAccountPaymentServices {
         // configure rollback service to set status to Negative Pending Replenishment
         if ("FNACT_NEGPENDREPL".equals(statusId)) {
             try {
-                Map<String, Object> rollbackCtx = UtilMisc.toMap("userLogin", userLogin, "finAccountId", finAccountId,
+                // updateFinAccount requires accounting permission; run as the "system" user since this is a
+                // trusted side effect of an already-validated auto-replenish operation
+                GenericValue systemUserLogin = EntityQuery.use(delegator).from("UserLogin").where("userLoginId", "system")
+                        .cache().queryOne();
+                Map<String, Object> rollbackCtx = UtilMisc.toMap("userLogin", systemUserLogin, "finAccountId", finAccountId,
                         "statusId", "FNACT_NEGPENDREPL");
                 dispatcher.addRollbackService("updateFinAccount", rollbackCtx, true);
-            } catch (GenericServiceException e) {
+            } catch (GenericEntityException | GenericServiceException e) {
                 Debug.logError(e, MODULE);
                 return ServiceUtil.returnError(e.getMessage());
             }
@@ -930,12 +950,16 @@ public class FinAccountPaymentServices {
         // say we are in good standing again
         if ("FNACT_NEGPENDREPL".equals(statusId)) {
             try {
+                // updateFinAccount requires accounting permission; run as the "system" user since this is a
+                // trusted side effect of an already-validated auto-replenish operation
+                GenericValue systemUserLogin = EntityQuery.use(delegator).from("UserLogin").where("userLoginId", "system")
+                        .cache().queryOne();
                 Map<String, Object> ufaResp = dispatcher.runSync("updateFinAccount",
-                        UtilMisc.<String, Object>toMap("finAccountId", finAccountId, "statusId", "FNACT_ACTIVE", "userLogin", userLogin));
+                        UtilMisc.<String, Object>toMap("finAccountId", finAccountId, "statusId", "FNACT_ACTIVE", "userLogin", systemUserLogin));
                 if (ServiceUtil.isError(ufaResp)) {
                     return ServiceUtil.returnError(ServiceUtil.getErrorMessage(ufaResp));
                 }
-            } catch (GenericServiceException e) {
+            } catch (GenericEntityException | GenericServiceException e) {
                 Debug.logError(e, MODULE);
                 return ServiceUtil.returnError(e.getMessage());
             }
@@ -1058,7 +1082,10 @@ public class FinAccountPaymentServices {
         transCtx.put("orderItemSeqId", orderItemSeqId);
         transCtx.put("reasonEnumId", reasonEnumId);
         transCtx.put("amount", amount);
-        transCtx.put("userLogin", userLogin);
+        // createFinAccountTrans requires accounting permission; run as the "system" user since this transaction is
+        // a trusted side effect of an already-validated financial-account payment (the partyId above still records
+        // the real party the transaction is with)
+        transCtx.put("userLogin", EntityQuery.use(delegator).from("UserLogin").where("userLoginId", "system").cache().queryOne());
         transCtx.put("paymentId", paymentId);
 
         Map<String, Object> transResult;

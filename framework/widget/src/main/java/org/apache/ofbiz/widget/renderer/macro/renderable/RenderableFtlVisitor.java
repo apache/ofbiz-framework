@@ -1,4 +1,4 @@
-/*******************************************************************************
+/*
  * Licensed to the Apache Software Foundation (ASF) under one
  * or more contributor license agreements.  See the NOTICE file
  * distributed with this work for additional information
@@ -23,5 +23,5 @@ import java.util.Locale;
 public interface RenderableFtlVisitor {
     void visit(RenderableFtlMacroCall renderableFtlMacroCall, Locale locale);
     void visit(RenderableFtlNoop renderableFtlNoop, Locale locale);
-    void visit(RenderableFtlString renderableFtlString, Locale locale);
+    void visit(RenderableFtlVerbatim renderableFtlVerbatim, Locale locale);
 }
