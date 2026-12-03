@@ -25,13 +25,19 @@
 # Pull requests to a release branch get the release_branch label.
 # It never checks out nor runs code of the pull request.
 # Run it manually (workflow_dispatch) to label pull requests already merged.
+#
+# ASF Infra disabled pull_request_target (see
+# https://infra.apache.org/github-actions-policy.html), so a pull request
+# from a fork starts pr-label-signal.yml, which has no permissions, and this
+# workflow runs when it completes. GitHub always runs workflow_run from trunk,
+# so the code that holds the write token is never the contributor's.
 
 name: "PR Labels"
 
 on:
-  pull_request_target:
-    types: [ opened, edited, reopened ]
-    branches: [ trunk, release* ]
+  workflow_run:
+    workflows: [ "PR Label Signal" ]
+    types: [ completed ]
   workflow_dispatch:
     inputs:
       since:
@@ -44,21 +50,22 @@ on:
 
 permissions: {}
 
-# Only the runs that label share the group of their pull request, so that a body-only edit, whose
-# job is skipped, can't cancel the still queued run of the opening of the pull request.
+# Only the runs that label share the group of their pull request branch, so that a skipped signal
+# (a body-only edit, or a Dependabot pull request) can't cancel the still queued run of the opening
+# of the pull request.
 concurrency:
   group: >-
-    pr-type-label-${{ github.event_name == 'pull_request_target' &&
-    (github.event.action != 'edited' || github.event.changes.title || github.event.changes.base) &&
-    github.event.pull_request.number || github.run_id }}
+    pr-type-label-${{ github.event_name == 'workflow_run' &&
+    github.event.workflow_run.event == 'pull_request' && github.event.workflow_run.conclusion == 'success' &&
+    format('{0}:{1}', github.event.workflow_run.head_repository.full_name, github.event.workflow_run.head_branch) ||
+    github.run_id }}
   cancel-in-progress: true
 
 jobs:
   label:
     if: >-
       github.event_name == 'workflow_dispatch' ||
-      (github.event.pull_request.user.login != 'dependabot[bot]' &&
-       (github.event.action != 'edited' || github.event.changes.title || github.event.changes.base))
+      (github.event.workflow_run.event == 'pull_request' && github.event.workflow_run.conclusion == 'success')
     runs-on: ubuntu-slim
     permissions:
       pull-requests: write
@@ -138,10 +145,21 @@ jobs:
               }
             }
 
-            if (context.eventName === 'pull_request_target') {
-              // read the pull request again, a previous run may have changed its labels
-              const { data: pr } = await github.rest.pulls.get({ owner, repo, pull_number: context.payload.pull_request.number });
-              await setLabels(pr, false);
+            if (context.eventName === 'workflow_run') {
+              // The run lists no pull request when it comes from a fork, so label the open pull
+              // requests of its head branch, even if a commit was pushed to it since the signal ran.
+              const run = context.payload.workflow_run;
+              const head = `${run.head_repository.owner.login}:${run.head_branch}`;
+              const open = await github.paginate(github.rest.pulls.list,
+                { owner, repo, state: 'open', head, per_page: 100 });
+              if (!open.length) {
+                core.info(`No open pull request from ${head}`);
+              }
+              for (const { number } of open) {
+                // read the pull request again, a previous run may have changed its labels
+                const { data: pr } = await github.rest.pulls.get({ owner, repo, pull_number: number });
+                await setLabels(pr, false);
+              }
               return;
             }
 
