@@ -69,7 +69,7 @@ public final class StartupException extends Exception {
         return super.getMessage();
     }
 
-    /** Returns the detail message, NOT including the message from the nested exception. */
+    /** {@return the detail message alone, without the nested exception's message that {@link #getMessage()} adds} */
     public String getNonNestedMessage() {
         return super.getMessage();
     }

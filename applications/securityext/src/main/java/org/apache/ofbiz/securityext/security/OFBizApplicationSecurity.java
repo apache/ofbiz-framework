@@ -39,6 +39,12 @@ import org.apache.ofbiz.entity.util.EntityQuery;
 import org.apache.ofbiz.entity.util.EntityUtil;
 import org.apache.ofbiz.security.Security;
 
+/**
+ * {@link Security} implementation used when the securityext component is loaded. It checks permissions through
+ * the user's security groups, where {@code <ENTITY>_ADMIN} grants every action, and checks role permissions
+ * ({@code <APPLICATION>_ROLE_<ACTION>}) against the user's roles on orders ({@code ORDERMGR}), facilities
+ * ({@code FACILITY}) and marketing campaigns ({@code MARKETING}).
+ */
 public class OFBizApplicationSecurity implements Security {
 
     private static final String MODULE = OFBizApplicationSecurity.class.getName();
@@ -50,6 +56,10 @@ public class OFBizApplicationSecurity implements Security {
             "FACILITY", UtilMisc.<String, String>toMap("name", "FacilityParty", "pkey", "facilityId"),
             "MARKETING", UtilMisc.<String, String>toMap("name", "MarketingCampaignRole", "pkey", "marketingCampaignId"));
 
+    /**
+     * Creates the security checks for one delegator.
+     * @param delegator the delegator whose security groups, permissions and role entities are read
+     */
     public OFBizApplicationSecurity(Delegator delegator) {
         this.delegator = delegator;
     }

@@ -36,9 +36,21 @@ import org.apache.ofbiz.party.party.PartyHelper;
 import org.apache.ofbiz.service.DispatchContext;
 import org.apache.ofbiz.service.ServiceUtil;
 
+/**
+ * Services that bring existing data up to date after a change to the data model.
+ */
 public class MigrationServices {
     private static final String MODULE = MigrationServices.class.getName();
 
+    /**
+     * Implements the {@code migrateUserLoginUserFullName} service: fills the empty {@code UserLogin.userFullName}
+     * field with the name of the login's party. Each login is updated in its own transaction, and one that fails is
+     * logged and skipped.
+     * @param dctx the dispatch context of the running service
+     * @param context the service input: optional {@code userLoginId} and {@code partyId} to limit the update; without
+     *     {@code partyId}, every login that has a party is considered
+     * @return a success result, or an error result when the logins cannot be read
+     */
     public static Map<String, Object> migrateUserLoginUserFullName(DispatchContext dctx, Map<String, Object> context) {
         Delegator delegator = dctx.getDelegator();
         List<EntityCondition> conditions = UtilMisc.toList(EntityCondition.makeCondition("userFullName", null));

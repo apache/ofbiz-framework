@@ -22,6 +22,10 @@ import org.apache.catalina.CredentialHandler;
 import org.apache.ofbiz.base.crypto.HashCrypt;
 import org.apache.ofbiz.common.login.LoginServices;
 
+/**
+ * Tomcat credential handler for {@link OFBizRealm} when {@code password.encrypt=true} in security.properties:
+ * checks a password against the hashed {@code UserLogin.currentPassword} with the hash type OFBiz login uses.
+ */
 public class HashedCredentialHandler implements CredentialHandler {
     @Override
     public boolean matches(String inputCredentials, String storedCredentials) {

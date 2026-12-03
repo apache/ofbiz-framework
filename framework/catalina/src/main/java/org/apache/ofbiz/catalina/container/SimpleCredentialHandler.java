@@ -22,6 +22,10 @@ import org.apache.catalina.CredentialHandler;
 import org.apache.ofbiz.common.login.LoginServices;
 
 
+/**
+ * Tomcat credential handler for {@link OFBizRealm} when {@code password.encrypt} is not {@code true} in
+ * security.properties: passwords are stored as clear text, so they are compared as they are.
+ */
 public class SimpleCredentialHandler implements CredentialHandler {
     @Override
     public boolean matches(String inputCredentials, String storedCredentials) {

@@ -58,19 +58,33 @@ public final class StartupCommandUtil {
      * place where commons-cli is used is in this class
      */
 
+    /**
+     * The command-line options OFBiz accepts, each identified by its long name.
+     */
     public enum StartupOption {
+        /** {@code --help} ({@code -?}): prints the usage and exits. */
         HELP("help"),
+        /** {@code --load-data} ({@code -l}): creates the tables and loads data, with {@code key=value} arguments. */
         LOAD_DATA("load-data"),
+        /** {@code --portoffset} ({@code -o}): adds a non-negative number to every port OFBiz listens on. */
         PORTOFFSET("portoffset"),
+        /** {@code --shutdown} ({@code -d}): asks a running server to stop through the admin socket. */
         SHUTDOWN("shutdown"),
+        /** {@code --start} ({@code -u}): starts the server; also the command used when none is given. */
         START("start"),
+        /** {@code --status} ({@code -s}): asks a running server for its state through the admin socket. */
         STATUS("status"),
+        /** {@code --test} ({@code -t}): runs the integration tests, with {@code key=value} arguments to select them. */
         TEST("test");
 
         private String name;
         StartupOption(String name) {
             this.name = name;
         }
+        /**
+         * {@return the long option name, without the leading dashes} It is also the name of the matching
+         * {@link StartupCommand}.
+         */
         public String getName() {
             return name;
         }
