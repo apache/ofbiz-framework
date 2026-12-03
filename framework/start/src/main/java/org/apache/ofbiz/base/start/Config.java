@@ -85,8 +85,8 @@ public final class Config {
     }
 
     /**
-     * {@return is config overload is enable Read from
-     * {@code ofbiz.config.overload.enable} or from command line; defaults to {@code false}.
+     * {@return whether the config overload is enabled} Read from
+     * {@code ofbiz.config.overload.enable} or from the {@code -c enable=true} command line; defaults to {@code false}.
      */
     public boolean isConfigOverloadEnable() {
         return configOverloadEnabled;
