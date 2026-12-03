@@ -49,4 +49,7 @@ under the License.
         base-permission="OFBTOOLS,PARTYMGR"
         app-shortcut-screen="component://party/widget/partymgr/CommonScreens.xml#ShortcutApp"
         mount-point="/partymgr"/>
+
+    <!-- rendered content caches: local, since nothing removes their entries when the content changes -->
+    <cache name="party.content.rendered" policy="local"/>
 </ofbiz-component>

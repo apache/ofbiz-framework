@@ -18,8 +18,8 @@
  */
 
 plugins {
-    id 'com.gradle.develocity' version '3.19.2'
-    id 'com.gradle.common-custom-user-data-gradle-plugin' version '2.6.0'
+    id 'com.gradle.develocity' version '4.6.1'
+    id 'com.gradle.common-custom-user-data-gradle-plugin' version '2.8.0'
 }
 
 def isCI = System.getenv('GITHUB_ACTIONS') != null
@@ -38,13 +38,17 @@ develocity {
     }
 }
 
+// The build cache is off by default for local builds. To use it, pass --build-cache, or set
+// org.gradle.caching=true in ~/.gradle/gradle.properties. Remote hits need the same plugins and JDK as CI.
 buildCache {
     local {
         enabled = !isCI
     }
 
     remote(develocity.buildCache) {
-        enabled = false
+        enabled = true
+        // Only builds of trunk and release branches fill the shared cache, not pull requests.
+        push = isCI && System.getenv('GITHUB_EVENT_NAME') == 'push'
     }
 }
 

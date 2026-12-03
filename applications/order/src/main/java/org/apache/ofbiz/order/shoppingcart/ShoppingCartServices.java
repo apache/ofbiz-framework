@@ -1,4 +1,4 @@
-/*******************************************************************************
+/*
  * Licensed to the Apache Software Foundation (ASF) under one
  * or more contributor license agreements.  See the NOTICE file
  * distributed with this work for additional information
@@ -710,6 +710,27 @@ public class ShoppingCartServices {
         GenericValue quote = null;
         try {
             quote = EntityQuery.use(delegator).from("Quote").where("quoteId", quoteId).queryOne();
+        } catch (GenericEntityException e) {
+            Debug.logError(e, MODULE);
+            return ServiceUtil.returnError(e.getMessage());
+        }
+        if (quote == null) {
+            return ServiceUtil.returnError(UtilProperties.getMessage(RES_ERROR, "OrderQuoteDoesNotExists", locale));
+        }
+
+        // A quote discloses its items, pricing, and negotiated adjustments, and loading it poisons
+        // the cart's party identity with the quote's own party, so only the quote's own party (by
+        // Quote.partyId or any QuoteRole), or a caller with ORDERMGR_VIEW (staff acting on a
+        // customer's behalf), may load it.
+        try {
+            String callerPartyId = userLogin.getString("partyId");
+            boolean isOwnQuote = callerPartyId != null && (callerPartyId.equals(quote.getString("partyId"))
+                    || EntityQuery.use(delegator).from("QuoteRole")
+                            .where("quoteId", quote.getString("quoteId"), "partyId", callerPartyId)
+                            .queryCount() > 0);
+            if (!isOwnQuote && !dctx.getSecurity().hasEntityPermission("ORDERMGR", "_VIEW", userLogin)) {
+                return ServiceUtil.returnError(UtilProperties.getMessage(RES_ERROR, "OrderQuoteAccessPermissionError", locale));
+            }
         } catch (GenericEntityException e) {
             Debug.logError(e, MODULE);
             return ServiceUtil.returnError(e.getMessage());

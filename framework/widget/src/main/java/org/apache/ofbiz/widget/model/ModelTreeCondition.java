@@ -1,4 +1,4 @@
-/*******************************************************************************
+/*
  * Licensed to the Apache Software Foundation (ASF) under one
  * or more contributor license agreements.  See the NOTICE file
  * distributed with this work for additional information
@@ -25,8 +25,7 @@ import org.w3c.dom.Element;
  *
  * @see <code>widget-tree.xsd</code>
  */
-public class ModelTreeCondition {
-    private static final String MODULE = ModelTreeCondition.class.getName();
+public final class ModelTreeCondition {
     private final ModelCondition condition;
 
     public ModelTreeCondition(ModelTree modelTree, Element conditionElement) {

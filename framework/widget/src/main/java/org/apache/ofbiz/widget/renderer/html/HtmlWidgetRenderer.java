@@ -1,4 +1,4 @@
-/*******************************************************************************
+/*
  * Licensed to the Apache Software Foundation (ASF) under one
  * or more contributor license agreements.  See the NOTICE file
  * distributed with this work for additional information
@@ -31,8 +31,6 @@ import org.apache.ofbiz.widget.model.ModelWidget;
  * is a base class that is extended by other widget HTML rendering classes.
  */
 public class HtmlWidgetRenderer {
-    private static final String MODULE = HtmlWidgetRenderer.class.getName();
-
     /**
      * Characters that are appended to the end of each rendered element. Currently set to
      * CR/LF.
@@ -125,10 +123,6 @@ public class HtmlWidgetRenderer {
             return "</div>";
         }
         return "";
-    }
-
-    public static String formatBoundaryJsComment(String boundaryType, String widgetType, String widgetName) {
-        return "// " + boundaryType + " " + widgetType + " " + widgetName + WHITE_SPACE;
     }
 
     /**

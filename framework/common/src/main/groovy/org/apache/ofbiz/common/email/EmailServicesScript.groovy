@@ -18,8 +18,9 @@
 */
 package org.apache.ofbiz.common.email
 
-import org.apache.ofbiz.base.util.UtilProperties
 import org.apache.ofbiz.entity.GenericValue
+import org.apache.ofbiz.entity.util.EntityUtilProperties
+import org.apache.ofbiz.service.ModelService
 import org.apache.ofbiz.service.ServiceUtil
 
  /**
@@ -30,7 +31,7 @@ Map sendMailFromTemplateSetting() {
     // if partyIdTo provided but no emailAddress, get it from the partyContactMech
     if (!parameters.sendTo && !parameters.partyIdTo) {
         logError('PartyId or SendTo should be specified!')
-        return error(UtilProperties.getMessage('CommonUiLabels', 'CommonEmailShouldBeSpecified', parameters.locale))
+        fail('CommonUiLabels', 'CommonEmailShouldBeSpecified')
     }
     if (parameters.partyIdTo && !parameters.sendTo) {
         Map getEmail = [partyId: parameters.partyIdTo]
@@ -53,7 +54,8 @@ Map sendMailFromTemplateSetting() {
         if (emailTemplateSetting.fromAddress) {
             emailParams.sendFrom = emailTemplateSetting.fromAddress
         } else {
-            emailParams.sendFrom = UtilProperties.getPropertyValue('general', 'defaultFromEmailAddress', 'ofbizsupport@example.com')
+            emailParams.sendFrom = EntityUtilProperties.getPropertyValue('general', 'defaultFromEmailAddress',
+                    'ofbizsupport@example.com', delegator)
         }
         emailParams.sendCc = emailTemplateSetting.ccAddress
         emailParams.sendBcc = emailTemplateSetting.bccAddress
@@ -64,7 +66,7 @@ Map sendMailFromTemplateSetting() {
             emailParams.bodyParameters = bodyParameters
         }
         // copy the incoming parameter fields AFTER setting the ones from EmailTemplateSetting so they can override things like subject, sendFrom, etc
-        emailParams << parameters
+        emailParams << dctx.makeValidContext('sendMailFromScreen', ModelService.IN_PARAM, parameters)
         Map sendMailResult = run service: 'sendMailFromScreen', with: emailParams
         if (!ServiceUtil.isSuccess(sendMailResult)) {
             return sendMailResult

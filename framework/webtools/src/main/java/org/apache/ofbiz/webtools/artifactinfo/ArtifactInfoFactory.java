@@ -25,6 +25,7 @@ import java.net.URL;
 import java.util.ArrayList;
 import java.util.Collection;
 import java.util.HashSet;
+import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
@@ -64,7 +65,7 @@ import org.xml.sax.SAXException;
 /**
  * The type Artifact info factory.
  */
-public class ArtifactInfoFactory {
+public final class ArtifactInfoFactory {
 
     private static final String MODULE = ArtifactInfoFactory.class.getName();
 
@@ -78,7 +79,6 @@ public class ArtifactInfoFactory {
     public static final String CONTROLLER_REQ_INFO_TYPE_ID = "request";
     public static final String CONTROLLER_VIEW_INFO_TYPE_ID = "view";
 
-    private final String delegatorName;
     private final ModelReader entityModelReader;
     private final DispatchContext dispatchContext;
 
@@ -276,13 +276,15 @@ public class ArtifactInfoFactory {
 
         ArtifactInfoFactory aif = ARTIFACT_INFO_FACTORY_CACHE.get(delegatorName);
         if (aif == null) {
-            aif = ARTIFACT_INFO_FACTORY_CACHE.putIfAbsentAndGet(delegatorName, new ArtifactInfoFactory(delegatorName));
+            ArtifactInfoFactory newAif = new ArtifactInfoFactory(delegatorName);
+            // build the whole artifact graph before the factory is published
+            newAif.prepareAll();
+            aif = ARTIFACT_INFO_FACTORY_CACHE.putIfAbsentAndGet(delegatorName, newAif);
         }
         return aif;
     }
 
-    protected ArtifactInfoFactory(String delegatorName) throws GeneralException {
-        this.delegatorName = delegatorName;
+    private ArtifactInfoFactory(String delegatorName) throws GeneralException {
         this.entityModelReader = ModelReader.getModelReader(delegatorName);
         DelegatorElement delegatorInfo = EntityConfig.getInstance().getDelegator(delegatorName);
         String modelName;
@@ -294,15 +296,9 @@ public class ArtifactInfoFactory {
         // since we do not associate a dispatcher to this DispatchContext, it is important to set a name of an existing entity model reader:
         // in this way it will be possible to retrieve the service models from the cache
         this.dispatchContext = new DispatchContext(modelName, this.getClass().getClassLoader(), null);
-
-        this.prepareAll();
     }
 
-    /**
-     * Prepare all.
-     * @throws GeneralException the general exception
-     */
-    public void prepareAll() throws GeneralException {
+    private void prepareAll() throws GeneralException {
         Debug.logInfo("Loading artifact info objects...", MODULE);
         List<Future<Void>> futures = new ArrayList<>();
         Set<String> entityNames = this.getEntityModelReader().getEntityNames();
@@ -443,9 +439,13 @@ public class ArtifactInfoFactory {
     public EntityArtifactInfo getEntityArtifactInfo(String entityName) throws GeneralException {
         EntityArtifactInfo curInfo = this.allEntityInfos.get(entityName);
         if (curInfo == null) {
-            curInfo = new EntityArtifactInfo(entityName, this);
-            this.allEntityInfos.put(entityName, curInfo);
-            curInfo.populateAll();
+            EntityArtifactInfo newInfo = new EntityArtifactInfo(entityName, this);
+            // if another thread registered the same artifact meanwhile, use that one and leave its population to that thread
+            curInfo = this.allEntityInfos.putIfAbsent(entityName, newInfo);
+            if (curInfo == null) {
+                curInfo = newInfo;
+                curInfo.populateAll();
+            }
         }
         return curInfo;
     }
@@ -459,9 +459,13 @@ public class ArtifactInfoFactory {
     public ServiceArtifactInfo getServiceArtifactInfo(String serviceName) throws GeneralException {
         ServiceArtifactInfo curInfo = this.allServiceInfos.get(serviceName);
         if (curInfo == null) {
-            curInfo = new ServiceArtifactInfo(serviceName, this);
-            this.allServiceInfos.put(serviceName, curInfo);
-            curInfo.populateAll();
+            ServiceArtifactInfo newInfo = new ServiceArtifactInfo(serviceName, this);
+            // if another thread registered the same artifact meanwhile, use that one and leave its population to that thread
+            curInfo = this.allServiceInfos.putIfAbsent(serviceName, newInfo);
+            if (curInfo == null) {
+                curInfo = newInfo;
+                curInfo.populateAll();
+            }
         }
         return curInfo;
     }
@@ -475,9 +479,13 @@ public class ArtifactInfoFactory {
     public ServiceEcaArtifactInfo getServiceEcaArtifactInfo(ServiceEcaRule ecaRule) throws GeneralException {
         ServiceEcaArtifactInfo curInfo = this.allServiceEcaInfos.get(ecaRule);
         if (curInfo == null) {
-            curInfo = new ServiceEcaArtifactInfo(ecaRule, this);
-            this.allServiceEcaInfos.put(ecaRule, curInfo);
-            curInfo.populateAll();
+            ServiceEcaArtifactInfo newInfo = new ServiceEcaArtifactInfo(ecaRule, this);
+            // if another thread registered the same artifact meanwhile, use that one and leave its population to that thread
+            curInfo = this.allServiceEcaInfos.putIfAbsent(ecaRule, newInfo);
+            if (curInfo == null) {
+                curInfo = newInfo;
+                curInfo.populateAll();
+            }
         }
         return curInfo;
     }
@@ -503,9 +511,13 @@ public class ArtifactInfoFactory {
     public FormWidgetArtifactInfo getFormWidgetArtifactInfo(String formName, String formLocation) throws GeneralException {
         FormWidgetArtifactInfo curInfo = this.allFormInfos.get(formLocation + "#" + formName);
         if (curInfo == null) {
-            curInfo = new FormWidgetArtifactInfo(formName, formLocation, this);
-            this.allFormInfos.put(curInfo.getUniqueId(), curInfo);
-            curInfo.populateAll();
+            FormWidgetArtifactInfo newInfo = new FormWidgetArtifactInfo(formName, formLocation, this);
+            // if another thread registered the same artifact meanwhile, use that one and leave its population to that thread
+            curInfo = this.allFormInfos.putIfAbsent(newInfo.getUniqueId(), newInfo);
+            if (curInfo == null) {
+                curInfo = newInfo;
+                curInfo.populateAll();
+            }
         }
         return curInfo;
     }
@@ -520,9 +532,13 @@ public class ArtifactInfoFactory {
         ScreenWidgetArtifactInfo curInfo = this.allScreenInfos.get(screenLocation + "#" + screenName);
         if (curInfo == null) {
             try {
-                curInfo = new ScreenWidgetArtifactInfo(screenName, screenLocation, this);
-                this.allScreenInfos.put(curInfo.getUniqueId(), curInfo);
-                curInfo.populateAll();
+                ScreenWidgetArtifactInfo newInfo = new ScreenWidgetArtifactInfo(screenName, screenLocation, this);
+                // if another thread registered the same artifact meanwhile, use that one and leave its population to that thread
+                curInfo = this.allScreenInfos.putIfAbsent(newInfo.getUniqueId(), newInfo);
+                if (curInfo == null) {
+                    curInfo = newInfo;
+                    curInfo.populateAll();
+                }
             } catch (GeneralException e) {
                 Debug.logWarning("Error loading screen [" + screenName + "] from resource [" + screenLocation + "]: " + e.toString(), MODULE);
                 return null;
@@ -547,9 +563,13 @@ public class ArtifactInfoFactory {
         }
         ControllerRequestArtifactInfo curInfo = this.allControllerRequestInfos.get(controllerXmlUrl.toExternalForm() + "#" + requestUri);
         if (curInfo == null) {
-            curInfo = new ControllerRequestArtifactInfo(controllerXmlUrl, requestUri, this);
-            this.allControllerRequestInfos.put(curInfo.getUniqueId(), curInfo);
-            curInfo.populateAll();
+            ControllerRequestArtifactInfo newInfo = new ControllerRequestArtifactInfo(controllerXmlUrl, requestUri, this);
+            // if another thread registered the same artifact meanwhile, use that one and leave its population to that thread
+            curInfo = this.allControllerRequestInfos.putIfAbsent(newInfo.getUniqueId(), newInfo);
+            if (curInfo == null) {
+                curInfo = newInfo;
+                curInfo.populateAll();
+            }
         }
         return curInfo;
     }
@@ -564,8 +584,13 @@ public class ArtifactInfoFactory {
     public ControllerViewArtifactInfo getControllerViewArtifactInfo(URL controllerXmlUrl, String viewUri) throws GeneralException {
         ControllerViewArtifactInfo curInfo = this.allControllerViewInfos.get(controllerXmlUrl.toExternalForm() + "#" + viewUri);
         if (curInfo == null) {
-            curInfo = new ControllerViewArtifactInfo(controllerXmlUrl, viewUri, this);
-            this.allControllerViewInfos.put(curInfo.getUniqueId(), curInfo);
+            ControllerViewArtifactInfo newInfo = new ControllerViewArtifactInfo(controllerXmlUrl, viewUri, this);
+            // if another thread registered the same artifact meanwhile, use that one and leave its population to that thread
+            curInfo = this.allControllerViewInfos.putIfAbsent(newInfo.getUniqueId(), newInfo);
+            if (curInfo == null) {
+                curInfo = newInfo;
+                curInfo.populateAll();
+            }
         }
         return curInfo;
     }
@@ -690,7 +715,7 @@ public class ArtifactInfoFactory {
             String rootComponentPath = componentConfig.rootLocation().toString();
             List<File> screenFiles = new ArrayList<>();
             List<File> formFiles = new ArrayList<>();
-            List<File> controllerFiles = new ArrayList<>();
+            Set<File> controllerFiles = new LinkedHashSet<>();
             try {
                 screenFiles = FileUtil.findXmlFiles(rootComponentPath, null, "screens", "widget-screen.xsd");
             } catch (IOException ioe) {
@@ -701,10 +726,13 @@ public class ArtifactInfoFactory {
             } catch (IOException ioe) {
                 Debug.logWarning(ioe.getMessage(), MODULE);
             }
-            try {
-                controllerFiles = FileUtil.findXmlFiles(rootComponentPath, null, "site-conf", "site-conf.xsd");
-            } catch (IOException ioe) {
-                Debug.logWarning(ioe.getMessage(), MODULE);
+            // only the controller of each webapp: the controller files it includes are read through it, a request
+            // or view they refer to may be defined in another included file
+            for (ComponentConfig.WebappInfo webappInfo : componentConfig.getWebappInfos()) {
+                File controllerFile = webappInfo.location().resolve("WEB-INF").resolve("controller.xml").toFile();
+                if (controllerFile.exists()) {
+                    controllerFiles.add(controllerFile);
+                }
             }
             for (File screenFile: screenFiles) {
                 String screenFilePath = screenFile.getAbsolutePath();

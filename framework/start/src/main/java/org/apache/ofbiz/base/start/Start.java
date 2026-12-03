@@ -1,4 +1,4 @@
-/*******************************************************************************
+/*
  * Licensed to the Apache Software Foundation (ASF) under one
  * or more contributor license agreements.  See the NOTICE file
  * distributed with this work for additional information
@@ -22,6 +22,9 @@ import java.util.List;
 import java.util.Locale;
 import java.util.Set;
 import java.util.concurrent.atomic.AtomicReference;
+import java.util.logging.ConsoleHandler;
+import java.util.logging.Handler;
+import java.util.logging.Logger;
 import java.util.stream.Collectors;
 
 import org.apache.ofbiz.base.container.ContainerLoader;
@@ -71,6 +74,10 @@ public final class Start {
         }
 
         CommandType commandType = CommandType.valueOf(ofbizCommands);
+        if (commandType.equals(CommandType.START)) {
+            // not for the status and shutdown clients: they would open, and roll over, the log files of the running server
+            routeJavaUtilLoggingToLog4j();
+        }
         if (!commandType.equals(CommandType.HELP)) {
             INSTANCE.config = StartupControlPanel.init(ofbizCommands);
         }
@@ -88,6 +95,8 @@ public final class Start {
             try {
                 StartupControlPanel.start(INSTANCE.config, INSTANCE.serverState, ofbizCommands, INSTANCE.loader);
             } catch (StartupException e) {
+                // stop what was loaded, the shutdown hook being possibly disabled
+                StartupControlPanel.shutdownServer(INSTANCE.loader, INSTANCE.serverState);
                 StartupControlPanel.fullyTerminateSystem(e);
             }
             break;
@@ -95,14 +104,42 @@ public final class Start {
     }
 
     /**
-     * Returns the <code>Start</code> instance.
+     * Routes java.util.logging (used by Tomcat, Jersey, Geronimo and other libraries) to Log4j 2,
+     * so that it reaches the OFBiz log files and follows the levels of log4j2.xml.
+     * The bridge handler also works when java.util.logging was started before main() (e.g. by a JMX agent),
+     * and it only forwards the records java.util.logging itself lets through (INFO and above by default).
+     * Only the default console handler of the JDK is removed, and only when java.util.logging has not been
+     * configured on purpose, so that handlers set up by an operator or an agent are kept.
+     */
+    private static void routeJavaUtilLoggingToLog4j() {
+        try {
+            Class.forName("org.apache.logging.log4j.jul.Log4jBridgeHandler")
+                    .getMethod("install", boolean.class, String.class, boolean.class)
+                    .invoke(null, false, null, false);
+        } catch (ReflectiveOperationException | LinkageError e) {
+            System.err.println("java.util.logging is not routed to Log4j 2 (log4j-jul missing?): " + e);
+            return;
+        }
+        if (System.getProperty("java.util.logging.config.file") == null
+                && System.getProperty("java.util.logging.config.class") == null) {
+            Logger rootLogger = Logger.getLogger("");
+            for (Handler handler : rootLogger.getHandlers()) {
+                if (handler.getClass() == ConsoleHandler.class) {
+                    rootLogger.removeHandler(handler);
+                }
+            }
+        }
+    }
+
+    /**
+     * {@return the single <code>Start</code> instance of this JVM}
      */
     public static Start getInstance() {
         return INSTANCE;
     }
 
     /**
-     * Returns the server's main configuration.
+     * {@return the server's main configuration} It stays {@code null} for the {@code --help} command, which needs none.
      */
     public Config getConfig() {
         return this.config;
@@ -117,12 +154,18 @@ public final class Start {
     }
 
     /**
-     * Returns the server's current state.
+     * {@return the server's current state} The state moves from {@code STARTING} to {@code RUNNING} once all
+     * containers are loaded, and to {@code STOPPING} when shutdown begins.
      */
     public ServerState getCurrentState() {
         return serverState.get();
     }
 
+    /**
+     * Stops all loaded containers and then exits the JVM with status 0. The admin socket calls it when it
+     * receives a shutdown command. Calling it while the server is already stopping skips the unload but still
+     * exits.
+     */
     public void stop() {
         StartupControlPanel.shutdownServer(loader, serverState);
         System.exit(0);
@@ -132,7 +175,12 @@ public final class Start {
      * This enum contains the possible OFBiz server states.
      */
     public enum ServerState {
-        STARTING, RUNNING, STOPPING;
+        /** Containers are being loaded. */
+        STARTING,
+        /** All containers are loaded; for example, the job poller waits for this state before polling. */
+        RUNNING,
+        /** Shutdown has begun and the containers are being unloaded; it never changes after this. */
+        STOPPING;
 
         @Override
         public String toString() {

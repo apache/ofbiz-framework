@@ -33,12 +33,6 @@ under the License.
     <preprocessor>
     </preprocessor>
     -->
-    <!-- Events to run on every request after all other processing (chains exempt) -->
-    <!--
-    <postprocessor>
-        <event name="test" type="java" path="org.apache.ofbiz.webapp.event.TestEvent" invoke="test"/>
-    </postprocessor>
-    -->
 
     <!-- Request Mappings -->
 
@@ -86,16 +80,6 @@ under the License.
     </request-map>
 
     <!-- Begin Utility Requests -->
-    <!-- Commented out for security reason, see OFBIZ-12212  -->
-    <!-- If you feel it's ok with you (e.g. totally secured Internet access, or rather
-         no access at all which is safer!) you may uncomment and use. -->
-    <!--
-    <request-map uri="SOAPService">
-        <security https="false"/>
-        <event type="soap"/>
-        <response name="error" type="none"/>
-        <response name="success" type="none"/>
-    </request-map> -->
     <request-map uri="ping">
         <security https="false" auth="true"/>
         <event type="service" invoke="ping"/>
@@ -116,33 +100,9 @@ under the License.
         <response name="success" type="view" value="showDateTime"/>
     </request-map>
 
-    <request-map uri="TestService">
-        <security https="false" auth="false"/>
-        <event type="service" invoke="testScv"/>
-        <response name="error" type="view" value="error"/>
-        <response name="success" type="view" value="error"/>
-    </request-map>
-    <request-map uri="streamTest">
-        <security https="false" auth="false"/>
-        <event type="service-stream" invoke="serviceStreamTest"/>
-        <response name="success" type="none"/>
-        <response name="error" type="none"/>
-    </request-map>
-
-    <request-map uri="yahoo">
-        <security https="false" auth="false"/>
-        <response name="success" type="url" value="http://www.yahoo.com"/>
-    </request-map>
-
     <request-map uri="view">
         <security https="true" auth="false"/>
         <response name="success" type="view" value="main"/>
-    </request-map>
-    <request-map uri="chain">
-        <security https="false" auth="false"/>
-        <event type="java" path="org.apache.ofbiz.webapp.event.TestEvent" invoke="test"/>
-        <response name="success" type="request" value="/view"/>
-        <response name="error" type="view" value="error"/>
     </request-map>
     <!-- End Utility Requests -->
 
@@ -183,26 +143,6 @@ under the License.
     <request-map uri="entityrefReport">
         <security https="true" auth="true"/>
         <response name="success" type="view" value="entityrefReport"/>
-    </request-map>
-
-    <request-map uri="ModelWriter">
-        <security https="false" auth="true"/>
-        <response name="success" type="view" value="ModelWriter"/>
-    </request-map>
-    <request-map uri="ModelGroupWriter">
-        <security https="false" auth="true"/>
-        <response name="success" type="view" value="ModelGroupWriter"/>
-    </request-map>
-
-    <request-map uri="EntityEoModelBundle">
-        <security https="true" auth="true"/>
-        <response name="success" type="view" value="EntityEoModelBundle"/>
-    </request-map>
-    <request-map uri="exportEntityEoModelBundle">
-        <security https="true" auth="true"/>
-        <event type="service" invoke="exportEntityEoModelBundle"/>
-        <response name="success" type="view" value="EntityEoModelBundle"/>
-        <response name="error" type="view" value="EntityEoModelBundle"/>
     </request-map>
 
     <!-- UtilCache Maintenance Requests -->
@@ -259,12 +199,6 @@ under the License.
         <event type="java" path="org.apache.ofbiz.webtools.UtilCacheEvents" invoke="removeElementEvent"/>
         <response name="success" type="view" value="FindUtilCacheElements"/>
         <response name="error" type="view" value="FindUtilCacheElements"/>
-    </request-map>
-
-    <!-- DataFile stuff -->
-    <request-map uri="viewdatafile">
-        <security https="true" auth="true"/>
-        <response name="success" type="view" value="viewdatafile"/>
     </request-map>
 
     <!-- ControlServlet and other stats requests -->
@@ -421,12 +355,6 @@ under the License.
         <security https="true" auth="true"/>
         <response name="success" type="view" value="serviceEcaDetail"/>
     </request-map>
-    <request-map uri="exportServiceEoModelBundle">
-        <security https="true" auth="true"/>
-        <event type="service" invoke="exportServiceEoModelBundle"/>
-        <response name="success" type="view" value="ServiceList"/>
-        <response name="error" type="view" value="ServiceList"/>
-    </request-map>
 
     <!-- PerformanceTest requests -->
     <request-map uri="EntityPerformanceTest">
@@ -445,13 +373,27 @@ under the License.
 
     <request-map uri="RunTest/{compName}/{suiteName}">
         <security https="true" auth="true"/>
-        <event type="java" path="org.apache.ofbiz.webtools.artifactinfo.RunTestEvents" invoke="runTest"/>
+        <!-- TestRunContainer runs a whole testdef suite's worth of otherwise-independent
+             test-cases; each manages its own transaction the same way it does when run via
+             the ofbiz command line's own test option, which never runs inside an event's
+             ambient transaction to begin with. Without global-transaction="false" here,
+             JavaEventHandler's default whole-invoke() transaction folds every one of those
+             test-cases into a single ambient transaction instead, breaking both data
+             visibility between test-cases and per-suite rollback-only isolation. -->
+        <event type="java" path="org.apache.ofbiz.webtools.artifactinfo.RunTestEvents" invoke="runTest" global-transaction="false"/>
         <response name="success" type="request" value="TestSuiteInfo"/>
         <response name="error" type="request" value="TestSuiteInfo"/>
     </request-map>
     <request-map uri="RunTest/{compName}/{suiteName}/{caseName}">
         <security https="true" auth="true"/>
-        <event type="java" path="org.apache.ofbiz.webtools.artifactinfo.RunTestEvents" invoke="runTest"/>
+        <!-- TestRunContainer runs a whole testdef suite's worth of otherwise-independent
+             test-cases; each manages its own transaction the same way it does when run via
+             the ofbiz command line's own test option, which never runs inside an event's
+             ambient transaction to begin with. Without global-transaction="false" here,
+             JavaEventHandler's default whole-invoke() transaction folds every one of those
+             test-cases into a single ambient transaction instead, breaking both data
+             visibility between test-cases and per-suite rollback-only isolation. -->
+        <event type="java" path="org.apache.ofbiz.webtools.artifactinfo.RunTestEvents" invoke="runTest" global-transaction="false"/>
         <response name="success" type="request" value="TestSuiteInfo"/>
         <response name="error" type="request" value="TestSuiteInfo"/>
     </request-map>
@@ -464,6 +406,80 @@ under the License.
     <request-map uri="ConnectionPoolStatus">
         <security https="true" auth="true"/>
         <response name="success" type="view" value="ConnectionPoolStatus"/>
+    </request-map>
+
+    <!-- Secret Manager requests -->
+    <request-map uri="EncryptValue">
+        <security https="true" auth="true"/>
+        <response name="success" type="view" value="EncryptValue"/>
+    </request-map>
+    <request-map uri="createEncryptedSecret">
+        <security https="true" auth="true"/>
+        <event type="service" path="" invoke="createEncryptedSecret"/>
+        <response name="success" type="view" value="EncryptValue"/>
+        <response name="error" type="view" value="EncryptValue"/>
+    </request-map>
+    <request-map uri="uploadEncryptedSecrets">
+        <security https="true" auth="true"/>
+        <event type="java" path="org.apache.ofbiz.webtools.secret.SecretManagerEvents" invoke="uploadEncryptedSecrets"/>
+        <response name="success" type="view" value="EncryptValue"/>
+        <response name="error" type="view" value="EncryptValue"/>
+    </request-map>
+    <request-map uri="flushSecretCache">
+        <security https="true" auth="true"/>
+        <event type="service" path="" invoke="flushSecretCache"/>
+        <response name="success" type="view" value="EncryptValue"/>
+        <response name="error" type="view" value="EncryptValue"/>
+    </request-map>
+    <request-map uri="reloadSecretProvider">
+        <security https="true" auth="true"/>
+        <event type="service" path="" invoke="reloadSecretProvider"/>
+        <response name="success" type="view" value="EncryptValue"/>
+        <response name="error" type="view" value="EncryptValue"/>
+    </request-map>
+    <request-map uri="syncSecretFromProvider">
+        <security https="true" auth="true"/>
+        <event type="service" path="" invoke="syncSecretFromProvider"/>
+        <response name="success" type="view" value="EncryptValue"/>
+        <response name="error" type="view" value="EncryptValue"/>
+    </request-map>
+    <request-map uri="testSecretProviderConnection">
+        <security https="true" auth="true"/>
+        <event type="service" path="" invoke="testSecretProviderConnection"/>
+        <response name="success" type="view" value="EncryptValue"/>
+        <response name="error" type="view" value="EncryptValue"/>
+    </request-map>
+    <request-map uri="getSecretUsageStats">
+        <security https="true" auth="true"/>
+        <event type="service" path="" invoke="getSecretUsageStats"/>
+        <response name="success" type="view" value="EncryptValue"/>
+        <response name="error" type="view" value="EncryptValue"/>
+    </request-map>
+    <request-map uri="resetSecretUsageStats">
+        <security https="true" auth="true"/>
+        <event type="service" path="" invoke="resetSecretUsageStats"/>
+        <response name="success" type="view" value="EncryptValue"/>
+        <response name="error" type="view" value="EncryptValue"/>
+    </request-map>
+    <request-map uri="SecretUsageStats">
+        <security https="true" auth="true"/>
+        <response name="success" type="view" value="SecretUsageStats"/>
+    </request-map>
+    <request-map uri="SecretAuditLog">
+        <security https="true" auth="true"/>
+        <response name="success" type="view" value="SecretAuditLog"/>
+    </request-map>
+    <request-map uri="exportSecretAuditLog">
+        <security https="true" auth="true"/>
+        <event type="java" path="org.apache.ofbiz.webtools.secret.SecretManagerEvents" invoke="exportSecretAuditLogs"/>
+        <response name="success" type="none"/>
+        <response name="error" type="view" value="SecretAuditLog"/>
+    </request-map>
+    <request-map uri="updateSecretAuditRetention">
+        <security https="true" auth="true"/>
+        <event type="service" path="" invoke="updateSecretAuditRetention"/>
+        <response name="success" type="view" value="SecretAuditLog"/>
+        <response name="error" type="view" value="SecretAuditLog"/>
     </request-map>
 
     <!-- ModelInducedFromDb requests-->
@@ -523,33 +539,6 @@ under the License.
         <event type="groovy" path="component://webtools/src/main/groovy/org/apache/ofbiz/webtools/entity/XmlDsRawDump.groovy" transaction-timeout="3600"/>
         <response name="success" type="none"/>
         <response name="error" type="none"/>
-    </request-map>
-
-    <!-- EntitySync requests -->
-    <request-map uri="EntitySyncStatus"><security https="true" auth="true"/><response name="success" type="view" value="EntitySyncStatus"/></request-map>
-    <request-map uri="resetEntitySyncStatus">
-        <security https="true" auth="true"/>
-        <event type="service" path="" invoke="resetEntitySyncStatus"/>
-        <response name="success" type="view" value="EntitySyncStatus"/>
-        <response name="error" type="view" value="EntitySyncStatus"/>
-    </request-map>
-    <request-map uri="runOfflineEntitySync">
-        <security https="true" auth="true"/>
-        <event type="service" path="ASYNC" invoke="runOfflineEntitySync"/>
-        <response name="success" type="view" value="EntitySyncStatus"/>
-        <response name="error" type="view" value="EntitySyncStatus"/>
-    </request-map>
-    <request-map uri="updateOfflineEntitySync">
-        <security https="true" auth="true"/>
-        <event type="service" path="" invoke="updateOfflineEntitySync"/>
-        <response name="success" type="view" value="EntitySyncStatus"/>
-        <response name="error" type="view" value="EntitySyncStatus"/>
-    </request-map>
-    <request-map uri="loadOfflineEntitySyncData">
-        <security https="true" auth="true"/>
-        <event type="service" path="" invoke="loadOfflineEntitySyncData"/>
-        <response name="success" type="view" value="EntitySyncStatus"/>
-        <response name="error" type="view" value="EntitySyncStatus"/>
     </request-map>
 
     <!-- Artifact Info Requests -->
@@ -652,7 +641,7 @@ under the License.
     <request-map uri="WebtoolsLayoutDemoText"><security https="true" auth="true"/><response name="success" type="view" value="WebtoolsLayoutDemoText"/></request-map>
     <request-map uri="WebtoolsLayoutDemoXml"><security https="true" auth="true"/><response name="success" type="view" value="WebtoolsLayoutDemoXml"/></request-map>
     <request-map uri="WebtoolsLayoutDemoCsv"><security https="true" auth="true"/><response name="success" type="view" value="WebtoolsLayoutDemoCsv"/></request-map>
-    <request-map uri="WebtoolsLayoutDemoXls"><security https="true" auth="true"/><response name="success" type="view" value="WebtoolsLayoutDemoXls"/></request-map>
+    <request-map uri="WebtoolsLayoutDemoXlsx"><security https="true" auth="true"/><response name="success" type="view" value="WebtoolsLayoutDemoXlsx"/></request-map>
 
     <request-map uri="AvailableUelList"><security https="true" auth="true"/><response name="success" type="view" value="AvailableUelList"/></request-map>
     <!-- end of request mappings -->
@@ -673,16 +662,7 @@ under the License.
     <view-map name="EditGeneric" type="screen" page="component://webtools/widget/EntityScreens.xml#EditGeneric"/>
     <view-map name="ViewRelations" type="screen" page="component://webtools/widget/EntityScreens.xml#ViewRelations"/>
 
-    <!-- these are NOT regions because they generate text output that should never be decorated -->
-    <view-map name="tablesMySql" page="template/entity/tablesMySql.jsp"/>
-    <view-map name="droptablesMySql" page="template/entity/droptablesMySql.jsp"/>
-    <view-map name="droptablesplain" page="template/entity/droptablesplain.jsp"/>
-    <view-map name="dataMySql" page="template/entity/dataMySql.jsp"/>
-    <view-map name="ModelWriter" page="template/entity/ModelWriter.jsp"/>
-    <view-map name="ModelGroupWriter" page="template/entity/ModelGroupWriter.jsp"/>
-
     <view-map name="ModelInduceFromDb" type="screen" page="component://webtools/widget/EntityScreens.xml#ModelInduceFromDb"/>
-    <view-map name="EntityEoModelBundle" type="screen" page="component://webtools/widget/EntityScreens.xml#EntityEoModelBundle"/>
 
     <view-map name="checkdb" type="screen" page="component://webtools/widget/EntityScreens.xml#CheckDb"/>
     <view-map name="xmldsdump" type="screen" page="component://webtools/widget/EntityScreens.xml#xmldsdump"/>
@@ -690,8 +670,6 @@ under the License.
     <view-map name="FindUtilCache" type="screen" page="component://webtools/widget/CacheScreens.xml#FindUtilCache"/>
     <view-map name="FindUtilCacheElements" type="screen" page="component://webtools/widget/CacheScreens.xml#FindUtilCacheElements"/>
     <view-map name="EditUtilCache" type="screen" page="component://webtools/widget/CacheScreens.xml#EditUtilCache"/>
-
-    <view-map name="viewdatafile" type="screen" page="component://webtools/widget/MiscScreens.xml#viewdatafile"/>
 
     <view-map name="LogConfiguration" type="screen" page="component://webtools/widget/LogScreens.xml#LogConfiguration"/>
     <view-map name="LogView" type="screen" page="component://webtools/widget/LogScreens.xml#LogView"/>
@@ -721,12 +699,12 @@ under the License.
     <view-map name="AddJobManagerLock" type="screen" page="component://webtools/widget/ServiceScreens.xml#AddJobManagerLock"/>
     <view-map name="FindJobManagerLock" type="screen" page="component://webtools/widget/ServiceScreens.xml#FindJobManagerLock"/>
 
-    <view-map name="printStart" type="screen" page="component://webtools/widget/CommonScreens.xml#printStart"/>
-    <view-map name="printDone" type="screen" page="component://webtools/widget/CommonScreens.xml#printDone"/>
 
-    <view-map name="EntitySyncStatus" type="screen" page="component://webtools/widget/EntitySyncScreens.xml#EntitySyncStatus"/>
     <view-map name="EntitySQLProcessor" type="screen" page="component://webtools/widget/EntityScreens.xml#EntitySQLProcessor"/>
     <view-map name="ConnectionPoolStatus" type="screen" page="component://webtools/widget/EntityScreens.xml#ConnectionPoolStatus"/>
+    <view-map name="EncryptValue" type="screen" page="component://webtools/widget/SecretManagerScreens.xml#EncryptValue"/>
+    <view-map name="SecretUsageStats" type="screen" page="component://webtools/widget/SecretManagerScreens.xml#SecretUsageStats"/>
+    <view-map name="SecretAuditLog" type="screen" page="component://webtools/widget/SecretManagerScreens.xml#SecretAuditLog"/>
     <view-map name="EntityExportAll" type="screen" page="component://webtools/widget/EntityScreens.xml#EntityExportAll"/>
     <view-map name="ProgramExport" type="screen" page="component://webtools/widget/EntityScreens.xml#ProgramExport"/>
     <view-map name="EntityImportDir" type="screen" page="component://webtools/widget/EntityScreens.xml#EntityImportDir"/>
@@ -765,7 +743,7 @@ under the License.
     <view-map name="WebtoolsLayoutDemoText" type="screentext" page="component://webtools/widget/MiscScreens.xml#WebtoolsLayoutDemoText"/>
     <view-map name="WebtoolsLayoutDemoXml" type="screenxml" page="component://webtools/widget/MiscScreens.xml#WebtoolsLayoutDemoText" content-type="text/xml"/>
     <view-map name="WebtoolsLayoutDemoCsv" type="screencsv" page="component://webtools/widget/MiscScreens.xml#WebtoolsLayoutDemoText" content-type="text/csv"/>
-    <view-map name="WebtoolsLayoutDemoXls" type="screenxls" page="component://webtools/widget/MiscScreens.xml#WebtoolsLayoutDemoText" content-type="application/vnd.ms-excel"/>
+    <view-map name="WebtoolsLayoutDemoXlsx" type="screenxlsx" page="component://webtools/widget/MiscScreens.xml#WebtoolsLayoutDemoText" content-type="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"/>
 
     <view-map name="AvailableUelList" type="screen" page="component://webtools/widget/MiscScreens.xml#AvailableUelList"/>
     <!-- end of view mappings -->

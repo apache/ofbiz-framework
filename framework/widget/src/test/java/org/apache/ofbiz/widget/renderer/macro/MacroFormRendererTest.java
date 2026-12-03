@@ -1,4 +1,4 @@
-/*******************************************************************************
+/*
  * Licensed to the Apache Software Foundation (ASF) under one
  * or more contributor license agreements.  See the NOTICE file
  * distributed with this work for additional information
@@ -19,31 +19,38 @@
 package org.apache.ofbiz.widget.renderer.macro;
 
 import static org.hamcrest.MatcherAssert.assertThat;
-import static org.hamcrest.Matchers.containsString;
-import static org.hamcrest.Matchers.empty;
-import static org.hamcrest.Matchers.not;
-import static org.hamcrest.Matchers.startsWith;
+import static org.hamcrest.Matchers.equalTo;
+import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.ArgumentMatchers.anyBoolean;
+import static org.mockito.ArgumentMatchers.anyMap;
+import static org.mockito.ArgumentMatchers.anyString;
+import static org.mockito.ArgumentMatchers.contains;
+import static org.mockito.ArgumentMatchers.eq;
+import static org.mockito.ArgumentMatchers.isNull;
+import static org.mockito.ArgumentMatchers.notNull;
+import static org.mockito.ArgumentMatchers.nullable;
+import static org.mockito.Mockito.CALLS_REAL_METHODS;
+import static org.mockito.Mockito.RETURNS_DEEP_STUBS;
+import static org.mockito.Mockito.inOrder;
+import static org.mockito.Mockito.mock;
+import static org.mockito.Mockito.mockStatic;
+import static org.mockito.Mockito.never;
+import static org.mockito.Mockito.verify;
+import static org.mockito.Mockito.when;
 
 import java.io.IOException;
 import java.io.StringWriter;
-import java.util.ArrayList;
 import java.util.HashMap;
-import java.util.LinkedList;
-import java.util.List;
 import java.util.Locale;
 import java.util.Map;
-import java.util.stream.Collectors;
 
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
 import jakarta.servlet.http.HttpSession;
 
-import org.apache.ofbiz.base.util.UtilCodec.SimpleEncoder;
 import org.apache.ofbiz.base.util.UtilHttp;
 import org.apache.ofbiz.base.util.UtilProperties;
 import org.apache.ofbiz.base.util.template.FreeMarkerWorker;
-import org.apache.ofbiz.entity.Delegator;
-import org.apache.ofbiz.webapp.control.ConfigXMLReader;
 import org.apache.ofbiz.webapp.control.RequestHandler;
 import org.apache.ofbiz.widget.model.FieldInfo;
 import org.apache.ofbiz.widget.model.ModelForm;
@@ -55,104 +62,112 @@ import org.apache.ofbiz.widget.renderer.VisualTheme;
 import org.apache.ofbiz.widget.renderer.macro.renderable.RenderableFtl;
 import org.apache.ofbiz.widget.renderer.macro.renderable.RenderableFtlMacroCall;
 import org.hamcrest.Matchers;
+import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
+import org.mockito.InOrder;
+import org.mockito.MockedStatic;
 
-import com.google.common.collect.ImmutableList;
 import com.google.common.collect.ImmutableMap;
 
 import freemarker.core.Environment;
 import freemarker.template.Template;
-import mockit.Expectations;
-import mockit.Injectable;
-import mockit.Mock;
-import mockit.MockUp;
-import mockit.Mocked;
-import mockit.Tested;
-import mockit.Verifications;
 
 public final class MacroFormRendererTest {
 
-    @Injectable
-    private HttpServletRequest request;
+    private final HttpServletRequest request = mock(HttpServletRequest.class);
+    private final HttpServletResponse response = mock(HttpServletResponse.class);
+    private final FtlWriter ftlWriter = mock(FtlWriter.class);
+    private final RenderableFtlFormElementsBuilder renderableFtlFormElementsBuilder = mock(RenderableFtlFormElementsBuilder.class);
+    private final HttpSession httpSession = mock(HttpSession.class);
+    private final Template template = mock(Template.class);
+    private final Environment environment = mock(Environment.class);
+    private final VisualTheme visualTheme = mock(VisualTheme.class);
+    private final RequestHandler requestHandler = mock(RequestHandler.class);
+    private final ModelFormField.ContainerField containerField = mock(ModelFormField.ContainerField.class);
 
-    @Injectable
-    private HttpServletResponse response;
+    // Deep stubs: many renderXxxField() methods cascade through modelFormField.getModelForm() even
+    // when a test doesn't care about the form itself - JMockit's @Mocked auto-cascaded that call to
+    // a fresh mock; Mockito needs it asked for explicitly.
+    private final ModelFormField modelFormField = mock(ModelFormField.class, RETURNS_DEEP_STUBS);
 
-    @Injectable
-    private FtlWriter ftlWriter;
-
-    @Injectable
-    private RenderableFtlFormElementsBuilder renderableFtlFormElementsBuilder;
-
-    @Mocked
-    private HttpSession httpSession;
-
-    @Mocked
-    private Template template;
-
-    @Mocked
-    private Environment environment;
-
-    @Mocked
-    private VisualTheme visualTheme;
-
-    @Mocked
-    private RequestHandler requestHandler;
-
-    @Mocked
-    private ModelFormField.ContainerField containerField;
-
-    @Mocked
-    private ModelFormField modelFormField;
-
-    @Injectable
-    private String macroLibraryPath = null;
-
-    @Tested
     private MacroFormRenderer macroFormRenderer;
 
+    private MockedStatic<FreeMarkerWorker> freeMarkerWorkerMock;
+    private MockedStatic<ThemeFactory> themeFactoryMock;
+    private MockedStatic<RequestHandler> requestHandlerStaticMock;
+    private MockedStatic<UtilHttp> utilHttpMock;
+    private MockedStatic<UtilProperties> utilPropertiesMock;
+
     private final StringWriter appendable = new StringWriter();
-    private RenderableFtlMacroCall genericMacroCall = RenderableFtlMacroCall.builder()
+    private final RenderableFtlMacroCall genericMacroCall = RenderableFtlMacroCall.builder()
             .name("genericTest")
             .build();
-    private RenderableFtlMacroCall genericHyperlinkMacroCall = RenderableFtlMacroCall.builder()
+    private final RenderableFtlMacroCall genericHyperlinkMacroCall = RenderableFtlMacroCall.builder()
             .name("genericHyperlink")
             .build();
-    private RenderableFtlMacroCall genericTooltipMacroCall = RenderableFtlMacroCall.builder()
+    private final RenderableFtlMacroCall genericTooltipMacroCall = RenderableFtlMacroCall.builder()
             .name("genericTooltip")
             .build();
 
     @BeforeEach
-    public void setupMockups() {
-        new FreeMarkerWorkerMockUp();
-        new ThemeFactoryMockUp();
-        new RequestHandlerMockUp();
-        new UtilHttpMockUp();
-        new UtilPropertiesMockUp();
+    public void setupMockups() throws IOException {
+        // CALLS_REAL_METHODS on every static mock below: matches JMockit's MockUp<X>, which only
+        // shadowed the one declared @Mock method on each class and left everything else on that
+        // class real - the plain mockStatic() default would instead null out every static method.
+        freeMarkerWorkerMock = mockStatic(FreeMarkerWorker.class, CALLS_REAL_METHODS);
+        freeMarkerWorkerMock.when(() -> FreeMarkerWorker.getTemplate(anyString())).thenReturn(template);
+        freeMarkerWorkerMock.when(() -> FreeMarkerWorker.renderTemplate(any(Template.class), anyMap(), any())).thenReturn(environment);
+
+        themeFactoryMock = mockStatic(ThemeFactory.class, CALLS_REAL_METHODS);
+        themeFactoryMock.when(() -> ThemeFactory.resolveVisualTheme(any())).thenReturn(visualTheme);
+
+        requestHandlerStaticMock = mockStatic(RequestHandler.class, CALLS_REAL_METHODS);
+        requestHandlerStaticMock.when(() -> RequestHandler.from(any())).thenReturn(requestHandler);
+
+        utilHttpMock = mockStatic(UtilHttp.class, CALLS_REAL_METHODS);
+        utilHttpMock.when(() -> UtilHttp.isJavaScriptEnabled(any())).thenReturn(true);
+
+        utilPropertiesMock = mockStatic(UtilProperties.class, CALLS_REAL_METHODS);
+        // nullable(), not any(): several renderXxxField() callers pass a null "locale" context
+        // entry straight through, and any(Class) - unlike any() - does not match null here.
+        utilPropertiesMock.when(() -> UtilProperties.getMessage(anyString(), anyString(), nullable(Locale.class)))
+                .thenAnswer(invocation -> invocation.<String>getArgument(1) + "_MESSAGE");
+
+        // makeHyperlinkString()'s underlying CsrfUtil call dereferences request.getSession() directly
+        // with no null-check - JMockit's @Injectable request cascaded that call to a fresh mock
+        // automatically; Mockito needs it stubbed explicitly. Harmless to wire even for tests that
+        // never reach that path.
+        when(request.getSession()).thenReturn(httpSession);
+
+        // MacroFormRenderer's constructor itself calls ThemeFactory.resolveVisualTheme()/
+        // RequestHandler.from()/UtilHttp.isJavaScriptEnabled() - the static mocks above must already
+        // be armed before this call.
+        macroFormRenderer = new MacroFormRenderer(null, request, response, ftlWriter, renderableFtlFormElementsBuilder);
+    }
+
+    @AfterEach
+    public void tearDownMockups() {
+        freeMarkerWorkerMock.close();
+        themeFactoryMock.close();
+        requestHandlerStaticMock.close();
+        utilHttpMock.close();
+        utilPropertiesMock.close();
     }
 
     @Test
-    public void labelRenderedAsSingleMacro(@Mocked ModelScreenWidget.Label label) {
-        new Expectations() {
-            {
-                renderableFtlFormElementsBuilder.label(withNotNull(), withNotNull());
-                result = genericMacroCall;
-            }
-        };
+    public void labelRenderedAsSingleMacro() {
+        final ModelScreenWidget.Label label = mock(ModelScreenWidget.Label.class);
+        when(renderableFtlFormElementsBuilder.label(notNull(), notNull())).thenReturn(genericMacroCall);
 
         macroFormRenderer.renderLabel(appendable, ImmutableMap.of(), label);
         genericSingleMacroRenderedVerification();
     }
 
     @Test
-    public void displayFieldRendersFieldWithTooltip(@Mocked ModelFormField.DisplayField displayField) throws IOException {
-        new Expectations() {
-            {
-                renderableFtlFormElementsBuilder.displayField(withNotNull(), withNotNull(), anyBoolean);
-                result = genericMacroCall;
-            }
-        };
+    public void displayFieldRendersFieldWithTooltip() throws IOException {
+        final ModelFormField.DisplayField displayField = mock(ModelFormField.DisplayField.class);
+        when(renderableFtlFormElementsBuilder.displayField(notNull(), notNull(), anyBoolean())).thenReturn(genericMacroCall);
         genericTooltipRenderedExpectation(displayField);
 
         macroFormRenderer.renderDisplayField(appendable, ImmutableMap.of(), displayField);
@@ -162,21 +177,12 @@ public final class MacroFormRendererTest {
     }
 
     @Test
-    public void displayEntityFieldRendersFieldWithLinkAndTooltip(
-            @Mocked ModelFormField.DisplayEntityField displayEntityField,
-            @Mocked ModelFormField.SubHyperlink subHyperlink) throws IOException {
-        new Expectations() {
-            {
-                renderableFtlFormElementsBuilder.displayField(withNotNull(), withNotNull(), anyBoolean);
-                result = genericMacroCall;
-
-                displayEntityField.getSubHyperlink();
-                result = subHyperlink;
-
-                renderableFtlFormElementsBuilder.makeHyperlinkString(subHyperlink, withNotNull());
-                result = genericHyperlinkMacroCall;
-            }
-        };
+    public void displayEntityFieldRendersFieldWithLinkAndTooltip() throws IOException {
+        final ModelFormField.DisplayEntityField displayEntityField = mock(ModelFormField.DisplayEntityField.class);
+        final ModelFormField.SubHyperlink subHyperlink = mock(ModelFormField.SubHyperlink.class);
+        when(renderableFtlFormElementsBuilder.displayField(notNull(), notNull(), anyBoolean())).thenReturn(genericMacroCall);
+        when(displayEntityField.getSubHyperlink()).thenReturn(subHyperlink);
+        when(renderableFtlFormElementsBuilder.makeHyperlinkString(eq(subHyperlink), notNull())).thenReturn(genericHyperlinkMacroCall);
         genericTooltipRenderedExpectation(displayEntityField);
 
         macroFormRenderer.renderDisplayField(appendable, ImmutableMap.of(), displayEntityField);
@@ -187,26 +193,17 @@ public final class MacroFormRendererTest {
     }
 
     @Test
-    public void textFieldRendersFieldWithLinkAndTooltip(@Mocked final ModelFormField.TextField textField,
-                                                        @Mocked final ModelFormField.SubHyperlink subHyperlink) {
+    public void textFieldRendersFieldWithLinkAndTooltip() {
+        final ModelFormField.TextField textField = mock(ModelFormField.TextField.class);
+        final ModelFormField.SubHyperlink subHyperlink = mock(ModelFormField.SubHyperlink.class);
         final RenderableFtl renderableFtlAsterisk = RenderableFtlMacroCall.builder()
                 .name("asterisks")
                 .build();
-        new Expectations() {
-            {
-                renderableFtlFormElementsBuilder.textField(withNotNull(), textField, anyBoolean);
-                result = genericMacroCall;
-
-                textField.getSubHyperlink();
-                result = subHyperlink;
-
-                renderableFtlFormElementsBuilder.makeHyperlinkString(subHyperlink, withNotNull());
-                result = genericHyperlinkMacroCall;
-
-                renderableFtlFormElementsBuilder.asterisks(withNotNull(), withNotNull());
-                result = renderableFtlAsterisk;
-            }
-        };
+        when(renderableFtlFormElementsBuilder.textField(notNull(), eq(textField), anyBoolean()))
+                .thenReturn(genericMacroCall);
+        when(textField.getSubHyperlink()).thenReturn(subHyperlink);
+        when(renderableFtlFormElementsBuilder.makeHyperlinkString(eq(subHyperlink), notNull())).thenReturn(genericHyperlinkMacroCall);
+        when(renderableFtlFormElementsBuilder.asterisks(notNull(), notNull())).thenReturn(renderableFtlAsterisk);
 
         genericTooltipRenderedExpectation(textField);
 
@@ -215,21 +212,14 @@ public final class MacroFormRendererTest {
         genericSubHyperlinkRenderedVerification();
         genericTooltipRenderedVerification();
 
-        new Verifications() {
-            {
-                ftlWriter.processFtl(appendable, null, renderableFtlAsterisk);
-            }
-        };
+        verify(ftlWriter).processFtl(appendable, null, renderableFtlAsterisk);
     }
 
     @Test
-    public void textAreaMacroRendered(@Mocked ModelFormField.TextareaField textareaField) {
-        new Expectations() {
-            {
-                renderableFtlFormElementsBuilder.textArea(withNotNull(), textareaField);
-                result = genericMacroCall;
-            }
-        };
+    public void textAreaMacroRendered() {
+        final ModelFormField.TextareaField textareaField = mock(ModelFormField.TextareaField.class);
+        when(renderableFtlFormElementsBuilder.textArea(notNull(), eq(textareaField)))
+                .thenReturn(genericMacroCall);
 
         genericTooltipRenderedExpectation(textareaField);
 
@@ -240,13 +230,10 @@ public final class MacroFormRendererTest {
     }
 
     @Test
-    public void dateTimeMacroRendered(@Mocked ModelFormField.DateTimeField dateTimeField) {
-        new Expectations() {
-            {
-                renderableFtlFormElementsBuilder.dateTime(withNotNull(), dateTimeField);
-                result = genericMacroCall;
-            }
-        };
+    public void dateTimeMacroRendered() {
+        final ModelFormField.DateTimeField dateTimeField = mock(ModelFormField.DateTimeField.class);
+        when(renderableFtlFormElementsBuilder.dateTime(notNull(), eq(dateTimeField)))
+                .thenReturn(genericMacroCall);
 
         genericTooltipRenderedExpectation(dateTimeField);
 
@@ -257,13 +244,10 @@ public final class MacroFormRendererTest {
     }
 
     @Test
-    public void dateRangePickerFieldMacroRendered(@Mocked ModelFormField.DateRangePickerField dateRangePickerField) throws IOException {
-        new Expectations() {
-            {
-                renderableFtlFormElementsBuilder.dateRangePicker(withNotNull(), dateRangePickerField);
-                result = genericMacroCall;
-            }
-        };
+    public void dateRangePickerFieldMacroRendered() throws IOException {
+        final ModelFormField.DateRangePickerField dateRangePickerField = mock(ModelFormField.DateRangePickerField.class);
+        when(renderableFtlFormElementsBuilder.dateRangePicker(notNull(), eq(dateRangePickerField)))
+                .thenReturn(genericMacroCall);
 
         genericTooltipRenderedExpectation(dateRangePickerField);
         macroFormRenderer.renderDateRangePickerField(appendable, ImmutableMap.of(), dateRangePickerField);
@@ -272,537 +256,351 @@ public final class MacroFormRendererTest {
     }
 
     @Test
-    public void checkFieldMacroRendered(@Mocked ModelFormField.CheckField checkField) throws IOException {
-        final List<ModelFormField.OptionValue> optionValues = ImmutableList.of(
-                new ModelFormField.OptionValue("KEY1", "DESC1"),
-                new ModelFormField.OptionValue("KEY2", "DESC2"),
-                new ModelFormField.OptionValue("KEY3", "DESC3"),
-                new ModelFormField.OptionValue("KEY4", "DESC4"));
-
-        new Expectations() {
-            {
-                modelFormField.getEntry(withNotNull());
-                result = "KEY2";
-
-                checkField.getAllOptionValues(withNotNull(), (Delegator) any);
-                result = optionValues;
-            }
-        };
+    public void checkFieldMacroRendered() throws IOException {
+        final ModelFormField.CheckField checkField = mock(ModelFormField.CheckField.class);
+        when(renderableFtlFormElementsBuilder.checkField(notNull(), eq(checkField))).thenReturn(genericMacroCall);
+        genericTooltipRenderedExpectation(checkField);
 
         macroFormRenderer.renderCheckField(appendable, ImmutableMap.of(), checkField);
-        assertAndGetMacroString("renderCheckField", ImmutableMap.of(
-                "currentValue", "KEY2",
-                "items", ImmutableList.of(
-                        "{'value':'KEY1', 'description':'DESC1', 'checked':'false'}",
-                        "{'value':'KEY2', 'description':'DESC2', 'checked':'true'}",
-                        "{'value':'KEY3', 'description':'DESC3', 'checked':'false'}",
-                        "{'value':'KEY4', 'description':'DESC4', 'checked':'false'}")));
-        new Expectations() {
-            {
-                modelFormField.getEntry(withNotNull());
-                result = "";
 
-                checkField.getModelFormField().getAttributeName();
-                result = "FieldName";
-            }
-        };
-
-        StringWriter writer = new StringWriter();
-        Map<String, Object> context = new HashMap<>();
-        LinkedList<String> fieldName = new LinkedList<>();
-        fieldName.add("KEY1");
-        fieldName.add("KEY3");
-        context.put("FieldName", fieldName);
-
-        try {
-            macroFormRenderer.renderCheckField(writer, context, checkField);
-        } catch (IOException e) {
-            e.printStackTrace();
-        }
-
-        assertAndGetMacroString("renderCheckField", ImmutableMap.of(
-                "items", ImmutableList.of(
-                        "{'value':'KEY1', 'description':'DESC1', 'checked':'true'}",
-                        "{'value':'KEY2', 'description':'DESC2', 'checked':'false'}",
-                        "{'value':'KEY3', 'description':'DESC3', 'checked':'true'}",
-                        "{'value':'KEY4', 'description':'DESC4', 'checked':'false'}")));
-
+        genericSingleMacroRenderedVerification();
+        genericTooltipRenderedVerification();
     }
+
     @Test
-    public void radioFieldMacroRendered(@Mocked ModelFormField.RadioField radioField) throws IOException {
-        final List<ModelFormField.OptionValue> optionValues = ImmutableList.of(
-                new ModelFormField.OptionValue("KEY1", "DESC1"),
-                new ModelFormField.OptionValue("KEY2", "DESC2"));
-
-        new Expectations() {
-            {
-                modelFormField.getEntry(withNotNull());
-                result = "KEY2";
-
-                radioField.getAllOptionValues(withNotNull(), (Delegator) any);
-                result = optionValues;
-            }
-        };
+    public void radioFieldMacroRendered() throws IOException {
+        final ModelFormField.RadioField radioField = mock(ModelFormField.RadioField.class);
+        when(renderableFtlFormElementsBuilder.radioField(notNull(), eq(radioField))).thenReturn(genericMacroCall);
+        genericTooltipRenderedExpectation(radioField);
 
         macroFormRenderer.renderRadioField(appendable, ImmutableMap.of(), radioField);
-        assertAndGetMacroString("renderRadioField", ImmutableMap.of(
-                "currentValue", "KEY2",
-                "items", ImmutableList.of("{'key':'KEY1', 'description':'DESC1'}",
-                        "{'key':'KEY2', 'description':'DESC2'}")));
+
+        genericSingleMacroRenderedVerification();
+        genericTooltipRenderedVerification();
     }
 
     @Test
-    public void submitFieldMacroRendered(@Mocked ModelFormField.SubmitField submitField) throws IOException {
-        new Expectations() {
-            {
-                modelFormField.getTitle(withNotNull());
-                result = "BUTTONTITLE";
-            }
-        };
+    public void submitFieldMacroRendered() throws IOException {
+        final ModelFormField.SubmitField submitField = mock(ModelFormField.SubmitField.class);
+        when(renderableFtlFormElementsBuilder.submitField(notNull(), eq(submitField), anyBoolean())).thenReturn(genericMacroCall);
+        genericTooltipRenderedExpectation(submitField);
 
         macroFormRenderer.renderSubmitField(appendable, ImmutableMap.of(), submitField);
-        assertAndGetMacroString("renderSubmitField", ImmutableMap.of("title", "BUTTONTITLE"));
+
+        genericSingleMacroRenderedVerification();
+        genericTooltipRenderedVerification();
     }
 
     @Test
-    public void resetFieldMacroRendered(@Mocked ModelFormField.ResetField resetField) throws IOException {
-        new Expectations() {
-            {
-                modelFormField.getTitle(withNotNull());
-                result = "BUTTONTITLE";
-            }
-        };
+    public void resetFieldMacroRendered() throws IOException {
+        final ModelFormField.ResetField resetField = mock(ModelFormField.ResetField.class);
+        when(renderableFtlFormElementsBuilder.resetField(notNull(), eq(resetField))).thenReturn(genericMacroCall);
+        genericTooltipRenderedExpectation(resetField);
 
         macroFormRenderer.renderResetField(appendable, ImmutableMap.of(), resetField);
-        assertAndGetMacroString("renderResetField", ImmutableMap.of("title", "BUTTONTITLE"));
+
+        genericSingleMacroRenderedVerification();
+        genericTooltipRenderedVerification();
     }
 
     @Test
-    public void hiddenFieldMacroRendered(@Mocked ModelFormField.HiddenField hiddenField) throws IOException {
-        new Expectations() {
-            {
-                hiddenField.getValue(withNotNull());
-                result = "HIDDENVALUE";
-            }
-        };
+    public void hiddenFieldMacroRendered() throws IOException {
+        final ModelFormField.HiddenField hiddenField = mock(ModelFormField.HiddenField.class);
+        when(hiddenField.getModelFormField()).thenReturn(modelFormField);
+        when(hiddenField.getValue(notNull())).thenReturn("HIDDENVALUE");
+        when(renderableFtlFormElementsBuilder.hiddenField(notNull(), eq(modelFormField), eq("HIDDENVALUE"))).thenReturn(genericMacroCall);
 
         macroFormRenderer.renderHiddenField(appendable, ImmutableMap.of(), hiddenField);
-        assertAndGetMacroString("renderHiddenField", ImmutableMap.of("value", "HIDDENVALUE"));
+
+        genericSingleMacroRenderedVerification();
     }
 
     @Test
     public void emptyFieldTitleMacroRendered() throws IOException {
-        new Expectations() {
-            {
-                modelFormField.getTitle(withNotNull());
-                result = " ";
-            }
-        };
+        when(modelFormField.getTitle(notNull())).thenReturn(" ");
+        when(renderableFtlFormElementsBuilder.formatEmptySpace()).thenReturn(genericMacroCall);
 
         macroFormRenderer.renderFieldTitle(appendable, ImmutableMap.of(), modelFormField);
-        assertAndGetMacroString("renderFormatEmptySpace");
+
+        genericSingleMacroRenderedVerification();
     }
 
     @Test
     public void fieldTitleMacroRendered() throws IOException {
-        new Expectations() {
-            {
-                modelFormField.getTitle(withNotNull());
-                result = "FIELDTITLE";
-            }
-        };
+        when(modelFormField.getTitle(notNull())).thenReturn("FIELDTITLE");
+        when(renderableFtlFormElementsBuilder.fieldTitle(nullable(String.class), eq("FIELDTITLE"), nullable(String.class),
+                nullable(String.class))).thenReturn(genericMacroCall);
 
         macroFormRenderer.renderFieldTitle(appendable, ImmutableMap.of(), modelFormField);
-        assertAndGetMacroString("renderFieldTitle", ImmutableMap.of("title", "FIELDTITLE"));
+
+        genericSingleMacroRenderedVerification();
     }
 
     @Test
-    public void formOpenedMacroRendered(@Mocked ModelSingleForm modelSingleForm) throws IOException {
-        new Expectations() {
-            {
-                modelSingleForm.getType();
-                result = "single";
-            }
-        };
+    public void rowSubmitFieldTitleMacroRendered() throws IOException {
+        when(modelFormField.getTitle(notNull())).thenReturn("FIELDTITLE");
+        when(modelFormField.isRowSubmit()).thenReturn(true);
+        when(modelFormField.getModelForm().getName()).thenReturn("FORMNAME");
+        when(renderableFtlFormElementsBuilder.hyperlinkTitle("FORMNAME", "FIELDTITLE", true)).thenReturn(genericMacroCall);
+
+        macroFormRenderer.renderFieldTitle(appendable, ImmutableMap.of(), modelFormField);
+
+        genericSingleMacroRenderedVerification();
+    }
+
+    @Test
+    public void formOpenedMacroRendered() throws IOException {
+        final ModelSingleForm modelSingleForm = mock(ModelSingleForm.class);
+        when(renderableFtlFormElementsBuilder.formOpen(notNull(), eq(modelSingleForm))).thenReturn(genericMacroCall);
 
         macroFormRenderer.renderFormOpen(appendable, ImmutableMap.of(), modelSingleForm);
-        assertAndGetMacroString("renderFormOpen", ImmutableMap.of("formType", "single"));
+
+        genericSingleMacroRenderedVerification();
     }
 
     @Test
-    public void formClosedMacroRendered(@Mocked ModelSingleForm modelSingleForm) throws IOException {
+    public void formClosedMacroRendered() throws IOException {
+        final ModelSingleForm modelSingleForm = mock(ModelSingleForm.class);
+        when(renderableFtlFormElementsBuilder.formClose()).thenReturn(genericMacroCall);
+
         macroFormRenderer.renderFormClose(appendable, ImmutableMap.of(), modelSingleForm);
-        assertAndGetMacroString("renderFormClose");
+
+        genericSingleMacroRenderedVerification();
     }
 
     @Test
-    public void multiFormClosedMacroRendered(@Mocked ModelForm modelForm) throws IOException {
+    public void multiFormClosedMacroRenderedBeforeThePostFormContent() throws IOException {
+        final ModelForm modelForm = mock(ModelForm.class);
+        when(renderableFtlFormElementsBuilder.multiFormClose()).thenReturn(genericMacroCall);
+        when(renderableFtlFormElementsBuilder.postMultiFormContent(notNull())).thenReturn(genericHyperlinkMacroCall);
+
         macroFormRenderer.renderMultiFormClose(appendable, ImmutableMap.of(), modelForm);
-        assertAndGetMacroString("renderMultiFormClose");
+
+        final InOrder inOrder = inOrder(ftlWriter);
+        inOrder.verify(ftlWriter).processFtl(appendable, null, genericMacroCall);
+        inOrder.verify(ftlWriter).processFtl(appendable, null, genericHyperlinkMacroCall);
     }
 
     @Test
-    public void listWrapperOpenMacroRendered(@Mocked ModelSingleForm modelSingleForm) throws IOException {
+    public void listWrapperOpenMacroRendered() throws IOException {
+        final ModelSingleForm modelSingleForm = mock(ModelSingleForm.class);
+        when(renderableFtlFormElementsBuilder.formatListWrapperOpen(notNull(), eq(modelSingleForm))).thenReturn(genericMacroCall);
+
         macroFormRenderer.setRenderPagination(false);
         macroFormRenderer.renderFormatListWrapperOpen(appendable, new HashMap<>(), modelSingleForm);
-        assertAndGetMacroString("renderFormatListWrapperOpen");
+
+        genericSingleMacroRenderedVerification();
     }
 
     @Test
-    public void emptyFormDataMacroRendered(@Mocked ModelSingleForm modelSingleForm) throws IOException {
-        new Expectations() {
-            {
-                modelSingleForm.getEmptyFormDataMessage(withNotNull());
-                result = "EMPTY";
-            }
-        };
+    public void emptyFormDataMacroRendered() throws IOException {
+        final ModelSingleForm modelSingleForm = mock(ModelSingleForm.class);
+        when(renderableFtlFormElementsBuilder.emptyFormDataMessage(notNull(), eq(modelSingleForm))).thenReturn(genericMacroCall);
 
         macroFormRenderer.renderEmptyFormDataMessage(appendable, new HashMap<>(), modelSingleForm);
-        assertAndGetMacroString("renderEmptyFormDataMessage", ImmutableMap.of("message", "EMPTY"));
+
+        genericSingleMacroRenderedVerification();
     }
 
     @Test
-    public void listWrapperCloseMacroRendered(@Mocked ModelSingleForm modelSingleForm) throws IOException {
+    public void listWrapperCloseMacroRendered() throws IOException {
+        final ModelSingleForm modelSingleForm = mock(ModelSingleForm.class);
+        when(renderableFtlFormElementsBuilder.formatListWrapperClose(modelSingleForm)).thenReturn(genericMacroCall);
+
         macroFormRenderer.setRenderPagination(false);
         macroFormRenderer.renderFormatListWrapperClose(appendable, new HashMap<>(), modelSingleForm);
-        assertAndGetMacroString("renderFormatListWrapperClose");
+
+        genericSingleMacroRenderedVerification();
     }
 
     @Test
-    public void itemRowOpenMacroRendered(@Mocked ModelForm modelForm) throws IOException {
-        new Expectations() {
-            {
-                modelForm.getName();
-                result = "FORMNAME";
-                modelForm.getEvenRowStyle();
-                result = "EVENSTYLE";
-            }
-        };
+    public void itemRowOpenMacroRendered() throws IOException {
+        final ModelForm modelForm = mock(ModelForm.class);
+        when(renderableFtlFormElementsBuilder.formatItemRowOpen(notNull(), eq(modelForm))).thenReturn(genericMacroCall);
 
         macroFormRenderer.renderFormatItemRowOpen(appendable, ImmutableMap.of("itemIndex", 2), modelForm);
-        assertAndGetMacroString("renderFormatItemRowOpen", ImmutableMap.of(
-                "formName", "FORMNAME",
-                "itemIndex", 2,
-                "evenRowStyle", "EVENSTYLE"));
+
+        genericSingleMacroRenderedVerification();
     }
 
     @Test
-    public void itemRowCellOpenMacroRendered(@Mocked ModelForm modelForm,
-                                             @Mocked ModelFormField modelFormField) throws IOException {
-        new Expectations() {
-            {
-                modelFormField.getWidgetAreaStyle();
-                result = "AREASTYLE";
-                modelFormField.getName();
-                result = "FIELDNAME";
-            }
-        };
+    public void itemRowCellOpenMacroRendered() throws IOException {
+        final ModelForm modelForm = mock(ModelForm.class);
+        final ModelFormField localModelFormField = mock(ModelFormField.class);
+        when(renderableFtlFormElementsBuilder.formatItemRowCellOpen(localModelFormField, 2)).thenReturn(genericMacroCall);
 
-        macroFormRenderer.renderFormatItemRowCellOpen(appendable, ImmutableMap.of(), modelForm, modelFormField, 2);
-        assertAndGetMacroString("renderFormatItemRowCellOpen", ImmutableMap.of(
-                "fieldName", "FIELDNAME",
-                "positionSpan", 2,
-                "style", "AREASTYLE"));
+        macroFormRenderer.renderFormatItemRowCellOpen(appendable, ImmutableMap.of(), modelForm, localModelFormField, 2);
+
+        genericSingleMacroRenderedVerification();
     }
 
     @Test
-    public void itemRowFormCellOpenMacroRendered(@Mocked ModelForm modelForm) throws IOException {
-        new Expectations() {
-            {
-                modelForm.getFormTitleAreaStyle();
-                result = "AREASTYLE";
-            }
-        };
+    public void itemRowFormCellOpenMacroRendered() throws IOException {
+        final ModelForm modelForm = mock(ModelForm.class);
+        when(renderableFtlFormElementsBuilder.formatItemRowFormCellOpen(modelForm)).thenReturn(genericMacroCall);
 
         macroFormRenderer.renderFormatItemRowFormCellOpen(appendable, ImmutableMap.of(), modelForm);
-        assertAndGetMacroString("renderFormatItemRowFormCellOpen", ImmutableMap.of("style", "AREASTYLE"));
+
+        genericSingleMacroRenderedVerification();
     }
 
     @Test
-    public void singleWrapperOpenMacroRendered(@Mocked ModelForm modelForm) throws IOException {
-        new Expectations() {
-            {
-                modelForm.getDefaultTableStyle();
-                result = "STYLE${styleParam}";
-                modelForm.getName();
-                result = "FORMNAME";
-            }
-        };
+    public void singleWrapperOpenMacroRendered() throws IOException {
+        final ModelForm modelForm = mock(ModelForm.class);
+        when(renderableFtlFormElementsBuilder.formatSingleWrapperOpen(notNull(), eq(modelForm))).thenReturn(genericMacroCall);
 
-        macroFormRenderer.renderFormatSingleWrapperOpen(appendable, ImmutableMap.of("styleParam", "ABCD"), modelForm);
-        assertAndGetMacroString("renderFormatSingleWrapperOpen", ImmutableMap.of(
-                "formName", "FORMNAME",
-                "style", "STYLEABCD"));
+        macroFormRenderer.renderFormatSingleWrapperOpen(appendable, ImmutableMap.of(), modelForm);
+
+        genericSingleMacroRenderedVerification();
     }
 
     @Test
-    public void fieldRowWidgetCellOpenMacroRendered(@Mocked ModelFormField modelFormField) throws IOException {
-        new Expectations() {
-            {
-                modelFormField.getWidgetAreaStyle();
-                result = "AREASTYLE";
-            }
-        };
+    public void fieldRowWidgetCellOpenMacroRendered() throws IOException {
+        final ModelFormField localModelFormField = mock(ModelFormField.class);
+        when(renderableFtlFormElementsBuilder.formatFieldRowWidgetCellOpen(localModelFormField, 1)).thenReturn(genericMacroCall);
 
-        macroFormRenderer.renderFormatFieldRowWidgetCellOpen(appendable, ImmutableMap.of(), modelFormField, 1, 1, null);
-        assertAndGetMacroString("renderFormatFieldRowWidgetCellOpen", ImmutableMap.of(
-                "positionSpan", 1,
-                "style", "AREASTYLE"));
+        macroFormRenderer.renderFormatFieldRowWidgetCellOpen(appendable, ImmutableMap.of(), localModelFormField, 1, 1, null);
+
+        genericSingleMacroRenderedVerification();
     }
 
     @Test
-    public void textFindFieldMacroRendered(@Mocked ModelFormField modelFormField,
-                                           @Mocked ModelFormField.TextFindField textFindField) throws IOException {
-        new Expectations() {
-            {
-                textFindField.getModelFormField();
-                result = modelFormField;
+    public void boundaryCommentsRenderedOnlyWhenEnabled() throws IOException {
+        final ModelSingleForm modelSingleForm = mock(ModelSingleForm.class);
+        when(modelSingleForm.getBoundaryCommentName()).thenReturn("FORMNAME");
+        when(renderableFtlFormElementsBuilder.formOpen(notNull(), eq(modelSingleForm))).thenReturn(genericMacroCall);
+        when(renderableFtlFormElementsBuilder.boundaryComment("Begin", "Form Widget - Form Element", "FORMNAME"))
+                .thenReturn(genericTooltipMacroCall);
 
-                textFindField.getHideOptions();
-                result = true;
+        utilPropertiesMock.when(() -> UtilProperties.getPropertyValue("widget", "widget.verbose")).thenReturn("false");
+        macroFormRenderer.renderFormOpen(appendable, ImmutableMap.of(), modelSingleForm);
+        verify(ftlWriter, never()).processFtl(appendable, null, genericTooltipMacroCall);
 
-                modelFormField.getWidgetStyle();
-                result = "WIDGETSTYLE";
-
-                modelFormField.shouldBeRed(withNotNull());
-                result = true;
-
-                modelFormField.getParameterName(withNotNull());
-                result = "FIELDNAME";
-            }
-        };
-
-        ImmutableMap<String, Object> context = ImmutableMap.of();
-        macroFormRenderer.renderTextFindField(appendable, context, textFindField);
-        assertAndGetMacroString("renderTextFindField", ImmutableMap.of(
-                "name", "FIELDNAME",
-                "className", "WIDGETSTYLE",
-                "alert", "true"));
+        utilPropertiesMock.when(() -> UtilProperties.getPropertyValue("widget", "widget.verbose")).thenReturn("true");
+        macroFormRenderer.renderFormOpen(appendable, ImmutableMap.of(), modelSingleForm);
+        verify(ftlWriter).processFtl(appendable, null, genericTooltipMacroCall);
     }
 
     @Test
-    public void rangeFindFieldMacroRendered(@Mocked ModelFormField modelFormField,
-                                            @Mocked ModelFormField.RangeFindField rangeFindField) throws IOException {
-        new Expectations() {
-            {
-                rangeFindField.getModelFormField();
-                result = modelFormField;
+    public void textFindFieldMacroRendered() throws IOException {
+        final ModelFormField.TextFindField textFindField = mock(ModelFormField.TextFindField.class);
+        when(renderableFtlFormElementsBuilder.textFindField(notNull(), eq(textFindField))).thenReturn(genericMacroCall);
+        genericTooltipRenderedExpectation(textFindField);
 
-                modelFormField.getWidgetStyle();
-                result = "WIDGETSTYLE";
+        macroFormRenderer.renderTextFindField(appendable, ImmutableMap.of(), textFindField);
 
-                rangeFindField.getDefaultValue(withNotNull());
-                result = "AAA";
-
-                modelFormField.getEntry(withNotNull(), "AAA");
-                result = "AAA";
-
-                modelFormField.getEntry(withNotNull());
-                result = "BBB";
-
-                modelFormField.shouldBeRed(withNotNull());
-                result = true;
-
-                modelFormField.getParameterName(withNotNull());
-                result = "FIELDNAME";
-            }
-        };
-
-        ImmutableMap<String, Object> context = ImmutableMap.of();
-        macroFormRenderer.renderRangeFindField(appendable, context, rangeFindField);
-        assertAndGetMacroString("renderRangeFindField", ImmutableMap.of(
-                "name", "FIELDNAME",
-                "className", "WIDGETSTYLE",
-                "alert", "true",
-                "value", "AAA",
-                "value2", "BBB"));
+        genericSingleMacroRenderedVerification();
+        genericTooltipRenderedVerification();
     }
 
     @Test
-    public void lookupFieldMacroRendered(@Mocked ModelFormField modelFormField,
-                                         @Mocked ModelFormField.LookupField lookupField) throws IOException {
-        new Expectations() {
-            {
-                httpSession.getAttribute("delegatorName");
-                result = "delegator";
+    public void rangeFindFieldMacroRendered() throws IOException {
+        final ModelFormField.RangeFindField rangeFindField = mock(ModelFormField.RangeFindField.class);
+        when(renderableFtlFormElementsBuilder.rangeFindField(notNull(), eq(rangeFindField))).thenReturn(genericMacroCall);
+        genericTooltipRenderedExpectation(rangeFindField);
 
-                lookupField.getModelFormField();
-                result = modelFormField;
+        macroFormRenderer.renderRangeFindField(appendable, ImmutableMap.of(), rangeFindField);
 
-                modelFormField.getEntry(withNotNull(), withNull());
-                result = "VALUE";
-
-                modelFormField.getParameterName(withNotNull());
-                result = "FIELDNAME";
-
-                modelFormField.getCurrentContainerId(withNotNull());
-                result = "CONTAINERID";
-            }
-        };
-
-        ImmutableMap<String, Object> context = ImmutableMap.of("session", httpSession);
-        macroFormRenderer.renderLookupField(appendable, context, lookupField);
-        assertAndGetMacroString("renderLookupField", ImmutableMap.of(
-                "name", "FIELDNAME",
-                "value", "VALUE",
-                "id", "CONTAINERID"));
+        genericSingleMacroRenderedVerification();
+        genericTooltipRenderedVerification();
     }
 
     @Test
-    public void renderNextPrevMacroRendered(@Mocked ModelForm modelForm) throws IOException {
-        final String targetService = ""; // Leave empty to avoid CSRF token generation.
-        final String paginateIndexField = "PAGINATE_INDEX";
-        final String paginateSizeField = "PAGINATE_SIZE";
+    public void lookupFieldMacroRendered() throws IOException {
+        final ModelFormField.LookupField lookupField = mock(ModelFormField.LookupField.class);
+        when(renderableFtlFormElementsBuilder.lookupField(notNull(), eq(lookupField), eq(true))).thenReturn(genericMacroCall);
+        genericTooltipRenderedExpectation(lookupField);
 
-        new Expectations() {
-            {
-                modelForm.getPaginateTarget(withNotNull());
-                result = targetService;
+        macroFormRenderer.renderLookupField(appendable, ImmutableMap.of(), lookupField);
 
-                modelForm.getMultiPaginateIndexField(withNotNull());
-                result = paginateIndexField;
-            }
-        };
-
-        Map<String, Object> context = new HashMap<>();
-        context.put("session", httpSession);
-        context.put(paginateIndexField, 0);
-        context.put(paginateSizeField, 30);
-        macroFormRenderer.renderNextPrev(appendable, context, modelForm);
-
-        assertAndGetMacroString("renderNextPrev");
+        genericSingleMacroRenderedVerification();
+        genericTooltipRenderedVerification();
     }
 
     @Test
-    public void fileFieldMacroRendered(@Mocked ModelFormField.FileField fileField) throws IOException {
+    public void renderNextPrevMacroRendered() throws IOException {
+        final ModelForm modelForm = mock(ModelForm.class);
+        when(renderableFtlFormElementsBuilder.nextPrev(notNull(), eq(modelForm), eq(true))).thenReturn(genericMacroCall);
 
-        new Expectations() {
-            {
-                fileField.getModelFormField();
-                result = modelFormField;
+        macroFormRenderer.renderNextPrev(appendable, new HashMap<>(), modelForm);
 
-                modelFormField.getParameterName(withNotNull());
-                result = "FIELDNAME";
+        genericSingleMacroRenderedVerification();
+    }
 
-                modelFormField.getEntry(withNotNull(), null);
-                result = "VALUE";
-
-                modelFormField.getWidgetStyle();
-                result = "WIDGETSTYLE";
-            }
-        };
+    @Test
+    public void fileFieldMacroRendered() throws IOException {
+        final ModelFormField.FileField fileField = mock(ModelFormField.FileField.class);
+        when(renderableFtlFormElementsBuilder.fileField(notNull(), eq(fileField))).thenReturn(genericMacroCall);
+        genericTooltipRenderedExpectation(fileField);
 
         macroFormRenderer.renderFileField(appendable, ImmutableMap.of(), fileField);
 
-        assertAndGetMacroString("renderFileField", ImmutableMap.of(
-                "name", "FIELDNAME",
-                "value", "VALUE",
-                "className", "WIDGETSTYLE"));
+        genericSingleMacroRenderedVerification();
+        genericTooltipRenderedVerification();
     }
 
     @Test
-    public void passwordFieldMacroRendered(@Mocked ModelFormField.PasswordField passwordField) throws IOException {
-
-        new Expectations() {
-            {
-                passwordField.getModelFormField();
-                result = modelFormField;
-
-                modelFormField.getParameterName(withNotNull());
-                result = "FIELDNAME";
-
-                modelFormField.getEntry(withNotNull(), null);
-                result = "VALUE";
-
-                modelFormField.getWidgetStyle();
-                result = "WIDGETSTYLE";
-            }
-        };
+    public void passwordFieldMacroRendered() throws IOException {
+        final ModelFormField.PasswordField passwordField = mock(ModelFormField.PasswordField.class);
+        when(renderableFtlFormElementsBuilder.passwordField(notNull(), eq(passwordField))).thenReturn(genericMacroCall);
+        genericTooltipRenderedExpectation(passwordField);
 
         macroFormRenderer.renderPasswordField(appendable, ImmutableMap.of(), passwordField);
 
-        assertAndGetMacroString("renderPasswordField", ImmutableMap.of(
-                "name", "FIELDNAME",
-                "value", "VALUE",
-                "className", "WIDGETSTYLE"));
+        genericSingleMacroRenderedVerification();
+        genericTooltipRenderedVerification();
     }
 
     @Test
-    public void imageFieldMacroRendered(@Mocked ModelFormField.ImageField imageField) throws IOException {
-
-        new Expectations() {
-            {
-                imageField.getModelFormField();
-                result = modelFormField;
-
-                modelFormField.getEntry(withNotNull(), null);
-                result = "VALUE";
-            }
-        };
+    public void imageFieldMacroRendered() throws IOException {
+        final ModelFormField.ImageField imageField = mock(ModelFormField.ImageField.class);
+        when(renderableFtlFormElementsBuilder.imageField(notNull(), eq(imageField))).thenReturn(genericMacroCall);
+        genericTooltipRenderedExpectation(imageField);
 
         macroFormRenderer.renderImageField(appendable, ImmutableMap.of(), imageField);
 
-        assertAndGetMacroString("renderImageField", ImmutableMap.of("value", "VALUE"));
+        genericSingleMacroRenderedVerification();
+        genericTooltipRenderedVerification();
     }
 
     @Test
-    public void fieldGroupOpenMacroRendered(@Mocked ModelForm.FieldGroup fieldGroup) throws IOException {
-        new Expectations() {
-            {
-                renderableFtlFormElementsBuilder.fieldGroupOpen(withNotNull(), withNotNull());
-                result = genericMacroCall;
-            }
-        };
+    public void fieldGroupOpenMacroRendered() throws IOException {
+        final ModelForm.FieldGroup fieldGroup = mock(ModelForm.FieldGroup.class);
+        when(renderableFtlFormElementsBuilder.fieldGroupOpen(notNull(), notNull())).thenReturn(genericMacroCall);
 
         macroFormRenderer.renderFieldGroupOpen(appendable, ImmutableMap.of(), fieldGroup);
         genericSingleMacroRenderedVerification();
     }
 
     @Test
-    public void fieldGroupCloseMacroRendered(@Mocked ModelForm.FieldGroup fieldGroup) throws IOException {
-        new Expectations() {
-            {
-                renderableFtlFormElementsBuilder.fieldGroupClose(withNotNull(), withNotNull());
-                result = genericMacroCall;
-            }
-        };
+    public void fieldGroupCloseMacroRendered() throws IOException {
+        final ModelForm.FieldGroup fieldGroup = mock(ModelForm.FieldGroup.class);
+        when(renderableFtlFormElementsBuilder.fieldGroupClose(notNull(), notNull())).thenReturn(genericMacroCall);
 
         macroFormRenderer.renderFieldGroupClose(appendable, ImmutableMap.of(), fieldGroup);
         genericSingleMacroRenderedVerification();
     }
 
     @Test
-    public void sortFieldMacroRendered(@Mocked ModelForm modelForm) throws IOException {
-
+    public void sortFieldMacroRendered() throws IOException {
+        final ModelForm modelForm = mock(ModelForm.class);
         final String paginateTarget = "TARGET";
 
-        new Expectations() {
-            {
-                modelFormField.getModelForm();
-                result = modelForm;
-
-                modelForm.getPaginateTarget(withNotNull());
-                result = paginateTarget;
-
-                modelFormField.getSortFieldHelpText(withNotNull());
-                result = "HELPTEXT";
-            }
-        };
+        when(modelFormField.getModelForm()).thenReturn(modelForm);
+        when(modelForm.getPaginateTarget(notNull())).thenReturn(paginateTarget);
+        when(modelFormField.getSortFieldHelpText(notNull())).thenReturn("HELPTEXT");
+        when(renderableFtlFormElementsBuilder.sortField(nullable(String.class), eq("TITLE"), nullable(String.class), eq(false),
+                eq("HELPTEXT"))).thenReturn(genericMacroCall);
 
         final Map<String, Object> context = new HashMap<>();
         macroFormRenderer.renderSortField(appendable, context, modelFormField, "TITLE");
 
-        assertAndGetMacroString("renderSortField", ImmutableMap.of("title", "TITLE"));
+        genericSingleMacroRenderedVerification();
     }
 
     @Test
     public void containerRendererAsSingleMacro() throws IOException {
-        new Expectations() {
-            {
-                renderableFtlFormElementsBuilder.containerMacroCall(withNotNull(), withNotNull());
-                result = genericMacroCall;
-            }
-        };
+        when(renderableFtlFormElementsBuilder.containerMacroCall(notNull(), notNull())).thenReturn(genericMacroCall);
 
         macroFormRenderer.renderContainerFindField(appendable, ImmutableMap.of(), containerField);
         genericSingleMacroRenderedVerification();
@@ -817,8 +615,8 @@ public final class MacroFormRendererTest {
      * {@link MacroFormRenderer#renderSortField(Appendable, Map, ModelFormField, String)}.
      */
     @Test
-    public void renderFormatListWrapperOpenPopulatesQueryString(@Mocked ModelSingleForm modelSingleForm)
-            throws IOException {
+    public void renderFormatListWrapperOpenPopulatesQueryString() throws IOException {
+        final ModelSingleForm modelSingleForm = mock(ModelSingleForm.class);
         macroFormRenderer.setRenderPagination(false);
 
         Map<String, Object> requestParameters = new HashMap<>();
@@ -834,198 +632,96 @@ public final class MacroFormRendererTest {
     }
 
     @Test
-    public void renderNextPrevUsesQueryString(@Mocked ModelForm modelForm) throws IOException {
-        final String targetService = ""; // Leave empty to avoid CSRF token generation.
-        final String qbeString = "field1=value1&amp;field2=value2+with+spaces";
-        final String linkFromQbeString = "LinkFromQBEString";
+    public void bannerMacroRendered() throws IOException {
+        final ModelForm.Banner banner = mock(ModelForm.Banner.class);
+        when(renderableFtlFormElementsBuilder.banner(notNull(), eq(banner))).thenReturn(genericMacroCall);
 
-        new Expectations() {
-            {
-                modelForm.getPaginateTarget(withNotNull());
-                result = targetService;
-                requestHandler.makeLink(withNotNull(), withNotNull(), withSubstring(qbeString));
-                result = linkFromQbeString;
-            }
-        };
+        macroFormRenderer.renderBanner(appendable, ImmutableMap.of(), banner);
 
-        final Map<String, Object> context = new HashMap<>();
-        context.put("_QBESTRING_", qbeString);
-        context.put("listSize", 100);
-        macroFormRenderer.renderNextPrev(appendable, context, modelForm);
-
-        assertAndGetMacroString("renderNextPrev", ImmutableMap.of("nextUrl", linkFromQbeString));
+        genericSingleMacroRenderedVerification();
     }
 
     @Test
-    public void renderSortFieldUsesQueryString(@Mocked ModelForm modelForm) throws IOException {
+    public void renderSortFieldUsesQueryString() throws IOException {
+        final ModelForm modelForm = mock(ModelForm.class);
         final String paginateTarget = "TARGET";
         final String qbeString = "field2=value2 with spaces";
+        final String encodedQbeString = "field2=value2+with+spaces";
         final String linkFromQbeString = "LinkFromQBEString";
 
-        new Expectations() {
-            {
-                modelFormField.getModelForm();
-                result = modelForm;
-
-                modelForm.getPaginateTarget(withNotNull());
-                result = paginateTarget;
-                requestHandler.makeLink(withNotNull(), withNotNull(), withSubstring(qbeString));
-                result = linkFromQbeString;
-
-                modelFormField.getSortFieldHelpText(withNotNull());
-                result = "HELPTEXT";
-            }
-        };
+        when(modelFormField.getModelForm()).thenReturn(modelForm);
+        when(modelForm.getPaginateTarget(notNull())).thenReturn(paginateTarget);
+        when(requestHandler.makeLink(notNull(), notNull(), contains(encodedQbeString))).thenReturn(linkFromQbeString);
+        when(modelFormField.getSortFieldHelpText(notNull())).thenReturn("HELPTEXT");
+        when(renderableFtlFormElementsBuilder.sortField(nullable(String.class), eq(""), eq(linkFromQbeString), eq(false),
+                eq("HELPTEXT"))).thenReturn(genericMacroCall);
 
         final Map<String, Object> context = new HashMap<>();
         context.put("_QBESTRING_", qbeString);
         context.put("listSize", 100);
         macroFormRenderer.renderSortField(appendable, context, modelFormField, "");
 
-        assertAndGetMacroString("renderSortField", ImmutableMap.of(
-                "linkUrl", new FreemarkerRawString(linkFromQbeString)));
+        genericSingleMacroRenderedVerification();
     }
 
     @Test
-    public void hyperlinkFieldMacroRenderedTitleNotTruncated(@Mocked ModelFormField.HyperlinkField hyperlinkField) throws IOException {
-        final String description = "DESCRIPTION";
-        final String title = "TITLE";
-
-        new Expectations() {
-            {
-                hyperlinkField.getDescription(withNotNull()); result = description;
-                hyperlinkField.getTarget(withNotNull()); result = "#";
-                request.getAttribute("title"); result = title;
-            }
-        };
+    public void hyperlinkFieldRendersHyperlinkWithTooltip() throws IOException {
+        final ModelFormField.HyperlinkField hyperlinkField = mock(ModelFormField.HyperlinkField.class);
+        when(renderableFtlFormElementsBuilder.makeHyperlinkByType(nullable(String.class), nullable(String.class),
+                nullable(String.class), nullable(String.class), anyMap(), nullable(String.class), nullable(String.class),
+                nullable(String.class), eq(modelFormField), eq(request), eq(response), notNull()))
+                .thenReturn(genericHyperlinkMacroCall);
+        genericTooltipRenderedExpectation(hyperlinkField);
 
         macroFormRenderer.renderHyperlinkField(appendable, new HashMap<>(), hyperlinkField);
-        assertAndGetMacroString("makeHyperlinkString", ImmutableMap.of("description", description, "title", title));
+
+        genericSubHyperlinkRenderedVerification();
+        genericTooltipRenderedVerification();
     }
 
     @Test
-    public void hyperlinkFieldMacroRenderedTruncatedNoTitle(@Mocked ModelFormField.HyperlinkField hyperlinkField) throws IOException {
-        final String description = "DESCRIPTION";
-
-        new Expectations() {
-            {
-                hyperlinkField.getDescription(withNotNull()); result = description;
-                hyperlinkField.getTarget(withNotNull()); result = "#";
-                request.getAttribute("descriptionSize"); result = 5;
-            }
-        };
+    public void hyperlinkFieldPassesTheAlternateAndTheImageTitleWithoutEscapedQuotes() throws IOException {
+        final ModelFormField.HyperlinkField hyperlinkField = mock(ModelFormField.HyperlinkField.class);
+        when(hyperlinkField.getModelFormField()).thenReturn(modelFormField);
+        when(hyperlinkField.getAlternate(notNull())).thenReturn("say \"hi\"");
+        when(hyperlinkField.getImageTitle(notNull())).thenReturn("a \"title\"");
 
         macroFormRenderer.renderHyperlinkField(appendable, new HashMap<>(), hyperlinkField);
-        assertAndGetMacroString("makeHyperlinkString", ImmutableMap.of("description", "DESCR…", "title", description));
+
+        verify(request).setAttribute("alternate", "say \"hi\"");
+        verify(request).setAttribute("imageTitle", "a \"title\"");
     }
 
     @Test
-    public void hyperlinkFieldMacroRenderedTruncatedWithTitle(@Mocked ModelFormField.HyperlinkField hyperlinkField) throws IOException {
-        final String description = "DESCRIPTION";
-        final String title = "TITLE";
+    public void fieldTitleWithHeaderLinkRendersHyperlinkTitle() throws IOException {
+        when(modelFormField.getTitle(notNull())).thenReturn("FIELDTITLE");
+        when(modelFormField.getHeaderLink()).thenReturn("/target");
+        when(modelFormField.getModelForm().getName()).thenReturn("FORMNAME");
+        when(renderableFtlFormElementsBuilder.hyperlinkTitle(eq("FORMNAME"), anyString(), eq(false))).thenReturn(genericMacroCall);
 
-        new Expectations() {
-            {
-                hyperlinkField.getDescription(withNotNull()); result = description;
-                hyperlinkField.getTarget(withNotNull()); result = "#";
-                hyperlinkField.getTitle(); result = title;
-                request.getAttribute("descriptionSize"); result = 5;
-            }
-        };
+        macroFormRenderer.renderFieldTitle(appendable, ImmutableMap.of(), modelFormField);
 
-        macroFormRenderer.renderHyperlinkField(appendable, new HashMap<>(), hyperlinkField);
-        assertAndGetMacroString("makeHyperlinkString", ImmutableMap.of("description", "DESCR…", "title", description));
+        verify(renderableFtlFormElementsBuilder).hyperlinkMacroCall(nullable(String.class), anyString(), eq("/target"), isNull(),
+                eq("FIELDTITLE"), eq(""), eq(modelFormField), eq(request), eq(response), notNull(), eq(""));
+        genericSingleMacroRenderedVerification();
     }
 
     @Test
-    public void hyperlinkFieldMacroRenderedModalParameters(@Mocked ModelFormField.HyperlinkField hyperlinkField) throws IOException {
-        final String title = "TitleValue";
-        final String text = "TextValue";
-        final String description = "DescriptionValue";
-        final String target = "Encoded Target";
-        final String id = "IdValue";
-        final String uniqueItemName = "UniqueItemName";
-        final String width = "650";
-        final String height = "150";
-        final String confirmation = "Are you sure ?";
-        final String targetWindow = "_blank";
-        final Map<String, ConfigXMLReader.RequestMap> requestMapMap = new HashMap<>();
-        final Map<String, String> parameterMap = new HashMap<>();
-        parameterMap.put("k1", "v1");
-        parameterMap.put("k2", "v2");
+    public void dropDownSubHyperlinkIsPrecededByASpace() throws IOException {
+        final ModelFormField.DropDownField dropDownField = mock(ModelFormField.DropDownField.class);
+        final ModelFormField.SubHyperlink subHyperlink = mock(ModelFormField.SubHyperlink.class);
+        when(dropDownField.getSubHyperlink()).thenReturn(subHyperlink);
+        when(subHyperlink.shouldUse(notNull())).thenReturn(true);
+        when(renderableFtlFormElementsBuilder.dropDownField(notNull(), eq(dropDownField), anyBoolean())).thenReturn(genericMacroCall);
+        when(renderableFtlFormElementsBuilder.makeHyperlinkString(eq(subHyperlink), notNull())).thenReturn(genericHyperlinkMacroCall);
+        genericTooltipRenderedExpectation(dropDownField);
 
-        new Expectations() {
-            {
-                hyperlinkField.getDescription(withNotNull()); result = description;
-                hyperlinkField.getTarget(withNotNull()); result = target;
-                hyperlinkField.getParameterMap(withNotNull(), withNull(), withNull()); result = parameterMap;
-                hyperlinkField.getConfirmation(withNotNull()); result = confirmation;
-                hyperlinkField.getTargetWindow(withNotNull()); result = targetWindow;
-                request.getAttribute("title"); result = title;
-                request.getAttribute("text"); result = text;
-                request.getAttribute("requestMapMap"); result = requestMapMap;
-                request.getAttribute("id"); result = id;
-                request.getAttribute("uniqueItemName"); result = uniqueItemName;
-                request.getAttribute("width"); result = width;
-                request.getAttribute("height"); result = height;
-            }
-        };
+        macroFormRenderer.renderDropDownField(appendable, ImmutableMap.of(), dropDownField);
 
-        macroFormRenderer.renderHyperlinkField(appendable, new HashMap<>(), hyperlinkField);
-        ImmutableMap<String, Object> result = ImmutableMap.<String, Object>builder()
-                .put("title", title)
-                .put("description", description)
-                .put("linkUrl", "Encoded%20Target")
-                .put("id", id)
-                .put("targetParameters", "{\\\"k1\\\":\\\"v1\\\",\\\"k2\\\":\\\"v2\\\",\\\"presentation\\\":\\\"layer\\\"}")
-                .put("width", width)
-                .put("confirmation", confirmation)
-                .put("targetWindow", targetWindow)
-                .build();
-        assertAndGetMacroString("makeHyperlinkString", result);
-    }
-
-    private String assertAndGetMacroString(final String expectedName) {
-        return assertAndGetMacroString(expectedName, ImmutableMap.of());
-    }
-
-    private String assertAndGetMacroString(final String expectedName, final Map<String, Object> expectedAttributes) {
-        final String[] str = new String[1];
-
-        new Verifications() {
-            {
-                List<String> macros = new ArrayList<>();
-                ftlWriter.processFtlString(withNotNull(), withNull(), withCapture(macros));
-
-                assertThat(macros, not(empty()));
-                final String macro = macros.get(0);
-                assertThat(macro, startsWith("<@" + expectedName));
-
-                expectedAttributes.forEach((name, value) -> assertMacroAttribute(macro, name, value));
-
-                str[0] = macro;
-            }
-        };
-
-        return str[0];
-    }
-
-    private void assertMacroAttribute(final String macro, final String attributeName, final Object attributeValue) {
-        if (attributeValue instanceof Number) {
-            assertThat(macro, containsString(attributeName + "=" + attributeValue));
-        } else if (attributeValue instanceof List<?>) {
-            final String valueString = ((List<?>) attributeValue).stream()
-                    .map(Object::toString)
-                    .collect(Collectors.joining(",", "[", "]"));
-            assertThat(macro, containsString(attributeName + "=" + valueString));
-        } else if (attributeValue instanceof Boolean) {
-            assertThat(macro, containsString(attributeName + "=" + attributeValue));
-        } else if (attributeValue instanceof FreemarkerRawString) {
-            final String valueString = ((FreemarkerRawString) attributeValue).getRawString();
-            assertThat(macro, containsString(attributeName + "=\"" + valueString + "\""));
-        } else {
-            assertThat(macro, containsString(attributeName + "=\"" + attributeValue + "\""));
-        }
+        assertThat(appendable.toString(), equalTo(" "));
+        genericSingleMacroRenderedVerification();
+        genericSubHyperlinkRenderedVerification();
+        genericTooltipRenderedVerification();
     }
 
     /**
@@ -1034,98 +730,19 @@ public final class MacroFormRendererTest {
      * MacroCall executor.
      */
     private void genericSingleMacroRenderedVerification() {
-        new Verifications() {
-            {
-                ftlWriter.processFtl(appendable, null, genericMacroCall);
-            }
-        };
+        verify(ftlWriter).processFtl(appendable, null, genericMacroCall);
     }
 
     private void genericTooltipRenderedExpectation(final FieldInfo fieldInfo) {
-        new Expectations() {
-            {
-                fieldInfo.getModelFormField();
-                result = modelFormField;
-
-                renderableFtlFormElementsBuilder.tooltip(withNotNull(), modelFormField);
-                result = genericTooltipMacroCall;
-            }
-        };
+        when(fieldInfo.getModelFormField()).thenReturn(modelFormField);
+        when(renderableFtlFormElementsBuilder.tooltip(notNull(), eq(modelFormField))).thenReturn(genericTooltipMacroCall);
     }
 
     private void genericTooltipRenderedVerification() {
-        new Verifications() {
-            {
-                ftlWriter.processFtl(appendable, null, genericTooltipMacroCall);
-            }
-        };
+        verify(ftlWriter).processFtl(appendable, null, genericTooltipMacroCall);
     }
 
     private void genericSubHyperlinkRenderedVerification() {
-        new Verifications() {
-            {
-                ftlWriter.processFtl(appendable, null, genericHyperlinkMacroCall);
-            }
-        };
-    }
-
-    class FreeMarkerWorkerMockUp extends MockUp<FreeMarkerWorker> {
-        @Mock
-        public Template getTemplate(String templateLocation) {
-            return template;
-        }
-
-        @Mock
-        public Environment renderTemplate(Template template, Map<String, Object> context, Appendable outWriter) {
-            return environment;
-        }
-    }
-
-    class ThemeFactoryMockUp extends MockUp<ThemeFactory> {
-        @Mock
-        public VisualTheme resolveVisualTheme(HttpServletRequest request) {
-            return visualTheme;
-        }
-    }
-
-    class RequestHandlerMockUp extends MockUp<RequestHandler> {
-        @Mock
-        public RequestHandler from(HttpServletRequest request) {
-            return requestHandler;
-        }
-    }
-
-    class UtilHttpMockUp extends MockUp<UtilHttp> {
-        @Mock
-        public boolean isJavaScriptEnabled(HttpServletRequest request) {
-            return true;
-        }
-    }
-
-    class SimpleEncoderMockUp extends MockUp<SimpleEncoder> {
-        @Mock
-        public String encode(String original) {
-            return original;
-        }
-    }
-
-    class UtilPropertiesMockUp extends MockUp<UtilProperties> {
-
-        @Mock
-        public String getMessage(String resource, String name, Locale locale) {
-            return name + "_MESSAGE";
-        }
-    }
-
-    static class FreemarkerRawString {
-        private final String rawString;
-
-        FreemarkerRawString(final String rawString) {
-            this.rawString = rawString;
-        }
-
-        public String getRawString() {
-            return rawString;
-        }
+        verify(ftlWriter).processFtl(appendable, null, genericHyperlinkMacroCall);
     }
 }

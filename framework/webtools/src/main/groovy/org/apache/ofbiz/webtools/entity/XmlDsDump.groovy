@@ -19,6 +19,7 @@
 package org.apache.ofbiz.webtools.entity
 
 import org.apache.ofbiz.base.util.Debug
+import org.apache.ofbiz.base.util.GeneralException
 import org.apache.ofbiz.base.util.UtilFormatOut
 import org.apache.ofbiz.entity.condition.EntityComparisonOperator
 import org.apache.ofbiz.entity.condition.EntityCondition
@@ -26,6 +27,15 @@ import org.apache.ofbiz.entity.condition.EntityJoinOperator
 import org.apache.ofbiz.entity.model.ModelViewEntity
 import org.apache.ofbiz.entity.transaction.TransactionUtil
 import org.apache.ofbiz.entity.util.EntityQuery
+import org.apache.ofbiz.security.SecurityUtil
+
+// Kept in sync with the permission check the page's own decorator and template already
+// perform (CommonScreens.xml#CommonImportExportDecorator, XmlDsDump.ftl); this script must
+// not run its logic -- especially the file/directory writes further down -- ahead of that
+// check, since screen actions run unconditionally, before any widget-level permission gate.
+if (!security.hasPermission('ENTITY_MAINT', session)) {
+    return
+}
 
 outpath = parameters.outpath
 filename = parameters.filename
@@ -34,6 +44,24 @@ entitySyncId = parameters.entitySyncId
 passedEntityNames = null
 if (parameters.entityName) {
     passedEntityNames = parameters.entityName instanceof Collection ? parameters.entityName as TreeSet : [parameters.entityName] as TreeSet
+}
+
+reader = delegator.getModelReader()
+modelEntities = reader.getEntityCache().values() as TreeSet
+context.modelEntities = modelEntities
+context.entityPackages = modelEntities*.getPackageName() as TreeSet
+
+// select every entity, or every entity of the chosen packages, with one parameter instead of one entityName per entity;
+// view entities are left out, since they hold no data of their own
+switch (parameters.entitySelection) {
+    case 'allEntities':
+        passedEntityNames = modelEntities.findAll { !(it instanceof ModelViewEntity) }*.getEntityName() as TreeSet
+        break
+    case 'entityPackages':
+        Set packageNames = parameters.entityPackage instanceof Collection ? parameters.entityPackage as Set : [parameters.entityPackage] as Set
+        passedEntityNames = modelEntities.findAll { !(it instanceof ModelViewEntity) && packageNames.contains(it.getPackageName()) }
+                *.getEntityName() as TreeSet
+        break
 }
 
 // get the max records per file setting and convert to a int
@@ -156,9 +184,8 @@ switch (preConfiguredSetName) {
 }
 
 if (entitySyncId) {
-    passedEntityNames = org.apache.ofbiz.entityext.synchronization.EntitySyncContext.getEntitySyncModelNamesToUse(dispatcher, entitySyncId)
+    passedEntityNames = org.apache.ofbiz.entityext.EntityGroupUtil.getEntityNamesByEntitySync(entitySyncId, delegator)
 }
-checkAll = parameters.checkAll == 'true'
 tobrowser = parameters.tobrowser != null
 context.tobrowser = tobrowser
 
@@ -179,10 +206,6 @@ if (entityFromCond && entityThruCond) {
     entityDateCond = entityThruCond
 }
 
-reader = delegator.getModelReader()
-modelEntities = reader.getEntityCache().values() as TreeSet
-context.modelEntities = modelEntities
-
 if (passedEntityNames) {
     if (tobrowser) {
         session.setAttribute('xmlrawdump_entitylist', passedEntityNames)
@@ -197,7 +220,18 @@ if (passedEntityNames) {
             if (outpath && !(filename.contains('/') && filename.contains('\\'))) {
                 filename = outpath + File.separator + filename
             }
-            writer = new PrintWriter(new BufferedWriter(new OutputStreamWriter(new FileOutputStream(filename), 'UTF-8')))
+            File outfile = new File(filename)
+            allowedPath = true
+            try {
+                SecurityUtil.checkOfbizFileAllowList(outfile)
+            } catch (GeneralException e) {
+                context.errorMessage = e.getMessage()
+                allowedPath = false
+            }
+            if (!allowedPath) {
+                return
+            }
+            writer = new PrintWriter(new BufferedWriter(new OutputStreamWriter(new FileOutputStream(outfile), 'UTF-8')))
             writer.println('<?xml version="1.0" encoding="UTF-8"?>')
             writer.println('<entity-engine-xml>')
 
@@ -248,6 +282,16 @@ if (passedEntityNames) {
         context.results = results
         if (outpath && !filename) {
             outdir = new File(outpath)
+            allowedPath = true
+            try {
+                SecurityUtil.checkOfbizFileAllowList(outdir)
+            } catch (GeneralException e) {
+                context.errorMessage = e.getMessage()
+                allowedPath = false
+            }
+            if (!allowedPath) {
+                return
+            }
             if (!outdir.exists()) {
                 outdir.mkdir()
             }

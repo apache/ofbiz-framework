@@ -351,7 +351,7 @@ under the License.
                             </decorator-section>
                             <decorator-section name="search-options">
                                 <platform-specific>
-                                    <html><html-template multi-block="true" location="component://common-theme/template/includes/SetMultipleSelectJsList.ftl"/></html>
+                                    <html><html-template location="component://common-theme/template/includes/SetMultipleSelectJsList.ftl"/></html>
                                 </platform-specific>
                                 <include-form name="SearchInventoryItemsParams" location="component://product/widget/facility/FacilityForms.xml"/>
                             </decorator-section>
@@ -1105,7 +1105,7 @@ under the License.
                 <decorator-screen name="CommonFacilityDecorator" location="${parameters.commonFacilityDecoratorLocation}">
                     <decorator-section name="body">
                         <platform-specific>
-                            <html><html-template multi-block="true" location="component://product/template/inventory/ReceiveInventory.ftl"/></html>
+                            <html><html-template location="component://product/template/inventory/ReceiveInventory.ftl"/></html>
                         </platform-specific>
                     </decorator-section>
                 </decorator-screen>
@@ -1126,7 +1126,7 @@ under the License.
                 <decorator-screen name="CommonFacilityDecorator" location="${parameters.commonFacilityDecoratorLocation}">
                     <decorator-section name="body">
                         <platform-specific>
-                            <html><html-template multi-block="true" location="component://product/template/returns/ReceiveReturn.ftl"/></html>
+                            <html><html-template location="component://product/template/returns/ReceiveReturn.ftl"/></html>
                         </platform-specific>
                     </decorator-section>
                 </decorator-screen>
@@ -1277,7 +1277,7 @@ under the License.
                 <decorator-screen name="CommonFacilityDecorator" location="${parameters.commonFacilityDecoratorLocation}">
                     <decorator-section name="body">
                         <platform-specific>
-                            <html><html-template multi-block="true" location="component://product/template/facility/PicklistManage.ftl"/></html>
+                            <html><html-template location="component://product/template/facility/PicklistManage.ftl"/></html>
                         </platform-specific>
                     </decorator-section>
                 </decorator-screen>
@@ -1306,7 +1306,7 @@ under the License.
                 <decorator-screen name="CommonFacilityDecorator" location="${parameters.commonFacilityDecoratorLocation}">
                     <decorator-section name="body">
                         <platform-specific>
-                            <html><html-template multi-block="true" location="component://product/template/facility/PickMoveStock.ftl"/></html>
+                            <html><html-template location="component://product/template/facility/PickMoveStock.ftl"/></html>
                         </platform-specific>
                     </decorator-section>
                 </decorator-screen>
@@ -1479,12 +1479,12 @@ under the License.
     <screen name="ShortcutApp">
         <section>
             <actions>
-                <set field="mainMenuLocation" from-field="parameters.mainMenuLocation" default-value="component://product/widget/facility/FacilityMenus.xml"/>
+                <set field="facilityMenuLocation" from-field="parameters.shortcutMenuLocation" default-value="component://product/widget/facility/FacilityMenus.xml"/>
             </actions>
             <widgets>
                 <decorator-screen name="ShortcutDecorator" location="component://common/widget/CommonScreens.xml">
                     <decorator-section name="body">
-                        <include-menu name="FacilityShortcutAppBar" location="${mainMenuLocation}"/>
+                        <include-menu name="FacilityShortcutAppBar" location="${facilityMenuLocation}"/>
                     </decorator-section>
                 </decorator-screen>
             </widgets>

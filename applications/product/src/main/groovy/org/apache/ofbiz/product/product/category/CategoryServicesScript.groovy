@@ -44,12 +44,11 @@ import org.apache.ofbiz.service.ServiceUtil
  * Create an ProductCategory
  */
 Map createProductCategory() {
-    String resourceDescription = parameters.rescourceDescription ?: 'createProductCategory'
-    if (!(security.hasEntityPermission('CATALOG', '_CREATE', parameters.userLogin)
-        || security.hasEntityPermission('CATALOG_ROLE', '_CREATE', parameters.userLogin))) {
-        return error(UtilProperties.getMessage('ProductUiLabels', 'ProductCatalogCreatePermissionError',
-            [resourceDescription: resourceDescription], parameters.locale))
-    }
+    String resourceDescription = parameters.resourceDescription ?: 'createProductCategory'
+    require((security.hasEntityPermission('CATALOG', '_CREATE', parameters.userLogin)
+        || security.hasEntityPermission('CATALOG_ROLE', '_CREATE', parameters.userLogin)) as boolean,
+        'ProductUiLabels', 'ProductCatalogCreatePermissionError',
+        [resourceDescription: resourceDescription])
 
     Timestamp nowTimestamp = UtilDateTime.nowTimestamp()
     GenericValue newEntity = makeValue('ProductCategory', parameters)
@@ -57,9 +56,8 @@ Map createProductCategory() {
     if (parameters.productCategoryId) {
         newEntity.productCategoryId = parameters.productCategoryId
         String errorMessage = UtilValidate.checkValidDatabaseId(newEntity.productCategoryId)
-        if (errorMessage != null) {
-            return error(errorMessage)
-        }
+        boolean isCategoryIdValid = errorMessage == null
+        require(isCategoryIdValid, errorMessage)
     } else {
         newEntity.productCategoryId = delegator.getNextSeqId('ProductCategory')
     }
@@ -93,11 +91,8 @@ Map updateProductCategory() {
     if (!ServiceUtil.isSuccess(res)) {
         return res
     }
-    GenericValue lookedUpValue = from('ProductCategory').where(parameters).queryOne()
-    if (lookedUpValue) { // fails in framework integration tests only, data is in ecommerce
-        lookedUpValue.setNonPKFields(parameters)
-        lookedUpValue.store()
-    }
+    // fails in framework integration tests only, data is in ecommerce
+    update('ProductCategory').where(parameters).ifExists().set(parameters)
     return success()
 }
 
@@ -138,8 +133,7 @@ Map removeProductFromCategory() {
     // If the associated category was the primary category for the product, clear that field
     GenericValue product = from('Product').where(parameters).queryOne()
     if (Objects.equals(product?.primaryProductCategoryId, parameters.productCategoryId)) {
-        product.primaryProductCategoryId = null
-        product.store()
+        update('Product').where(parameters).set([primaryProductCategoryId: null])
     }
     GenericValue lookedUpValue = from('ProductCategoryMember').where(parameters).queryOne()
     lookedUpValue.remove()
@@ -174,9 +168,7 @@ Map updatePartyToCategory() {
     if (!ServiceUtil.isSuccess(res)) {
         return res
     }
-    GenericValue lookedUpValue = from('ProductCategoryRole').where(parameters).queryOne()
-    lookedUpValue.setNonPKFields(parameters)
-    lookedUpValue.store()
+    update('ProductCategoryRole').where(parameters).set(parameters)
     return success()
 }
 
@@ -234,7 +226,7 @@ Map addProductCategoryToCategories() {
         }
     } else {
         // note the the user must be associated with the parent category with the role limited permission
-        Map res = checkCategoryRelatedPermission('addProductCategoryToCategories', 'CREATE', 'parameters.categories', null)
+        Map res = checkCategoryRelatedPermission('addProductCategoryToCategories', 'CREATE', parameters.categories, null)
         if (!ServiceUtil.isSuccess(res)) {
             return res
         }
@@ -257,9 +249,7 @@ Map updateProductCategoryToCategory() {
         return res
     }
 
-    GenericValue lookedUpValue = from('ProductCategoryRollup').where(parameters).queryOne()
-    lookedUpValue.setNonPKFields(parameters)
-    lookedUpValue.store()
+    update('ProductCategoryRollup').where(parameters).set(parameters)
     Map result = success()
     result.productCategoryId = parameters.productCategoryId
     return result
@@ -297,7 +287,7 @@ Map copyCategoryProductMembers() {
 
     EntityQuery query = from('ProductCategoryMember').where('productCategoryId', parameters.productCategoryId)
     if (parameters.validDate) {
-        query.filterByDate()
+        query.filterByDate(parameters.validDate)
     }
     List productCategoryMembers = query.queryList()
 
@@ -305,7 +295,7 @@ Map copyCategoryProductMembers() {
     List pcmsToStore = []
     for (GenericValue productCategoryMember : productCategoryMembers) {
         GenericValue newProductCategoryMember = productCategoryMember.clone()
-        parameters.productCategoryIdTo = newProductCategoryMember.productCategoryId
+        newProductCategoryMember.productCategoryId = parameters.productCategoryIdTo
         pcmsToStore.add(newProductCategoryMember)
     }
     delegator.storeAll(pcmsToStore)
@@ -316,7 +306,7 @@ Map copyCategoryProductMembers() {
         query = from('ProductCategoryRollup').where(lookupChildrenMap)
 
         if (parameters.validDate) {
-            query.filterByDate()
+            query.filterByDate(parameters.validDate)
         }
         List productCategoryRollups = query.queryList()
 
@@ -339,11 +329,9 @@ Map copyCategoryProductMembers() {
  */
 Map duplicateCategoryEntities() {
     String resourceDescription = parameters.resourceDescription ?: 'duplicateCategoryEntities'
-    if (!(security.hasEntityPermission('CATALOG', '_CREATE', parameters.userLogin)
-        || security.hasEntityPermission('CATALOG_ROLE', '_CREATE', parameters.userLogin))) {
-        return error(UtilProperties.getMessage('ProductUiLabels',
-                'ProductCatalogCreatePermissionError', [resourceDescription: resourceDescription], parameters.locale))
-    }
+    require((security.hasEntityPermission('CATALOG', '_CREATE', parameters.userLogin)
+        || security.hasEntityPermission('CATALOG_ROLE', '_CREATE', parameters.userLogin)) as boolean,
+        'ProductUiLabels', 'ProductCatalogCreatePermissionError', [resourceDescription: resourceDescription])
 
     copyCategoryEntities(parameters.entityName, parameters.productCategoryId, parameters.productCategoryIdTo, parameters.validDate)
     return success()
@@ -353,10 +341,10 @@ Map duplicateCategoryEntities() {
  * copies all entities of entityName with a productCategoryId to a new entity with a productCategoryIdTo,
  * filtering them by a timestamp passed in to validDate if necessary
  */
-Map copyCategoryEntities(String entityName, String productCategoryId, String productCategoryIdTo, Timestamp validDate) {
+void copyCategoryEntities(String entityName, String productCategoryId, String productCategoryIdTo, Timestamp validDate) {
     EntityQuery query = from(entityName).where('productCategoryId', productCategoryId)
     if (validDate) {
-        query.filterByDate()
+        query.filterByDate(validDate)
     }
     List categoryEntities = query.queryList()
 
@@ -455,7 +443,7 @@ Map createProductInCategory() {
     run service: 'addProductToCategory', with: callCreateProductCategoryMemberMap
 
     // create defaultPrice and averageCost ProductPrice
-    if (parameters.defaultPrice) {
+    if (parameters.defaultPrice != null) {
         Map createDefaultPriceMap = [
             productId: productId,
             currencyUomId: parameters.currencyUomId,
@@ -467,7 +455,7 @@ Map createProductInCategory() {
         run service: 'createProductPrice', with: createDefaultPriceMap
     }
 
-    if (parameters.averageCost) {
+    if (parameters.averageCost != null) {
         Map createAverageCostMap = [
             productId: productId,
             currencyUomId: parameters.currencyUomId,
@@ -481,7 +469,7 @@ Map createProductInCategory() {
 
     // create ProductFeatureAppl(s)
     String hasSelectableFeatures = 'N'
-    for (Map entry : parameters.productFeatureIdByType.entrySet()) {
+    for (Map.Entry entry : parameters.productFeatureIdByType.entrySet()) {
         String productFeatureTypeId = entry.getKey()
         String productFeatureId = entry.getValue()
         logInfo("Applying feature [${productFeatureId}] of type [${productFeatureTypeId}] to product [${productId}]")
@@ -498,9 +486,7 @@ Map createProductInCategory() {
 
     // set isVirtual based on hasSelectableFeatures
     if (hasSelectableFeatures == 'Y') {
-        GenericValue newProduct = from('Product').where(parameters).queryOne()
-        newProduct.isVirtual = 'Y'
-        newProduct.store()
+        update('Product').where([productId: productId]).set([isVirtual: 'Y'])
     }
     return result
 }
@@ -510,16 +496,12 @@ Map createProductInCategory() {
  */
 Map duplicateProductCategory() {
     String resourceDescription = parameters.resourceDescription ?: 'duplicateProductCategory'
-    if (!(security.hasEntityPermission('CATALOG', '_CREATE', parameters.userLogin)
-        || security.hasEntityPermission('CATALOG_ROLE', '_CREATE', parameters.userLogin))) {
-        return error(UtilProperties.getMessage('ProductUiLabels', 'ProductCatalogCreatePermissionError',
-                [resourceDescription: resourceDescription], parameters.locale))
-    }
+    require((security.hasEntityPermission('CATALOG', '_CREATE', parameters.userLogin)
+        || security.hasEntityPermission('CATALOG_ROLE', '_CREATE', parameters.userLogin)) as boolean,
+        'ProductUiLabels', 'ProductCatalogCreatePermissionError', [resourceDescription: resourceDescription])
 
-    if (findOne('ProductCategory', [productCategoryId: parameters.productCategoryId], false)) {
-        return error(UtilProperties.getMessage('ProductUiLabels', 'ProductCategoryAlreadyExists',
-            [resourceDescription: resourceDescription], parameters.locale))
-    }
+    require(!(findOne('ProductCategory', [productCategoryId: parameters.productCategoryId], false)),
+        'ProductUiLabels', 'ProductCategoryAlreadyExists', [resourceDescription: resourceDescription])
 
     // look up the old product category and clone it
     GenericValue oldCategory = from('ProductCategory').where([productCategoryId: parameters.oldProductCategoryId]).queryOne()
@@ -588,10 +570,8 @@ Map duplicateProductCategory() {
  */
 Map createProductCategoryAttribute() {
     String resourceDescription = parameters.resourceDescription ?: 'createProductCategoryAttribute'
-    if (!(security.hasEntityPermission('CATALOG', '_CREATE', parameters.userLogin))) {
-        return error(UtilProperties.getMessage('ProductUiLabels', 'ProductCatalogCreatePermissionError',
-            [resourceDescription: resourceDescription], parameters.locale))
-    }
+    require(security.hasEntityPermission('CATALOG', '_CREATE', parameters.userLogin) as boolean,
+        'ProductUiLabels', 'ProductCatalogCreatePermissionError', [resourceDescription: resourceDescription])
 
     // check if the new attribute-name is unique to the product-category-id
     exprBldr = new EntityConditionBuilder()
@@ -600,10 +580,8 @@ Map createProductCategoryAttribute() {
         EQUALS(attrName: parameters.attrName)
     }
     List existingData = from('ProductCategoryAttribute').where(condition).queryList()
-    if (existingData) {
-        return error(UtilProperties.getMessage('ProductUiLabels', 'ProductCategoryAttrAlreadyExists',
-            [resourceDescription: resourceDescription], parameters.locale))
-    }
+    require(!(existingData), 'ProductUiLabels', 'ProductCategoryAttrAlreadyExists',
+        [resourceDescription: resourceDescription])
     GenericValue newEntity = makeValue('ProductCategoryAttribute', parameters)
     newEntity.create()
     return success()
@@ -614,14 +592,10 @@ Map createProductCategoryAttribute() {
  */
 Map updateProductCategoryAttribute() {
     String resourceDescription = parameters.resourceDescription ?: 'updateProductCategoryAttribute'
-    if (!(security.hasEntityPermission('CATALOG', '_UPDATE', parameters.userLogin))) {
-        return error(UtilProperties.getMessage('ProductUiLabels', 'ProductCatalogUpdatePermissionError',
-            [resourceDescription: resourceDescription], parameters.locale))
-    }
+    require(security.hasEntityPermission('CATALOG', '_UPDATE', parameters.userLogin) as boolean,
+        'ProductUiLabels', 'ProductCatalogUpdatePermissionError', [resourceDescription: resourceDescription])
 
-    GenericValue productCategoryAttributeInstance = from('ProductCategoryAttribute').where(parameters).queryOne()
-    productCategoryAttributeInstance.setNonPKFields(parameters)
-    productCategoryAttributeInstance.store()
+    update('ProductCategoryAttribute').where(parameters).set(parameters)
     return success()
 }
 
@@ -630,10 +604,8 @@ Map updateProductCategoryAttribute() {
  */
 Map deleteProductCategoryAttribute() {
     String resourceDescription = parameters.resourceDescription ?: 'deleteProductCategoryAttribute'
-    if (!(security.hasEntityPermission('CATALOG', '_DELETE', parameters.userLogin))) {
-        return error(UtilProperties.getMessage('ProductUiLabels', 'ProductCatalogDeletePermissionError',
-            [resourceDescription: resourceDescription], parameters.locale))
-    }
+    require(security.hasEntityPermission('CATALOG', '_DELETE', parameters.userLogin) as boolean,
+        'ProductUiLabels', 'ProductCatalogDeletePermissionError', [resourceDescription: resourceDescription])
 
     GenericValue productCategoryAttributeInstance = from('ProductCategoryAttribute').where(parameters).queryOne()
     productCategoryAttributeInstance.remove()
@@ -645,11 +617,10 @@ Map deleteProductCategoryAttribute() {
  * create a ProductCategoryLink
  */
 Map createProductCategoryLink() {
-    GenericValue newEntity = makeValue('ProductCategoryLink')
-    newEntity.productCategoryId = parameters.productCategoryId
+    GenericValue newEntity = makeValue('ProductCategoryLink', parameters)
 
     // don't set the fromDate yet; let's get the seq ID first
-    if (!parameters.linkSeqId) {
+    if (!newEntity.linkSeqId) {
         delegator.setNextSubSeqId(newEntity, 'linkSeqId', 5, 1)
     }
 
@@ -690,8 +661,8 @@ Map checkCategoryRelatedPermission(String callingMethodName, String checkAction,
         || (security.hasEntityPermission('CATALOG_ROLE', "_${checkAction}", parameters.userLogin)
         && roleCategories))) {
         logVerbose('Permission check failed, user does not have the correct permission.')
-        result = error(UtilProperties.getMessage('ProductUiLabels', 'ProductCatalogCreatePermissionError',
-            [resourceDescription: callingMethodName], parameters.locale))
+        result = error('ProductUiLabels', 'ProductCatalogCreatePermissionError',
+            [resourceDescription: callingMethodName])
     }
     return result
 }
@@ -700,9 +671,7 @@ Map checkCategoryRelatedPermission(String callingMethodName, String checkAction,
  * Main permission logic
  */
 Map productCategoryGenericPermission() {
-    if (!parameters.mainAction) {
-        return error(UtilProperties.getMessage('ProductUiLabels', 'ProductMissingMainActionInPermissionService', parameters.locale))
-    }
+    require(parameters.mainAction as boolean, 'ProductUiLabels', 'ProductMissingMainActionInPermissionService')
 
     Map result = success()
     Map res = checkCategoryRelatedPermission(parameters.resourceDescription, parameters.mainAction, null, null)
@@ -756,14 +725,16 @@ Map checkCategoryPermissionWithViewPurchaseAllow() {
             && !security.hasEntityPermission('CATALOG_VIEW', '_ALLOW', parameters.userLogin)) {
             logVerbose('Permission check failed, user does not have permission')
             failMessage = UtilProperties.getMessage('CommonUiLabels',
-                    'CommmonCallingMethodPermissionError', [callingMethodName, 'CATALOG_VIEW_ALLOW'], parameters.locale)
+                    'CommonCallingMethodPermissionError',
+                    [callingMethodName: callingMethodName, permission: 'CATALOG_VIEW_ALLOW'], parameters.locale)
             hasPermission = false
         }
         if (prodCatalog.purchaseAllowPermReqd == 'Y'
             && !security.hasEntityPermission('CATALOG_PURCHASE', '_ALLOW', parameters.userLogin)) {
             logVerbose('Permission check failed, user does not have permission')
             failMessage = UtilProperties.getMessage('CommonUiLabels',
-                    'CommonCallingMethodPermissionError', [callingMethodName, 'CATALOG_PURCHASE_ALLOW'], parameters.locale)
+                    'CommonCallingMethodPermissionError',
+                    [callingMethodName: callingMethodName, permission: 'CATALOG_PURCHASE_ALLOW'], parameters.locale)
             hasPermission = false
         }
     }

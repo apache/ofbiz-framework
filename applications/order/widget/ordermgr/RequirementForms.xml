@@ -241,14 +241,14 @@ under the License.
             </hyperlink>
         </field>
         <field name="requirementTypeId">
-            <display-entity entity-name="RequirementType" also-hidden="true"/>
+            <display-entity entity-name="RequirementType" also-hidden="false"/>
         </field>
-        <field name="facilityId"><display/></field>
+        <field name="facilityId"><display also-hidden="false"/></field>
         <field name="productId" title="${uiLabelMap.ProductProductId}">
-            <display-entity entity-name="Product" key-field-name="productId" description="${productId} - ${internalName}"/>
+            <display-entity also-hidden="false" entity-name="Product" key-field-name="productId" description="${productId} - ${internalName}"/>
         </field>
-        <field name="requirementStartDate"><display/></field>
-        <field name="requiredByDate"><display/></field>
+        <field name="requirementStartDate"><display also-hidden="false"/></field>
+        <field name="requiredByDate"><display also-hidden="false"/></field>
         <field name="quantity" title="${uiLabelMap.CommonQuantity}"><display type="number" format="quantity"/></field>
         <field name="_rowSubmit" title="${uiLabelMap.CommonSelect}"><check/></field>
         <field name="submitButton" title="${uiLabelMap.CommonSubmit}" widget-style="smallSubmit">
@@ -330,7 +330,6 @@ under the License.
     </form>
     <form name="ApprovedProductRequirements" type="multi" use-row-submit="true" target="quickPurchaseOrderEntry" title="" list-name="requirementsForSupplier"
         paginate-target="RequirementsForSupplier" odd-row-style="alternate-row" default-table-style="basic-table hover-bar">
-        <field name="orderId" id-name="orderId"><hidden/></field>
         <field name="billToCustomerPartyId"><hidden value="${parameters.billToCustomerPartyId}"/></field>
         <field name="supplierPartyId"><hidden value="${parameters.partyId}"/></field>
         <field name="requirementId" widget-style="buttontext">
@@ -345,29 +344,29 @@ under the License.
         </field>
         <field name="facilityId"><hidden value="${parameters.facilityId}"/></field>
         <field name="internalName" entry-name="productId">
-            <display-entity entity-name="Product" key-field-name="productId" description="${internalName}"/>
+            <display-entity also-hidden="false" entity-name="Product" key-field-name="productId" description="${internalName}"/>
         </field>
         <field name="partyId" title="${uiLabelMap.ProductSupplier}">
-            <display-entity entity-name="PartyNameView" description="${lastName} ${firstName} ${groupName}"/>
+            <display-entity also-hidden="false" entity-name="PartyNameView" description="${lastName} ${firstName} ${groupName}"/>
         </field>
-        <field name="supplierCurrencyUomId" entry-name="parameters.supplierCurrencyUomId"><display/></field>
-        <field name="supplierProductId" title="${uiLabelMap.ProductSupplierProductId}"><display/></field>
-        <field name="idValue" title="${uiLabelMap.ProductUPCA}"><display/></field>
-        <field name="minimumOrderQuantity" title="${uiLabelMap.FormFieldTitle_minimumOrderQuantity}" widget-area-style="align-text"><display type="number" format="quantity"/></field>
-        <field name="lastPrice" widget-area-style="align-text"><display type="currency" currency="${currencyUomId}"/></field>
-        <field name="requiredByDate"><display/></field>
-        <field name="atp" title="${uiLabelMap.ProductAtp}" widget-area-style="align-text"><display/></field>
-        <field name="qoh" title="${uiLabelMap.ProductQoh}" widget-area-style="align-text"><display/></field>
-        <field name="qtySold" title="${uiLabelMap.OrderQuantitySold}" widget-area-style="align-text"><display/></field>
+        <field name="supplierCurrencyUomId" entry-name="parameters.supplierCurrencyUomId"><display also-hidden="false"/></field>
+        <field name="supplierProductId" title="${uiLabelMap.ProductSupplierProductId}"><display also-hidden="false"/></field>
+        <field name="idValue" title="${uiLabelMap.ProductUPCA}"><display also-hidden="false"/></field>
+        <field name="minimumOrderQuantity" title="${uiLabelMap.FormFieldTitle_minimumOrderQuantity}" widget-area-style="align-text"><display also-hidden="false" type="number" format="quantity"/></field>
+        <field name="lastPrice" widget-area-style="align-text"><display also-hidden="false" type="currency" currency="${currencyUomId}"/></field>
+        <field name="requiredByDate"><display also-hidden="false"/></field>
+        <field name="atp" title="${uiLabelMap.ProductAtp}" widget-area-style="align-text"><display also-hidden="false"/></field>
+        <field name="qoh" title="${uiLabelMap.ProductQoh}" widget-area-style="align-text"><display also-hidden="false"/></field>
+        <field name="qtySold" title="${uiLabelMap.OrderQuantitySold}" widget-area-style="align-text"><display also-hidden="false"/></field>
         <field name="quantity"><text size="4"/></field>
-        <field name="comments"><display/></field>
+        <field name="comments"><display also-hidden="false"/></field>
         <field name="_rowSubmit" title="${uiLabelMap.CommonSelect}"><check/></field>
     </form>
     <form name="ApprovedProductRequirementsSubmit" type="single"
         header-row-style="header-row" default-table-style="basic-table">
         <field name="orderId" id-name="orderId_o_0"><text/></field>
         <field name="submitButton" title=" " widget-style="buttontext">
-            <hyperlink description="${uiLabelMap.OrderInputQuickPurchaseOrder}" target="javascript:document.ApprovedProductRequirements.orderId_o_0.value=document.ApprovedProductRequirementsSubmit.orderId_o_0.value;document.ApprovedProductRequirements.submit()" also-hidden="false" target-type="plain"/>
+            <hyperlink description="${uiLabelMap.OrderInputQuickPurchaseOrder}" target="javascript:var orderIdField = document.createElement('input');orderIdField.type = 'hidden';orderIdField.name = 'orderId';orderIdField.value = document.ApprovedProductRequirementsSubmit.orderId.value;document.ApprovedProductRequirements.appendChild(orderIdField);document.ApprovedProductRequirements.submit()" also-hidden="false" target-type="plain"/>
         </field>
     </form>
     <form name="ApprovedProductRequirementsSummary" type="single" default-map-name="quantityReport" target="ApprovedProductRequirements"

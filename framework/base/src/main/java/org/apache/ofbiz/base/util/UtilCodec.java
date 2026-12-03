@@ -1,4 +1,4 @@
-/*******************************************************************************
+/*
  * Licensed to the Apache Software Foundation (ASF) under one
  * or more contributor license agreements.  See the NOTICE file
  * distributed with this work for additional information
@@ -54,8 +54,7 @@ import org.owasp.html.TagBalancingHtmlStreamEventReceiver;
 public class UtilCodec {
     private static final String MODULE = UtilCodec.class.getName();
     // sentinel locale used because labels are not available in the testClasses Gradle task
-    @SuppressWarnings("deprecation")
-    private static final Locale TEST_LOCALE = new Locale("test");
+    private static final Locale TEST_LOCALE = Locale.of("test");
     private static final HtmlEncoder HTML_ENCODER = new HtmlEncoder();
     private static final XmlEncoder XML_ENCODER = new XmlEncoder();
     private static final StringEncoder STRING_ENCODER = new StringEncoder();
@@ -145,11 +144,6 @@ public class UtilCodec {
             }
             if (UtilProperties.getPropertyAsBoolean("owasp", "sanitizer.enable", true)) {
                 PolicyFactory sanitizer = null;
-                // TODO to be improved to use a (or several) contentTypeId/s when necessary.
-                // Below is an example with BIRT_FLEXIBLE_REPORT_POLICY
-                if ("FLEXIBLE_REPORT".equals(contentTypeId)) {
-                    sanitizer = BIRT_FLEXIBLE_REPORT_POLICY;
-                }
 
                 // Check if custom policy should be used and if so don't use PERMISSIVE_POLICY
                 if ("CUSTOM".equals(UtilProperties.getPropertyValue("owasp", "sanitizer.permissive.policy"))) {
@@ -170,21 +164,12 @@ public class UtilCodec {
                     }
 
                     if (policy != null) {
-                        if (UtilValidate.isNotEmpty(sanitizer)) {
-                            sanitizer = sanitizer.and(policy);
-                        } else {
-                            sanitizer = policy;
-                        }
+                        sanitizer = policy;
                         return sanitizer.sanitize(original);
                     }
                 } else {
-                    if (UtilValidate.isNotEmpty(sanitizer)) {
-                        sanitizer = sanitizer.and(Sanitizers.FORMATTING.and(Sanitizers.BLOCKS).and(Sanitizers.IMAGES).and(
-                                Sanitizers.LINKS).and(Sanitizers.STYLES));
-                    } else {
-                        sanitizer = Sanitizers.FORMATTING.and(Sanitizers.BLOCKS).and(Sanitizers.IMAGES).and(
-                            Sanitizers.LINKS).and(Sanitizers.STYLES);
-                    }
+                    sanitizer = Sanitizers.FORMATTING.and(Sanitizers.BLOCKS).and(Sanitizers.IMAGES).and(
+                        Sanitizers.LINKS).and(Sanitizers.STYLES);
                 }
 
                 // Fallback should be the default option PERMISSIVE_POLICY
@@ -194,7 +179,7 @@ public class UtilCodec {
             return original;
         }
 
-        // Given as an example based on rendering cmssite as it was before using the sanitizer.
+        // Given as an example based on rendering a CMS page as it was before using the sanitizer.
         // To use the PERMISSIVE_POLICY set sanitizer.permissive.policy to true.
         // Note that I was unable to render </html> and </body>. I guess because <html> and <body>
         // are not sanitized in 1st place (else the sanitizer makes some damages I found)
@@ -209,23 +194,6 @@ public class UtilCodec {
                 .allowElements("div", "center", "span", "table", "td")
                 .allowWithoutAttributes("html", "body", "div", "span", "table", "td")
                 .allowAttributes("width").onElements("table")
-                .toFactory();
-
-        // This is the PolicyFactory used for the Birt Report Builder usage feature. ("FLEXIBLE_REPORT" contentTypeId)
-        // It allows to use the OOTB Birt Report Builder example.
-        // You might need to enhance it for your needs (when using a new REPORT_MASTER) but normally you should not.
-        // See PERMISSIVE_POLICY above for documentation and examples
-        public static final PolicyFactory BIRT_FLEXIBLE_REPORT_POLICY = new HtmlPolicyBuilder()
-                .allowWithoutAttributes("html", "body")
-                .allowElements("form", "div", "span", "table", "tr", "td", "input", "textarea", "label", "select", "option")
-                .allowAttributes("id", "class", "name", "value", "onclick").globally()
-                .allowAttributes("width", "cellspacing").onElements("table")
-                .allowAttributes("type", "size", "maxlength").onElements("input")
-                .allowAttributes("cols", "rows").onElements("textarea")
-                .allowAttributes("class").onElements("td")
-                .allowAttributes("method").onElements("form")
-                .allowAttributes("accept", "action", "accept-charset", "autocomplete", "enctype", "method",
-                        "name", "novalidate", "target").onElements("form")
                 .toFactory();
     }
 
@@ -403,19 +371,6 @@ public class UtilCodec {
     }
 
     /**
-     * Check if an escapeUrlEncode is present in the context, to escape url encoding in a specific case
-     * This is necessary if the url is sent to another encoding tool.
-     * @param queryString
-     * @param context
-     * @return encoding url with OFBiz rule
-     */
-    public static String encodeUrl(String queryString, Map<String, Object> context) {
-        return "true".equalsIgnoreCase((String) context.get("escapeUrlEncode"))
-                ? queryString
-                : encodeUrl(queryString);
-    }
-
-    /**
      * Uses a black-list approach for necessary characters for HTML.
      * Does not allow various characters (after canonicalization), including
      * "&lt;", "&gt;", "&amp;" and "%" (if not followed by a space).
@@ -564,10 +519,10 @@ public class UtilCodec {
             String filtered = policy.sanitize(value);
             String unescapeHtml4 = StringEscapeUtils.unescapeHtml4(filtered);
             String unescapeEcmaScriptAndHtml4 = StringEscapeUtils.unescapeEcmaScript(unescapeHtml4);
-            // Replaces possible quotes entities in value (due to HtmlSanitizer above) to avoid issue with
-            // testCreateCustRequestItemNote and allow saving when using quotes in fields
-            // Maybe later we will figure out that some more HTML entities will need to be added to here, see OFBIZ-12691
-            if (filtered != null && !value.replace("&#39;", "'").replace("&#34;", "\"").replace("&#64;", "@").equals(unescapeEcmaScriptAndHtml4)) {
+            // The renderer above encodes text characters such as quotes, = + & < > as HTML entities, so value is
+            // decoded the same way as the sanitized output; only markup removed by the sanitizer makes them differ.
+            // EcmaScript escapes are only decoded on the sanitized side, so that they are still rejected (OFBIZ-12096).
+            if (filtered != null && !StringEscapeUtils.unescapeHtml4(value).equals(unescapeEcmaScriptAndHtml4)) {
                 String issueMsg = null;
                 if (locale.equals(TEST_LOCALE)) {
                     issueMsg = "In field [" + valueName + "] by our input policy, your input has not been accepted "

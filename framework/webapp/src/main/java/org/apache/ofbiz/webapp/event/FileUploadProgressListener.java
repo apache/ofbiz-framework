@@ -1,4 +1,4 @@
-/*******************************************************************************
+/*
  * Licensed to the Apache Software Foundation (ASF) under one
  * or more contributor license agreements.  See the NOTICE file
  * distributed with this work for additional information
@@ -28,8 +28,6 @@ import java.io.Serializable;
  */
 @SuppressWarnings("serial")
 public class FileUploadProgressListener implements ProgressListener, Serializable {
-
-    private static final String MODULE = FileUploadProgressListener.class.getName();
 
     private long contentLength = -1;
     private long bytesRead = -1;

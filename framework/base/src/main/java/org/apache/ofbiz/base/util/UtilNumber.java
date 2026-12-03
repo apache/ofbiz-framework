@@ -1,4 +1,4 @@
-/*******************************************************************************
+/*
  * Licensed to the Apache Software Foundation (ASF) under one
  * or more contributor license agreements.  See the NOTICE file
  * distributed with this work for additional information
@@ -172,8 +172,8 @@ public final class UtilNumber {
     static {
         rbnfRuleSets = new HashMap<>();
         rbnfRuleSets.put(Locale.US, RULE_SET_EN_US);
-        @SuppressWarnings("deprecation") Locale thLocale = new Locale("th");
-        @SuppressWarnings("deprecation") Locale enInLocale = new Locale("en", "IN");
+        Locale thLocale = Locale.of("th");
+        Locale enInLocale = Locale.of("en", "IN");
         rbnfRuleSets.put(thLocale, RULE_SET_TH_TH);
         rbnfRuleSets.put(enInLocale, RULE_SET_EN_IN);
     }

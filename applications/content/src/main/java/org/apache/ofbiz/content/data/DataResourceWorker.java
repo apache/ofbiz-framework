@@ -1,4 +1,4 @@
-/*******************************************************************************
+/*
  * Licensed to the Apache Software Foundation (ASF) under one
  * or more contributor license agreements.  See the NOTICE file
  * distributed with this work for additional information
@@ -45,6 +45,7 @@ import java.util.LinkedList;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
+import java.util.Set;
 import java.util.TreeMap;
 
 import jakarta.servlet.http.HttpServletRequest;
@@ -57,7 +58,7 @@ import org.apache.commons.fileupload2.core.DiskFileItem;
 import org.apache.commons.fileupload2.core.DiskFileItemFactory;
 import org.apache.commons.fileupload2.core.FileItem;
 import org.apache.commons.fileupload2.core.FileUploadException;
-import org.apache.commons.fileupload2.jakarta.JakartaServletFileUpload;
+import org.apache.commons.fileupload2.jakarta.servlet6.JakartaServletFileUpload;
 
 import org.apache.commons.io.IOUtils;
 import org.apache.commons.io.input.BoundedInputStream;
@@ -75,7 +76,6 @@ import org.apache.ofbiz.base.util.UtilMisc;
 import org.apache.ofbiz.base.util.UtilProperties;
 import org.apache.ofbiz.base.util.UtilURL;
 import org.apache.ofbiz.base.util.UtilValidate;
-import org.apache.ofbiz.base.util.UtilXml;
 import org.apache.ofbiz.base.util.collections.MapStack;
 import org.apache.ofbiz.base.util.template.FreeMarkerWorker;
 import org.apache.ofbiz.base.util.template.XslTransform;
@@ -84,7 +84,6 @@ import org.apache.ofbiz.content.content.UploadContentAndImage;
 import org.apache.ofbiz.entity.Delegator;
 import org.apache.ofbiz.entity.GenericEntityException;
 import org.apache.ofbiz.entity.GenericValue;
-import org.apache.ofbiz.entity.model.ModelReader;
 import org.apache.ofbiz.entity.util.EntityQuery;
 import org.apache.ofbiz.entity.util.EntityUtilProperties;
 import org.apache.ofbiz.service.GenericServiceException;
@@ -97,6 +96,7 @@ import org.apache.ofbiz.widget.model.ModelScreen;
 import org.apache.ofbiz.widget.model.ModelTheme;
 import org.apache.ofbiz.widget.model.ScreenFactory;
 import org.apache.ofbiz.widget.model.ThemeFactory;
+import org.apache.ofbiz.widget.model.WidgetSecureLocation;
 import org.apache.ofbiz.widget.renderer.FormRenderer;
 import org.apache.ofbiz.widget.renderer.ScreenRenderer;
 import org.apache.ofbiz.widget.renderer.ScreenStringRenderer;
@@ -104,7 +104,6 @@ import org.apache.ofbiz.widget.renderer.VisualTheme;
 import org.apache.ofbiz.widget.renderer.macro.MacroFormRenderer;
 import org.apache.ofbiz.widget.renderer.macro.MacroScreenRenderer;
 import org.apache.tika.Tika;
-import org.w3c.dom.Document;
 import org.xml.sax.SAXException;
 
 import freemarker.template.TemplateException;
@@ -117,6 +116,15 @@ public class DataResourceWorker implements org.apache.ofbiz.widget.content.DataR
     private static final String MODULE = DataResourceWorker.class.getName();
     private static final String ERR_RESOURCE = "ContentErrorUiLabels";
     private static final String PROPERTY_RESOURCE = "content";
+
+    // Data resource source types whose stored text may be rendered as a FreeMarker template
+    // (dataTemplateTypeId=FTL). Limited to the file- and URL-backed types, each of which is
+    // independently path- or protocol-restricted elsewhere (OFBIZ/LOCAL/CONTEXT file path
+    // allow-lists in SecurityUtil; URL_RESOURCE http(s) and host checks in checkUrlResourceAllowed).
+    // Free-text types (ELECTRONIC_TEXT/SHORT_TEXT/LINK) are not supported as FreeMarker templates.
+    // Kept as an allow-list so a data resource type added later is not renderable by default.
+    private static final Set<String> FTL_ALLOWED_SOURCE_TYPES =
+            UtilMisc.toSet("OFBIZ_FILE", "LOCAL_FILE", "CONTEXT_FILE", "URL_RESOURCE");
 
     /**
      * Traverses the DataCategory parent/child structure and put it in categoryNode. Returns non-null error string if there is an error.
@@ -245,22 +253,27 @@ public class DataResourceWorker implements org.apache.ofbiz.widget.content.DataR
         GenericValue userLogin = (GenericValue) session.getAttribute("userLogin");
         passedParams.put("userLogin", userLogin);
         byte[] imageBytes = null;
-        for (FileItem<DiskFileItem> fileItem : lst) {
-            fi = fileItem;
-            String fieldName = fi.getFieldName();
-            if (fi.isFormField()) {
-                String fieldStr = fi.getString();
-                passedParams.put(fieldName, fieldStr);
-            } else if (fieldName.startsWith("imageData")) {
-                imageFi = fi;
-                imageBytes = imageFi.get();
-                passedParams.put(fieldName, imageBytes);
-                imageFileName = imageFi.getName();
-                passedParams.put("drObjectInfo", imageFileName);
-                if (Debug.infoOn()) {
-                    Debug.logInfo("[UploadContentAndImage]imageData: " + imageBytes.length, MODULE);
+        try {
+            for (FileItem<DiskFileItem> fileItem : lst) {
+                fi = fileItem;
+                String fieldName = fi.getFieldName();
+                if (fi.isFormField()) {
+                    String fieldStr = fi.getString();
+                    passedParams.put(fieldName, fieldStr);
+                } else if (fieldName.startsWith("imageData")) {
+                    imageFi = fi;
+                    imageBytes = imageFi.get();
+                    passedParams.put(fieldName, imageBytes);
+                    imageFileName = imageFi.getName();
+                    passedParams.put("drObjectInfo", imageFileName);
+                    if (Debug.infoOn()) {
+                        Debug.logInfo("[UploadContentAndImage]imageData: " + imageBytes.length, MODULE);
+                    }
                 }
             }
+        } catch (IOException e) {
+            request.setAttribute("_ERROR_MESSAGE_", e.toString());
+            return "error";
         }
 
         if (imageBytes != null && imageBytes.length > 0) {
@@ -482,21 +495,28 @@ public class DataResourceWorker implements org.apache.ofbiz.widget.content.DataR
      * 2. Normalized absolute paths (collapses ".." without following symlinks) — fallback for
      *    when contextRoot or a subdirectory inside it is a mount point, causing canonical paths
      *    to diverge. Path traversal via ".." is still blocked by the normalization step.
+     *
+     * @param file  the file to check
+     * @param contextRoot  the directory the file has to be in
+     * @return the validated file (canonical, or normalized when the canonical check does not apply),
+     *         which callers should use for the actual file access
+     * @throws GeneralException when the file resolves outside of the context root
      */
-    static void checkContextFileBoundary(File file, String contextRoot) throws GeneralException {
+    static File checkContextFileBoundary(File file, String contextRoot) throws GeneralException {
         try {
             String canonicalAllowed = new File(contextRoot).getCanonicalPath();
             String canonicalFilePath = file.getCanonicalPath();
-            boolean passesCanonical = canonicalFilePath.startsWith(canonicalAllowed + File.separator)
-                    || canonicalFilePath.equals(canonicalAllowed);
+            if (canonicalFilePath.startsWith(canonicalAllowed + File.separator)
+                    || canonicalFilePath.equals(canonicalAllowed)) {
+                return new File(canonicalFilePath);
+            }
 
             Path normalizedAllowed = Path.of(contextRoot).toAbsolutePath().normalize();
             Path normalizedFilePath = file.toPath().toAbsolutePath().normalize();
-            boolean passesNormalized = normalizedFilePath.startsWith(normalizedAllowed);
-
-            if (!passesCanonical && !passesNormalized) {
-                throw new GeneralException("Access to file denied: path resolves outside of the allowed directory");
+            if (normalizedFilePath.startsWith(normalizedAllowed)) {
+                return normalizedFilePath.toFile();
             }
+            throw new GeneralException("Access to file denied: path resolves outside of the allowed directory");
         } catch (IOException e) {
             throw new GeneralException("Unable to validate file path: " + e.getMessage());
         }
@@ -635,13 +655,13 @@ public class DataResourceWorker implements org.apache.ofbiz.widget.content.DataR
 
         if ("LOCAL_FILE".equals(dataResourceTypeId) || "LOCAL_FILE_BIN".equals(dataResourceTypeId)) {
             file = FileUtil.getFile(objectInfo);
-            if (!file.exists()) {
-                throw new FileNotFoundException("No file found: " + (objectInfo));
-            }
             if (!file.isAbsolute()) {
                 throw new GeneralException("File (" + objectInfo + ") is not absolute");
             }
             SecurityUtil.checkLocalFileAllowList(file);
+            if (!file.exists()) {
+                throw new FileNotFoundException("No file found: " + (objectInfo));
+            }
         } else if ("OFBIZ_FILE".equals(dataResourceTypeId) || "OFBIZ_FILE_BIN".equals(dataResourceTypeId)) {
             String prefix = System.getProperty("ofbiz.home");
 
@@ -649,11 +669,10 @@ public class DataResourceWorker implements org.apache.ofbiz.widget.content.DataR
             if (objectInfo.indexOf('/') != 0 && prefix.lastIndexOf('/') != (prefix.length() - 1)) {
                 sep = "/";
             }
-            file = FileUtil.getFile(prefix + sep + objectInfo);
+            file = SecurityUtil.checkOfbizFileAllowList(FileUtil.getFile(prefix + sep + objectInfo));
             if (!file.exists()) {
                 throw new FileNotFoundException("No file found: " + (prefix + sep + objectInfo));
             }
-            SecurityUtil.checkOfbizFileAllowList(file);
         } else if ("CONTEXT_FILE".equals(dataResourceTypeId) || "CONTEXT_FILE_BIN".equals(dataResourceTypeId)) {
             if (UtilValidate.isEmpty(contextRoot)) {
                 throw new GeneralException("Cannot find CONTEXT_FILE with an empty context root!");
@@ -663,8 +682,7 @@ public class DataResourceWorker implements org.apache.ofbiz.widget.content.DataR
             if (objectInfo.indexOf('/') != 0 && contextRoot.lastIndexOf('/') != (contextRoot.length() - 1)) {
                 sep = "/";
             }
-            file = FileUtil.getFile(contextRoot + sep + objectInfo);
-            checkContextFileBoundary(file, contextRoot);
+            file = checkContextFileBoundary(FileUtil.getFile(contextRoot + sep + objectInfo), contextRoot);
             if (!file.exists()) {
                 throw new FileNotFoundException("No file found: " + (contextRoot + sep + objectInfo));
             }
@@ -883,6 +901,16 @@ public class DataResourceWorker implements org.apache.ofbiz.widget.content.DataR
             // a template is defined; render the template first
             templateContext.put("mimeTypeId", targetMimeTypeId);
 
+            // A template engine (FTL, XSLT, SCREEN_COMBINED, FORM_COMBINED) is only given content that
+            // is authored template text. For an *_OBJECT data resource getDataResourceText() returns
+            // the data resource's own primary key (see writeDataResourceText), not template text, so
+            // an *_OBJECT is never a valid template source for any template type.
+            String drSourceTypeId = dataResource.getString("dataResourceTypeId");
+            if (drSourceTypeId != null && drSourceTypeId.endsWith("_OBJECT")) {
+                throw new GeneralException("Data resource [" + dataResourceId + "] of type [" + drSourceTypeId
+                        + "] cannot be rendered as a [" + dataTemplateTypeId + "] template.");
+            }
+
             // FTL template
             if ("FTL".equals(dataTemplateTypeId)) {
                 try {
@@ -904,11 +932,12 @@ public class DataResourceWorker implements org.apache.ofbiz.widget.content.DataR
 
                     // render the FTL template
                     boolean useTemplateCache = cache && !UtilProperties.getPropertyAsBoolean("content", "disable.ftl.template.cache", false);
-                    if ("ELECTRONIC_TEXT".equals(dataResource.getString("dataResourceTypeId"))
-                            || "SHORT_TEXT".equalsIgnoreCase(dataResource.getString("dataResourceTypeId"))
-                            || "LINK".equalsIgnoreCase(dataResource.getString("dataResourceTypeId"))) {
-                        throw new GeneralException("Error rendering template: FreeMarker templates are no longer supported for "
-                                + dataResource.getString("dataResourceTypeId") + " data resources.");
+                    // Only file- and URL-backed source types may be rendered as FreeMarker templates
+                    // (see FTL_ALLOWED_SOURCE_TYPES); free-text data resources (ELECTRONIC_TEXT /
+                    // SHORT_TEXT / LINK) are not supported.
+                    if (!FTL_ALLOWED_SOURCE_TYPES.contains(drSourceTypeId)) {
+                        throw new GeneralException("Error rendering template: FreeMarker templates are not supported for "
+                                + drSourceTypeId + " data resources.");
                     }
 
                     FreeMarkerWorker.renderTemplateFromString("delegator:" + delegator.getDelegatorName() + ":DataResource:"
@@ -966,20 +995,16 @@ public class DataResourceWorker implements org.apache.ofbiz.widget.content.DataR
                     ModelScreen modelScreen = null;
                     ScreenStringRenderer renderer = screens.getScreenStringRenderer();
                     String combinedName = dataResource.getString("objectInfo");
-                    if ("URL_RESOURCE".equals(dataResource.getString("dataResourceTypeId")) && UtilValidate.isNotEmpty(combinedName)
-                            && combinedName.startsWith("component://")) {
-                        modelScreen = ScreenFactory.getScreenFromLocation(combinedName);
-                    } else { // stored in  a single file, long or short text
-                        Document screenXml = UtilXml.readXmlDocument(getDataResourceText(dataResource, targetMimeTypeId, locale, templateContext,
-                                delegator, cache), true, true);
-                        Map<String, ModelScreen> modelScreenMap = ScreenFactory.readScreenDocument(screenXml, "DataResourceId: "
-                                + dataResource.getString("dataResourceId"));
-                        if (UtilValidate.isNotEmpty(modelScreenMap)) {
-                            Map.Entry<String, ModelScreen> entry = modelScreenMap.entrySet().iterator().next();
-                            // get first entry, only one screen allowed per file
-                            modelScreen = entry.getValue();
-                        }
+                    // A SCREEN_COMBINED data resource is rendered only when it references a deployed
+                    // screen definition (URL_RESOURCE with a component:// objectInfo location).
+                    // Building a ModelScreen from screen XML stored in the data resource text is not
+                    // supported: that text can carry widget actions and scripts.
+                    if (!"URL_RESOURCE".equals(dataResource.getString("dataResourceTypeId")) || UtilValidate.isEmpty(combinedName)
+                            || !combinedName.startsWith("component://")) {
+                        throw new GeneralException("SCREEN_COMBINED data resource [" + dataResource.getString("dataResourceId")
+                                + "] must reference a component:// screen location via objectInfo.");
                     }
+                    modelScreen = ScreenFactory.getScreenFromLocation(combinedName);
                     if (UtilValidate.isNotEmpty(modelScreen)) {
                         modelScreen.renderScreenString(out, context, renderer);
                     } else {
@@ -997,18 +1022,20 @@ public class DataResourceWorker implements org.apache.ofbiz.widget.content.DataR
                     context.put("simpleEncoder", UtilCodec.getEncoder(modelTheme.getEncoder("screen")));
                     HttpServletRequest request = (HttpServletRequest) context.get("request");
                     HttpServletResponse response = (HttpServletResponse) context.get("response");
-                    ModelForm modelForm = null;
-                    ModelReader entityModelReader = delegator.getModelReader();
-                    String formText = getDataResourceText(dataResource, targetMimeTypeId, locale, templateContext, delegator, cache);
-                    Document formXml = UtilXml.readXmlDocument(formText, true, true);
-                    Map<String, ModelForm> modelFormMap = FormFactory.readFormDocument(formXml, entityModelReader,
-                            UtilHttp.getVisualTheme(request), dispatcher.getDispatchContext(), null);
-
-                    if (UtilValidate.isNotEmpty(modelFormMap)) {
-                        Map.Entry<String, ModelForm> entry = modelFormMap.entrySet().iterator().next();
-                        // get first entry, only one form allowed per file
-                        modelForm = entry.getValue();
+                    // A FORM_COMBINED data resource is rendered only when it references a deployed form
+                    // definition (URL_RESOURCE with a component://...#formName objectInfo location), as for
+                    // SCREEN_COMBINED. Building a ModelForm from form XML stored in the data resource text is
+                    // not supported: that text can carry widget actions and scripts.
+                    String formLocation = dataResource.getString("objectInfo");
+                    int formNameIndex = formLocation == null ? -1 : formLocation.lastIndexOf('#');
+                    if (!"URL_RESOURCE".equals(dataResource.getString("dataResourceTypeId")) || formNameIndex < 0
+                            || !formLocation.startsWith("component://") || formNameIndex == formLocation.length() - 1) {
+                        throw new GeneralException("FORM_COMBINED data resource [" + dataResource.getString("dataResourceId")
+                                + "] must reference a component:// form location via objectInfo.");
                     }
+                    ModelForm modelForm = FormFactory.getFormFromLocation(formLocation.substring(0, formNameIndex),
+                            formLocation.substring(formNameIndex + 1), delegator.getModelReader(), UtilHttp.getVisualTheme(request),
+                            dispatcher.getDispatchContext());
                     String formrenderer = modelTheme.getFormRendererLocation("screen");
                     MacroFormRenderer renderer = new MacroFormRenderer(formrenderer, request, response);
                     FormRenderer formRenderer = null;
@@ -1099,7 +1126,7 @@ public class DataResourceWorker implements org.apache.ofbiz.widget.content.DataR
                 int readTimeout = (int) UtilProperties.getPropertyNumber("security",
                         "content.data.url.resource.read.timeout", 30000.0);
                 long maxResponseSize = (long) UtilProperties.getPropertyNumber("security",
-                        "content.data.url.resource.max.response.size", (double) (10L * 1024 * 1024));
+                        "content.data.url.resource.max.response.size", 10.0 * 1024 * 1024);
                 URLConnection con = url.openConnection();
                 con.setConnectTimeout(connectTimeout);
                 con.setReadTimeout(readTimeout);
@@ -1196,7 +1223,12 @@ public class DataResourceWorker implements org.apache.ofbiz.widget.content.DataR
     }
 
     public static String renderMimeTypeTemplate(GenericValue mimeTypeTemplate, Map<String, Object> context) throws GeneralException, IOException {
-        String location = mimeTypeTemplate.getString("templateLocation");
+        String rawLocation = mimeTypeTemplate.getString("templateLocation");
+        // Validate the template location the same way the widget factories do.
+        String location = WidgetSecureLocation.sanitize(rawLocation);
+        if (location == null) {
+            throw new GeneralException("Unsupported mime type template location: [" + rawLocation + "]");
+        }
         StringWriter writer = new StringWriter();
         try {
             FreeMarkerWorker.renderTemplate(location, context, writer);
@@ -1216,10 +1248,10 @@ public class DataResourceWorker implements org.apache.ofbiz.widget.content.DataR
             if (!file.isAbsolute()) {
                 throw new GeneralException("File (" + objectInfo + ") is not absolute");
             }
+            SecurityUtil.checkLocalFileAllowList(file);
             if (!file.exists()) {
                 throw new FileNotFoundException("No file found: " + file.getAbsolutePath());
             }
-            SecurityUtil.checkLocalFileAllowList(file);
             try (InputStreamReader in = new InputStreamReader(new FileInputStream(file), StandardCharsets.UTF_8)) {
                 UtilIO.copy(in, out);
             }
@@ -1229,11 +1261,10 @@ public class DataResourceWorker implements org.apache.ofbiz.widget.content.DataR
             if (objectInfo.indexOf('/') != 0 && prefix.lastIndexOf('/') != (prefix.length() - 1)) {
                 sep = "/";
             }
-            File file = FileUtil.getFile(prefix + sep + objectInfo);
+            File file = SecurityUtil.checkOfbizFileAllowList(FileUtil.getFile(prefix + sep + objectInfo));
             if (!file.exists()) {
                 throw new FileNotFoundException("No file found: " + file.getAbsolutePath());
             }
-            SecurityUtil.checkOfbizFileAllowList(file);
             try (InputStreamReader in = new InputStreamReader(new FileInputStream(file), StandardCharsets.UTF_8)) {
                 UtilIO.copy(in, out);
             }
@@ -1243,8 +1274,7 @@ public class DataResourceWorker implements org.apache.ofbiz.widget.content.DataR
             if (objectInfo.indexOf('/') != 0 && prefix.lastIndexOf('/') != (prefix.length() - 1)) {
                 sep = "/";
             }
-            File file = FileUtil.getFile(prefix + sep + objectInfo);
-            checkContextFileBoundary(file, rootDir);
+            File file = checkContextFileBoundary(FileUtil.getFile(prefix + sep + objectInfo), rootDir);
             if (!file.exists()) {
                 throw new FileNotFoundException("No file found: " + file.getAbsolutePath());
             }
@@ -1374,7 +1404,7 @@ public class DataResourceWorker implements org.apache.ofbiz.widget.content.DataR
                 int readTimeout = (int) UtilProperties.getPropertyNumber("security",
                         "content.data.url.resource.read.timeout", 30000.0);
                 long maxResponseSize = (long) UtilProperties.getPropertyNumber("security",
-                        "content.data.url.resource.max.response.size", (double) (10L * 1024 * 1024));
+                        "content.data.url.resource.max.response.size", 10.0 * 1024 * 1024);
 
                 URLConnection con = url.openConnection();
                 con.setConnectTimeout(connectTimeout);

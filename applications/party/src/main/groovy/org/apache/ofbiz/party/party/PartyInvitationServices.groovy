@@ -20,6 +20,7 @@ package org.apache.ofbiz.party.party
 
 import org.apache.ofbiz.base.util.UtilDateTime
 import org.apache.ofbiz.entity.GenericValue
+import org.apache.ofbiz.service.ServiceErrorException
 
 // Party Invitation Services
 Map createPartyInvitation() {
@@ -36,11 +37,15 @@ Map createPartyInvitation() {
 }
 
 Map updatePartyInvitation() {
-    GenericValue lookedUpValue = makeValue('PartyInvitation', parameters)
+    Map fieldsToSet = new HashMap(parameters)
     if (! parameters.toName && parameters.partyId) {
-        newEntity.toName = PartyHelper.getPartyName(delegator, parameters.partyId, false)
+        fieldsToSet.toName = PartyHelper.getPartyName(delegator, parameters.partyId, false)
     }
-    lookedUpValue.store()
+    try {
+        update('PartyInvitation').where(parameters).set(fieldsToSet)
+    } catch (ServiceErrorException e) {
+        return error('PartyUiLabels', 'PartyInvitationNotValidError')
+    }
     return success()
 }
 
@@ -61,16 +66,35 @@ Map acceptPartyInvitation() {
             .where(partyInvitationId: parameters.partyInvitationId)
             .queryList()
     if (partyInvitationRoleAssocs) {
-        Map ensurePartyRoleCtx = [partyId: parameters.partyId]
+        // createPartyRole carries the permission check, ensurePartyRole does not
         partyInvitationRoleAssocs.each {
-            ensurePartyRoleCtx.roleTypeId = it.roleTypeId
-            run service: 'ensurePartyRole', with: ensurePartyRoleCtx
+            if (!from('PartyRole').where(partyId: parameters.partyId, roleTypeId: it.roleTypeId).queryOne()) {
+                run service: 'createPartyRole', with: [partyId: parameters.partyId, roleTypeId: it.roleTypeId]
+            }
         }
     }
 
+    // updatePartyInvitation requires PARTYMGR_UPDATE; accepting is part of this already permitted operation
+    GenericValue systemUserLogin = from('UserLogin').where(userLoginId: 'system').cache().queryOne()
     Map updatePartyInvitationCtx = [partyInvitationId: parameters.partyInvitationId,
-                                    statusId: 'PARTYINV_ACCEPTED']
+                                    statusId: 'PARTYINV_ACCEPTED',
+                                    userLogin: systemUserLogin]
     Map result = run service: 'updatePartyInvitation', with: updatePartyInvitationCtx
     return result
 }
 
+Map declinePartyInvitation() {
+    // updatePartyInvitation requires PARTYMGR_UPDATE; declining is part of this already permitted operation
+    GenericValue systemUserLogin = from('UserLogin').where(userLoginId: 'system').cache().queryOne()
+    return run(service: 'updatePartyInvitation', with: [partyInvitationId: parameters.partyInvitationId,
+                                                        statusId: 'PARTYINV_DECLINED',
+                                                        userLogin: systemUserLogin])
+}
+
+Map cancelPartyInvitation() {
+    // updatePartyInvitation requires PARTYMGR_UPDATE; cancelling is part of this already permitted operation
+    GenericValue systemUserLogin = from('UserLogin').where(userLoginId: 'system').cache().queryOne()
+    return run(service: 'updatePartyInvitation', with: [partyInvitationId: parameters.partyInvitationId,
+                                                        statusId: 'PARTYINV_CANCELLED',
+                                                        userLogin: systemUserLogin])
+}

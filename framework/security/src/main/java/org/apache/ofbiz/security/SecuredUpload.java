@@ -1,5 +1,5 @@
 
-/*******************************************************************************
+/*
  * Licensed to the Apache Software Foundation (ASF) under one
  * or more contributor license agreements.  See the NOTICE file
  * distributed with this work for additional information
@@ -23,15 +23,16 @@ import java.awt.Graphics;
 import java.awt.Image;
 import java.awt.Transparency;
 import java.awt.image.BufferedImage;
+import java.io.ByteArrayInputStream;
 import java.io.ByteArrayOutputStream;
 import java.io.DataInputStream;
 import java.io.File;
 import java.io.FileInputStream;
 import java.io.IOException;
-import java.io.InputStream;
 import java.io.OutputStream;
 import java.io.Reader;
 import java.io.StringReader;
+import java.io.UncheckedIOException;
 import java.nio.ByteBuffer;
 import java.nio.charset.CharacterCodingException;
 import java.nio.charset.Charset;
@@ -40,12 +41,15 @@ import java.nio.file.Files;
 import java.nio.file.Path;
 import java.nio.file.Paths;
 import java.nio.file.StandardOpenOption;
+import java.util.ArrayDeque;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.Base64;
 import java.util.Collection;
 import java.util.Collections;
+import java.util.Deque;
 import java.util.HashSet;
+import java.util.IdentityHashMap;
 import java.util.Iterator;
 import java.util.LinkedHashMap;
 import java.util.LinkedHashSet;
@@ -71,20 +75,9 @@ import org.apache.batik.anim.dom.SAXSVGDocumentFactory;
 import org.apache.batik.util.XMLResourceDescriptor;
 import org.apache.commons.csv.CSVFormat;
 import org.apache.commons.csv.CSVParser;
-import org.apache.commons.imaging.ImageFormat;
-import org.apache.commons.imaging.ImageFormats;
-import org.apache.commons.imaging.ImageInfo;
-import org.apache.commons.imaging.ImageParser;
-import org.apache.commons.imaging.ImageReadException;
-import org.apache.commons.imaging.ImageWriteException;
-import org.apache.commons.imaging.Imaging;
-import org.apache.commons.imaging.formats.gif.GifImageParser;
-import org.apache.commons.imaging.formats.png.PngImageParser;
-import org.apache.commons.imaging.formats.tiff.TiffImageParser;
 import org.apache.commons.io.FileUtils;
 import org.apache.commons.io.FilenameUtils;
 import org.apache.commons.lang.StringUtils;
-import org.apache.ofbiz.base.crypto.HashCrypt;
 import org.apache.ofbiz.base.util.Debug;
 import org.apache.ofbiz.base.util.FileUtil;
 import org.apache.ofbiz.base.util.StringUtil;
@@ -94,22 +87,20 @@ import org.apache.ofbiz.base.util.UtilXml;
 import org.apache.ofbiz.entity.Delegator;
 import org.apache.ofbiz.entity.util.EntityUtilProperties;
 import org.apache.pdfbox.Loader;
+import org.apache.pdfbox.cos.COSArray;
+import org.apache.pdfbox.cos.COSBase;
+import org.apache.pdfbox.cos.COSDictionary;
+import org.apache.pdfbox.cos.COSDocument;
+import org.apache.pdfbox.cos.COSName;
+import org.apache.pdfbox.cos.COSObject;
+import org.apache.pdfbox.cos.COSString;
 import org.apache.pdfbox.io.RandomAccessReadBufferedFile;
 import org.apache.pdfbox.pdmodel.PDDocument;
 //import org.apache.pdfbox.pdmodel.PDDocument;
 import org.apache.pdfbox.pdmodel.PDDocumentNameDictionary;
 import org.apache.pdfbox.pdmodel.PDEmbeddedFilesNameTreeNode;
+import org.apache.pdfbox.pdmodel.common.filespecification.PDComplexFileSpecification;
 import org.apache.tika.Tika;
-import org.apache.tika.exception.TikaException;
-import org.apache.tika.metadata.Metadata;
-import org.apache.tika.metadata.TikaCoreProperties;
-import org.apache.tika.parser.AutoDetectParser;
-import org.apache.tika.parser.ParseContext;
-import org.apache.tika.parser.Parser;
-import org.apache.tika.parser.RecursiveParserWrapper;
-import org.apache.tika.sax.BasicContentHandlerFactory;
-import org.apache.tika.sax.ContentHandlerFactory;
-import org.apache.tika.sax.RecursiveParserWrapperHandler;
 import org.mustangproject.ZUGFeRD.ZUGFeRDImporter;
 import org.w3c.dom.Attr;
 import org.w3c.dom.Document;
@@ -118,11 +109,12 @@ import org.w3c.dom.Node;
 import org.w3c.dom.NodeList;
 import org.xml.sax.SAXException;
 
+import com.drew.imaging.FileType;
+import com.drew.imaging.FileTypeDetector;
 import com.drew.imaging.ImageMetadataReader;
 import com.drew.imaging.ImageProcessingException;
 import com.drew.metadata.Directory;
 import com.drew.metadata.Tag;
-import com.lowagie.text.pdf.PdfReader;
 
 public class SecuredUpload {
 
@@ -283,34 +275,32 @@ public class SecuredUpload {
         return true;
     }
 
-    // Cover method of the same name below. Historically used with 84 references when below was created
     // check there is no web shell in the uploaded file
     // A file containing a reverse shell will be rejected.
     public static boolean isValidText(String content, List<String> allowed) throws IOException {
-        return isValidText(content, allowed, false);
-    }
-
-    public static boolean isValidText(String content, List<String> allowed, boolean isQuery) throws IOException {
         if (content == null) {
             return false;
         }
-        if (!isQuery) {
-            String contentWithoutSpaces = content.replaceAll(" ", "");
-            if ((contentWithoutSpaces.contains("\"+\"") || contentWithoutSpaces.contains("'+'"))
-                    && !ALLOWSTRINGCONCATENATIONINUPLOADEDFILES) {
-                Debug.logInfo("The uploaded file contains a string concatenation. It can't be uploaded for security reason", MODULE);
-                return false;
-            }
-        } else {
-            // Check the query string is safe, notably no reverse shell
-            List<String> queryParameters = StringUtil.split(content, "&");
-            return DENIEDWEBSHELLTOKENS.stream().allMatch(token -> isValid(queryParameters, token.toLowerCase(), allowed));
+        String contentWithoutSpaces = content.replaceAll(" ", "");
+        if ((contentWithoutSpaces.contains("\"+\"") || contentWithoutSpaces.contains("'+'"))
+                && !ALLOWSTRINGCONCATENATIONINUPLOADEDFILES) {
+            Debug.logInfo("The uploaded file contains a string concatenation. It can't be uploaded for security reason", MODULE);
+            return false;
         }
 
         // Check there is no web shell in an uploaded file
         return DENIEDWEBSHELLTOKENS.stream().allMatch(token -> isValid(content.toLowerCase(), token.toLowerCase(), allowed));
     }
 
+    /**
+     * Checks a file name (or path) against the upload naming rules. This only inspects the name: it never reads,
+     * creates or deletes a file, so callers may pass a client-supplied name. Callers that hold an actual uploaded
+     * file and want it removed on rejection must do so themselves, as {@link #isValidFile} does.
+     * @param fileToCheck the file name or path to check
+     * @param delegator the delegator, used to read the image management URL property
+     * @return true if the name is acceptable
+     * @throws IOException kept for compatibility with existing callers and type-validate declarations
+     */
     public static boolean isValidFileName(String fileToCheck, Delegator delegator) throws IOException {
         // Prevents double extensions
         if (StringUtils.countMatches(fileToCheck, ".") > 1) {
@@ -339,7 +329,6 @@ public class SecuredUpload {
             }
             if (DENIEDFILEEXTENSIONS.contains(extension)) {
                 Debug.logError("This file extension is not allowed for security reason", MODULE);
-                deleteBadFile(fileToCheck);
                 return false;
             }
 
@@ -392,31 +381,52 @@ public class SecuredUpload {
                     + " only 1 dot as an input for the file name and the extension."
                     + "The file name and extension should not be empty at all",
                     MODULE);
-            deleteBadFile(fileToCheck);
             return false;
         }
         return true;
     }
 
     /**
-     * @param fileToCheck
-     * @param delegator
+     * Checks an existing file against all supported file types without deleting it. Used as a service parameter
+     * validator, so the path comes from the caller and must never be removed.
+     * @param fileToCheck the path of the file to check
+     * @param delegator the delegator
      * @return true if the file is valid
-     * @throws IOException
-     * @throws ImageReadException
+     * @throws IOException if the file cannot be read
      */
-    public static boolean isValidAllFile(String fileToCheck, Delegator delegator) throws IOException, ImageReadException {
-        return isValidFile(fileToCheck, "All", delegator);
+    public static boolean isValidAllFile(String fileToCheck, Delegator delegator) throws IOException {
+        return isValidExistingFile(fileToCheck, "All", delegator);
     }
 
     /**
-     * @param fileToCheck
-     * @param fileType
+     * Checks a file that the caller has just written, typically an uploaded temporary file, and deletes it when it
+     * is rejected. Only pass a file created by the current request: for a path that comes from the caller or
+     * already existed, use {@link #isValidExistingFile} instead.
+     * @param fileToCheck the path of the file to check
+     * @param fileType the expected file type
+     * @param delegator the delegator
      * @return true if the file is valid
-     * @throws IOException
-     * @throws ImageReadException
+     * @throws IOException if the file cannot be read
      */
-    public static boolean isValidFile(String fileToCheck, String fileType, Delegator delegator) throws IOException, ImageReadException {
+    public static boolean isValidFile(String fileToCheck, String fileType, Delegator delegator) throws IOException {
+        return checkFile(fileToCheck, fileType, delegator, true);
+    }
+
+    /**
+     * Checks a file with the same rules as {@link #isValidFile} but never deletes it. Use this for a path that
+     * comes from the caller or for a file this request did not create.
+     * @param fileToCheck the path of the file to check
+     * @param fileType the expected file type
+     * @param delegator the delegator
+     * @return true if the file is valid
+     * @throws IOException if the file cannot be read
+     */
+    public static boolean isValidExistingFile(String fileToCheck, String fileType, Delegator delegator) throws IOException {
+        return checkFile(fileToCheck, fileType, delegator, false);
+    }
+
+    private static boolean checkFile(String fileToCheck, String fileType, Delegator delegator, boolean deleteOnFailure)
+            throws IOException {
         // Allow all uploads w/o check
         if (("true".equalsIgnoreCase(EntityUtilProperties.getPropertyValue("security", "allowAllUploads", delegator)))) {
             return true;
@@ -426,12 +436,17 @@ public class SecuredUpload {
         // This is the strongest control — only explicitly whitelisted extensions pass.
         // The deny-list in isValidFileName acts as a secondary defence.
         if (!isAllowedExtension(fileToCheck, fileType)) {
-            deleteBadFile(fileToCheck);
+            if (deleteOnFailure) {
+                deleteBadFile(fileToCheck);
+            }
             return false;
         }
 
         // Check the file name
         if (!isValidFileName(fileToCheck, delegator)) { // Useless when the file is internally generated, but not sure for all cases
+            if (deleteOnFailure) {
+                deleteBadFile(fileToCheck);
+            }
             return false;
         }
 
@@ -464,7 +479,19 @@ public class SecuredUpload {
         }
 
         if (isExecutable(fileToCheck)) {
-            deleteBadFile(fileToCheck);
+            if (deleteOnFailure) {
+                deleteBadFile(fileToCheck);
+            }
+            return false;
+        }
+
+        // An SVG file can carry scripts, so whatever the file type it is only accepted when it passes the SVG checks.
+        // Otherwise isValidTextFile, which only checks the characters used, would accept it as a text file.
+        if (isSvgFile(fileToCheck) && !isValidSvgFile(fileToCheck)) {
+            Debug.logError("File : " + fileToCheck + ", is not a safe SVG file", MODULE);
+            if (deleteOnFailure) {
+                deleteBadFile(fileToCheck);
+            }
             return false;
         }
 
@@ -538,7 +565,9 @@ public class SecuredUpload {
             }
             break;
         }
-        deleteBadFile(fileToCheck);
+        if (deleteOnFailure) {
+            deleteBadFile(fileToCheck);
+        }
         return false;
     }
 
@@ -546,16 +575,16 @@ public class SecuredUpload {
      * Is it a supported image format?
      * @param fileName
      * @return true if it's a valid image file
-     * @throws IOException ImageReadException
+     * @throws IOException
      */
-    private static boolean isValidImageFile(String fileName) throws ImageReadException, IOException {
+    private static boolean isValidImageFile(String fileName) throws IOException {
         Path filePath = Paths.get(fileName);
         byte[] bytesFromFile = Files.readAllBytes(filePath);
-        ImageFormat imageFormat = Imaging.guessFormat(bytesFromFile);
-        boolean knownRasterFormat = imageFormat.equals(ImageFormats.PNG)
-                || imageFormat.equals(ImageFormats.GIF)
-                || imageFormat.equals(ImageFormats.TIFF)
-                || imageFormat.equals(ImageFormats.JPEG);
+        FileType fileType = FileTypeDetector.detectFileType(new ByteArrayInputStream(bytesFromFile));
+        boolean knownRasterFormat = fileType == FileType.Png
+                || fileType == FileType.Gif
+                || fileType == FileType.Tiff
+                || fileType == FileType.Jpeg;
         if (!knownRasterFormat) {
             return false;
         }
@@ -569,12 +598,12 @@ public class SecuredUpload {
     /**
      * Implementation based on https://github.com/righettod/document-upload-protection sanitizer for Image file. See
      * https://github.com/righettod/document-upload-protection/blob/master/src/main/java/eu/righettod/poc/sanitizer/ImageDocumentSanitizerImpl.java
-     * Uses Java built-in API in complement of Apache Commons Imaging for format not supported by the built-in API. See
-     * http://commons.apache.org/proper/commons-imaging/ and http://commons.apache.org/proper/commons-imaging/formatsupport.html
+     * PNG, GIF and JPEG are supported by the JDK's built-in ImageIO; TIFF support comes from the TwelveMonkeys
+     * ImageIO plugin (com.twelvemonkeys.imageio:imageio-tiff), registered transparently as an ImageIO service
+     * provider, so no format-specific fallback code is needed here.
      */
     private static boolean imageMadeSafe(String fileName) {
         File file = new File(fileName);
-        boolean fallbackOnApacheCommonsImaging;
 
         if (!noWebshellInMetadata(file)) {
             return false;
@@ -595,31 +624,17 @@ public class SecuredUpload {
             try {
                 // Get the image format
                 String formatName;
-                ImageInputStream iis = ImageIO.createImageInputStream(file);
-                Iterator<ImageReader> imageReaderIterator = ImageIO.getImageReaders(iis);
-                // If there not ImageReader instance found so it's means that the current format is not supported by the Java built-in API
-                if (!imageReaderIterator.hasNext()) {
-                    ImageInfo imageInfo = Imaging.getImageInfo(file);
-                    if (imageInfo != null && imageInfo.getFormat() != null && imageInfo.getFormat().getName() != null) {
-                        formatName = imageInfo.getFormat().getName();
-                        fallbackOnApacheCommonsImaging = true;
-                    } else {
+                try (ImageInputStream iis = ImageIO.createImageInputStream(file)) {
+                    Iterator<ImageReader> imageReaderIterator = ImageIO.getImageReaders(iis);
+                    if (!imageReaderIterator.hasNext()) {
                         throw new IOException("Format of the original image " + fileName + " is not supported for read operation !");
                     }
-                } else {
                     ImageReader reader = imageReaderIterator.next();
                     formatName = reader.getFormatName();
-                    fallbackOnApacheCommonsImaging = false;
-                    iis.close(); // This was not correctly handled in the document-upload-protection example, and I did not spot it :/
                 }
 
                 // Load the image
-                BufferedImage originalImage;
-                if (!fallbackOnApacheCommonsImaging) {
-                    originalImage = ImageIO.read(file);
-                } else {
-                    originalImage = Imaging.getBufferedImage(file);
-                }
+                BufferedImage originalImage = ImageIO.read(file);
 
                 // Check that image has been successfully loaded
                 if (originalImage == null) {
@@ -646,34 +661,11 @@ public class SecuredUpload {
                 // Open the output stream only after the sanitized image is ready, so that
                 // TRUNCATE_EXISTING does not wipe the file before it has been read.
                 try (OutputStream fos = Files.newOutputStream(file.toPath(), StandardOpenOption.WRITE, StandardOpenOption.TRUNCATE_EXISTING)) {
-                    if (!fallbackOnApacheCommonsImaging) {
-                        ImageIO.write(sanitizedImage, formatName, fos);
-                    } else {
-                        ImageParser<?> imageParser;
-                        // Handle only formats for which Apache Commons Imaging can successfully write (YES in Write column of the reference link)
-                        // the image format. See reference link in the class header
-                        switch (formatName) {
-                        case "TIFF":
-                            imageParser = new TiffImageParser();
-                            break;
-                        case "GIF":
-                            imageParser = new GifImageParser();
-                            break;
-                        case "PNG":
-                            imageParser = new PngImageParser();
-                            break;
-                        // case "JPEG":
-                        // imageParser = new JpegImageParser(); // Does not provide imageParser.writeImage used below
-                        // break;
-                        default:
-                            throw new IOException("Format of the original image " + fileName + " is not supported for write operation !");
-                        }
-                        imageParser.writeImage(sanitizedImage, fos, null);
-                    }
+                    ImageIO.write(sanitizedImage, formatName, fos);
                 }
                 // Set state flag
                 safeState = true;
-            } catch (IOException | ImageReadException | ImageWriteException e) {
+            } catch (IOException e) {
                 Debug.logWarning(e, "Error during Image file " + fileName + " processing !", MODULE);
             }
         }
@@ -686,6 +678,7 @@ public class SecuredUpload {
             metadata = ImageMetadataReader.readMetadata(file);
         } catch (ImageProcessingException | IOException error) {
             Debug.logError("================== Not saved for security reason ==================" + error, MODULE);
+            return false;
         }
 
         for (Directory directory : metadata.getDirectories()) {
@@ -761,7 +754,7 @@ public class SecuredUpload {
     private static boolean noWebshellInJPEG(File file) {
         try {
             byte[] bytes = Files.readAllBytes(file.toPath());
-            if (!Imaging.guessFormat(bytes).equals(ImageFormats.JPEG)) {
+            if (FileTypeDetector.detectFileType(new ByteArrayInputStream(bytes)) != FileType.Jpeg) {
                 return true; // Not a JPEG file, it's OK so far
             }
             // SOI marker check
@@ -832,7 +825,7 @@ public class SecuredUpload {
     private static boolean noWebshellInGIF(File file) {
         try {
             byte[] bytes = Files.readAllBytes(file.toPath());
-            if (!Imaging.guessFormat(bytes).equals(ImageFormats.GIF)) {
+            if (FileTypeDetector.detectFileType(new ByteArrayInputStream(bytes)) != FileType.Gif) {
                 return true; // Not a GIF file, it's OK so far
             }
             // Header: "GIF87a" or "GIF89a"
@@ -913,27 +906,24 @@ public class SecuredUpload {
     private static boolean isPNG(File file) throws IOException {
         Path filePath = Paths.get(file.getPath());
         byte[] bytesFromFile = Files.readAllBytes(filePath);
-        ImageFormat imageFormat = Imaging.guessFormat(bytesFromFile);
-        return (imageFormat.equals(ImageFormats.PNG));
+        return FileTypeDetector.detectFileType(new ByteArrayInputStream(bytesFromFile)) == FileType.Png;
     }
 
     private static boolean inflate(byte[] data) {
-        Inflater inflater = new Inflater();
-        inflater.setInput(data);
-        byte[] result = new byte[data.length * 5]; // Inflating ratio max is 5/1
-        try {
+        try (Inflater inflater = new Inflater()) {
+            inflater.setInput(data);
+            byte[] result = new byte[data.length * 5]; // Inflating ratio max is 5/1
             while (!inflater.finished()) {
                 int count = inflater.inflate(result);
                 if (count == 0) {
-                    if (!inflater.needsInput()) { // Not everything read
-                        inflater.inflate(result);
-                    } else if (inflater.needsDictionary()) { // Dictionary to be loaded
-                        inflater.setDictionary(result);
-                        inflater.getAdler();
-                    } else { // nothing to inflate, avoid endless loop
-                        inflater.end();
-                        return true;
+                    if (inflater.needsDictionary()) { // PNG forbids preset dictionaries (FDICT must be 0)
+                        Debug.logError("================== Not saved for security reason, "
+                                + "PNG IDAT requires a preset dictionary ==================", MODULE);
+                    } else { // needsInput(): the zlib stream is truncated
+                        Debug.logError("================== Not saved for security reason, "
+                                + "PNG IDAT zlib stream is truncated ==================", MODULE);
                     }
+                    return false;
                 }
             }
             if (inflater.getRemaining() > 0) { // There is more than image data in IDAT, check it
@@ -943,13 +933,11 @@ public class SecuredUpload {
                 String decodedStr = new String(decoded, StandardCharsets.UTF_8);
                 if (!isValidText(decodedStr, Collections.emptyList())) {
                     Debug.logError("================== Not saved for security reason ==================", MODULE);
-                    inflater.end();
                     return false;
                 }
             }
         } catch (DataFormatException | IOException error) {
             Debug.logError("================== Not saved for security reason ==================" + error, MODULE);
-            inflater.end();
             return false;
         }
         return true;
@@ -959,10 +947,20 @@ public class SecuredUpload {
      * Is it a supported image format, including SVG?
      * @param fileName
      * @return true if it's a valid image file
-     * @throws IOException ImageReadException
+     * @throws IOException
      */
-    private static boolean isValidImageIncludingSvgFile(String fileName) throws ImageReadException, IOException {
+    private static boolean isValidImageIncludingSvgFile(String fileName) throws IOException {
         return isValidImageFile(fileName) || isValidSvgFile(fileName);
+    }
+
+    /**
+     * @param fileName
+     * @return true if the file has an SVG extension or SVG content, whether or not it is a valid SVG file
+     * @throws IOException
+     */
+    private static boolean isSvgFile(String fileName) throws IOException {
+        return "svg".equalsIgnoreCase(FilenameUtils.getExtension(fileName))
+                || "image/svg+xml".equals(getMimeTypeFromFileName(fileName));
     }
 
     /**
@@ -995,7 +993,6 @@ public class SecuredUpload {
      * @param fileName
      * @return true if it's a PDF file
      */
-    @SuppressWarnings("try")
     private static boolean isPdfFile(String fileName) {
         File file = new File(fileName);
         try {
@@ -1003,12 +1000,258 @@ public class SecuredUpload {
                 return false;
             }
             // Load stream in PDF parser — just probe whether the file is a valid PDF
-            try (PdfReader ignored = new PdfReader(file.getAbsolutePath())) {
+            try (PDDocument _ = Loader.loadPDF(file)) {
                 return true;
             }
         } catch (Exception e) {
             // If it's not a PDF then exception will be thrown and return will be false
             return false;
+        }
+    }
+
+    /** Form field additional-action triggers (keystroke, format, validate, calculate) that run only when the field is edited. */
+    private static final Set<COSName> FORM_FIELD_TRIGGERS = Set.of(COSName.K, COSName.F, COSName.V, COSName.C);
+
+    /**
+     * Looks for JavaScript anywhere a PDF viewer could run it: the document-level JavaScript names tree, and any action
+     * (OpenAction, additional actions of the document, pages, annotations and form fields, Next chains...) that is a
+     * JavaScript action or carries JavaScript code. Every object reachable from the trailer is checked, then every
+     * object listed in the cross-reference table, even if nothing refers to it.
+     * @param pdDocument the loaded PDF document
+     * @param formFieldScriptsAllowed when true, the scripts of the keystroke, format, validate and calculate additional
+     *        actions of form fields are not reported. They run only when a user edits the field, and Acrobat adds them to
+     *        any formatted, validated or calculated field. The same scripts are still reported if they are also used
+     *        from anywhere else in the document.
+     * @return true if JavaScript is found
+     */
+    private static boolean containsJavaScript(PDDocument pdDocument, boolean formFieldScriptsAllowed) {
+        COSDocument cosDocument = pdDocument.getDocument();
+        Set<COSBase> scriptExemptFields = formFieldScriptsAllowed ? getAcroFormFields(pdDocument) : Collections.emptySet();
+        Set<COSBase> visited = Collections.newSetFromMap(new IdentityHashMap<>());
+        if (findJavaScript(List.of(cosDocument.getTrailer()), scriptExemptFields, Collections.emptySet(), visited)) {
+            return true;
+        }
+        List<COSBase> xrefObjects = new ArrayList<>();
+        cosDocument.getXrefTable().keySet().forEach(key -> xrefObjects.add(cosDocument.getObjectFromPool(key)));
+        return findJavaScript(xrefObjects, scriptExemptFields, getExemptFieldScripts(scriptExemptFields), visited);
+    }
+
+    /**
+     * Walks the PDF objects reachable from the given ones, without recursion, and stops at the first JavaScript found.
+     * @param roots the objects to start from
+     * @param scriptExemptFields the form fields whose keystroke, format, validate and calculate additional actions are not
+     *        checked; empty when form field scripts are not allowed
+     * @param skipped objects that are not checked when reached
+     * @param visited the objects already checked, updated by this walk
+     * @return true if JavaScript is found
+     */
+    private static boolean findJavaScript(List<COSBase> roots, Set<COSBase> scriptExemptFields, Set<COSBase> skipped,
+            Set<COSBase> visited) {
+        Deque<COSBase> toVisit = new ArrayDeque<>();
+        roots.forEach(root -> pushIfNotNull(toVisit, root));
+        while (!toVisit.isEmpty()) {
+            COSBase base = dereference(toVisit.pop());
+            if (base == null || skipped.contains(base) || !visited.add(base)) {
+                continue;
+            }
+            if (base instanceof COSDictionary) {
+                COSDictionary dictionary = (COSDictionary) base;
+                if (dictionary.containsKey(COSName.JS) || dictionary.containsKey(COSName.JAVA_SCRIPT)
+                        || COSName.JAVA_SCRIPT.equals(dictionary.getCOSName(COSName.S))) {
+                    return true;
+                }
+                for (Map.Entry<COSName, COSBase> entry : dictionary.entrySet()) {
+                    COSBase additionalActions = dereference(entry.getValue());
+                    if (COSName.AA.equals(entry.getKey()) && scriptExemptFields.contains(dictionary)
+                            && additionalActions instanceof COSDictionary) {
+                        // The additional-actions dictionary itself is not marked as visited, so it is checked in full if it
+                        // is also reached from somewhere else
+                        for (Map.Entry<COSName, COSBase> action : ((COSDictionary) additionalActions).entrySet()) {
+                            if (!FORM_FIELD_TRIGGERS.contains(action.getKey())) {
+                                pushIfNotNull(toVisit, action.getValue());
+                            }
+                        }
+                    } else {
+                        pushIfNotNull(toVisit, entry.getValue());
+                    }
+                }
+            } else if (base instanceof COSArray) {
+                COSArray array = (COSArray) base;
+                array.forEach(element -> pushIfNotNull(toVisit, element));
+            }
+        }
+        return false;
+    }
+
+    /**
+     * @return the dictionaries of the form fields in the document's AcroForm field tree. Dictionaries typed as something
+     *         other than an annotation (a page, the catalog...) are left out, so that their own additional actions, like a
+     *         page's close action (/C), are never taken for form field ones.
+     */
+    private static Set<COSBase> getAcroFormFields(PDDocument pdDocument) {
+        Set<COSBase> acroFormFields = Collections.newSetFromMap(new IdentityHashMap<>());
+        Set<COSBase> visited = Collections.newSetFromMap(new IdentityHashMap<>());
+        Deque<COSBase> toVisit = new ArrayDeque<>();
+        COSDictionary acroForm = pdDocument.getDocumentCatalog().getCOSObject().getCOSDictionary(COSName.ACRO_FORM);
+        if (acroForm != null) {
+            pushIfNotNull(toVisit, acroForm.getDictionaryObject(COSName.FIELDS));
+        }
+        while (!toVisit.isEmpty()) {
+            COSBase base = dereference(toVisit.pop());
+            if (base == null || !visited.add(base)) {
+                continue;
+            }
+            if (base instanceof COSArray) {
+                COSArray array = (COSArray) base;
+                array.forEach(element -> pushIfNotNull(toVisit, element));
+            } else if (base instanceof COSDictionary) {
+                COSDictionary field = (COSDictionary) base;
+                COSName type = field.getCOSName(COSName.TYPE);
+                if (type == null || COSName.ANNOT.equals(type)) {
+                    acroFormFields.add(field);
+                }
+                pushIfNotNull(toVisit, field.getDictionaryObject(COSName.KIDS));
+            }
+        }
+        return acroFormFields;
+    }
+
+    /**
+     * @return every object reachable from the keystroke, format, validate and calculate additional actions of the given
+     *         script exempt form fields
+     */
+    private static Set<COSBase> getExemptFieldScripts(Set<COSBase> scriptExemptFields) {
+        Set<COSBase> exemptFieldScripts = Collections.newSetFromMap(new IdentityHashMap<>());
+        Deque<COSBase> toVisit = new ArrayDeque<>();
+        for (COSBase scriptExemptField : scriptExemptFields) {
+            COSBase additionalActions = dereference(((COSDictionary) scriptExemptField).getItem(COSName.AA));
+            if (additionalActions instanceof COSDictionary) {
+                FORM_FIELD_TRIGGERS.forEach(trigger -> pushIfNotNull(toVisit, ((COSDictionary) additionalActions).getItem(trigger)));
+            }
+        }
+        while (!toVisit.isEmpty()) {
+            COSBase base = dereference(toVisit.pop());
+            if (base == null || !exemptFieldScripts.add(base)) {
+                continue;
+            }
+            if (base instanceof COSDictionary) {
+                COSDictionary dictionary = (COSDictionary) base;
+                dictionary.getValues().forEach(value -> pushIfNotNull(toVisit, value));
+            } else if (base instanceof COSArray) {
+                COSArray array = (COSArray) base;
+                array.forEach(element -> pushIfNotNull(toVisit, element));
+            }
+        }
+        return exemptFieldScripts;
+    }
+
+    /** Actions that start a program, import data from a file, open another or an embedded document, or play media. */
+    private static final Set<COSName> UNSAFE_ACTIONS = Set.of(COSName.getPDFName("Launch"), COSName.getPDFName("ImportData"),
+            COSName.getPDFName("GoToR"), COSName.getPDFName("GoToE"), COSName.getPDFName("Movie"), COSName.getPDFName("Sound"),
+            COSName.getPDFName("Rendition"), COSName.getPDFName("RichMediaExecute"));
+
+    /** Annotations that play media. */
+    private static final Set<COSName> UNSAFE_ANNOTATIONS = Set.of(COSName.getPDFName("RichMedia"), COSName.getPDFName("Movie"),
+            COSName.getPDFName("Sound"), COSName.getPDFName("Screen"));
+
+    private static final COSName ACTION = COSName.getPDFName("Action");
+    private static final COSName SUBMIT_FORM = COSName.getPDFName("SubmitForm");
+    private static final Set<String> URI_SCHEMES = Set.of("http", "https", "mailto");
+    private static final Set<String> SUBMIT_FORM_SCHEMES = Set.of("http", "https");
+
+    /**
+     * Looks for content a PDF viewer could use to reach outside the document: a file specification with an embedded file
+     * (in the embedded files names tree, a file attachment annotation, or anywhere else), an action that starts a
+     * program, imports data from a file, opens another or an embedded document or plays media, a media annotation, a link
+     * (URI action) that is not http, https or mailto, and a form submission to anything other than http or https. Every
+     * object reachable from the trailer is checked, then every object listed in the cross-reference table, even if nothing
+     * refers to it.
+     * @param pdDocument the loaded PDF document
+     * @param allowedFileSpec the file specification whose embedded file is allowed, null if none is
+     * @return what was found, or null if nothing was
+     */
+    private static String findUnsafeContent(PDDocument pdDocument, COSBase allowedFileSpec) {
+        COSDocument cosDocument = pdDocument.getDocument();
+        Deque<COSBase> toVisit = new ArrayDeque<>();
+        cosDocument.getXrefTable().keySet().forEach(key -> pushIfNotNull(toVisit, cosDocument.getObjectFromPool(key)));
+        pushIfNotNull(toVisit, cosDocument.getTrailer());
+        Set<COSBase> visited = Collections.newSetFromMap(new IdentityHashMap<>());
+        while (!toVisit.isEmpty()) {
+            COSBase base = dereference(toVisit.pop());
+            if (base == null || !visited.add(base)) {
+                continue;
+            }
+            if (base instanceof COSDictionary) {
+                COSDictionary dictionary = (COSDictionary) base;
+                String unsafeContent = getUnsafeContent(dictionary, allowedFileSpec);
+                if (unsafeContent != null) {
+                    return unsafeContent;
+                }
+                dictionary.getValues().forEach(value -> pushIfNotNull(toVisit, value));
+            } else if (base instanceof COSArray) {
+                COSArray array = (COSArray) base;
+                array.forEach(element -> pushIfNotNull(toVisit, element));
+            }
+        }
+        return null;
+    }
+
+    /**
+     * @return what makes the given PDF dictionary unsafe, or null if it is not
+     * @see #findUnsafeContent(PDDocument, COSBase)
+     */
+    private static String getUnsafeContent(COSDictionary dictionary, COSBase allowedFileSpec) {
+        if (dictionary.containsKey(COSName.EF) && dictionary != allowedFileSpec) {
+            return "an embedded file";
+        }
+        COSName type = dictionary.getCOSName(COSName.TYPE);
+        COSName actionType = dictionary.getCOSName(COSName.S);
+        if (actionType != null && (type == null || ACTION.equals(type))) {
+            if (UNSAFE_ACTIONS.contains(actionType)) {
+                return "a " + actionType.getName() + " action";
+            }
+            if (COSName.URI.equals(actionType) && !hasScheme(dictionary.getString(COSName.URI), URI_SCHEMES)) {
+                return "a link that is not http, https or mailto";
+            }
+            if (SUBMIT_FORM.equals(actionType) && !hasScheme(getFileSpecName(dictionary.getDictionaryObject(COSName.F)),
+                    SUBMIT_FORM_SCHEMES)) {
+                return "a form submission that is not http or https";
+            }
+        }
+        COSName subtype = dictionary.getCOSName(COSName.SUBTYPE);
+        if (subtype != null && (type == null || COSName.ANNOT.equals(type)) && UNSAFE_ANNOTATIONS.contains(subtype)) {
+            return "a " + subtype.getName() + " annotation";
+        }
+        return null;
+    }
+
+    /** @return the file name or URL of a PDF file specification, either a string or a dictionary, or null if it has none */
+    private static String getFileSpecName(COSBase fileSpec) {
+        if (fileSpec instanceof COSDictionary) {
+            COSDictionary dictionary = (COSDictionary) fileSpec;
+            String unicodeName = dictionary.getString(COSName.UF);
+            return unicodeName != null ? unicodeName : dictionary.getString(COSName.F);
+        }
+        return fileSpec instanceof COSString ? ((COSString) fileSpec).getString() : null;
+    }
+
+    /** @return true if the target is an absolute URL using one of the given lower case schemes */
+    private static boolean hasScheme(String target, Set<String> schemes) {
+        if (target == null) {
+            return false;
+        }
+        String trimmedTarget = target.trim();
+        int colon = trimmedTarget.indexOf(':');
+        return colon > 0 && schemes.contains(trimmedTarget.substring(0, colon).toLowerCase(Locale.ROOT));
+    }
+
+    private static COSBase dereference(COSBase base) {
+        return base instanceof COSObject ? ((COSObject) base).getObject() : base;
+    }
+
+    private static void pushIfNotNull(Deque<COSBase> toVisit, COSBase base) {
+        if (base != null) {
+            toVisit.push(base);
         }
     }
 
@@ -1028,22 +1271,32 @@ public class SecuredUpload {
                 return safeState;
             }
             // Load stream in PDF parser
-            String jsCode;
-            try (PdfReader reader = new PdfReader(file.getAbsolutePath())) {
-                // Check 1: detect if the document contains any JavaScript code
-                jsCode = reader.getJavaScript();
-            }
-            if (!Objects.isNull(jsCode)) {
-                return safeState;
-            }
-            // OK no JS code, pass to check 2: detect if the document has any embedded files
             PDEmbeddedFilesNameTreeNode efTree = null;
+            boolean zUGFeRDCompliantUploadAllowed = UtilProperties.getPropertyAsBoolean("security", "allowZUGFeRDCompliantUpload", false);
             try (PDDocument pdDocument = Loader.loadPDF(new RandomAccessReadBufferedFile(fileName))) {
-                    //PDDocument.load(file)) {
+                // Check 1: detect if the document contains any JavaScript code
+                boolean formFieldScriptsAllowed = UtilProperties.getPropertyAsBoolean("security", "allowPdfFormFieldScripts", false);
+                if (containsJavaScript(pdDocument, formFieldScriptsAllowed)) {
+                    Debug.logInfo("The file " + file.getAbsolutePath() + " contains JavaScript code. "
+                            + "For security reason it's not accepted as a PDF file", MODULE);
+                    return safeState;
+                }
+                // OK no JS code, pass to check 2: detect if the document has any embedded files, other than a ZUGFeRD invoice as the
+                // only file of the embedded files names tree, or any other unsafe content
                 PDDocumentNameDictionary names = new PDDocumentNameDictionary(pdDocument.getDocumentCatalog());
                 efTree = names.getEmbeddedFiles();
+                Map<String, PDComplexFileSpecification> embeddedFiles = Objects.isNull(efTree) ? null : efTree.getNames();
+                COSBase zUGFeRDFileSpec = null;
+                if (zUGFeRDCompliantUploadAllowed && embeddedFiles != null && embeddedFiles.size() == 1) {
+                    zUGFeRDFileSpec = embeddedFiles.values().iterator().next().getCOSObject();
+                }
+                String unsafeContent = findUnsafeContent(pdDocument, zUGFeRDFileSpec);
+                if (unsafeContent != null) {
+                    Debug.logInfo("The file " + file.getAbsolutePath() + " contains " + unsafeContent + ". "
+                            + "For security reason it's not accepted as a PDF file", MODULE);
+                    return safeState;
+                }
             }
-            boolean zUGFeRDCompliantUploadAllowed = UtilProperties.getPropertyAsBoolean("security", "allowZUGFeRDCompliantUpload", false);
             if (zUGFeRDCompliantUploadAllowed && !Objects.isNull(efTree)) {
                 canParseZUGFeRD = false;
                 Integer numberOfEmbeddedFiles = efTree.getNames().size();
@@ -1055,7 +1308,7 @@ public class SecuredUpload {
                     } else {
                         try {
                             Document document = UtilXml.readXmlDocument(importer.getUTF8());
-                            if (document.toString().equals("[#document: null]")) {
+                            if (document == null || document.getDocumentElement() == null) {
                                 safeState = false;
                                 Debug.logInfo("The file " + file.getAbsolutePath()
                                         + " is not a readable (valid and secure) PDF file. For security reason it's not accepted as a such file",
@@ -1116,6 +1369,10 @@ public class SecuredUpload {
         if (!content.contains("</svg>")) {
             try (CSVParser parser = cvsFormat.parse(in)) {
                 parser.getRecords();
+            } catch (IOException | UncheckedIOException e) {
+                // commons-csv reports a malformed file, such as an unterminated quote, with an UncheckedIOException
+                Debug.logError("The file " + fileName + " is not a valid CSV file: " + e.getMessage(), MODULE);
+                return false;
             }
         } else {
             Debug.logInfo("The file " + fileName + " is not a valid CSV file. For security reason it's not accepted as a such file", MODULE);
@@ -1130,12 +1387,18 @@ public class SecuredUpload {
             Debug.logError("The file " + fileName + " is a Windows executable, for security reason it's not accepted", MODULE);
             return true;
         }
-        // Check for ELF (Linux) and scripts
+        // Check for ELF (Linux) and scripts. Tika reports the generic application/x-elf only for
+        // ELF files it can't further classify; real-world binaries are detected as one of its
+        // more specific sub-types below (e.g. every PIE-compiled executable or shared library).
         if ("application/x-elf".equals(mimeType)
+                || "application/x-executable".equals(mimeType)
+                || "application/x-sharedlib".equals(mimeType)
+                || "application/x-object".equals(mimeType)
+                || "application/x-coredump".equals(mimeType)
                 || "application/x-sh".equals(mimeType)
-                || "application/text/x-perl".equals(mimeType)
-                || "application/text/x-ruby".equals(mimeType)
-                || "application/text/x-python".equals(mimeType)) {
+                || "text/x-perl".equals(mimeType)
+                || "text/x-ruby".equals(mimeType)
+                || "text/x-python".equals(mimeType)) {
             Debug.logError("The file " + fileName + " is a Linux executable, for security reason it's not accepted", MODULE);
             return true;
         }
@@ -1149,9 +1412,9 @@ public class SecuredUpload {
      * http://commons.apache.org/proper/commons-compress/examples.html
      * @param fileName
      * @return true if it's a valid compressed file
-     * @throws IOException ImageReadException
+     * @throws IOException
      */
-    private static boolean isValidCompressedFile(String fileName, Delegator delegator) throws IOException, ImageReadException {
+    private static boolean isValidCompressedFile(String fileName, Delegator delegator) throws IOException {
         String mimeType = getMimeTypeFromFileName(fileName);
         // I planned to handle more formats but did only ZIP
         // The code can be extended based on that
@@ -1177,13 +1440,6 @@ public class SecuredUpload {
             if (!FileUtil.unZip(fileName, folderName, "")) {
                 return false;
             } else {
-                // Keep it like that to allow to spot other file types which could be included...
-                // try {
-                // recursiveParserWrapper(fileName);
-                // } catch (SAXException | TikaException e) {
-                // // TODO Auto-generated catch block
-                // e.printStackTrace();
-                // }
                 // Recursive method to check inside directories
                 return isValidDirectoryInCompressedFile(folderName, delegator);
             }
@@ -1207,7 +1463,7 @@ public class SecuredUpload {
         return null;
     }
 
-    private static boolean isValidDirectoryInCompressedFile(String folderName, Delegator delegator) throws IOException, ImageReadException {
+    private static boolean isValidDirectoryInCompressedFile(String folderName, Delegator delegator) throws IOException {
         File folder = new File(folderName);
         Collection<File> files = FileUtils.listFiles(folder, null, true);
         for (File f : files) {
@@ -1229,46 +1485,6 @@ public class SecuredUpload {
     }
 
     /**
-     * For documents that may contain embedded documents, it might be helpful to create list of metadata objects, one for the container document and
-     * one for each embedded document. This allows easy access to both the extracted content and the metadata of each embedded document. Note that
-     * many document formats can contain embedded documents, including traditional container formats -- zip, tar and others -- but also common office
-     * document formats including: MSWord, MSExcel, MSPowerPoint, RTF, PDF, MSG and several others.
-     * <p>
-     * The "content" format is determined by the ContentHandlerFactory, and the content is stored in
-     * {@link org.apache.tika.parser.RecursiveParserWrapper#TIKA_CONTENT}
-     * <p>
-     * The drawback to the RecursiveParserWrapper is that it caches metadata and contents in memory. This should not be used on files whose contents
-     * are too big to be handled in memory.
-     * @return a list of metadata object, one each for the container file and each embedded file
-     * @throws IOException
-     * @throws SAXException
-     * @throws TikaException
-     */
-    // This can turn to be useful, so I let it there...
-    // Inspired by https://cwiki.apache.org/confluence/display/tika/RecursiveMetadata
-    // And https://stackoverflow.com/questions/62132310/apache-tika-exctract-file-names-and-mime-types-from-archive
-    @SuppressWarnings("unused")
-    private static Set<String> recursiveParserWrapper(String fileName) throws IOException, SAXException, TikaException {
-        File file = new File(fileName);
-        Parser p = new AutoDetectParser();
-        ContentHandlerFactory factory = new BasicContentHandlerFactory(BasicContentHandlerFactory.HANDLER_TYPE.IGNORE, -1);
-        RecursiveParserWrapper wrapper = new RecursiveParserWrapper(p);
-        Metadata metadata = new Metadata();
-        metadata.set(TikaCoreProperties.ORIGINAL_RESOURCE_NAME, file.getName());
-        ParseContext context = new ParseContext();
-        RecursiveParserWrapperHandler handler = new RecursiveParserWrapperHandler(factory, -1);
-        try (InputStream stream = new FileInputStream(file)) {
-            wrapper.parse(stream, handler, metadata, context);
-        }
-        List<Metadata> metadatas = handler.getMetadataList();
-        Set<String> mimeTypes = new HashSet<>();
-        for (Metadata metadata1 : metadatas) {
-            mimeTypes.add(metadata1.get(Metadata.CONTENT_TYPE));
-        }
-        return mimeTypes;
-    }
-
-    /**
      * Is this a valid Audio file?
      * @param fileName must be an UTF-8 encoded text file
      * @return true if it's a valid Audio file?
@@ -1278,9 +1494,11 @@ public class SecuredUpload {
         String mimeType = getMimeTypeFromFileName(fileName);
         if ("audio/basic".equals(mimeType)
                 || "audio/wav".equals(mimeType)
+                || "audio/vnd.wave".equals(mimeType)
                 || "audio/x-ms-wax".equals(mimeType)
                 || "audio/mpeg".equals(mimeType)
                 || "audio/mp4".equals(mimeType)
+                || "audio/x-aac".equals(mimeType)
                 || "audio/ogg".equals(mimeType)
                 || "audio/vorbis".equals(mimeType)
                 || "audio/x-ogg".equals(mimeType)
@@ -1301,12 +1519,15 @@ public class SecuredUpload {
     private static boolean isValidVideoFile(String fileName) throws IOException {
         String mimeType = getMimeTypeFromFileName(fileName);
         if ("video/avi".equals(mimeType)
+                || "video/x-msvideo".equals(mimeType)
                 || "video/mpeg".equals(mimeType)
                 || "video/mp4".equals(mimeType)
                 || "video/quicktime".equals(mimeType)
                 || "video/3gpp".equals(mimeType)
                 || "video/x-ms-asf".equals(mimeType)
                 || "video/x-flv".equals(mimeType)
+                || "video/x-matroska".equals(mimeType)
+                || "video/webm".equals(mimeType)
                 || "video/x-ms-wvx".equals(mimeType)
                 || "video/x-ms-wm".equals(mimeType)
                 || "video/x-ms-wmv".equals(mimeType)
@@ -1364,25 +1585,6 @@ public class SecuredUpload {
         boolean isOK = !content.contains(string) || allowed.contains(string);
         if (!isOK) {
             Debug.logInfo("The uploaded file contains the string '" + string + "'. It can't be uploaded for security reason", MODULE);
-        }
-        return isOK;
-    }
-
-    // Check there is no reverse shell in query string
-    private static boolean isValid(List<String> queryParameters, String string, List<String> allowed) {
-        boolean isOK = true;
-
-        for (String parameter : queryParameters) {
-            if (!parameter.contains(string)
-                    || allowed.contains(HashCrypt.cryptBytes("SHA", "OFBiz", parameter.toLowerCase().getBytes(StandardCharsets.UTF_8)))) {
-                continue;
-            } else {
-                isOK = false;
-                break;
-            }
-        }
-        if (!isOK) {
-            Debug.logInfo("The HTTP query string contains the string '" + string + "'. It can't be uploaded for security reason", MODULE);
         }
         return isOK;
     }
@@ -1532,9 +1734,11 @@ public class SecuredUpload {
      * Rejected attributes:
      * <ul>
      *   <li>{@code on*} event-handler attributes (e.g. {@code onclick}, {@code onload})</li>
-     *   <li>{@code href}, {@code xlink:href}, {@code src}, {@code action} pointing to a
+     *   <li>{@code href} (whatever its namespace prefix), {@code src}, {@code action} pointing to a
      *       {@code javascript:}, {@code data:}, or {@code vbscript:} URI scheme</li>
      * </ul>
+     * The attribute is matched on its local name, and the URI scheme is checked after removing
+     * the whitespace and control characters that browsers ignore in it.
      */
     private static boolean checkSvgNode(Node node) {
         if (node.getNodeType() == Node.ELEMENT_NODE) {
@@ -1547,9 +1751,10 @@ public class SecuredUpload {
             if (attrs != null) {
                 for (int i = 0; i < attrs.getLength(); i++) {
                     Attr attr = (Attr) attrs.item(i);
-                    String attrName = attr.getName().toLowerCase(Locale.ROOT);
+                    String attrName = (attr.getLocalName() != null ? attr.getLocalName() : attr.getName())
+                            .toLowerCase(Locale.ROOT);
                     String attrValue = attr.getValue() == null ? ""
-                            : attr.getValue().trim().toLowerCase(Locale.ROOT);
+                            : attr.getValue().replaceAll("[\\x00-\\x20]", "").toLowerCase(Locale.ROOT);
                     // Block on* event-handler attributes
                     if (attrName.startsWith("on")) {
                         Debug.logInfo("SVG rejected: event-handler attribute ["
@@ -1557,8 +1762,7 @@ public class SecuredUpload {
                         return false;
                     }
                     // Block unsafe URI schemes in link/source attributes
-                    if (attrName.equals("href") || attrName.equals("xlink:href")
-                            || attrName.equals("src") || attrName.equals("action")) {
+                    if (attrName.equals("href") || attrName.equals("src") || attrName.equals("action")) {
                         if (attrValue.startsWith("javascript:")
                                 || attrValue.startsWith("data:")
                                 || attrValue.startsWith("vbscript:")) {

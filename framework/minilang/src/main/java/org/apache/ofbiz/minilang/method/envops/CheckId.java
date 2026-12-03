@@ -1,4 +1,4 @@
-/*******************************************************************************
+/*
  * Licensed to the Apache Software Foundation (ASF) under one
  * or more contributor license agreements.  See the NOTICE file
  * distributed with this work for additional information
@@ -38,8 +38,6 @@ import org.w3c.dom.Element;
  * @see <a href="https://cwiki.apache.org/confluence/display/OFBIZ/Mini+Language+-+minilang+-+simple-method+-+Reference">Mini-language Referenc</a>
  */
 public final class CheckId extends MethodOperation {
-
-    private static final String MODULE = CheckId.class.getName();
 
     private final FlexibleMapAccessor<List<String>> errorListFma;
     private final FlexibleMapAccessor<Object> fieldFma;

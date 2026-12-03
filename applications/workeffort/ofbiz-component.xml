@@ -47,10 +47,6 @@ under the License.
         app-shortcut-screen="component://workeffort/widget/CommonScreens.xml#ShortcutApp"
         mount-point="/workeffort"/>
 
-     <webapp name="ical"
-        title="iCalendar"
-        app-bar-display="false"
-        server="default-server"
-        location="webapp/ical"
-        mount-point="/iCalendar"/>
+    <!-- rendered content caches: local, since nothing removes their entries when the content changes -->
+    <cache name="workeffort.content.rendered" policy="local"/>
 </ofbiz-component>

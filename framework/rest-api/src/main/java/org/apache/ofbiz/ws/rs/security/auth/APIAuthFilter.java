@@ -1,4 +1,4 @@
-/*******************************************************************************
+/*
  * Licensed to the Apache Software Foundation (ASF) under one
  * or more contributor license agreements.  See the NOTICE file
  * distributed with this work for additional information
@@ -22,18 +22,24 @@ import java.io.IOException;
 import java.util.Map;
 
 import org.apache.ofbiz.base.util.Debug;
+import org.apache.ofbiz.base.util.UtilMisc;
 import org.apache.ofbiz.base.util.UtilValidate;
 import org.apache.ofbiz.entity.Delegator;
 import org.apache.ofbiz.entity.GenericEntityException;
 import org.apache.ofbiz.entity.GenericValue;
 import org.apache.ofbiz.entity.util.EntityQuery;
+import org.apache.ofbiz.entity.util.EntityUtilProperties;
+import org.apache.ofbiz.security.Security;
+import org.apache.ofbiz.security.login.AuthenticationContext;
+import org.apache.ofbiz.security.login.MfaServices;
 import org.apache.ofbiz.service.GenericServiceException;
 import org.apache.ofbiz.service.LocalDispatcher;
 import org.apache.ofbiz.service.ModelService;
+import org.apache.ofbiz.service.ServiceUtil;
 import org.apache.ofbiz.webapp.control.JWTManager;
+import org.apache.ofbiz.webapp.control.LoginWorker;
 import org.apache.ofbiz.ws.rs.annotation.Secured;
 import org.apache.ofbiz.ws.rs.common.AuthenticationScheme;
-import org.apache.ofbiz.ws.rs.resources.OFBizServiceResource;
 import org.apache.ofbiz.ws.rs.util.RestApiUtil;
 
 import jakarta.annotation.Priority;
@@ -42,21 +48,14 @@ import jakarta.servlet.http.HttpServletRequest;
 import jakarta.ws.rs.Priorities;
 import jakarta.ws.rs.container.ContainerRequestContext;
 import jakarta.ws.rs.container.ContainerRequestFilter;
-import jakarta.ws.rs.container.ResourceInfo;
 import jakarta.ws.rs.core.Context;
 import jakarta.ws.rs.core.HttpHeaders;
 import jakarta.ws.rs.core.Response;
-import jakarta.ws.rs.core.UriInfo;
 import jakarta.ws.rs.ext.Provider;
 
 /**
  * JAX-RS container request filter that enforces JWT Bearer token authentication
  * on all resources annotated with {@link Secured}.
- *
- * <p>For requests targeting {@link OFBizServiceResource}, authentication may be
- * skipped if the underlying OFBiz service has {@code auth=false} in its service
- * definition and no {@code Authorization} header is present. If a token is
- * present regardless, it is always validated.</p>
  *
  * <p>On successful validation, the resolved {@link GenericValue} userLogin is
  * stored as a request attribute under {@code "userLogin"} for use by downstream
@@ -76,12 +75,6 @@ public class APIAuthFilter implements ContainerRequestFilter {
     private static final String MODULE = APIAuthFilter.class.getName();
 
     @Context
-    private UriInfo uriInfo;
-
-    @Context
-    private ResourceInfo resourceInfo;
-
-    @Context
     private HttpServletRequest httpRequest;
 
     @Context
@@ -90,35 +83,74 @@ public class APIAuthFilter implements ContainerRequestFilter {
     @Override
     public void filter(ContainerRequestContext requestContext) throws IOException {
         String authorizationHeader = requestContext.getHeaderString(HttpHeaders.AUTHORIZATION);
-        if (isServiceResource()) {
-            String service = (String) RestApiUtil.extractParams(uriInfo.getPathParameters()).get("serviceName");
-            if (UtilValidate.isNotEmpty(service)) {
-                ModelService mdService = null;
-                try {
-                    mdService = ((LocalDispatcher) servletContext.getAttribute("dispatcher")).getDispatchContext().getModelService(service);
-                } catch (GenericServiceException e) {
-                    Debug.logError(e.getMessage(), MODULE);
-                }
-                // Skip auth for services auth=false in service definition and if Authorization header is absent
-                // Still validate the token if it is present even if service being called is auth=false
-                if (mdService != null && !mdService.isAuth() && authorizationHeader == null) {
-                    return;
-                }
-            }
-        }
         Delegator delegator = (Delegator) servletContext.getAttribute("delegator");
         if (!isTokenBasedAuthentication(authorizationHeader)) {
             abortWithUnauthorized(requestContext, false, "Unauthorized: Access is denied due to invalid or absent Authorization header.");
             return;
         }
         String jwtToken = JWTManager.getHeaderAuthBearerToken(httpRequest);
-        Map<String, Object> claims = JWTManager.validateToken(delegator, jwtToken);
+        Map<String, Object> claims = JWTManager.validateAccessToken(delegator, jwtToken);
         if (claims.containsKey(ModelService.ERROR_MESSAGE)) {
             abortWithUnauthorized(requestContext, true, "Unauthorized: " + (String) claims.get(ModelService.ERROR_MESSAGE));
-        } else {
-            GenericValue userLogin = extractUserLoginFromJwtClaim(delegator, claims);
-            httpRequest.setAttribute("userLogin", userLogin);
+            return;
         }
+        if (!isTokenIssuedForRequestedApi(requestContext, claims)) {
+            abortWithUnauthorized(requestContext, false, "Unauthorized: Access is denied due to the token"
+                    + " presented beeing issued for a different api");
+            return;
+        }
+        GenericValue userLogin = extractUserLoginFromJwtClaim(delegator, claims);
+        if (!isUserLoginStillAuthorized(delegator, userLogin, (String) claims.get("apiGroupPath"))) {
+            abortWithUnauthorized(requestContext, true, "Unauthorized: Access is denied due to the user of the token"
+                    + " being disabled or no longer allowed to use this api");
+            return;
+        }
+        boolean mfaEnabled = Boolean.parseBoolean(EntityUtilProperties.getPropertyValue("security",
+                "security.login.authFactor.enable", "false", delegator))
+                || (userLogin != null && MfaServices.hasActiveFactor(delegator, userLogin.getString("userLoginId")));
+        if (mfaEnabled && userLogin != null) {
+            LocalDispatcher dispatcher = (LocalDispatcher) servletContext.getAttribute("dispatcher");
+            if (dispatcher != null) {
+                AuthenticationContext authCtx = new AuthenticationContext(AuthenticationContext.METHOD_JWT, claims);
+                try {
+                    Map<String, Object> policy = dispatcher.runSync("isUserLoginMfaRequired",
+                            UtilMisc.toMap("userLoginId", userLogin.getString("userLoginId"), "authenticationContext", authCtx));
+                    if (ServiceUtil.isError(policy)) {
+                        Debug.logError("Error evaluating MFA policy for user [" + userLogin.getString("userLoginId")
+                                + "]: " + ServiceUtil.getErrorMessage(policy), MODULE);
+                        abortWithUnauthorized(requestContext, true, "Unauthorized: Unable to verify authentication assurance.");
+                        return;
+                    }
+                    if (Boolean.TRUE.equals(policy.get("required"))) {
+                        abortWithUnauthorized(requestContext, true,
+                                "Unauthorized: Multi-factor authentication required for this account.");
+                        return;
+                    }
+                } catch (GenericServiceException e) {
+                    Debug.logError(e, "Error evaluating MFA policy in REST API", MODULE);
+                    abortWithUnauthorized(requestContext, true, "Unauthorized: Unable to verify authentication assurance.");
+                    return;
+                }
+            }
+        }
+        httpRequest.setAttribute("userLogin", userLogin);
+    }
+
+    /**
+     * Checks again, on each request, what was checked when the token was issued: the account is still
+     * enabled and still has the base permission of the api group, so a disabled or de-authorized account
+     * cannot keep using a token issued before the change.
+     */
+    private boolean isUserLoginStillAuthorized(Delegator delegator, GenericValue userLogin, String apiGroupPath) {
+        if (userLogin == null || !LoginWorker.isUserLoginActive(userLogin)) {
+            return false;
+        }
+        String basePermission = RestApiUtil.getApiGroupBasePermission(delegator, apiGroupPath);
+        if (UtilValidate.isEmpty(basePermission)) {
+            return false;
+        }
+        Security security = (Security) servletContext.getAttribute("security");
+        return security != null && security.hasPermission(basePermission, userLogin);
     }
 
     private boolean isTokenBasedAuthentication(String authorizationHeader) {
@@ -157,8 +189,9 @@ public class APIAuthFilter implements ContainerRequestFilter {
         return userLogin;
     }
 
-    private boolean isServiceResource() {
-        return OFBizServiceResource.class.isAssignableFrom(resourceInfo.getResourceClass());
+    private boolean isTokenIssuedForRequestedApi(ContainerRequestContext requestContext, Map<String, Object> claims) {
+        String currentApiGroupPath = requestContext.getUriInfo().getPathSegments().get(0).getPath();
+        String issuedApiGroupPath = (String) claims.getOrDefault("apiGroupPath", "");
+        return currentApiGroupPath.equals(issuedApiGroupPath);
     }
-
 }

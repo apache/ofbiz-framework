@@ -113,25 +113,9 @@ under the License.
         <security https="true" auth="true"/>
         <response name="success" type="view" value="ViewResponse"/>
     </request-map>
-    <request-map uri="LatestResponses">
-        <security https="true" auth="true"/>
-        <response name="success" type="view" value="LatestResponses"/>
-    </request-map>
     <request-map uri="EditBlogArticle">
         <security https="true" auth="true"/>
         <response name="success" type="view" value="EditBlogArticle"/>
-    </request-map>
-    <request-map uri="EditBlogImage">
-        <security https="true" auth="true"/>
-        <response name="success" type="view" value="EditBlogImage"/>
-    </request-map>
-    <request-map uri="EditBlogText">
-        <security https="true" auth="true"/>
-        <response name="success" type="view" value="EditBlogText"/>
-    </request-map>
-    <request-map uri="RespondBlog">
-        <security https="true" auth="true"/>
-        <response name="success" type="view" value="RespondBlog"/>
     </request-map>
     <request-map uri="persistBlogSummary">
         <security https="true" auth="true"/>
@@ -1169,85 +1153,6 @@ under the License.
         <response name="error" type="view" value="EditContentWorkEfforts"/>
     </request-map>
 
-    <!-- ================ ContentApproval Requests ================= -->
-    <request-map uri="ListContentApproval"><security auth="true" https="true"/><response name="success" type="view" value="ListContentApproval"/></request-map>
-    <request-map uri="ListWaitingContentApproval"><security auth="true" https="true"/><response name="success" type="view" value="ListWaitingContentApproval"/></request-map>
-    <request-map uri="EditContentApproval"><security auth="true" https="true"/><response name="success" type="view" value="EditContentApproval"/></request-map>
-    <request-map uri="createContentApproval">
-        <security auth="true" https="true"/>
-        <event type="service" invoke="createContentApproval" path=""/>
-        <response name="success" type="view" value="ListContentApproval"/>
-        <response name="error" type="view" value="ListContentApproval"/>
-    </request-map>
-    <request-map uri="updateContentApproval">
-        <security auth="true" https="true"/>
-        <event type="service" invoke="updateContentApproval" path=""/>
-        <response name="success" type="view" value="ListContentApproval"/>
-        <response name="error" type="view" value="ListContentApproval"/>
-    </request-map>
-    <request-map uri="updateContentApprovalStatus">
-        <security auth="true" https="true"/>
-        <event type="service" invoke="updateContentApproval" path=""/>
-        <response name="success" type="view" value="ListContentApproval"/>
-        <response name="error" type="view" value="ListContentApproval"/>
-    </request-map>
-    <request-map uri="updateWaitingContentApproval">
-        <security auth="true" https="true"/>
-        <event type="service" invoke="updateContentApproval" path=""/>
-        <response name="success" type="view" value="ListWaitingContentApproval"/>
-        <response name="error" type="view" value="ListWaitingContentApproval"/>
-    </request-map>
-    <request-map uri="removeContentApproval">
-        <security auth="true" https="true"/>
-        <event type="service" invoke="removeContentApproval" path=""/>
-        <response name="success" type="view" value="ListContentApproval"/>
-        <response name="error" type="view" value="ListContentApproval"/>
-    </request-map>
-
-    <!-- ================ ContentRevision Requests ================= -->
-    <request-map uri="ListContentRevisions"><security auth="true" https="true"/><response name="success" type="view" value="ListContentRevisions"/></request-map>
-    <request-map uri="EditContentRevision"><security auth="true" https="true"/><response name="success" type="view" value="EditContentRevision"/></request-map>
-    <request-map uri="createContentRevision">
-        <security auth="true" https="true"/>
-        <event type="service" invoke="createContentRevision" path=""/>
-        <response name="success" type="view" value="EditContentRevision"/>
-        <response name="error" type="view" value="EditContentRevision"/>
-    </request-map>
-    <request-map uri="updateContentRevision">
-        <security auth="true" https="true"/>
-        <event type="service" invoke="updateContentRevision" path=""/>
-        <response name="success" type="view" value="EditContentRevision"/>
-        <response name="error" type="view" value="EditContentRevision"/>
-    </request-map>
-    <request-map uri="removeContentRevision">
-        <security auth="true" https="true"/>
-        <event type="service" invoke="removeContentRevision" path=""/>
-        <response name="success" type="view" value="EditContentRevision"/>
-        <response name="error" type="view" value="EditContentRevision"/>
-    </request-map>
-
-    <!-- ================ ContentRevisionItem Requests ================= -->
-    <request-map uri="ListContentRevisionItem"><security auth="true" https="true"/><response name="success" type="view" value="ListContentRevisionItem"/></request-map>
-    <request-map uri="EditContentRevisionItem"><security auth="true" https="true"/><response name="success" type="view" value="EditContentRevisionItem"/></request-map>
-    <request-map uri="createContentRevisionItem">
-        <security auth="true" https="true"/>
-        <event type="service" invoke="createContentRevisionItem" path=""/>
-        <response name="success" type="view" value="EditContentRevisionItem"/>
-        <response name="error" type="view" value="EditContentRevisionItem"/>
-    </request-map>
-    <request-map uri="updateContentRevisionItem">
-        <security auth="true" https="true"/>
-        <event type="service" invoke="updateContentRevisionItem" path=""/>
-        <response name="success" type="view" value="EditContentRevisionItem"/>
-        <response name="error" type="view" value="EditContentRevisionItem"/>
-    </request-map>
-    <request-map uri="removeContentRevisionItem">
-        <security auth="true" https="true"/>
-        <event type="service" invoke="removeContentRevisionItem" path=""/>
-        <response name="success" type="view" value="EditContentRevisionItem"/>
-        <response name="error" type="view" value="EditContentRevisionItem"/>
-    </request-map>
-
     <!-- ================ Survey Requests ================= -->
     <request-map uri="FindSurvey"><security auth="true" https="true"/><response name="success" type="view" value="FindSurvey"/></request-map>
     <request-map uri="ListFindSurveySearchResults">
@@ -1528,12 +1433,6 @@ under the License.
         <response name="success" type="view" value="EditLayoutImage"/>
         <response name="error" type="view" value="EditLayoutImage"/>
     </request-map>
-    <request-map uri="updateLayoutImageOnly">
-        <security auth="true" https="true"/>
-        <event type="java" invoke="updateLayoutImageOnly" path="org.apache.ofbiz.content.layout.LayoutEvents"/>
-        <response name="success" type="view" value="EditLayoutImage"/>
-        <response name="error" type="view" value="EditLayoutImage"/>
-    </request-map>
     <request-map uri="cloneLayout">
         <security auth="true" https="true"/>
         <event type="java" invoke="cloneLayout" path="org.apache.ofbiz.content.layout.LayoutEvents"/>
@@ -1598,18 +1497,6 @@ under the License.
         <event type="service" invoke="persistContentAndAssoc" path=""/>
         <response name="success" type="view" value="EditAddContent"/>
         <response name="error" type="view" value="EditAddSubContent"/>
-    </request-map>
-    <request-map uri="persistContent">
-        <security auth="true" https="true"/>
-        <event type="service" invoke="persistContentAndAssoc" path=""/>
-        <response name="success" type="view" value="CMSContentEdit"/>
-        <response name="error" type="view" value="EditAddContent"/>
-    </request-map>
-    <request-map uri="persistImage">
-        <security auth="true" https="true"/>
-        <event type="java" path="org.apache.ofbiz.content.content.UploadContentAndImage" invoke="uploadContentAndImage"/>
-        <response name="success" type="view" value="CMSContentEdit"/>
-        <response name="error" type="view" value="EditAddContent"/>
     </request-map>
 
     <!-- ================ SimpleContent Requests ================= -->
@@ -1829,11 +1716,6 @@ under the License.
     <view-map name="EditBlog" type="screen" page="component://content/widget/forum/BlogScreens.xml#EditBlog"/>
     <view-map name="EditBlogArticle" type="screen" page="component://content/widget/forum/BlogScreens.xml#EditArticle"/>
     <view-map name="ViewResponse" type="screen" page="component://content/widget/forum/BlogScreens.xml#BlogMain"/>
-    <view-map name="RespondBlog" type="screen" page="component://ecommerce/widget/blog/BlogScreens.xml#AddBlogResponse"/>
-    <view-map name="EditBlogText" type="screen" page="component://ecommerce/widget/blog/BlogScreens.xml#EditBlogResponse"/>
-    <view-map name="EditBlogImage" type="screen" page="component://ecommerce/widget/blog/BlogScreens.xml#EditBlogResponse"/>
-    <view-map name="EditBlogResponse" type="screen" page="component://ecommerce/widget/blog/BlogScreens.xml#EditBlogResponse"/>
-    <view-map name="LatestResponses" type="screen" page="component://ecommerce/widget/blog/BlogScreens.xml#LatestResponses"/>
 
     <view-map name="FindForumGroups" type="screen" page="component://content/widget/forum/ForumScreens.xml#FindForumGroups"/>
     <view-map name="ForumGroupRoles" type="screen" page="component://content/widget/forum/ForumScreens.xml#ForumGroupRoles"/>

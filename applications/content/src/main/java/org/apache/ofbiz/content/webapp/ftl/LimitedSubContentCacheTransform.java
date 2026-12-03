@@ -1,4 +1,4 @@
-/*******************************************************************************
+/*
  * Licensed to the Apache Software Foundation (ASF) under one
  * or more contributor license agreements.  See the NOTICE file
  * distributed with this work for additional information
@@ -53,8 +53,6 @@ import freemarker.template.TransformControl;
  * LimitedSubContentCacheTransform - Freemarker Transform for URLs (links)
  */
 public class LimitedSubContentCacheTransform implements TemplateTransformModel {
-
-    private static final String MODULE = LimitedSubContentCacheTransform.class.getName();
 
     static final String[] UP_SAVE_KEY_NAMES = {"globalNodeTrail" };
     static final String[] SAVE_KEY_NAMES = {"contentId", "subContentId", "entityList", "entityIndex",

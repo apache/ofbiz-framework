@@ -19,7 +19,6 @@
 package org.apache.ofbiz.order.order
 
 import org.apache.ofbiz.base.util.Debug
-import org.apache.ofbiz.base.util.UtilProperties
 import org.apache.ofbiz.entity.GenericValue
 import org.apache.ofbiz.entity.util.EntityTypeUtil
 import org.apache.ofbiz.service.ServiceUtil
@@ -28,7 +27,7 @@ import org.apache.ofbiz.service.ServiceUtil
  * Create OrderRequirementCommitment and Requirement for items with automatic requirement upon ordering
  */
 Map checkCreateOrderRequirement() {
-    Map reqMap = getProductRequirementMethod()
+    Map reqMap = getProductRequirementMethod(parameters.productId)
     GenericValue order = reqMap.order
     if (order.orderTypeId == 'SALES_ORDER' && reqMap.requirementMethodId == 'PRODRQM_AUTO') {
         createRequirementAndCommitment()
@@ -87,7 +86,7 @@ Map checkCreateStockRequirementAtp() {
 
 Map checkCreateStockRequirement(String methodId) {
     if (!(security.hasEntityPermission('ORDERMGR', '_CREATE', parameters.userLogin))) {
-        return error(UtilProperties.getMessage('OrderErrorUiLabels', 'OrderSecurityErrorToRunCheckCreateStockRequirement', parameters.locale))
+        return error('OrderErrorUiLabels', 'OrderSecurityErrorToRunCheckCreateStockRequirement')
     }
     Map resultMap = success()
 
@@ -160,16 +159,15 @@ Map checkCreateStockRequirement(String methodId) {
 }
 
 Map checkCreateProductRequirementForFacility() {
-    if (!(security.hasEntityPermission('ORDERMGR', '_CREATE', parameters.userLogin))) {
-        return error(UtilProperties.getMessage('OrderErrorUiLabels', 'OrderSecurityErrorToRunCheckCreateStockRequirement', parameters.locale))
-    }
+    require(security.hasEntityPermission('ORDERMGR', '_CREATE', parameters.userLogin) as boolean,
+            'OrderErrorUiLabels', 'OrderSecurityErrorToRunCheckCreateStockRequirement')
     Map resultMap = success()
 
     List<GenericValue> products = from('ProductFacility').where([facilityId: parameters.facilityId]).queryList()
     for (GenericValue productFacility : products) {
         String requirementMethodId = getProductRequirementMethod(productFacility.productId).requirementMethodId
         requirementMethodId = requirementMethodId ?: parameters.defaultRequirementMethodId
-        if (requirementMethodId) {
+        if (requirementMethodId in ['PRODRQM_STOCK', 'PRODRQM_STOCK_ATP']) {
             Map result = getProductFacilityAndQuantities(productFacility.productId, productFacility.facilityId)
             BigDecimal currentQuantity = requirementMethodId == 'PRODRQM_STOCK' ? result.quantityOnHandTotal : result.availableToPromiseTotal
             BigDecimal minimumStock = productFacility.getBigDecimal('minimumStock')

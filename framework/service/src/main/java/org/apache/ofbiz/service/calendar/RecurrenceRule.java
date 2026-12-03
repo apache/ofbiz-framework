@@ -1,4 +1,4 @@
-/*******************************************************************************
+/*
  * Licensed to the Apache Software Foundation (ASF) under one
  * or more contributor license agreements.  See the NOTICE file
  * distributed with this work for additional information
@@ -98,7 +98,6 @@ public class RecurrenceRule {
     private List<String> byYearDayList;
     private List<String> byWeekNoList;
     private List<String> byMonthList;
-    private List<String> bySetPosList;
 
     /**
      * Creates a new RecurrenceRule object from a RecurrenceInfo entity.
@@ -109,7 +108,7 @@ public class RecurrenceRule {
         if (!"RecurrenceRule".equals(rule.getEntityName())) {
             throw new RecurrenceRuleException("Invalid RecurrenceRule Value object.");
         }
-        init();
+        load();
     }
 
     /**
@@ -117,13 +116,19 @@ public class RecurrenceRule {
      *@throws RecurrenceRuleException
      */
     public void init() throws RecurrenceRuleException {
+        load();
+    }
+
+    private void load() throws RecurrenceRuleException {
         // Check the validity of the rule
         String freq = rule.getString("frequency");
 
         if (!checkFreq(freq)) {
             throw new RecurrenceRuleException("Recurrence FREQUENCY is a required parameter.");
         }
-        if (rule.getLong("intervalNumber") < 1) {
+        // an empty interval means 1, as in getInterval()
+        Long interval = rule.getLong("intervalNumber");
+        if (interval != null && interval < 1) {
             throw new RecurrenceRuleException("Recurrence INTERVAL must be a positive integer.");
         }
 
@@ -136,7 +141,6 @@ public class RecurrenceRule {
         byYearDayList = StringUtil.split(rule.getString("byYearDayList"), ",");
         byWeekNoList = StringUtil.split(rule.getString("byWeekNoList"), ",");
         byMonthList = StringUtil.split(rule.getString("byMonthList"), ",");
-        bySetPosList = StringUtil.split(rule.getString("bySetPosList"), ",");
     }
 
     // Checks for a valid frequency property.
@@ -188,9 +192,7 @@ public class RecurrenceRule {
         }
 
         if (stamp != null) {
-            long nanos = stamp.getNanos();
             time = stamp.getTime();
-            time += (nanos / 1000000);
         }
         if (Debug.verboseOn()) {
             Debug.logVerbose("Returning time: " + time, MODULE);

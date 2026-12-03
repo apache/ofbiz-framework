@@ -1,4 +1,4 @@
-/*******************************************************************************
+/*
  * Licensed to the Apache Software Foundation (ASF) under one
  * or more contributor license agreements.  See the NOTICE file
  * distributed with this work for additional information
@@ -22,8 +22,6 @@ package org.apache.ofbiz.base.util;
 import java.util.UUID;
 
 public final class UtilRandom {
-
-    private static final String MODULE = UtilRandom.class.getName();
 
     public static String getUnique(String prefix, boolean onlyWord) {
         String unique = getId(onlyWord);

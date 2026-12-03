@@ -1,4 +1,4 @@
-/*******************************************************************************
+/*
  * Licensed to the Apache Software Foundation (ASF) under one
  * or more contributor license agreements.  See the NOTICE file
  * distributed with this work for additional information
@@ -47,7 +47,7 @@ import org.w3c.dom.Element;
  * @see <code>widget-menu.xsd</code>
  */
 @SuppressWarnings("serial")
-public class ModelMenuItem extends ModelWidget {
+public final class ModelMenuItem extends ModelWidget {
 
     /*
      * ----------------------------------------------------------------------- *
@@ -157,7 +157,7 @@ public class ModelMenuItem extends ModelWidget {
             this.condition = null;
         }
         // read all actions under the "actions" element
-        Element actionsElement = UtilXml.firstChildElement(conditionElement, "actions");
+        Element actionsElement = UtilXml.firstChildElement(menuItemElement, "actions");
         if (actionsElement != null) {
             this.actions = AbstractModelAction.readSubActions(this, actionsElement);
         } else {
@@ -167,7 +167,7 @@ public class ModelMenuItem extends ModelWidget {
     }
 
     public ModelMenuItem(ModelMenuItem originMenuItem, ModelMenu modelMenu, ModelMenuItem parentMenuItem) {
-        super(modelMenu.getName() + originMenuItem.getName());
+        super(originMenuItem.getName());
         this.modelMenu = modelMenu;
         this.parentMenuItem = parentMenuItem;
         this.entityName = originMenuItem.entityName;
@@ -216,11 +216,11 @@ public class ModelMenuItem extends ModelWidget {
         this.menuItemList = Collections.emptyList();
         this.overrideName = "";
         this.parentMenuItem = null;
-        this.parentPortalPageId = FlexibleStringExpander.getInstance(portalPage.getString("parentPortalPageId"));
+        this.parentPortalPageId = FlexibleStringExpander.getLiteral(portalPage.getString("parentPortalPageId"));
         this.position = null;
         this.selectedStyle = "";
         this.subMenu = "";
-        this.title = FlexibleStringExpander.getInstance((String) portalPage.get("portalPageName", locale));
+        this.title = FlexibleStringExpander.getLiteral((String) portalPage.get("portalPageName", locale));
         this.titleStyle = "";
         this.tooltip = FlexibleStringExpander.getInstance("");
         this.tooltipStyle = "";
@@ -677,7 +677,7 @@ public class ModelMenuItem extends ModelWidget {
         return true;
     }
 
-    public static class MenuLink {
+    public static final class MenuLink {
         private final ModelMenuItem linkMenuItem;
         private final Link link;
 
@@ -702,8 +702,8 @@ public class ModelMenuItem extends ModelWidget {
             if (parentMenuItem.link != null) {
                 parameterList.addAll(parentMenuItem.link.getParameterList());
             }
-            parameterList.add(new Parameter("portalPageId", portalPage.getString("portalPageId"), false));
-            parameterList.add(new Parameter("parentPortalPageId", portalPage.getString("parentPortalPageId"), false));
+            parameterList.add(Parameter.literal("portalPageId", portalPage.getString("portalPageId")));
+            parameterList.add(Parameter.literal("parentPortalPageId", portalPage.getString("parentPortalPageId")));
             String target = "showPortalPage";
             if (parentMenuItem.link != null) {
                 target = parentMenuItem.link.getTargetExdr().getOriginal();

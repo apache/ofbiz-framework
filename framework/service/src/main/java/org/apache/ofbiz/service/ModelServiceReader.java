@@ -1,4 +1,4 @@
-/*******************************************************************************
+/*
  * Licensed to the Apache Software Foundation (ASF) under one
  * or more contributor license agreements.  See the NOTICE file
  * distributed with this work for additional information
@@ -240,7 +240,6 @@ public final class ModelServiceReader implements Serializable {
         service.setTransactionTimeout(timeout);
 
         service.setDescription(getCDATADef(serviceElement, "description"));
-        service.setNameSpace(getCDATADef(serviceElement, "namespace"));
 
         // construct the context
         service.setContextInfo(new HashMap<>());

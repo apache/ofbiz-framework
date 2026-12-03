@@ -1,4 +1,4 @@
-/*******************************************************************************
+/*
  * Licensed to the Apache Software Foundation (ASF) under one
  * or more contributor license agreements.  See the NOTICE file
  * distributed with this work for additional information
@@ -40,7 +40,7 @@ import org.w3c.dom.Element;
  * Widget Theme Library - Widget model class.
  */
 @SuppressWarnings("serial")
-public class ModelTheme implements Serializable {
+public final class ModelTheme implements Serializable {
 
     private static final String MODULE = ModelTheme.class.getName();
     //generic properties

@@ -1,4 +1,4 @@
-/*******************************************************************************
+/*
  * Licensed to the Apache Software Foundation (ASF) under one
  * or more contributor license agreements.  See the NOTICE file
  * distributed with this work for additional information
@@ -18,6 +18,7 @@
  *******************************************************************************/
 package org.apache.ofbiz.base.util.collections;
 
+import java.util.HashMap;
 import java.util.LinkedList;
 import java.util.List;
 
@@ -28,13 +29,11 @@ import java.util.List;
  */
 public class MultivaluedMapContext<K, V> extends MapContext<K, List<V>> {
 
-    private static final String MODULE = MultivaluedMapContext.class.getName();
-
     /**
      * Create a multi-value map initialized with one context
      */
     public MultivaluedMapContext() {
-        push();
+        super(new HashMap<>());
     }
 
     /**

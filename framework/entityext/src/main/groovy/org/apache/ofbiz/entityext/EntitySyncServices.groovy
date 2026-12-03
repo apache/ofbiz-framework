@@ -23,12 +23,3 @@ Map entitySyncPermissionCheck() {
     Map serviceResult = run service: 'genericBasePermissionCheck', with: parameters
     return serviceResult
 }
-
-Map resetEntitySyncStatus() {
-    entitySyncRecord = from('EntitySync').where('entitySyncId', parameters.entitySyncId).queryOne()
-    if (entitySyncRecord && entitySyncRecord.runStatusId == 'ESR_RUNNING') {
-        entitySyncRecord.runStatusId = 'ESR_NOT_STARTED'
-        entitySyncRecord.store()
-    }
-    return success()
-}

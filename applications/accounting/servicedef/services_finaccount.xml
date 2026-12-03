@@ -25,18 +25,20 @@ under the License.
     <version>1.0</version>
 
     <!-- Financial Account -->
-    <service name="createFinAccount" engine="simple" default-entity-name="FinAccount"
+    <service name="createFinAccount" engine="simple" default-entity-name="FinAccount" auth="true"
             location="component://accounting/minilang/finaccount/FinAccountServices.xml" invoke="createFinAccount">
         <description>Create a new Financial Account.  If no finAccountId is provided, an auto-sequenced one will be used.</description>
+        <permission-service service-name="acctgFinAcctPermissionCheck" main-action="CREATE"/>
         <auto-attributes mode="INOUT" optional="true" include="pk"/>
         <auto-attributes mode="IN" optional="true" include="nonpk">
             <exclude field-name="actualBalance"/>
             <exclude field-name="availableBalance"/>
         </auto-attributes>
     </service>
-    <service name="updateFinAccount" engine="simple" default-entity-name="FinAccount"
+    <service name="updateFinAccount" engine="simple" default-entity-name="FinAccount" auth="true"
             location="component://accounting/minilang/finaccount/FinAccountServices.xml" invoke="updateFinAccount">
         <description>Update a Financial Account</description>
+        <permission-service service-name="acctgFinAcctPermissionCheck" main-action="UPDATE"/>
         <auto-attributes mode="INOUT" optional="false" include="pk"/>
         <auto-attributes mode="IN" optional="true" include="nonpk">
             <exclude field-name="actualBalance"/>
@@ -48,8 +50,9 @@ under the License.
         <attribute name="replenishPaymentId" type="String" mode="OUT" optional="true"/>
         <attribute name="replenishLevel" type="BigDecimal" mode="OUT" optional="true"/>
     </service>
-    <service name="deleteFinAccount" default-entity-name="FinAccount" engine="entity-auto" invoke="expire">
+    <service name="deleteFinAccount" default-entity-name="FinAccount" engine="entity-auto" invoke="expire" auth="true">
         <description>Delete a Financial Account</description>
+        <permission-service service-name="acctgFinAcctPermissionCheck" main-action="DELETE"/>
         <auto-attributes mode="IN" optional="false" include="pk"/>
     </service>
     <service name="updateFinAccountBalancesFromTrans" engine="simple"
@@ -72,9 +75,10 @@ under the License.
     </service>
 
     <!-- Financial Account Transaction -->
-    <service name="createFinAccountTrans" engine="simple" default-entity-name="FinAccountTrans"
+    <service name="createFinAccountTrans" engine="simple" default-entity-name="FinAccountTrans" auth="true"
             location="component://accounting/minilang/finaccount/FinAccountServices.xml" invoke="createFinAccountTrans">
         <description>Create a new Financial Account Transaction.  Will use current timestamp for entryDate and trasanctionDate if none is provided.</description>
+        <permission-service service-name="acctgFinAcctPermissionCheck" main-action="CREATE"/>
         <auto-attributes mode="OUT" optional="false" include="pk"/>
         <auto-attributes mode="IN" optional="true" include="nonpk">
             <exclude field-name="performedByPartyId"/>
@@ -88,40 +92,46 @@ under the License.
         <attribute name="glAccountId" type="String" mode="IN" optional="false"/>
     </service>
 
-    <service name="createFinAccountRole" engine="simple" default-entity-name="FinAccountRole"
+    <service name="createFinAccountRole" engine="simple" default-entity-name="FinAccountRole" auth="true"
             location="component://accounting/minilang/finaccount/FinAccountServices.xml" invoke="createFinAccountRole">
         <description>Create a new Financial Account Role</description>
+        <permission-service service-name="acctgFinAcctPermissionCheck" main-action="CREATE"/>
         <auto-attributes mode="IN" optional="false" include="pk"/>
         <auto-attributes mode="IN" optional="true" include="nonpk"/>
         <override name="fromDate" optional="true"/>
     </service>
     <service name="updateFinAccountRole" default-entity-name="FinAccountRole" engine="entity-auto" invoke="update" auth="true">
         <description>Update a FinAccountRole</description>
+        <permission-service service-name="acctgFinAcctPermissionCheck" main-action="UPDATE"/>
         <auto-attributes include="pk" mode="IN" optional="false"/>
         <auto-attributes include="nonpk" mode="IN" optional="true"/>
     </service>
     <service name="deleteFinAccountRole" default-entity-name="FinAccountRole" engine="entity-auto" invoke="delete" auth="true">
         <description>Delete a FinAccountRole</description>
+        <permission-service service-name="acctgFinAcctPermissionCheck" main-action="DELETE"/>
         <auto-attributes include="pk" mode="IN" optional="false"/>
     </service>
 
-    <service name="createFinAccountAuth" engine="simple" default-entity-name="FinAccountAuth"
+    <service name="createFinAccountAuth" engine="simple" default-entity-name="FinAccountAuth" auth="true"
             location="component://accounting/minilang/finaccount/FinAccountServices.xml" invoke="createFinAccountAuth">
         <description>Lower level service for creating authorization against a fin account.  Will use current time for authorizationDate and thruDate if not supplied.</description>
+        <permission-service service-name="acctgFinAcctPermissionCheck" main-action="CREATE"/>
         <auto-attributes mode="OUT" optional="false" include="pk"/>
         <auto-attributes mode="IN" optional="true" include="nonpk"/>
     </service>
     <service name="expireFinAccountAuth" engine="simple" default-entity-name="FinAccountAuth"
-            location="component://accounting/minilang/finaccount/FinAccountServices.xml" invoke="expireFinAccountAuth">
+            location="component://accounting/minilang/finaccount/FinAccountServices.xml" invoke="expireFinAccountAuth" auth="true">
         <!-- NOTE: never set require-new-transaction on this service, needs to be called with other services in same transaction to protect operations such as the payment capture one -->
         <description>Expires a fin account authorization.  Will use current time if no time is supplied in parameter</description>
+        <permission-service service-name="acctgFinAcctPermissionCheck" main-action="UPDATE"/>
         <attribute name="finAccountAuthId" type="String" mode="IN" optional="false"/>
         <attribute name="expireDateTime" type="Timestamp" mode="IN" optional="true"/>
     </service>
 
-    <service name="setFinAccountTransStatus" engine="simple"
+    <service name="setFinAccountTransStatus" engine="simple" auth="true"
         location="component://accounting/minilang/finaccount/FinAccountServices.xml" invoke="setFinAccountTransStatus">
         <description>Set financial account transaction status</description>
+        <permission-service service-name="acctgFinAcctPermissionCheck" main-action="UPDATE"/>
         <attribute name="finAccountTransId" type="String" mode="IN" optional="true"/>
         <attribute name="statusId" type="String" mode="IN" optional="true"/>
         <attribute name="oldStatusId" type="String" mode="OUT" optional="true"/>
@@ -240,9 +250,10 @@ under the License.
         <attribute name="finAccountTransRunningTotal" type="String" mode="OUT" optional="true"/>
         <attribute name="endingBalance" type="String" mode="OUT" optional="true"/>
     </service>
-    <service name="reconcileFinAccountTrans" engine="simple"
+    <service name="reconcileFinAccountTrans" engine="simple" auth="true"
             location="component://accounting/minilang/finaccount/FinAccountServices.xml" invoke="reconcileFinAccountTrans">
         <description>Reconcile Financial Accounting Financial Transactions</description>
+        <permission-service service-name="acctgFinAcctPermissionCheck" main-action="UPDATE"/>
         <attribute name="finAccountTransId" type="String" mode="IN" optional="false"/>
         <attribute name="organizationPartyId" type="String" mode="IN" optional="false"/>
         <attribute name="glAccountId" type="String" mode="IN" optional="true"/>
@@ -274,6 +285,7 @@ under the License.
     <!-- service credit account w/ transaction -->
     <service name="createServiceCredit" engine="java"
             location="org.apache.ofbiz.accounting.finaccount.FinAccountServices" invoke="createAccountAndCredit" auth="true">
+        <permission-service service-name="acctgFinAcctPermissionCheck" main-action="CREATE"/>
         <attribute name="finAccountId" type="String" mode="INOUT" optional="true"/>
         <attribute name="finAccountName" type="String" mode="IN" optional="true"/>
         <attribute name="reasonEnumId" type="String" mode="IN" optional="true"/>
@@ -288,6 +300,7 @@ under the License.
     <!-- financial account w/ transaction -->
     <service name="createFinAccountAndCredit" engine="java"
             location="org.apache.ofbiz.accounting.finaccount.FinAccountServices" invoke="createAccountAndCredit" auth="true">
+        <permission-service service-name="acctgFinAcctPermissionCheck" main-action="CREATE"/>
         <attribute name="finAccountId" type="String" mode="INOUT" optional="true"/>
         <attribute name="finAccountName" type="String" mode="IN" optional="true"/>
         <attribute name="reasonEnumId" type="String" mode="IN" optional="true"/>
@@ -447,9 +460,10 @@ under the License.
         <implements service="itemFulfillmentInterface"/>
     </service>
 
-    <service name="depositWithdrawPayments" engine="simple"
+    <service name="depositWithdrawPayments" engine="simple" auth="true"
             location="component://accounting/minilang/finaccount/FinAccountServices.xml" invoke="depositWithdrawPayments">
         <description>Deposit withdraw payments</description>
+        <permission-service service-name="acctgFinAcctPermissionCheck" main-action="CREATE"/>
         <attribute name="paymentIds" type="List" mode="IN" optional="false"/>
         <attribute name="finAccountId" type="String" mode="IN" optional="false"/>
         <attribute name="groupInOneTransaction" type="String" mode="IN" optional="true"/>
@@ -481,16 +495,18 @@ under the License.
         <attribute name="grandTotal" type="BigDecimal" mode="OUT" optional="true"/>
     </service>
 
-    <service name="assignGlRecToFinAccTrans" engine="simple"
+    <service name="assignGlRecToFinAccTrans" engine="simple" auth="true"
             location="component://accounting/minilang/finaccount/FinAccountServices.xml" invoke="assignGlRecToFinAccTrans">
         <description>Assignment of Gl Reconciliation to Fin Account Trans</description>
+        <permission-service service-name="acctgFinAcctPermissionCheck" main-action="UPDATE"/>
         <attribute name="finAccountTransId" type="String" mode="IN" optional="false"/>
         <attribute name="glReconciliationId" type="String" mode="IN" optional="false"/>
     </service>
 
-    <service name="removeFinAccountTransFromReconciliation" engine="simple"
+    <service name="removeFinAccountTransFromReconciliation" engine="simple" auth="true"
             location="component://accounting/minilang/finaccount/FinAccountServices.xml" invoke="removeFinAccountTransFromReconciliation">
         <description>Remove finaAccountTrans association with gl reconciliation</description>
+        <permission-service service-name="acctgFinAcctPermissionCheck" main-action="UPDATE"/>
         <attribute name="finAccountTransId" type="String" mode="IN" optional="false"/>
     </service>
 
@@ -501,9 +517,10 @@ under the License.
         <attribute name="isReconciled" type="Boolean" mode="OUT" optional="false"/>
     </service>
 
-    <service name="cancelBankReconciliation" engine="simple"
+    <service name="cancelBankReconciliation" engine="simple" auth="true"
             location="component://accounting/minilang/finaccount/FinAccountServices.xml" invoke="cancelBankReconciliation">
         <description>Cancel bank reconciliation.</description>
+        <permission-service service-name="acctgFinAcctPermissionCheck" main-action="UPDATE"/>
         <attribute name="glReconciliationId" type="String" mode="IN" optional="false"/>
     </service>
     
@@ -613,5 +630,11 @@ under the License.
     <service name="deleteFinAccountTypeAttr" default-entity-name="FinAccountTypeAttr" engine="entity-auto" invoke="delete" auth="true">
         <description>Delete a FinAccountTypeAttr</description>
         <auto-attributes include="pk" mode="IN" optional="false"/>
+    </service>
+
+    <service name="decryptFinAccountCodes" engine="java" auth="true" transaction-timeout="14400"
+            location="org.apache.ofbiz.accounting.finaccount.FinAccountServices" invoke="decryptFinAccountCodes">
+        <description>One-time migration (OFBIZ-13599): decrypt existing FinAccount.finAccountCode values now
+            that the field is no longer encrypted. Safe to run more than once.</description>
     </service>
 </services>

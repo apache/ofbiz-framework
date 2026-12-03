@@ -1,4 +1,4 @@
-/*******************************************************************************
+/*
  * Licensed to the Apache Software Foundation (ASF) under one
  * or more contributor license agreements.  See the NOTICE file
  * distributed with this work for additional information
@@ -23,10 +23,6 @@ import java.sql.Timestamp;
 import java.time.Instant;
 import java.time.ZoneId;
 import java.time.ZonedDateTime;
-import java.time.format.DateTimeFormatter;
-import java.time.format.DateTimeFormatterBuilder;
-import java.time.format.SignStyle;
-import java.time.temporal.ChronoField;
 import java.util.Date;
 import java.util.HashMap;
 import java.util.List;
@@ -70,13 +66,6 @@ import com.ibm.icu.util.TimeZone;
 public class PersistedServiceJob extends GenericServiceJob {
 
     private static final String MODULE = PersistedServiceJob.class.getName();
-    private static final DateTimeFormatter FORMATTER = new DateTimeFormatterBuilder()
-            .append(DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm:ss"))
-            .appendOptional(
-                    new DateTimeFormatterBuilder()
-                            .appendLiteral('.')
-                            .appendValue(ChronoField.MICRO_OF_SECOND, 1, 3, SignStyle.NOT_NEGATIVE).toFormatter())
-            .toFormatter().withZone(ZonedDateTime.now().getZone());
 
     private final transient Delegator delegator;
     private long nextRecurrence = -1;
@@ -96,14 +85,10 @@ public class PersistedServiceJob extends GenericServiceJob {
         super(dctx, jobValue.getString("jobId"), jobValue.getString("jobName"), null, null, req, jobTracker);
         this.delegator = dctx.getDelegator();
         this.jobValue = jobValue;
-        /*
-        This solution ensures that the system uses a consistent,
-         UTC-based time for scheduling and rescheduling recurring jobs, even when DST changes affect the local time.
-         */
-        ZonedDateTime startTimeZD = ZonedDateTime.parse(
-                jobValue.getString("runTime"), FORMATTER).withZoneSameInstant(ZoneId.of("UTC"));
-        this.startTime = UtilValidate.isNotEmpty(jobValue.get("runTimeEpoch"))
-                ? jobValue.getLong("runTimeEpoch") : startTimeZD.toInstant().toEpochMilli();
+        // Use the UTC epoch so recurring jobs are scheduled consistently across DST changes. Rows without
+        // runTimeEpoch take it from the runTime timestamp itself, which keeps any fractional precision.
+        Long runTimeEpoch = jobValue.getLong("runTimeEpoch");
+        this.startTime = runTimeEpoch != null ? runTimeEpoch : jobValue.getTimestamp("runTime").getTime();
         this.maxRetry = jobValue.get("maxRetry") != null ? jobValue.getLong("maxRetry") : 0;
         Long retryCount = jobValue.getLong("currentRetryCount");
         if (retryCount != null) {
@@ -168,7 +153,17 @@ public class PersistedServiceJob extends GenericServiceJob {
         if (Debug.verboseOn()) {
             Debug.logVerbose("Job [" + getJobId() + "] running", MODULE);
         }
-        // configure any additional recurrences
+        try {
+            scheduleNextRun();
+        } catch (GenericEntityException | RuntimeException e) {
+            // the job is already stored as running, so end it as failed instead of leaving it running
+            failed(e);
+            throw new InvalidJobException("Unable to schedule the next run of job [" + getJobId() + "]", e);
+        }
+    }
+
+    // configure any additional recurrences
+    private void scheduleNextRun() throws GenericEntityException {
         long maxRecurrenceCount = -1;
         long currentRecurrenceCount = 0;
         TemporalExpression expr = null;
@@ -179,11 +174,7 @@ public class PersistedServiceJob extends GenericServiceJob {
             expr = RecurrenceInfo.toTemporalExpression(recurrence);
         }
         if (expr == null && UtilValidate.isNotEmpty(jobValue.getString("tempExprId"))) {
-            try {
-                expr = TemporalExpressionWorker.getTemporalExpression(this.delegator, jobValue.getString("tempExprId"));
-            } catch (GenericEntityException e) {
-                throw new RuntimeException(e.getMessage());
-            }
+            expr = TemporalExpressionWorker.getTemporalExpression(this.delegator, jobValue.getString("tempExprId"));
         }
         if (jobValue.get("maxRecurrenceCount") != null) {
             maxRecurrenceCount = jobValue.getLong("maxRecurrenceCount");
@@ -195,21 +186,17 @@ public class PersistedServiceJob extends GenericServiceJob {
             currentRecurrenceCount++;
             jobValue.set("currentRecurrenceCount", currentRecurrenceCount);
         }
-        try {
-            if (expr != null && (maxRecurrenceCount == -1 || currentRecurrenceCount <= maxRecurrenceCount)) {
-                if (recurrence != null) {
-                    recurrence.incrementCurrentCount();
-                }
-                TimeZone timeZone = jobValue.get("recurrenceTimeZone") != null ? TimeZone.getTimeZone(jobValue.getString("recurrenceTimeZone"))
-                        : TimeZone.getDefault();
-                Calendar next = expr.next(Calendar.getInstance(timeZone));
-
-                if (next != null) {
-                    createRecurrence(next.getTimeInMillis(), false);
-                }
+        if (expr != null && (maxRecurrenceCount == -1 || currentRecurrenceCount <= maxRecurrenceCount)) {
+            if (recurrence != null) {
+                recurrence.incrementCurrentCount();
             }
-        } catch (GenericEntityException e) {
-            throw new InvalidJobException(e);
+            TimeZone timeZone = jobValue.get("recurrenceTimeZone") != null ? TimeZone.getTimeZone(jobValue.getString("recurrenceTimeZone"))
+                    : TimeZone.getDefault();
+            Calendar next = expr.next(Calendar.getInstance(timeZone));
+
+            if (next != null) {
+                createRecurrence(next.getTimeInMillis(), false);
+            }
         }
         if (Debug.infoOn()) {
             Debug.logInfo("Job  [" + getJobName() + "] Id [" + getJobId() + "] -- Next runtime: " + new Date(nextRecurrence), MODULE);

@@ -258,7 +258,7 @@ under the License.
             </type-validate>
         </attribute>
     </service>
-    <service name="quickAssignPartyToWorkEffortWithRole" engine="groovy" invoke="quickAssignPartyToWorkEffort"
+    <service name="quickAssignPartyToWorkEffortWithRole" engine="groovy" invoke="quickAssignPartyToWorkEffortWithRole"
              location="component://workeffort/src/main/groovy/org/apache/ofbiz/workeffort/workeffort/workeffort/WorkEffortServicesScript.groovy">
         <description>Quick Assign Party To WorkEffort as Owner</description>
         <attribute name="workEffortId" type="String" mode="IN">
@@ -299,6 +299,7 @@ under the License.
     <service name="updateWorkEffortNote" engine="simple"
             location="component://workeffort/minilang/workeffort/WorkEffortSimpleServices.xml" invoke="updateWorkEffortNote" auth="true">
         <description>Update a WorkEffort Note</description>
+        <permission-service service-name="workEffortGenericPermission" main-action="UPDATE"/>
         <attribute name="workEffortId" type="String" mode="IN" optional="false">
             <type-validate>
                 <fail-property resource="WorkEffortUiLabels" property="WorkEffortRequiredFieldMissingWorkEffortId"/>
@@ -739,6 +740,7 @@ under the License.
     </service>
     <service name="createWorkEffortRequest" engine="entity-auto" default-entity-name="CustRequestWorkEffort" invoke="create" auth="true">
         <description>Creates a CustRequestWorkEffort</description>
+        <permission-service service-name="workEffortGenericPermission" main-action="CREATE"/>
         <auto-attributes include="pk" mode="IN" optional="false" entity-name="CustRequestWorkEffort"/>
         <auto-attributes include="all" mode="IN" optional="true" entity-name="CustRequest"/>
         <override name="custRequestId" optional="false" mode="INOUT">
@@ -755,6 +757,7 @@ under the License.
     </service>
     <service name="deleteWorkEffortRequest" engine="entity-auto" default-entity-name="CustRequestWorkEffort" invoke="delete" auth="true">
         <description>Deletes a CustRequestWorkEffort</description>
+        <permission-service service-name="workEffortGenericPermission" main-action="DELETE"/>
         <auto-attributes include="pk" mode="IN" optional="false" entity-name="CustRequestWorkEffort"/>
         <override name="custRequestId" optional="false">
             <type-validate>
@@ -791,6 +794,7 @@ under the License.
     </service>
     <service name="createWorkEffortRequestItem" engine="entity-auto" default-entity-name="CustRequestItemWorkEffort" invoke="create" auth="true" >
         <description>Creates a CustRequestItemWorkEffort</description>
+        <permission-service service-name="workEffortGenericPermission" main-action="CREATE"/>
         <auto-attributes include="pk" mode="IN" entity-name="CustRequestItemWorkEffort"/>
         <auto-attributes include="pk" mode="IN" entity-name="CustRequestItem"/>
         <override name="custRequestId" optional="false">
@@ -811,6 +815,7 @@ under the License.
     </service>
     <service name="deleteWorkEffortRequestItem" engine="entity-auto" default-entity-name="CustRequestItemWorkEffort" invoke="delete" auth="true">
         <description>Deletes a CustRequestItemWorkEffort</description>
+        <permission-service service-name="workEffortGenericPermission" main-action="DELETE"/>
         <auto-attributes include="pk" mode="IN" entity-name="CustRequestItemWorkEffort"/>
         <override name="custRequestId" optional="false">
             <type-validate>
@@ -841,6 +846,7 @@ under the License.
 
     <service name="createWorkEffortQuote" engine="entity-auto" default-entity-name="QuoteWorkEffort" invoke="create" auth="true">
         <description>Creates a QuoteWorkEffort</description>
+        <permission-service service-name="workEffortGenericPermission" main-action="CREATE"/>
         <auto-attributes include="pk" mode="IN" optional="false" entity-name="QuoteWorkEffort"/>
         <auto-attributes include="all" mode="IN" optional="true" entity-name="Quote"/>
         <override name="quoteId" optional="false" mode="INOUT">
@@ -856,6 +862,7 @@ under the License.
     </service>
     <service name="deleteWorkEffortQuote" default-entity-name="QuoteWorkEffort" engine="entity-auto" auth="true" invoke="delete">
         <description>Deletes a QuoteWorkEffort</description>
+        <permission-service service-name="workEffortGenericPermission" main-action="DELETE"/>
         <auto-attributes include="pk" mode="IN" optional="false"/>
         <override name="quoteId" optional="false">
             <type-validate>
@@ -871,6 +878,7 @@ under the License.
 
     <service name="createWorkRequirementFulfillment" engine="entity-auto" default-entity-name="WorkRequirementFulfillment" auth="true" invoke="create">
         <description>Creates a WorkRequirementFulfillment</description>
+        <permission-service service-name="workEffortGenericPermission" main-action="CREATE"/>
         <auto-attributes include="pk" mode="IN" optional="true" entity-name="WorkRequirementFulfillment"/>
         <auto-attributes include="nonpk" mode="IN" optional="true" entity-name="WorkRequirementFulfillment"/>
         <auto-attributes include="all" mode="IN" optional="true" entity-name="Requirement"/>
@@ -882,6 +890,7 @@ under the License.
     </service>
     <service name="deleteWorkRequirementFulfillment" engine="entity-auto" default-entity-name="WorkRequirementFulfillment" auth="true" invoke="delete">
         <description>Deletes a WorkRequirementFulfillment</description>
+        <permission-service service-name="workEffortGenericPermission" main-action="DELETE"/>
         <auto-attributes include="pk" mode="IN" optional="false" entity-name="WorkRequirementFulfillment"/>
         <override name="workEffortId" optional="false">
             <type-validate>
@@ -897,6 +906,7 @@ under the License.
 
     <service name="createShoppingListWorkEffort" engine="entity-auto" default-entity-name="ShoppingListWorkEffort" invoke="create" auth="true">
         <description>Creates a ShoppingListWorkEffort</description>
+        <permission-service service-name="workEffortGenericPermission" main-action="CREATE"/>
         <auto-attributes include="pk" mode="IN" optional="false" entity-name="ShoppingListWorkEffort"/>
         <auto-attributes include="nonpk" mode="IN" optional="true" entity-name="ShoppingListWorkEffort"/>
         <auto-attributes include="all" mode="IN" optional="true" entity-name="ShoppingList"/>
@@ -909,6 +919,7 @@ under the License.
     </service>
     <service name="deleteShoppingListWorkEffort" engine="entity-auto" default-entity-name="ShoppingListWorkEffort" invoke="delete" auth="true">
         <description>Deletes a ShoppingListWorkEffort</description>
+        <permission-service service-name="workEffortGenericPermission" main-action="DELETE"/>
         <auto-attributes include="pk" mode="IN" optional="false" entity-name="ShoppingListWorkEffort"/>
         <override name="shoppingListId" optional="false">
             <type-validate>
@@ -924,6 +935,7 @@ under the License.
 
     <service name="createOrderHeaderWorkEffort" engine="entity-auto" default-entity-name="OrderHeaderWorkEffort" auth="true" invoke="create">
         <description>Creates a OrderHeaderWorkEffort</description>
+        <permission-service service-name="workEffortGenericPermission" main-action="CREATE"/>
         <auto-attributes include="pk" mode="IN" optional="false" entity-name="OrderHeaderWorkEffort"/>
         <auto-attributes include="nonpk" mode="IN" optional="true" entity-name="OrderHeaderWorkEffort"/>
         <auto-attributes include="all" mode="IN" optional="true" entity-name="OrderHeader"/>
@@ -936,6 +948,7 @@ under the License.
     </service>
     <service name="deleteOrderHeaderWorkEffort" default-entity-name="OrderHeaderWorkEffort" engine="entity-auto" auth="true" invoke="delete">
         <description>Deletes a OrderHeaderWorkEffort</description>
+        <permission-service service-name="workEffortGenericPermission" main-action="DELETE"/>
         <auto-attributes include="pk" mode="IN" optional="false"/>
         <override name="orderId" optional="false">
             <type-validate>
@@ -1316,11 +1329,20 @@ under the License.
         <implements service="permissionInterface"/>
         <attribute name="workEffortId" mode="IN" type="String" optional="true"/>
         <attribute name="workEffortParentId" mode="IN" type="String" optional="true"/>
+        <attribute name="workEffortIdFrom" mode="IN" type="String" optional="true"/>
+        <attribute name="workEffortIdTo" mode="IN" type="String" optional="true"/>
     </service>
-    <service name="timesheetUpdatePermission" engine="simple"
-             location="component://workeffort/minilang/permission/WorkEffortPermissionServices.xml" invoke="timesheetUpdatePermission">
+    <service name="timesheetPermissionCheck" engine="groovy"
+             location="component://workeffort/src/main/groovy/org/apache/ofbiz/workeffort/timesheet/TimesheetPermissionServices.groovy" invoke="timesheetPermissionCheck">
+        <description>Allows WORKEFFORTMGR users to change any Timesheet or TimeEntry, and other users only their own</description>
         <implements service="permissionInterface"/>
-        <attribute name="workEffortId" mode="IN" type="String" optional="true"></attribute>
+        <attribute name="timesheetId" mode="IN" type="String" optional="true"/>
+        <attribute name="timeEntryId" mode="IN" type="String" optional="true"/>
+        <attribute name="partyId" mode="IN" type="String" optional="true"/>
+        <attribute name="statusId" mode="IN" type="String" optional="true"/>
+        <attribute name="invoiceId" mode="IN" type="String" optional="true"/>
+        <attribute name="invoiceItemSeqId" mode="IN" type="String" optional="true"/>
+        <attribute name="approvedByUserLoginId" mode="IN" type="String" optional="true"/>
     </service>
 
     <!-- WorkEffort Skill Standard Services -->
@@ -1526,14 +1548,9 @@ under the License.
         <description>Delete WorkEffortInventoryProduced</description>
         <permission-service service-name="workEffortGenericPermission" main-action="DELETE"/>
         <auto-attributes mode="IN" include="pk" optional="false"/>
-        <override name="contactMechId" optional="false">
+        <override name="inventoryItemId" optional="false">
             <type-validate>
-                <fail-property resource="WorkEffortUiLabels" property="WorkEffortRequiredFieldMissingContactMechId"/>
-            </type-validate>
-        </override>
-        <override name="fromDate" optional="false">
-            <type-validate>
-                <fail-property resource="WorkEffortUiLabels" property="WorkEffortRequiredFieldMissingFromDate"/>
+                <fail-property resource="WorkEffortUiLabels" property="WorkEffortRequiredFieldMissingInventoryItemId"/>
             </type-validate>
         </override>
         <override name="workEffortId" optional="false">
@@ -1546,69 +1563,6 @@ under the License.
                 <fail-property resource="WorkEffortUiLabels" property="WorkEffortRequiredFieldMissingInventoryItemId"/>
             </type-validate>
         </override>
-    </service>
-
-    <!-- WorkEffort iCalendar Services -->
-    <service name="createWorkEffortICalData" default-entity-name="WorkEffortIcalData" engine="entity-auto" invoke="create" auth="true">
-        <description>Create WorkEffort iCalendar Data</description>
-        <permission-service service-name="workEffortICalendarPermission" main-action="CREATE"/>
-        <auto-attributes include="pk" mode="IN" optional="false"/>
-        <auto-attributes include="nonpk" mode="IN" optional="true"/>
-        <override name="workEffortId" optional="false">
-            <type-validate>
-                <fail-property resource="WorkEffortUiLabels" property="WorkEffortRequiredFieldMissingWorkEffortId"/>
-            </type-validate>
-        </override>
-    </service>
-    <service name="updateWorkEffortICalData" default-entity-name="WorkEffortIcalData" engine="entity-auto" invoke="update" auth="true">
-        <description>Update WorkEffort iCalendar Data</description>
-        <permission-service service-name="workEffortICalendarPermission" main-action="UPDATE"/>
-        <auto-attributes include="pk" mode="IN" optional="false"/>
-        <auto-attributes include="nonpk" mode="IN" optional="true"/>
-        <override name="workEffortId" optional="false">
-            <type-validate>
-                <fail-property resource="WorkEffortUiLabels" property="WorkEffortRequiredFieldMissingWorkEffortId"/>
-            </type-validate>
-        </override>
-    </service>
-    <service name="deleteWorkEffortICalData" default-entity-name="WorkEffortIcalData" engine="entity-auto" invoke="delete" auth="true">
-        <description>Delete WorkEffort iCalendar Data</description>
-        <permission-service service-name="workEffortICalendarPermission" main-action="DELETE"/>
-        <auto-attributes include="pk" mode="IN" optional="false"/>
-        <override name="workEffortId" optional="false">
-            <type-validate>
-                <fail-property resource="WorkEffortUiLabels" property="WorkEffortRequiredFieldMissingWorkEffortId"/>
-            </type-validate>
-        </override>
-    </service>
-    <service name="workEffortICalendarPermission" engine="simple"
-             location="component://workeffort/minilang/permission/WorkEffortPermissionServices.xml" invoke="workEffortICalendarPermission">
-        <description>iCalendar Permission Check</description>
-        <implements service="permissionInterface"/>
-        <attribute type="String" mode="IN" name="workEffortId" optional="true"/>
-    </service>
-    <service name="getICalWorkEfforts" engine="simple" auth="false"
-             location="component://workeffort/minilang/workeffort/WorkEffortSimpleServices.xml" invoke="getICalWorkEfforts">
-        <description>Get iCalendar Work Efforts</description>
-        <!-- No permission checking - the servlet handles that -->
-        <attribute type="String" mode="IN" name="workEffortId" optional="false">
-            <type-validate>
-                <fail-property resource="WorkEffortUiLabels" property="WorkEffortRequiredFieldMissingWorkEffortId"/>
-            </type-validate>
-        </attribute>
-        <attribute type="String" mode="IN" name="workEffortTypeId" optional="true"/>
-        <attribute type="List" mode="OUT" name="workEfforts"/>
-    </service>
-    <service name="getPartyICalUrl" engine="simple" auth="false"
-             location="component://workeffort/minilang/workeffort/WorkEffortSimpleServices.xml" invoke="getPartyICalUrl">
-        <description>Get Party iCalendar URL</description>
-        <!-- No permission checking - the servlet handles that -->
-        <attribute type="String" mode="IN" name="partyId" optional="false">
-            <type-validate>
-                <fail-property resource="WorkEffortUiLabels" property="WorkEffortRequiredFieldMissingPartyId"/>
-            </type-validate>
-        </attribute>
-        <attribute type="String" mode="OUT" name="iCalUrl" optional="true"/>
     </service>
 
     <!-- WorkEffort Event Reminder Services -->

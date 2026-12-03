@@ -69,6 +69,27 @@ Map basePlusPartyIdPermissionCheck() {
     return result
 }
 
+//Returns hasPermission=true if the userLogin party has the EMPLOYEE role OR
+//      user has the PORTALPAGE_ADMIN permission
+/**
+ * Employee permission logic, used by portlets meant for employees
+ */
+Map employeePermissionCheck() {
+    Map result = success()
+    boolean hasPermission = security.hasPermission('PORTALPAGE_ADMIN', userLogin)
+    if (!hasPermission && userLogin.partyId) {
+        hasPermission = from('PartyRole').where(partyId: userLogin.partyId, roleTypeId: 'EMPLOYEE').cache().queryOne() != null
+    }
+    if (!hasPermission) {
+        String resourceDescription = parameters.resourceDescription ?: UtilProperties.getPropertyValue('CommonUiLabels',
+                'CommonPermissionThisOperation')
+        result.failMessage = UtilProperties.getMessage('PartyUiLabels',
+                'PartyPermissionErrorEmployee', [resourceDescription: resourceDescription], parameters.locale)
+    }
+    result.hasPermission = hasPermission
+    return result
+}
+
 // ============== Additional Permission Checking =============
 
 //Returns hasPermission=true if userLogin partyId equals partyId parameter OR
@@ -97,7 +118,7 @@ Map partyStatusPermissionCheck() {
  */
 Map partyGroupPermissionCheck() {
     parameters.altPermission = 'PARTYMGR_GRP'
-    Map result = run service: 'partyStatusPermissionCheck', with: parameters
+    Map result = basePlusPartyIdPermissionCheck()
     return result
 }
 
@@ -117,7 +138,7 @@ Map partyDatasourcePermissionCheck() {
  */
 Map partyRolePermissionCheck() {
     parameters.altPermission = 'PARTYMGR_ROLE'
-    Map result = run service: 'partyStatusPermissionCheck', with: parameters
+    Map result = basePlusPartyIdPermissionCheck()
     return result
 }
 
@@ -173,18 +194,15 @@ Map accAndDecPartyInvitationPermissionCheck() {
                 result.hasPermission = hasPermission
             }
         } else {
-            if (!partyInvitation?.emailAddress) {
-                return error(UtilProperties.getMessage('PartyUiLabels',
-                        'PartyInvitationNotValidError', parameters.locale))
-            }
+            require(partyInvitation?.emailAddress as boolean, 'PartyUiLabels', 'PartyInvitationNotValidError')
             Map serviceResult = run service: 'findPartyFromEmailAddress', with: [address: partyInvitation.emailAddress]
             String partyId = serviceResult.partyId
-            if (partyId && partyId == userLogin.partyId) {
+            if (!partyId) {
+                return error('PartyUiLabels', 'PartyInvitationNotValidError')
+            }
+            if (partyId == userLogin.partyId) {
                 hasPermission = true
                 result.hasPermission = hasPermission
-            } else {
-                return error(UtilProperties.getMessage('PartyUiLabels',
-                        'PartyInvitationNotValidError', parameters.locale))
             }
         }
     }
@@ -223,9 +241,9 @@ Map cancelPartyInvitationPermissionCheck() {
                 }
             } else {
                 if (!partyInvitation?.emailAddress) {
-                    String errorMessage = UtilProperties.getMessage('PartyUiLabels', 'PartyInvitationNotValidError', parameters.locale)
+                    String errorMessage = label('PartyUiLabels', 'PartyInvitationNotValidError')
                     logError(errorMessage)
-                    return error(errorMessage)
+                    fail(errorMessage)
                 }
                 Map findPartyCtx = [address: partyInvitation.emailAddress]
                 Map serviceResult = run service: 'findPartyFromEmailAddress', with: findPartyCtx
@@ -236,7 +254,7 @@ Map cancelPartyInvitationPermissionCheck() {
                         result.hasPermission = hasPermission
                     }
                 } else {
-                    String errorMessage = UtilProperties.getMessage('PartyUiLabels', 'PartyInvitationNotValidError', parameters.locale)
+                    String errorMessage = label('PartyUiLabels', 'PartyInvitationNotValidError')
                     logError(errorMessage)
                     return error(errorMessage)
                 }
@@ -252,26 +270,47 @@ Map cancelPartyInvitationPermissionCheck() {
     return result
 }
 
-//Returns hasPermission=true if userLogin partyId equals partyIdFrom parameter OR
-//       partyIdTo parameter OR user has one of the base PARTYMGR or PARTYMGR_CME CRUD+ADMIN permissions
+//Returns hasPermission=true if userLogin partyId is the sender or recipient of the communication event
+//       (see isCommunicationEventParty) OR user has one of the base PARTYMGR or PARTYMGR_CME CRUD+ADMIN permissions
 /**
  * Communication Event permission logic
  */
 Map partyCommunicationEventPermissionCheck() {
     Map result = success()
-    if (parameters.communicationEventTypeId == 'EMAIL_COMMUNICATION') {
+    String action = parameters.mainAction ?: parameters.action
+    if (parameters.communicationEventTypeId == 'EMAIL_COMMUNICATION' && action == 'CREATE') {
         parameters.altPermission = 'PARTYMGR_CME-EMAIL'
-    } else if (parameters.communicationEventTypeId == 'COMMENT_NOTE') {
+    } else if (parameters.communicationEventTypeId == 'COMMENT_NOTE' && action == 'CREATE') {
         parameters.altPermission = 'PARTYMGR_CME-NOTE'
-    } else if (parameters.partyIdFrom != userLogin.partyId
-            && parameters.partyIdTo != userLogin.partyId
-            && parameters.partyId != userLogin.partyId) { // <- update role
-        parameters.altPermission = 'PARTYMGR_CME'
-    } else {
+    } else if (isCommunicationEventParty(action)) {
         result.hasPermission = true
+    } else {
+        parameters.altPermission = 'PARTYMGR_CME'
     }
     if (!result.hasPermission) {
+        parameters.mainAction = action
         result = run service: 'basePermissionCheck', with: parameters
     }
     return result
+}
+
+/**
+ * Whether the logged-in party is the sender or recipient of the communication event.
+ * The partyIdFrom or partyIdTo parameter must be the logged-in party. For any action other
+ * than CREATE, the stored communication event must also have that party as its sender or
+ * recipient, because the parameters alone are chosen by the caller.
+ */
+boolean isCommunicationEventParty(String action) {
+    String partyId = userLogin.partyId
+    if (!partyId || (parameters.partyIdFrom != partyId && parameters.partyIdTo != partyId)) {
+        return false
+    }
+    if (action == 'CREATE') {
+        return true
+    }
+    GenericValue communicationEvent = parameters.communicationEventId
+            ? from('CommunicationEvent').where(communicationEventId: parameters.communicationEventId).queryOne()
+            : null
+    return communicationEvent
+            && (communicationEvent.partyIdFrom == partyId || communicationEvent.partyIdTo == partyId)
 }

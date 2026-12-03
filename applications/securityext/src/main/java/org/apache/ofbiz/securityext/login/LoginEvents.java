@@ -1,4 +1,4 @@
-/*******************************************************************************
+/*
  * Licensed to the Apache Software Foundation (ASF) under one
  * or more contributor license agreements.  See the NOTICE file
  * distributed with this work for additional information
@@ -59,6 +59,7 @@ public class LoginEvents {
 
     private static final String MODULE = LoginEvents.class.getName();
     private static final String RESOURCE = "SecurityextUiLabels";
+    /** Name of a cookie for remembering the last login name; nothing in OFBiz reads or writes it. */
     public static final String USERNAME_COOKIE_NAME = "OFBiz.Username";
     /**
      * Save USERNAME and PASSWORD for use by auth pages even if we start in non-auth pages.
@@ -120,6 +121,22 @@ public class LoginEvents {
         return "success";
     }
 
+    private static boolean isMfaRequiredForPasswordRecovery(Delegator delegator, LocalDispatcher dispatcher, String userLoginId) {
+        try {
+            if (dispatcher == null) return true;
+            Map<String, Object> policy = dispatcher.runSync("isUserLoginMfaRequired", UtilMisc.toMap("userLoginId", userLoginId));
+            if (ServiceUtil.isError(policy)) return true;
+            boolean required = Boolean.TRUE.equals(policy.get("required"));
+            if (required) {
+                Debug.logInfo("Password recovery blocked for MFA-mandated user [" + userLoginId + "]", MODULE);
+            }
+            return required;
+        } catch (Exception e) {
+            Debug.logWarning(e, "Unable to evaluate MFA password-recovery policy; refusing token recovery", MODULE);
+            return true;
+        }
+    }
+
     /** Show the password hint for the userLoginId specified in the request object.
      *@param request The HTTPRequest object for the current request
      *@param response The HTTPResponse object for the current request
@@ -148,6 +165,12 @@ public class LoginEvents {
             supposedUserLogin = EntityQuery.use(delegator).from("UserLogin").where("userLoginId", userLoginId).queryOne();
         } catch (GenericEntityException gee) {
             Debug.logWarning(gee, "", MODULE);
+        }
+        if (supposedUserLogin != null && isMfaRequiredForPasswordRecovery(delegator,
+                (LocalDispatcher) request.getAttribute("dispatcher"), userLoginId)) {
+            errMsg = UtilProperties.getMessage(RESOURCE, "loginevents.no_password_hint_specified_try_password_emailed", UtilHttp.getLocale(request));
+            request.setAttribute("_ERROR_MESSAGE_", errMsg);
+            return "error";
         }
         if (supposedUserLogin != null) {
             passwordHint = supposedUserLogin.getString("passwordHint");
@@ -206,6 +229,12 @@ public class LoginEvents {
                 return "success";
             }
 
+            // Note: MFA-mandated accounts are deliberately NOT blocked here. Resetting the password via
+            // email does not bypass the second factor -- LoginWorker#login() re-evaluates the MFA policy
+            // for every successful primary authentication, including a password-reset-token login, and
+            // will not commit a session without it. Blocking the email here would only strand customers
+            // who still have their authenticator but forgot their password, without closing any real gap.
+
             // check login is associated to a party
             GenericValue userParty = userLogin.getRelatedOne("Party", false);
             if (userParty == null) {
@@ -228,8 +257,9 @@ public class LoginEvents {
                     .map(email -> email.getString("infoString"))
                     .collect(Collectors.joining(","));
 
-            //Generate a JWT with default retention time
-            String jwtToken = SecurityUtil.generateJwtToAuthenticateUserLogin(delegator, userLoginId);
+            //Generate a JWT with default retention time, scoped to resetting the password only
+            String jwtToken = SecurityUtil.generateJwtToAuthenticateUserLogin(delegator, userLoginId,
+                    SecurityUtil.JWT_PURPOSE_PASSWORD_RESET);
 
             // get the ProductStore email settings
             GenericValue productStoreEmail = null;
@@ -315,21 +345,50 @@ public class LoginEvents {
         return "success";
     }
 
+    /**
+     * Store variant of {@link LoginWorker#checkLogin(HttpServletRequest, HttpServletResponse)}: once the user is
+     * logged in, also applies {@link ProductEvents#checkStoreCustomerRole(HttpServletRequest, HttpServletResponse)},
+     * which logs the user out when the product store requires a {@code CUSTOMER} role the user does not have.
+     * @param request the HTTP request
+     * @param response the HTTP response
+     * @return the response of the login check when it is not {@code success}, otherwise that of the role check
+     */
     public static String storeCheckLogin(HttpServletRequest request, HttpServletResponse response) {
         String responseString = LoginWorker.checkLogin(request, response);
-        if ("error".equals(responseString)) {
+        return continueStoreLogin(request, response, responseString);
+    }
+
+    static String continueStoreLogin(HttpServletRequest request, HttpServletResponse response, String responseString) {
+        if (!"success".equals(responseString)) {
             return responseString;
         }
         // if we are logged in okay, do the check store customer role
         return ProductEvents.checkStoreCustomerRole(request, response);
     }
 
+    /**
+     * Store variant of {@link LoginWorker#login(HttpServletRequest, HttpServletResponse)}: after a successful
+     * login, also applies {@link ProductEvents#checkStoreCustomerRole(HttpServletRequest, HttpServletResponse)}.
+     * @param request the HTTP request carrying the login form
+     * @param response the HTTP response
+     * @return the login response when it is not {@code success}, otherwise that of the role check
+     * @throws UnsupportedEncodingException never in practice: nothing this method calls throws it
+     */
     public static String storeLogin(HttpServletRequest request, HttpServletResponse response) throws UnsupportedEncodingException {
         String responseString = LoginWorker.login(request, response);
-        if (!"success".equals(responseString)) {
-            return responseString;
-        }
-        // if we logged in okay, do the check store customer role
-        return ProductEvents.checkStoreCustomerRole(request, response);
+        return continueStoreLogin(request, response, responseString);
+    }
+
+    /**
+     * Store variant of {@link LoginWorker#verifyAuthFactor(HttpServletRequest, HttpServletResponse)}: once the second
+     * authentication factor is verified, also applies
+     * {@link ProductEvents#checkStoreCustomerRole(HttpServletRequest, HttpServletResponse)}.
+     * @param request the HTTP request carrying the verification code
+     * @param response the HTTP response
+     * @return the verification response when it is not {@code success}, otherwise that of the role check
+     */
+    public static String storeVerifyAuthFactor(HttpServletRequest request, HttpServletResponse response) {
+        String responseString = LoginWorker.verifyAuthFactor(request, response);
+        return continueStoreLogin(request, response, responseString);
     }
 }

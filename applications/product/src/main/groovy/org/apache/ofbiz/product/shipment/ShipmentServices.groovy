@@ -60,13 +60,10 @@ Map updateShipment() {
         }
     }
     // now finally check for errors
-    if (errorList) {
-        return error(errorList.toString())
-    }
+    boolean hasNoValidationErrors = !errorList
+    require(hasNoValidationErrors, errorList.toString())
     Map serviceResult = run service: 'checkAndUpdateWorkEffort', with: parameters
-    if (!ServiceUtil.isSuccess(serviceResult)) {
-        return error(serviceResult.errorMessage)
-    }
+    require(ServiceUtil.isSuccess(serviceResult) as boolean, serviceResult.errorMessage)
 
     // finally before setting nonpk fields, set the oldStatusId, oldPrimaryOrderId, oldOriginFacilityId, oldDestinationFacilityId
     result.oldStatusId = lookedUpValue.statusId
@@ -101,7 +98,7 @@ Map createShipmentForReturn() {
         shipmentCtx.shipmentTypeId = 'PURCHASE_RETURN'
         shipmentCtx.statusId = 'SHIPMENT_INPUT'
     } else {
-        String errorMessage = UtilProperties.getMessage('ProductUiLabels', 'FacilityReturnHeaderTypeNotSupported', locale)
+        String errorMessage = label('ProductUiLabels', 'FacilityReturnHeaderTypeNotSupported')
         logError(errorMessage)
         return error(errorMessage)
     }
@@ -331,7 +328,9 @@ Map setShipmentSettingsFromPrimaryOrder() {
             GenericValue destinationFacility = from('FacilityContactMech')
                     .where(contactMechId: shipment.destinationContactMechId)
                     .queryFirst()
-            shipment.destinationFacilityId = destinationFacility.facilityId
+            if (destinationFacility) {
+                shipment.destinationFacilityId = destinationFacility.facilityId
+            }
         }
     }
     /*
@@ -342,11 +341,15 @@ Map setShipmentSettingsFromPrimaryOrder() {
      */
     if (orderItemShipGroup) {
         if (orderHeader.orderTypeId == 'SALES_ORDER') {
-            shipment.destinationContactMechId = orderItemShipGroup.contactMechId
-            shipment.destinationTelecomNumberId = orderItemShipGroup.telecomContactMechId
+            if (orderItemShipGroup.contactMechId) {
+                shipment.destinationContactMechId = orderItemShipGroup.contactMechId
+            }
+            if (orderItemShipGroup.telecomContactMechId) {
+                shipment.destinationTelecomNumberId = orderItemShipGroup.telecomContactMechId
+            }
         }
     }
-    if (!shipment.estimatedShipCost) {
+    if (shipment.estimatedShipCost == null) {
         OrderReadHelper orderReadHelper = new OrderReadHelper(orderHeader)
         List orderItems = orderReadHelper.getValidOrderItems()
         List orderAdjustments = orderReadHelper.getAdjustments()
@@ -365,8 +368,8 @@ Map setShipmentSettingsFromPrimaryOrder() {
     List shipmentRouteSegments = from('ShipmentRouteSegment').where(shipmentRouteSegmentMap).queryList()
     if (!shipmentRouteSegments) {
         // estimatedShipDate, estimatedArrivalDate
-        shipmentRouteSegmentMap.estimatedstartDate = shipment.estimatedShipDate
-        shipmentRouteSegmentMap.estimatedarrivalDate = shipment.estimatedArrivalDate
+        shipmentRouteSegmentMap.estimatedStartDate = shipment.estimatedShipDate
+        shipmentRouteSegmentMap.estimatedArrivalDate = shipment.estimatedArrivalDate
         shipmentRouteSegmentMap.originFacilityId = shipment.originFacilityId
         shipmentRouteSegmentMap.originContactMechId = shipment.originContactMechId
         shipmentRouteSegmentMap.originTelecomNumberId = shipment.originTelecomNumberId
@@ -443,7 +446,8 @@ Map sendShipmentScheduledNotification() {
             .where(partyId: userLogin.partyId,
                     contactMechTypeId: 'EMAIL_ADDRESS')
             .queryFirst()
-    Map sendEmailMap = [sendFrom: curUserPartyAndContactMech.infoString]
+    // the user may have no email address; the insufficient-data check below then skips the notification
+    Map sendEmailMap = [sendFrom: curUserPartyAndContactMech?.infoString]
 
     // find email addresses of partyIdFrom, set as sendTo
     Map sendToPartyIdMap = [:]
@@ -599,9 +603,7 @@ Map createShipmentPackage() {
  * Update ShipmentPackage
  */
 Map updateShipmentPackage() {
-    GenericValue lookedUpValue = from('ShipmentPackage').where(parameters).queryOne()
-    lookedUpValue.setNonPKFields(parameters)
-    lookedUpValue.store()
+    GenericValue lookedUpValue = update('ShipmentPackage').where(parameters).set(parameters)
     ensurePackageRouteSeg(lookedUpValue.shipmentId, lookedUpValue.shipmentPackageSeqId)
     return success()
 }
@@ -617,9 +619,8 @@ Map deleteShipmentPackage() {
                     shipmentPackageSeqId: parameters.shipmentPackageSeqId)
             .queryList()
     if (shipmentPackageContents) {
-        String errorMessage = UtilProperties.getMessage('ProductErrorUiLabels',
-                'ProductErrorShipmentPackageCannotBeDeleted', locale)
-        return error(errorMessage)
+        String errorMessage = label('ProductErrorUiLabels', 'ProductErrorShipmentPackageCannotBeDeleted')
+        fail(errorMessage)
     }
     GenericValue lookedUpValue = from('ShipmentPackage').where(parameters).queryOne()
     lookedUpValue.remove()
@@ -759,26 +760,21 @@ Map checkCanChangeShipmentStatusGeneral(Map inputParameters) {
  */
 Map quickShipEntireOrder() {
     Map result = success()
-    List successMessageList
-    List shipmentShipGroupFacilityList
+    List successMessageList = []
+    List shipmentShipGroupFacilityList = []
+    List shipmentIds = []
     // first get the order header; make sure we have a product store
     GenericValue orderHeader = from('OrderHeader').where(parameters).queryOne()
-    if (!orderHeader || !orderHeader.productStoreId) {
-        // no store cannot use quick ship; throw error
-        return error(UtilProperties.getMessage('ProductUiLabels', 'FacilityShipmentMissingProductStore', locale))
-    }
+    require(orderHeader && orderHeader.productStoreId,
+        'ProductUiLabels', 'FacilityShipmentMissingProductStore')
     // get the product store entity
     GenericValue productStore = from('ProductStore').where(productStoreId: orderHeader.productStoreId).queryOne()
-    if ('Y' != productStore?.reserveInventory) {
-        // no reservations; no shipment; cannot use quick ship
-        return error(UtilProperties.getMessage('ProductUiLabels',
-                'FacilityShipmentNotCreatedForNotReserveInventory', [productStore: productStore], locale))
-    }
-    if (productStore.explodeOrderItems == 'Y') {
-        // can't insert duplicate rows in shipmentPackageContent
-        return errorMessage(UtilProperties.getMessage('ProductUiLabels',
-                'FacilityShipmentNotCreatedForExplodesOrderItems', [productStore: productStore], locale))
-    }
+    // no reservations; no shipment; cannot use quick ship
+    require(productStore?.reserveInventory == 'Y', 'ProductUiLabels',
+        'FacilityShipmentNotCreatedForNotReserveInventory', [productStore: productStore])
+    // can't insert duplicate rows in shipmentPackageContent
+    require(productStore.explodeOrderItems != 'Y', 'ProductUiLabels',
+        'FacilityShipmentNotCreatedForExplodesOrderItems', [productStore: productStore])
     // locate shipping facilities associated with order item rez's
     List orderItemShipGrpInvResFacilityIds = from('OrderItemAndShipGrpInvResAndItem')
             .where(orderId: orderHeader.orderId,
@@ -793,18 +789,19 @@ Map quickShipEntireOrder() {
                 serviceResult.orderItemListByShGrpMap, serviceResult.orderItemShipGroupList,
                 serviceResult.orderItemAndShipGroupAssocList, orderItemShipGrpInvResFacilityId,
                 parameters.eventDate, parameters.setPackedOnly)
-        successMessageList = serviceResultCSFFASG.successMessageList
-        shipmentIds = serviceResultCSFFASG.shipmentIds
-        shipmentShipGroupFacilityList = serviceResultCSFFASG.shipmentShipGroupFacilityList
+        successMessageList.addAll(serviceResultCSFFASG.successMessageList)
+        shipmentIds.addAll(serviceResultCSFFASG.shipmentIds)
+        shipmentShipGroupFacilityList.addAll(serviceResultCSFFASG.shipmentShipGroupFacilityList)
     }
     logInfo('Finished quickShipEntireOrder:\n' +
             "shipmentShipGroupFacilityList=${shipmentShipGroupFacilityList}\n" +
             "successMessageList=${successMessageList}")
     result.shipmentShipGroupFacilityList = shipmentShipGroupFacilityList
     result.successMessageList = successMessageList
+    result.shipmentIds = shipmentIds
     if (!shipmentShipGroupFacilityList) {
-        String errorMessage = UtilProperties.getMessage('ProductUiLabels', 'FacilityShipmentNotCreated', locale)
-        return error(errorMessage)
+        String errorMessage = label('ProductUiLabels', 'FacilityShipmentNotCreated')
+        fail(errorMessage)
     }
     return result
 }
@@ -816,9 +813,8 @@ Map quickDropShipOrder() {
     Map result = success()
     GenericValue orderHeader = from('OrderHeader').where(parameters).queryOne()
     if (orderHeader?.statusId == 'ORDER_CREATED') {
-        String errorMessage = UtilProperties.getMessage('OrderErrorUiLabels',
-                'OrderApproveOrderBeforeQuickDropShip', locale)
-        return error(errorMessage)
+        String errorMessage = label('OrderErrorUiLabels', 'OrderApproveOrderBeforeQuickDropShip')
+        fail(errorMessage)
     }
     Map serviceResultCS = run service: 'createShipment', with: [primaryOrderId: parameters.orderId,
                                                                 primaryShipGroupSeqId: parameters.shipGroupSeqId,
@@ -905,7 +901,7 @@ Map getOrderItemShipGroupLists(GenericValue orderHeader) {
             .queryList()
     // make sure we have something to ship
     if (!orderItemAndShipGroupAssocList) {
-        String errorMessage = UtilProperties.getMessage('ProductUiLabels', 'FacilityNoItemsAvailableToShip', locale)
+        String errorMessage = label('ProductUiLabels', 'FacilityNoItemsAvailableToShip')
         logError(errorMessage)
         return error(errorMessage)
     }
@@ -929,7 +925,7 @@ Map getOrderItemShipGroupLists(GenericValue orderHeader) {
 Map createShipmentForFacilityAndShipGroup(GenericValue orderHeader, Map orderItemListByShGrpMap,
                                           List orderItemShipGroupList, List orderItemAndShipGroupAssocList,
                                           String orderItemShipGrpInvResFacilityId,
-                                          Timestamp eventDate, Boolean setPackedOnly) {
+                                          Timestamp eventDate, String setPackedOnly) {
     Map result = success()
     List shipmentIds = []
     List shipmentShipGroupFacilityList = []
@@ -1065,23 +1061,36 @@ Map createOrderShipmentPlan () {
     GenericValue orderHeader = from('OrderHeader').where(parameters).queryOne()
     if (!orderHeader?.productStoreId) {
         // no store cannot use quick ship; throw error
-        String errorMessage = UtilProperties.getMessage('ProductUiLabels', 'FacilityNoQuickShip', locale)
+        String errorMessage = label('ProductUiLabels', 'FacilityNoQuickShip')
         logError(errorMessage)
-        return error(errorMessage)
+        fail(errorMessage)
     }
     // get the product store entity
     GenericValue productStore = from('ProductStore').where(productStoreId: orderHeader.productStoreId).cache().queryOne()
     List orderItemShipGroupList = orderHeader.getRelated('OrderItemShipGroup', null, null, false)
+    // group OrderItemAndShipGroupAssoc records by shipGroupSeqId so that each shipment only gets
+    // the items actually associated with its own ship group, instead of every item on the order
+    List orderItemAndShipGroupAssocList = from('OrderItemAndShipGroupAssoc')
+            .where(orderId: orderHeader.orderId)
+            .queryList()
+    Map orderItemListByShGrpMap = [:]
+    for (GenericValue orderItemAndShipGroupAssoc : orderItemAndShipGroupAssocList) {
+        orderItemListByShGrpMap.computeIfAbsent(orderItemAndShipGroupAssoc.shipGroupSeqId) { [] } << orderItemAndShipGroupAssoc
+    }
     for (GenericValue orderItemShipGroup : orderItemShipGroupList) {
+        List perShipGroupItemList = orderItemListByShGrpMap[orderItemShipGroup.shipGroupSeqId] ?: []
+        // make sure we have something to ship for this ship group; if not, skip to the next one
+        if (!perShipGroupItemList) {
+            continue
+        }
         Map serviceResult = run service: 'createShipment', with: [primaryOrderId: orderHeader.orderId,
                                                                   primaryShipGroupSeqId: orderItemShipGroup.shipGroupSeqId,
                                                                   statusId: 'SHIPMENT_INPUT',
                                                                   originFacilityId: productStore.inventoryFacilityId]
         parameters.shipmentId = serviceResult.shipmentId
         GenericValue shipment = from('Shipment').where(parameters).queryOne()
-        List orderItems = orderHeader.getRelated('OrderItem', null, null, false)
-        orderItems.each { GenericValue orderItem ->
-            GenericValue itemProduct = from('Product').where(productId: orderItem.productId).cache().queryOne()
+        perShipGroupItemList.each { GenericValue orderItemAndShipGroupAssoc ->
+            GenericValue itemProduct = from('Product').where(productId: orderItemAndShipGroupAssoc.productId).cache().queryOne()
 
             // make sure the OrderItem is for a Product that has a ProductType with isPhysical=Y
             if (itemProduct) {
@@ -1089,10 +1098,10 @@ Map createOrderShipmentPlan () {
                 if (itemProductType.isPhysical == 'Y') {
                     // Create shipment item
                     run service: 'addOrderShipmentToShipment', with: [orderId: orderHeader.orderId,
-                                                                      orderItemSeqId: orderItem.orderItemSeqId,
+                                                                      orderItemSeqId: orderItemAndShipGroupAssoc.orderItemSeqId,
                                                                       shipmentId: shipment.shipmentId,
                                                                       shipGroupSeqId: orderItemShipGroup.shipGroupSeqId,
-                                                                      quantity: orderItem.quantity]
+                                                                      quantity: orderItemAndShipGroupAssoc.quantity]
                 }
             }
         }
@@ -1141,7 +1150,7 @@ Map issueSerializedInvToShipmentPackageAndSetTracking() {
     if (routeSegLookup.shipmentPackageSeqId) {
         routeSegLookup.shipmentId = itemIssuance.shipmentId
         // quick ship orders should only have one route segment
-        routeSegLookup.shipmentRouteSegmentId = '0001'
+        routeSegLookup.shipmentRouteSegmentId = '00001'
         GenericValue packageRouteSegment = from('ShipmentPackageRouteSeg').where(routeSegLookup).queryOne()
         if (packageRouteSegment) {
             packageRouteSegment.trackingCode = parameters.trackingNum
@@ -1186,9 +1195,9 @@ Map quickShipOrderByItem() {
     if (!parameters.originFacilityId) {
         if (!orderHeader?.productStoreId) {
             // no store cannot use quick ship; throw error
-            String errorMessage = UtilProperties.getMessage('ProductUiLabels', 'FacilityNoQuickShip', locale)
+            String errorMessage = label('ProductUiLabels', 'FacilityNoQuickShip')
             logError(errorMessage)
-            return error(errorMessage)
+            fail(errorMessage)
         }
         // get the product store entity
         GenericValue productStore = from('ProductStore')
@@ -1197,30 +1206,27 @@ Map quickShipOrderByItem() {
                 .queryOne()
         if (productStore.reserveInventory != 'Y') {
             // no reservations; no shipment; cannot use quick ship
-            String errorMessage = UtilProperties.getMessage('ProductUiLabels',
-                    'FacilityNoQuickShipForNotReserveInventory', locale)
+            String errorMessage = label('ProductUiLabels', 'FacilityNoQuickShipForNotReserveInventory')
             logError(errorMessage)
-            return error(errorMessage)
+            fail(errorMessage)
         }
         if (productStore.oneInventoryFacility != 'Y') {
             // if we allow multiple facilities we cannot use quick ship; throw error
-            String errorMessage = UtilProperties.getMessage('ProductUiLabels',
-                    'FacilityNoQuickShipForMultipleFacilities', locale)
+            String errorMessage = label('ProductUiLabels', 'FacilityNoQuickShipForMultipleFacilities')
             logError(errorMessage)
-            return error(errorMessage)
+            fail(errorMessage)
         }
         if (!productStore.inventoryFacilityId) {
-            String errorMessage = UtilProperties.getMessage('ProductUiLabels',
-                    'FacilityNoQuickShipForNotInventoryFacility', locale)
+            String errorMessage = label('ProductUiLabels', 'FacilityNoQuickShipForNotInventoryFacility')
             logError(errorMessage)
-            return error(errorMessage)
+            fail(errorMessage)
         }
     }
     // make sure we have items to issue
     if (!parameters.itemShipList) {
-        String errorMessage = UtilProperties.getMessage('ProductUiLabels', 'FacilityNoItemsAvailableToShip', locale)
+        String errorMessage = label('ProductUiLabels', 'FacilityNoItemsAvailableToShip')
         logError(errorMessage)
-        return error(errorMessage)
+        fail(errorMessage)
     }
     // move the itemMap to the envrironment
     List itemMapList = parameters.itemShipList
@@ -1296,7 +1302,7 @@ Map removeOrderShipmentFromShipment() {
     GenericValue orderShipment = from('OrderShipment').where(parameters).queryOne()
     GenericValue shipmentItem = from('ShipmentItem').where(parameters).queryOne()
     run service: 'deleteOrderShipment', with: parameters
-    shipmentItem.quantity = orderShipment.quantity - shipmentItem.quantity
+    shipmentItem.quantity = shipmentItem.quantity - orderShipment.quantity
     if (shipmentItem.quantity > (BigDecimal.ZERO)) {
         run service: 'updateShipmentItem', with: shipmentItem.getAllFields()
     } else {
@@ -1317,16 +1323,15 @@ Map addOrderShipmentToShipment() {
         // get orderItem
         GenericValue orderItem = from('OrderItem').where(parameters).queryOne()
         // make sure the orderItem is not already present in this shipment
-        if (from('OrderShipment')
+        require(from('OrderShipment')
                 .where(orderId: parameters.orderId,
                         orderItemSeqId: parameters.orderItemSeqId,
                         shipGroupSeqId: parameters.shipGroupSeqId,
                         shipmentId: parameters.shipmentId)
-                .queryCount() != 0) {
-            return error("Not adding Order Item to plan for shipment [${parameters.shipmentId}] because" +
-                    " the order item is already in the shipment (order [${parameters.orderId}]," +
-                    " order item [${parameters.orderItemSeqId}])")
-        }
+                .queryCount() == 0,
+            "Not adding Order Item to plan for shipment [${parameters.shipmentId}] because" +
+                " the order item is already in the shipment (order [${parameters.orderId}]," +
+                " order item [${parameters.orderItemSeqId}])")
         Map serviceResult = run service: 'getQuantityForShipment', with: [orderId: parameters.orderId,
                                                                           orderItemSeqId: parameters.orderItemSeqId]
         if (ServiceUtil.isError(serviceResult)) {
@@ -1334,15 +1339,14 @@ Map addOrderShipmentToShipment() {
         }
         BigDecimal remainingQuantity = serviceResult.remainingQuantity
 
-        if (parameters.quantity > remainingQuantity) {
-            return error("Not adding Order Item to plan for shipment [${parameters.shipmentId}] because" +
+        require(parameters.quantity <= remainingQuantity,
+            "Not adding Order Item to plan for shipment [${parameters.shipmentId}] because" +
                     ' the quantity is greater than the remaining quantity' +
                     " (order [${parameters.orderId}], order item [${parameters.orderItemSeqId}])")
-        }
         Map serviceResultCSI = run service: 'createShipmentItem', with: [shipmentId: parameters.shipmentId,
                                                                          productId: orderItem.productId,
                                                                          quantity: parameters.quantity]
-        parameters.shipmentItemSeqId = serviceResultCSI.shipemntItemSeqId
+        parameters.shipmentItemSeqId = serviceResultCSI.shipmentItemSeqId
         result.shipmentItemSeqId = serviceResultCSI.shipmentItemSeqId
         run service: 'createOrderShipment', with: parameters
     }
@@ -1374,7 +1378,7 @@ Map getQuantityForShipment() {
     BigDecimal totPlannedOrIssuedQuantity = issuedQuantity + plannedQuantity
     BigDecimal orderCancelQuantity = orderItem.cancelQuantity ?: BigDecimal.ZERO
 
-    result.remainingQuantity = orderCancelQuantity + totPlannedOrIssuedQuantity - orderItem.quantity
+    result.remainingQuantity = orderItem.quantity - orderCancelQuantity - totPlannedOrIssuedQuantity
     return result
 }
 

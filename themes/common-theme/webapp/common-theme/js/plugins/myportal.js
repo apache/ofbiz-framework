@@ -147,11 +147,12 @@ function updatePortletOrder(currentItem, nextObjectToDroppedItem, mode, destinat
             d_portletSeqId: (nextObjectToDroppedItem != null) ? nextObjectToDroppedItem.attr("portletseqid") : null
     };
     
+    // post to the webapp that shows the portal page
     jQuery.ajax({
-        url: "/myportal/control/updatePortalPagePortletSeqAjax",
+        url: window.location.pathname.replace(/\/control\/.*$/, "/control/updatePortalPagePortletSeqAjax"),
         data: requestData,
         type: "POST",
-    }).success( function(data){ onCompleteRequest(); });
+    }).done( function(data){ onCompleteRequest(); });
 
 }
 

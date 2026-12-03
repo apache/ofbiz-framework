@@ -32,6 +32,10 @@ Map createShoppingList() {
     newEntity.partyId = newEntity.partyId ?: userLogin.partyId
     newEntity.shoppingListTypeId = newEntity.shoppingListTypeId ?: 'SLT_WISH_LIST'
     newEntity.isPublic = newEntity.isPublic ?: 'N'
+    if ((parameters.paymentMethodId || parameters.contactMechId)
+            && !ShoppingListServices.hasOwnPaymentMethodAndAddress(delegator, newEntity)) {
+        return error(UtilProperties.getMessage('OrderErrorUiLabels', 'OrderShoppingListPaymentMethodOrAddressNotOwned', parameters.locale))
+    }
 
     newEntity.listName = newEntity.listName ?: UtilProperties.getMessage('OrderUiLabels',
             'OrderNewShoppingList', parameters.locale) ?: 'New Shopping List'
@@ -53,6 +57,10 @@ Map createShoppingList() {
 Map updateShoppingList() {
     GenericValue shoppingList = from('ShoppingList').where(parameters).queryOne()
     shoppingList.setNonPKFields(parameters)
+    if ((parameters.paymentMethodId || parameters.contactMechId)
+            && !ShoppingListServices.hasOwnPaymentMethodAndAddress(delegator, shoppingList)) {
+        return error(UtilProperties.getMessage('OrderErrorUiLabels', 'OrderShoppingListPaymentMethodOrAddressNotOwned', parameters.locale))
+    }
 
     // don't let auto-reorders be active unless there is some recurrence info
     if (shoppingList.shoppingListTypeId == 'SLT_AUTO_REODR' &&
@@ -87,12 +95,10 @@ Map createShoppingListItem() {
                     .queryList()
             if ((!slItemAttributes && !parameters.shoppingListItemAttributes) ||
                     Objects.equals(slItemAttributes, parameters.shoppingListItemAttributes)) {
-                BigDecimal totalquantity = shoppingListItem.quantity + parameters.quantity
+                BigDecimal totalquantity = (shoppingListItem.quantity ?: BigDecimal.ZERO) + (parameters.quantity ?: BigDecimal.ZERO)
                 result.shoppingListItemSeqId = shoppingListItem.shoppingListItemSeqId
                 Map serviceResult = run service: 'updateShoppingListItem', with: [*: shoppingListItem, quantity: totalquantity]
-                if (!ServiceUtil.isSuccess(serviceResult)) {
-                    return error(serviceResult.errorMessage)
-                }
+                require(ServiceUtil.isSuccess(serviceResult) as boolean, serviceResult.errorMessage)
                 // Exit here, because we found an existing item update, otherwise we have to create a new one below
                 return result
             }
@@ -101,9 +107,7 @@ Map createShoppingListItem() {
     // Create new ShoppingListItem
     GenericValue shoppingList = from('ShoppingList').where(parameters).queryOne()
     GenericValue product = from('Product').where(parameters).queryOne()
-    if (!product) {
-        return error(UtilProperties.getMessage('ProductUiLabels', 'ProductErrorProductNotFound', parameters.locale))
-    }
+    require(product as boolean, 'ProductUiLabels', 'ProductErrorProductNotFound')
     GenericValue newEntity = makeValue('ShoppingListItem')
     newEntity.setNonPKFields(parameters)
     newEntity.shoppingListId = parameters.shoppingListId
@@ -121,9 +125,7 @@ Map createShoppingListItem() {
  */
 Map updateShoppingListItem() {
     GenericValue shoppingList = from('ShoppingList').where(parameters).queryOne()
-    GenericValue shoppingListItem = from('ShoppingListItem').where(parameters).queryOne()
-    shoppingListItem.setNonPKFields(parameters)
-    shoppingListItem.store()
+    update('ShoppingListItem').where(parameters).set(parameters)
 
     updateLastAdminModified(shoppingList, userLogin)
     return success()
@@ -155,9 +157,7 @@ Map addDistinctShoppingListItem() {
         }
     }
     Map serviceResult = run service: 'createShoppingListItem', with: parameters
-    if (!ServiceUtil.isSuccess(serviceResult)) {
-        return error(serviceResult.errorMessage)
-    }
+    require(ServiceUtil.isSuccess(serviceResult) as boolean, serviceResult.errorMessage)
 
     result.shoppingListItemSeqId = serviceResult.shoppingListItemSeqId
     return result
@@ -168,13 +168,10 @@ Map addDistinctShoppingListItem() {
  */
 Map calculateShoppingListDeepTotalPrice() {
     Map result = success()
-    Map serviceResult = run service: 'checkShoppingListItemSecurity', with: parameters
-    if (!ServiceUtil.isSuccess(serviceResult)) {
-        return error(serviceResult.errorMessage)
-    }
-    if (!serviceResult.hasPermission) {
-        return error(UtilProperties.getMessage('OrderErrorUiLabels', 'OrderSecurityErrorToRunForAnotherParty', parameters.locale))
-    }
+    Map serviceResult = run service: 'checkShoppingListItemSecurity', with: [*: parameters,
+            mainAction: 'VIEW', resourceDescription: 'calculateShoppingListDeepTotalPrice']
+    require(ServiceUtil.isSuccess(serviceResult) as boolean, serviceResult.errorMessage)
+    require(serviceResult.hasPermission as boolean, 'OrderErrorUiLabels', 'OrderSecurityErrorToRunForAnotherParty')
     Map calcPriceInBaseMap = [prodCatalogId: parameters.prodCatalogId, webSiteId: parameters.webSiteId]
     ['partyId', 'productStoreId', 'productStoreGroupId', 'currencyUomId', 'autoUserLogin'].each {
         if (parameters[it]) {
@@ -225,11 +222,19 @@ Map calculateShoppingListDeepTotalPrice() {
  * Checks security on a ShoppingList
  */
 Map checkShoppingListSecurity() {
-    if (userLogin && (userLogin.userLoginId != 'anonymous') &&
-            parameters.partyId && (userLogin.partyId != parameters.partyId)
-            && !security.hasEntityPermission('PARTYMGR', "_${parameters.permissionAction}", parameters.userLogin)) {
-        return error(UtilProperties.getMessage('OrderErrorUiLabels', 'OrderSecurityErrorToRunForAnotherParty', parameters.locale))
+    // for an existing list, check against its stored owner, not the partyId sent with the request
+    if (parameters.shoppingListId) {
+        GenericValue shoppingList = from('ShoppingList').where(shoppingListId: parameters.shoppingListId).queryOne()
+        require(!shoppingList?.partyId || userLogin?.partyId == shoppingList.partyId
+                || security.hasEntityPermission('PARTYMGR', "_${parameters.mainAction}", parameters.userLogin),
+                'OrderErrorUiLabels', 'OrderSecurityErrorToRunForAnotherParty',
+                [parentMethodName: parameters.resourceDescription, permissionAction: parameters.mainAction])
     }
+    require(!userLogin || (userLogin.userLoginId == 'anonymous') ||
+            !parameters.partyId || (userLogin.partyId == parameters.partyId)
+            || security.hasEntityPermission('PARTYMGR', "_${parameters.mainAction}", parameters.userLogin),
+            'OrderErrorUiLabels', 'OrderSecurityErrorToRunForAnotherParty',
+            [parentMethodName: parameters.resourceDescription, permissionAction: parameters.mainAction])
 
     Map result = success()
     result.hasPermission = true
@@ -241,14 +246,12 @@ Map checkShoppingListSecurity() {
  */
 Map checkShoppingListItemSecurity() {
     GenericValue shoppingList = from('ShoppingList').where(parameters).queryOne()
-    if (shoppingList?.partyId && userLogin.partyId != shoppingList.partyId &&
-            !security.hasEntityPermission('PARTYMGR', "_${parameters.permissionAction}", parameters.userLogin)) {
-        return error(UtilProperties.getMessage('OrderErrorUiLabels',
-                'OrderSecurityErrorToRunForAnotherParty',
-                [parentMethodName: parameters.parentMethodName,
-                 permissionAction: parameters.permissionAction],
-                parameters.locale))
-    }
+    require(!shoppingList?.partyId || userLogin.partyId == shoppingList.partyId ||
+            security.hasEntityPermission('PARTYMGR', "_${parameters.mainAction}", parameters.userLogin),
+            'OrderErrorUiLabels',
+            'OrderSecurityErrorToRunForAnotherParty',
+            [parentMethodName: parameters.resourceDescription,
+             permissionAction: parameters.mainAction])
 
     Map result = success()
     result.hasPermission = true
@@ -279,12 +282,11 @@ Map addSuggestionsToShoppingList() {
         Map createShoppingListInMap = [partyId: orderRole.partyId,
                                        listName: 'Auto Suggestions',
                                        shoppingListTypeId: 'SLT_WISH_LIST',
-                                       productStoreId: parameters.productStoreId]
+                                       productStoreId: parameters.productStoreId,
+                                       userLogin: parameters.userLogin]
         Map serviceResultCSL = dispatcher.runSync('createShoppingList', createShoppingListInMap, 7200, true)
-        if (!ServiceUtil.isSuccess(serviceResultCSL)) {
-            return error(serviceResultCSL.errorMessage)
-        }
-        shoppingListId = serviceResultCSL.serviceResult
+        require(ServiceUtil.isSuccess(serviceResultCSL) as boolean, serviceResultCSL.errorMessage)
+        shoppingListId = serviceResultCSL.shoppingListId
     }
     List orderItemList = from ('OrderItem').where(orderId: parameters.orderId).orderBy('orderItemSeqId').queryList()
     for (GenericValue orderItem : orderItemList) {
@@ -298,7 +300,7 @@ Map addSuggestionsToShoppingList() {
                         .filterByDate()
                         .queryFirst()
                 if (virtualProductAssoc) {
-                    linkProductToShoppingList(virtualProductAssoc.productIdTo, shoppingListId)
+                    linkProductToShoppingList(virtualProductAssoc.productId, shoppingListId)
                 }
             }
         }

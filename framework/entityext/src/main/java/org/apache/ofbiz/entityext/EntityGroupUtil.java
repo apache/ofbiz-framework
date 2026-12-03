@@ -1,4 +1,4 @@
-/*******************************************************************************
+/*
  * Licensed to the Apache Software Foundation (ASF) under one
  * or more contributor license agreements.  See the NOTICE file
  * distributed with this work for additional information
@@ -36,8 +36,6 @@ import org.apache.ofbiz.entity.util.EntityQuery;
  */
 public final class EntityGroupUtil {
 
-    private static final String MODULE = EntityGroupUtil.class.getName();
-
     private EntityGroupUtil() { }
 
     public static Set<String> getEntityNamesByGroup(String entityGroupId, Delegator delegator, boolean requireStampFields)
@@ -51,6 +49,28 @@ public final class EntityGroupUtil {
             entityNames.add(modelEntity.getEntityName());
         }
 
+        return entityNames;
+    }
+
+    /**
+     * Returns the names of the entities selected by the include rules of an EntitySync, its EntitySyncInclude and
+     * EntitySyncIncludeGroup records. Only entities with both update stamp fields are returned.
+     * @param entitySyncId the EntitySync to read the include rules from
+     * @param delegator the delegator
+     * @return the entity names, empty when the EntitySync does not exist
+     * @throws GenericEntityException if the EntitySync or its include rules cannot be read
+     */
+    public static Set<String> getEntityNamesByEntitySync(String entitySyncId, Delegator delegator) throws GenericEntityException {
+        Set<String> entityNames = new HashSet<>();
+        GenericValue entitySync = EntityQuery.use(delegator).from("EntitySync").where("entitySyncId", entitySyncId).queryOne();
+        if (entitySync == null) {
+            return entityNames;
+        }
+        List<GenericValue> entitySyncIncludes = entitySync.getRelated("EntitySyncInclude", null, null, false);
+        entitySyncIncludes.addAll(entitySync.getRelated("EntitySyncInclGrpDetailView", null, null, false));
+        for (ModelEntity modelEntity: getModelEntitiesFromRecords(entitySyncIncludes, delegator, true)) {
+            entityNames.add(modelEntity.getEntityName());
+        }
         return entityNames;
     }
 
@@ -107,7 +127,7 @@ public final class EntityGroupUtil {
 
                 if (matchesAlways || (matchesInclude && !matchesExclude)) {
                     // make sure this log message is not checked in uncommented:
-                    //Debug.logInfo("In runEntitySync adding [" + modelEntity.getEntityName() + "] to list of Entities to sync", MODULE);
+                    //Debug.logInfo("Adding [" + modelEntity.getEntityName() + "] to list of Entities to sync", MODULE);
                     entityModelToUseList.add(modelEntity);
                 }
             }

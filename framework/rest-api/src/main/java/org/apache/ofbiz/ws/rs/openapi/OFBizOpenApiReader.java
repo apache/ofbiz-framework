@@ -1,4 +1,4 @@
-/*******************************************************************************
+/*
  * Licensed to the Apache Software Foundation (ASF) under one
  * or more contributor license agreements.  See the NOTICE file
  * distributed with this work for additional information
@@ -25,24 +25,27 @@ import java.util.Map;
 import java.util.Set;
 
 import org.apache.ofbiz.base.util.Debug;
+import org.apache.ofbiz.base.util.UtilValidate;
+import org.apache.ofbiz.entity.Delegator;
+import org.apache.ofbiz.entity.DelegatorFactory;
 import org.apache.ofbiz.service.DispatchContext;
 import org.apache.ofbiz.service.GenericServiceException;
 import org.apache.ofbiz.service.LocalDispatcher;
 import org.apache.ofbiz.service.ModelParam;
 import org.apache.ofbiz.service.ModelService;
-import org.apache.ofbiz.webapp.WebAppUtil;
+import org.apache.ofbiz.service.ServiceContainer;
 import org.apache.ofbiz.ws.rs.core.OFBizApiConfig;
-import org.apache.ofbiz.ws.rs.listener.ApiContextListener;
+import org.apache.ofbiz.ws.rs.core.ResponseStatus;
 import org.apache.ofbiz.ws.rs.model.ModelApi;
 import org.apache.ofbiz.ws.rs.model.ModelMapping;
 import org.apache.ofbiz.ws.rs.model.ModelOperation;
+import org.apache.ofbiz.ws.rs.model.ModelQueryParam;
 import org.apache.ofbiz.ws.rs.model.ModelResource;
 import org.apache.ofbiz.ws.rs.util.OpenApiUtil;
 import org.apache.ofbiz.ws.rs.util.RestApiUtil;
 
 import io.swagger.v3.jaxrs2.Reader;
 import io.swagger.v3.oas.integration.api.OpenAPIConfiguration;
-import io.swagger.v3.oas.integration.api.OpenApiReader;
 import io.swagger.v3.oas.models.Components;
 import io.swagger.v3.oas.models.OpenAPI;
 import io.swagger.v3.oas.models.Operation;
@@ -61,13 +64,14 @@ import io.swagger.v3.oas.models.responses.ApiResponse;
 import io.swagger.v3.oas.models.responses.ApiResponses;
 import io.swagger.v3.oas.models.security.SecurityRequirement;
 import io.swagger.v3.oas.models.tags.Tag;
-import jakarta.servlet.ServletContext;
 import jakarta.ws.rs.HttpMethod;
 import jakarta.ws.rs.core.HttpHeaders;
 import jakarta.ws.rs.core.Response;
+import jakarta.ws.rs.core.Response.StatusType;
 
-public final class OFBizOpenApiReader extends Reader implements OpenApiReader {
+public final class OFBizOpenApiReader extends Reader {
     private static final String MODULE = OFBizOpenApiReader.class.getName();
+
     private Components components;
     private Paths paths;
     @SuppressWarnings("rawtypes")
@@ -76,8 +80,6 @@ public final class OFBizOpenApiReader extends Reader implements OpenApiReader {
     private DispatchContext context;
     private static final Parameter HEADER_CONTENT_TYPE_JSON = new HeaderParameter().name(HttpHeaders.CONTENT_TYPE)
             .schema(new StringSchema()).example(jakarta.ws.rs.core.MediaType.APPLICATION_JSON).required(true);
-    private static final Parameter HEADER_ACCEPT_JSON = new HeaderParameter().name(HttpHeaders.ACCEPT)
-            .schema(new StringSchema()).example(jakarta.ws.rs.core.MediaType.APPLICATION_JSON).required(true);
 
     @Override
     public void setConfiguration(OpenAPIConfiguration openApiConfiguration) {
@@ -85,38 +87,45 @@ public final class OFBizOpenApiReader extends Reader implements OpenApiReader {
     }
 
     @Override
-    @SuppressWarnings("deprecation")
     public OpenAPI read(Set<Class<?>> classes, Map<String, Object> resources) {
         openApi = super.read(classes, resources);
-        ServletContext servletContext = ApiContextListener.getApplicationCntx();
-        LocalDispatcher dispatcher = WebAppUtil.getDispatcher(servletContext);
+        // Swagger hands the reader a JSON copy of the configuration, so the web application passes names, not objects
+        Map<String, Object> userDefinedOptions = config.getUserDefinedOptions();
+        Delegator delegator = DelegatorFactory.getDelegator((String) userDefinedOptions.get("delegatorName"));
+        LocalDispatcher dispatcher = ServiceContainer.getLocalDispatcher((String) userDefinedOptions.get("dispatcherName"), delegator);
         context = dispatcher.getDispatchContext();
         initializeStdOpenApiComponents();
         addPredefinedSchemas();
-        addExportableServices();
         addApiResources();
+        injectApiGroupPathIntoExamples();
         openApi.setPaths(paths);
         openApi.setComponents(components);
         return openApi;
     }
 
     private void addApiResources() {
-        Map<String, ModelApi> apis = OFBizApiConfig.getModelApis();
+        Map<String, Object> userDefinedOptions = config.getUserDefinedOptions();
+        String apiGroupPath = userDefinedOptions != null ? (String) userDefinedOptions.get("apiGroupPath") : null;
+
+        Map<String, List<ModelApi>> apis = OFBizApiConfig.getModelApis();
         SecurityRequirement security = new SecurityRequirement();
         security.addList("jwtToken");
 
-        apis.forEach((k, api) -> {
-            if (!api.isPublish()) return;
+        apis.forEach((k, apiList) -> {
+            for (ModelApi api : apiList) {
+                if (!api.isPublish()) continue;
+                if (UtilValidate.isEmpty(apiGroupPath) || !k.equals(apiGroupPath)) continue;
 
-            List<ModelMapping> mappings = api.getMappings();
-            mappings.forEach(modelMapping -> {
-                OpenApiUtil.getListTypes().put(modelMapping.getName(), modelMapping.getClassName());
-            });
-            List<String> baseSegments = new ArrayList<>();
-            baseSegments.add(api.getPath());
+                List<ModelMapping> mappings = api.getMappings();
+                mappings.forEach(modelMapping -> {
+                    OpenApiUtil.getListTypes().put(modelMapping.getName(), modelMapping.getClassName());
+                });
+                List<String> baseSegments = new ArrayList<>();
+                baseSegments.add(api.getApiGroupPath());
 
-            for (ModelResource resource : api.getResources()) {
-                processResourceRecursive(resource, baseSegments, security);
+                for (ModelResource resource : api.getResources()) {
+                    processResourceRecursive(resource, baseSegments, security);
+                }
             }
         });
     }
@@ -155,24 +164,6 @@ public final class OFBizOpenApiReader extends Reader implements OpenApiReader {
                     .deprecated(false)
                     .addSecurityItem(security);
 
-            String verb = op.getVerb().toUpperCase();
-            if (verb.equalsIgnoreCase(HttpMethod.GET)) {
-                QueryParameter serviceInParam = (QueryParameter) new QueryParameter().required(true)
-                        .description("Operation Input Parameters in JSON").name("input");
-
-                Schema<?> refSchema = new Schema<>().$ref("#/components/schemas/api.request." + service.getName());
-                serviceInParam.content(new Content().addMediaType(jakarta.ws.rs.core.MediaType.APPLICATION_JSON,
-                        new MediaType().schema(refSchema)));
-                operation.addParametersItem(serviceInParam);
-            } else if (verb.matches(HttpMethod.POST + "|" + HttpMethod.PUT + "|" + HttpMethod.PATCH)) {
-                RequestBody request = new RequestBody()
-                        .description("Request Body for operation " + op.getDescription())
-                        .content(new Content().addMediaType(jakarta.ws.rs.core.MediaType.APPLICATION_JSON,
-                                new MediaType().schema(new Schema<>().$ref("#/components/schemas/api.request." + service.getName()))));
-                operation.setRequestBody(request);
-                operation.addParametersItem(HEADER_CONTENT_TYPE_JSON);
-            }
-
             List<String> pathParams = RestApiUtil.getPathParameters(uri);
             for (String pathParam : pathParams) {
                 ModelParam mdParam = service.getInModelParamList().stream()
@@ -182,13 +173,49 @@ public final class OFBizOpenApiReader extends Reader implements OpenApiReader {
                 pathParameter.setRequired(true);
                 pathParameter.setName(pathParam);
                 pathParameter.setDescription(mdParam != null ? mdParam.getShortDisplayDescription() : "");
-                pathParameter.setSchema(OpenApiUtil.getAttributeSchema(service, mdParam));
+                pathParameter.setSchema(OpenApiUtil.getAttributeSchema(context.getDelegator(), service, mdParam));
                 operation.addParametersItem(pathParameter);
             }
+            String verb = op.getVerb().toUpperCase();
+            if (verb.equalsIgnoreCase(HttpMethod.GET)) {
+                List<ModelQueryParam> queryParams = op.getQueryParams();
+
+                for (ModelQueryParam queryParam : queryParams) {
+                    if (pathParams.contains(queryParam.getName())) {
+                        Debug.logWarning("Query parameter '%s' for Service '%s' is already defined as path parameter, ignoring.", MODULE,
+                                queryParam.getName(), service.getName());
+                    } else {
+                        ModelParam mdParam = service.getInModelParamList().stream().filter(param -> (
+                                        !param.getInternal() && queryParam.getName().equals(param.getName()))).findFirst().orElse(null);
+                        if (mdParam != null) {
+                            final QueryParameter serviceInParam = (QueryParameter) new QueryParameter()
+                                    .required(!mdParam.isOptional())
+                                    .description(UtilValidate.isNotEmpty(queryParam.getDescription())
+                                            ? queryParam.getDescription() : mdParam.getDescription())
+                                    .name(queryParam.getName())
+                                    .schema(new Schema<>().type(queryParam.getType()));
+                            operation.addParametersItem(serviceInParam);
+                        } else {
+                            Debug.logWarning("Query parameter '%s' for Service '%s' not found in service definition, ignoring.", MODULE,
+                                    queryParam.getName(), service.getName());
+                        }
+                    }
+                }
+            } else if (verb.matches(HttpMethod.POST + "|" + HttpMethod.PUT + "|" + HttpMethod.PATCH)) {
+                RequestBody request = new RequestBody()
+                        .description("Request Body for operation " + op.getDescription())
+                        .content(new Content().addMediaType(jakarta.ws.rs.core.MediaType.APPLICATION_JSON,
+                                new MediaType().schema(new Schema<>().$ref("#/components/schemas/api.request." + service.getName()))));
+                operation.setRequestBody(request);
+                operation.addParametersItem(HEADER_CONTENT_TYPE_JSON);
+            }
+
 
             addServiceOutSchema(service);
-            addServiceInSchema(service);
-            addServiceOperationApiResponses(service, operation);
+            addServiceInSchema(service, op);
+            addServiceOperationApiResponses(service, op, operation);
+            addAdditionalOperationApiResponses(service, op, operation);
+            addCustomHeaders(op, operation);
             setPathItemOperation(pathItemObject, verb.toUpperCase(), operation);
 
             if (!pathExists) {
@@ -219,41 +246,8 @@ public final class OFBizOpenApiReader extends Reader implements OpenApiReader {
         }
         return pathBuilder.toString();
     }
-    private void addExportableServices() {
-        Set<String> serviceNames = context.getAllServiceNames();
-        for (String serviceName : serviceNames) {
-            ModelService service = null;
-            try {
-                service = context.getModelService(serviceName);
-            } catch (GenericServiceException e) {
-                e.printStackTrace();
-            }
-            if (service != null && service.isExport()) {
-                SecurityRequirement security = new SecurityRequirement();
-                security.addList("jwtToken");
-                final Operation operation = new Operation().summary(service.getDescription())
-                        .description(service.getDescription()).addTagsItem("Exported Services")
-                        .operationId(service.getName()).deprecated(false).addSecurityItem(security);
-                PathItem pathItemObject = new PathItem();
-                RequestBody request = new RequestBody().description("Request Body for service " + service.getName())
-                        .content(new Content().addMediaType(jakarta.ws.rs.core.MediaType.APPLICATION_JSON,
-                                new MediaType().schema(new Schema<>().$ref("#/components/schemas/" + "api.request." + service.getName()))));
-                operation.setRequestBody(request);
-                operation.addParametersItem(HEADER_CONTENT_TYPE_JSON);
-
-                addServiceOutSchema(service);
-                addServiceInSchema(service);
-                addServiceOperationApiResponses(service, operation);
-                setPathItemOperation(pathItemObject, HttpMethod.POST, operation);
-                paths.addPathItem("/services/" + service.getName(), pathItemObject);
-            }
-        }
-    }
 
     private void initializeStdOpenApiComponents() {
-        Tag serviceResourceTag = new Tag().name("Exported Services")
-                .description("OFBiz services that are exposed via REST interface with export attribute set to true");
-        openApi.addTagsItem(serviceResourceTag);
         components = openApi.getComponents();
         if (components == null) {
             components = new Components();
@@ -299,11 +293,11 @@ public final class OFBizOpenApiReader extends Reader implements OpenApiReader {
     }
 
     private void addServiceOutSchema(ModelService service) {
-        schemas.put("api.response." + service.getName() + ".success", OpenApiUtil.getOutSchema(service));
+        schemas.put("api.response." + service.getName() + ".success", OpenApiUtil.getOutSchema(context.getDelegator(), service));
     }
 
-    private void addServiceInSchema(ModelService service) {
-        schemas.put("api.request." + service.getName(), OpenApiUtil.getInSchema(service));
+    private void addServiceInSchema(ModelService service, ModelOperation op) {
+        schemas.put("api.request." + service.getName(), OpenApiUtil.getInSchema(context.getDelegator(), service, op));
     }
 
     private void addPredefinedSchemas() {
@@ -312,9 +306,9 @@ public final class OFBizOpenApiReader extends Reader implements OpenApiReader {
         });
     }
 
-    private void addServiceOperationApiResponses(ModelService service, Operation operation) {
+    private void addServiceOperationApiResponses(ModelService service, ModelOperation op, Operation operation) {
         ApiResponses apiResponsesObject = new ApiResponses();
-        ApiResponse successResponse = OpenApiUtil.buildSuccessResponse(service);
+        ApiResponse successResponse = OpenApiUtil.buildSuccessResponse(service, op);
         apiResponsesObject.addApiResponse(String.valueOf(Response.Status.OK.getStatusCode()), successResponse);
         OpenApiUtil.getStandardApiResponses().forEach((code, response) -> {
             apiResponsesObject.addApiResponse(code, response);
@@ -322,4 +316,96 @@ public final class OFBizOpenApiReader extends Reader implements OpenApiReader {
         operation.setResponses(apiResponsesObject);
     }
 
+    private void addAdditionalOperationApiResponses(ModelService service, ModelOperation op, Operation operation) {
+        ApiResponses apiResponsesObject = operation.getResponses();
+
+        if (apiResponsesObject == null) {
+            apiResponsesObject = new ApiResponses();
+        }
+
+        final ApiResponses apiResponsesObjectCopy = apiResponsesObject;
+        op.getAddApiResponsesList().forEach((statusCode) -> {
+
+            StatusType statusType = Response.Status.fromStatusCode(Integer.valueOf(statusCode));
+            if (statusType == null) {
+                statusType = ResponseStatus.Custom.fromStatusCode(Integer.valueOf(statusCode));
+            }
+
+            if (statusType != null) {
+                String schemaName = "";
+                ApiResponse customResponse = OpenApiUtil.getCustomApiResponseByStatusCode(statusCode);
+                if (customResponse != null) {
+                    apiResponsesObjectCopy.addApiResponse(statusCode, customResponse);
+                    Schema<?> schema = customResponse.getContent()
+                            .get(jakarta.ws.rs.core.MediaType.APPLICATION_JSON)
+                            .getSchema();
+
+                    String ref = schema.get$ref();
+                    schemaName = ref.substring(ref.lastIndexOf('/') + 1);
+                } else {
+                    schemaName = "api.response.service.".concat(service.getName()).concat(".").concat(String.valueOf(statusType.getStatusCode()));
+
+                    ApiResponse response = new ApiResponse()
+                            .description(statusType.getReasonPhrase())
+                            .content(new Content()
+                                    .addMediaType(jakarta.ws.rs.core.MediaType.APPLICATION_JSON, new MediaType()
+                                            .schema(new Schema<>().$ref("#/components/schemas/" + schemaName))
+                                            .example(op.getExampleObject("response", String.valueOf(statusType.getStatusCode())))));
+                    apiResponsesObjectCopy.addApiResponse(statusCode, response);
+                }
+
+                if (statusType.getStatusCode() > 399) {
+                    schemas.put(schemaName, OpenApiUtil.getGenericErrorSchema(null));
+                } else {
+                    schemas.put(schemaName, OpenApiUtil.getOutSchema(context.getDelegator(), service));
+                }
+
+            }
+        });
+    }
+
+    private void addCustomHeaders(ModelOperation op, Operation operation) {
+        op.getCustomHeadersList().forEach((headerName) -> {
+            operation.addParametersItem(new HeaderParameter().name(headerName).schema(new StringSchema()).required(true));
+        });
+    }
+
+    /**
+     * Injects the current apiGroupPath into the example for any given endpoint
+     */
+    private void injectApiGroupPathIntoExamples() {
+        Map<String, Object> userDefinedOptions = config.getUserDefinedOptions();
+        String apiGroupPath = userDefinedOptions != null ? (String) userDefinedOptions.get("apiGroupPath") : null;
+
+        if (paths == null || paths.isEmpty() || apiGroupPath == null || apiGroupPath.isEmpty()) {
+            return;
+        }
+
+        for (Map.Entry<String, PathItem> pathEntry : paths.entrySet()) {
+            PathItem pathItem = pathEntry.getValue();
+            List<Operation> operations = pathItem.readOperations();
+            if (operations == null || operations.isEmpty()) {
+                continue;
+            }
+
+            for (Operation operation : operations) {
+                List<Parameter> parameters = operation.getParameters();
+                if (parameters == null || parameters.isEmpty()) {
+                    continue;
+                }
+
+                for (Parameter param : parameters) {
+                    String paramName = param.getName();
+                    if (!"apiGroupPath".equals(paramName)) {
+                        continue;
+                    }
+                    param.setExample(apiGroupPath);
+                    Schema<?> schema = param.getSchema();
+                    if (schema != null) {
+                        schema.setExample(apiGroupPath);
+                    }
+                }
+            }
+        }
+    }
 }

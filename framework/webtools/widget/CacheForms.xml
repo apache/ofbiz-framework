@@ -29,30 +29,30 @@ under the License.
         <field name="totalCacheMemory" title="${uiLabelMap.WebtoolsCacheMemory}"><display/></field>
     </form>
 
-    <form name="ListCache" type="multi" title="" list-name="cacheList" target="ClearSelectedCaches" paginate-target="FindUtilCache"
+    <form name="ListCache" type="multi" use-row-submit="true" title="" list-name="cacheList" target="ClearSelectedCaches" paginate-target="FindUtilCache"
           odd-row-style="alternate-row" default-table-style="basic-table hover-bar" >
         <field name="_rowSubmit" use-when="hasUtilCacheEdit" title="${uiLabelMap.CommonSelectAll}"><check/></field>
         <field name="cacheName" title="${uiLabelMap.WebtoolsCacheName}" sort-field="true"><display/></field>
-        <field name="cacheSize" title="${uiLabelMap.WebtoolsSize}" sort-field="true"><display/></field>
-        <field name="hitCount" title="${uiLabelMap.WebtoolsHits}" sort-field="true"><display/></field>
-        <field name="misses" title="${uiLabelMap.WebtoolsMisses}" sort-field="true"><display description="${missCountTot}/${missCountNotFound}/${missCountExpired}/${missCountSoftRef}"/></field>
-        <field name="removes" title="${uiLabelMap.WebtoolsRemoves}" sort-field="true"><display description="${removeHitCount}/${removeMissCount}"/></field>
-        <field name="maxInMemory" title="${uiLabelMap.WebtoolsMaxInMemory}" sort-field="true"><display/></field>
-        <field name="expireTime" title="${uiLabelMap.WebtoolsExpireTime}" sort-field="true"><display/></field>
-        <field name="useSoftReference" title="${uiLabelMap.WebtoolsUseSoftRef}" sort-field="true"><display/></field>
-        <field name="cacheMemory" title="${uiLabelMap.WebtoolsCacheMemory}" sort-field="true"><display/></field>
+        <field name="cacheSize" title="${uiLabelMap.WebtoolsSize}" sort-field="true"><display also-hidden="false"/></field>
+        <field name="hitCount" title="${uiLabelMap.WebtoolsHits}" sort-field="true"><display also-hidden="false"/></field>
+        <field name="misses" title="${uiLabelMap.WebtoolsMissesTotal}" sort-field="true"><display also-hidden="false" description="${missCountTot}"/></field>
+        <field name="removes" title="${uiLabelMap.WebtoolsRemoves}" sort-field="true"><display also-hidden="false" description="${removeHitCount}/${removeMissCount}"/></field>
+        <field name="maxInMemory" title="${uiLabelMap.WebtoolsMaxInMemory}" sort-field="true"><display also-hidden="false"/></field>
+        <field name="expireTime" title="${uiLabelMap.WebtoolsExpireTime}" sort-field="true"><display also-hidden="false"/></field>
+        <field name="useSoftReference" title="${uiLabelMap.WebtoolsUseSoftRef}" sort-field="true"><display also-hidden="false"/></field>
+        <field name="cacheMemory" title="${uiLabelMap.WebtoolsCacheMemory}" sort-field="true"><display also-hidden="false"/></field>
         <field name="findUtilCacheElements" title=" " use-when="hasUtilCacheEdit" widget-style="buttontext">
-            <hyperlink description="${uiLabelMap.WebtoolsElements}" target="FindUtilCacheElements" >
+            <hyperlink also-hidden="false" description="${uiLabelMap.WebtoolsElements}" target="FindUtilCacheElements" >
                 <parameter param-name="UTIL_CACHE_NAME" from-field="cacheName"/>
             </hyperlink>
         </field>
         <field name="EditUtilCache" title=" " use-when="hasUtilCacheEdit" widget-style="buttontext" >
-            <hyperlink description="${uiLabelMap.CommonEdit}" target="EditUtilCache" >
+            <hyperlink also-hidden="false" description="${uiLabelMap.CommonEdit}" target="EditUtilCache" >
                 <parameter param-name="UTIL_CACHE_NAME" from-field="cacheName"/>
             </hyperlink>
         </field>
         <field name="FindUtilCacheClear" title=" " use-when="hasUtilCacheEdit" widget-style="buttontext">
-            <hyperlink description="${uiLabelMap.CommonClear}" target="FindUtilCacheClear"
+            <hyperlink also-hidden="false" description="${uiLabelMap.CommonClear}" target="FindUtilCacheClear"
                     request-confirmation="true" confirmation-message="${uiLabelMap.WebtoolsConfirmIrreversibleDelete} cache ${cacheName}?">
                 <parameter param-name="UTIL_CACHE_NAME" from-field="cacheName"/>
             </hyperlink>
@@ -78,9 +78,6 @@ under the License.
         <field name="cacheSize" title="${uiLabelMap.WebtoolsSize}"><display/></field>
         <field name="hitCount" title="${uiLabelMap.WebtoolsHits}"><display/></field>
         <field name="missCountTot" title="${uiLabelMap.WebtoolsMissesTotal}"><display/></field>
-        <field name="missCountNotFound" title="${uiLabelMap.WebtoolsMissesNotFound}"><display/></field>
-        <field name="missCountExpired" title="${uiLabelMap.WebtoolsMissesExpire}"><display/></field>
-        <field name="missCountSoftRef" title="${uiLabelMap.WebtoolsMissesSoftReference}"><display/></field>
         <field name="removeHitCount" title="${uiLabelMap.WebtoolsRemovesHit}"><display/></field>
         <field name="removeMissCount" title="${uiLabelMap.WebtoolsRemovesMisses}"><display/></field>
         <field name="UTIL_CACHE_MAX_IN_MEMORY" entry-name="maxInMemory" title="${uiLabelMap.WebtoolsMaxInMemory}"><text/></field>

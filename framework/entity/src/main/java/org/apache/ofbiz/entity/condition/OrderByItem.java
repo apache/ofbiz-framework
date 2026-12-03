@@ -1,4 +1,4 @@
-/*******************************************************************************
+/*
  * Licensed to the Apache Software Foundation (ASF) under one
  * or more contributor license agreements.  See the NOTICE file
  * distributed with this work for additional information
@@ -35,7 +35,6 @@ public class OrderByItem implements Comparator<GenericEntity> {
 
     private static final String NULLS_FIRST = "NULLS FIRST";
     private static final String NULLS_LAST = "NULLS LAST";
-    private static final String MODULE = OrderByItem.class.getName();
 
     private boolean descending;
     private Boolean nullsFirst;

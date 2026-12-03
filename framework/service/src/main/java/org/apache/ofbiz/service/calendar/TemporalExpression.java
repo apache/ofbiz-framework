@@ -1,4 +1,4 @@
-/*******************************************************************************
+/*
  * Licensed to the Apache Software Foundation (ASF) under one
  * or more contributor license agreements.  See the NOTICE file
  * distributed with this work for additional information
@@ -19,6 +19,7 @@
 package org.apache.ofbiz.service.calendar;
 
 import java.io.Serializable;
+import java.util.Comparator;
 import java.util.Date;
 import java.util.Set;
 import java.util.TreeSet;
@@ -31,7 +32,7 @@ public abstract class TemporalExpression implements Serializable, Comparable<Tem
     /** Field used to sort expressions. Expression evaluation depends
      * on correct ordering. Expressions are evaluated from lowest value
      * to highest value. */
-    private int sequence = Integer.MAX_VALUE;
+    private final int sequence;
 
     /**
      * Gets sequence.
@@ -41,19 +42,22 @@ public abstract class TemporalExpression implements Serializable, Comparable<Tem
         return sequence;
     }
 
-    /**
-     * Sets sequence.
-     * @param sequence the sequence
-     */
-    public void setSequence(int sequence) {
-        this.sequence = sequence;
-    }
-
     /** A unique ID for this expression. This field is intended to be used by
      * persistence classes. */
     private String id = null;
 
-    protected TemporalExpression() { }
+    /** Creates an expression that is evaluated after all expressions with a lower sequence. */
+    protected TemporalExpression() {
+        this(Integer.MAX_VALUE);
+    }
+
+    /**
+     * Creates an expression with the given evaluation sequence.
+     * @param sequence the sequence, see {@link #getSequence()}
+     */
+    protected TemporalExpression(int sequence) {
+        this.sequence = sequence;
+    }
 
     /** Handles a <code>TemporalExpressionVisitor</code> visit.
      * @param visitor
@@ -62,10 +66,30 @@ public abstract class TemporalExpression implements Serializable, Comparable<Tem
 
     @Override
     public int compareTo(TemporalExpression obj) {
-        if (this.equals(obj)) {
-            return 0;
+        int result = Integer.compare(this.sequence, obj.sequence);
+        if (result != 0 || this.equals(obj)) {
+            return result;
         }
-        return Integer.compare(this.sequence, obj.sequence);
+        // Different expressions with the same sequence must not compare as equal,
+        // otherwise sorted sets (Union, Intersection members) drop one of them.
+        result = this.getClass().getName().compareTo(obj.getClass().getName());
+        if (result != 0) {
+            return result;
+        }
+        return compareToSameClass(obj);
+    }
+
+    /**
+     * Orders this expression against an expression of the same class and the same
+     * sequence that is not equal to it. Subclasses that override <code>equals</code>
+     * compare the same fields here, so that <code>compareTo</code> returns 0 only for
+     * equal expressions. This implementation compares the expression IDs.
+     * @param other an expression of the same class as this one
+     * @return a negative integer, zero, or a positive integer as this expression
+     * sorts before, together with, or after <code>other</code>
+     */
+    protected int compareToSameClass(TemporalExpression other) {
+        return Comparator.nullsFirst(Comparator.<String>naturalOrder()).compare(this.id, other.id);
     }
 
     @Override
@@ -100,15 +124,6 @@ public abstract class TemporalExpression implements Serializable, Comparable<Tem
         result = prime * result + ((id == null) ? 0 : id.hashCode());
         result = prime * result + sequence;
         return result;
-    }
-
-    /**
-     * Contains expression boolean.
-     * @param expression the expression
-     * @return the boolean
-     */
-    protected boolean containsExpression(TemporalExpression expression) {
-        return false;
     }
 
     /** Returns a date representing the first occurrence of this expression
@@ -196,7 +211,6 @@ public abstract class TemporalExpression implements Serializable, Comparable<Tem
     protected class ExpressionContext {
         private boolean hourBumped = false;
         private boolean dayBumped = false;
-        private boolean monthBumped = false;
 
         /**
          * Is hour bumped boolean.
@@ -228,14 +242,6 @@ public abstract class TemporalExpression implements Serializable, Comparable<Tem
          */
         public void setDayBumped(boolean dayBumped) {
             this.dayBumped = dayBumped;
-        }
-
-        /**
-         * Sets month bumped.
-         * @param monthBumped the month bumped
-         */
-        public void setMonthBumped(boolean monthBumped) {
-            this.monthBumped = monthBumped;
         }
     }
 }

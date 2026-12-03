@@ -1,4 +1,4 @@
-/*******************************************************************************
+/*
  * Licensed to the Apache Software Foundation (ASF) under one
  * or more contributor license agreements.  See the NOTICE file
  * distributed with this work for additional information
@@ -18,6 +18,7 @@
  *******************************************************************************/
 package org.apache.ofbiz.ws.rs.process;
 
+import java.util.Locale;
 import java.util.Map;
 
 import org.apache.ofbiz.base.util.Debug;
@@ -40,9 +41,22 @@ public final class ServiceRequestHandler extends RestRequestHandler {
 
     private static final String MODULE = ServiceRequestHandler.class.getName();
     private String service;
+    private String primaryPermission;
+    private String mainAction;
 
     public ServiceRequestHandler(String service) {
         this.service = service;
+    }
+
+    public ServiceRequestHandler(String service, String primaryPermission) {
+        this.service = service;
+        this.primaryPermission = primaryPermission;
+    }
+
+    public ServiceRequestHandler(String service, String primaryPermission, String mainAction) {
+        this.service = service;
+        this.primaryPermission = primaryPermission;
+        this.mainAction = mainAction;
     }
 
     /**
@@ -66,6 +80,7 @@ public final class ServiceRequestHandler extends RestRequestHandler {
     @Override
     protected Response execute(ContainerRequestContext ctx, Map<String, Object> arguments) {
         ServiceNameContextHolder.set(service);
+        addSecurityParameters(arguments);
         LocalDispatcher dispatcher = (LocalDispatcher) getServletContext().getAttribute("dispatcher");
         Map<String, Object> serviceContext = null;
         try {
@@ -77,7 +92,9 @@ public final class ServiceRequestHandler extends RestRequestHandler {
         }
         ModelService svc = getModelService(dispatcher.getDispatchContext());
         GenericValue userLogin = (GenericValue) getHttpRequest().getAttribute("userLogin");
+        Locale locale = getHttpRequest().getLocale();
         serviceContext.put("userLogin", userLogin);
+        serviceContext.put("locale", locale);
         Map<String, Object> result = null;
         try {
             result = dispatcher.runSync(service, serviceContext);
@@ -90,7 +107,7 @@ public final class ServiceRequestHandler extends RestRequestHandler {
             Map<String, Object> responseData = ServiceRequestWorker.extractResponseData(svc, result);
             return RestApiUtil.success((String) result.get(ModelService.SUCCESS_MESSAGE), responseData);
         }
-        return RestApiUtil.buildErrorFromServiceResult(service, result, getHttpRequest().getLocale());
+        return RestApiUtil.buildErrorFromServiceResult(service, result, locale);
     }
 
     private ModelService getModelService(DispatchContext dispatchContext) {
@@ -102,4 +119,20 @@ public final class ServiceRequestHandler extends RestRequestHandler {
         }
         return svc;
     }
+
+    /**
+     * Adds Security parameters to the the service parameters.
+     * @param arguments
+     */
+    private void addSecurityParameters(Map<String, Object> arguments) {
+        if (arguments != null) {
+            if (primaryPermission != null) {
+                arguments.put("primaryPermission", primaryPermission);
+            }
+            if (mainAction != null) {
+                arguments.put("mainAction", mainAction);
+            }
+        }
+    }
+
 }

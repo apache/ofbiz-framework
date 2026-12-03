@@ -1,4 +1,4 @@
-/*******************************************************************************
+/*
  * Licensed to the Apache Software Foundation (ASF) under one
  * or more contributor license agreements.  See the NOTICE file
  * distributed with this work for additional information
@@ -750,6 +750,10 @@ public final class ModelFormField {
             return this.useWhen.expandString(context);
         }
         return "";
+    }
+
+    public FlexibleStringExpander getIgnoreWhen() {
+        return ignoreWhen;
     }
 
     public String getIgnoreWhen(Map<String, Object> context) {
@@ -2335,8 +2339,8 @@ public final class ModelFormField {
                     formatVal = this.format.expandString(context);
                 } else {
                     formatVal = this.type.endsWith("-number")
-                        ? this.type.replaceFirst("-number", "")
-                        : "default";
+                            ? this.type.replaceFirst("-number", "")
+                            : "default";
                 }
                 Delegator delegator = (Delegator) context.get("delegator");
                 try {
@@ -2475,7 +2479,7 @@ public final class ModelFormField {
             this.size = size;
             Element subHyperlinkElement = UtilXml.firstChildElement(element, "sub-hyperlink");
             if (subHyperlinkElement != null) {
-                this.subHyperlink = new SubHyperlink(subHyperlinkElement, this.getModelFormField());
+                this.subHyperlink = new SubHyperlink(subHyperlinkElement, modelFormField);
             } else {
                 this.subHyperlink = null;
             }
@@ -4681,17 +4685,6 @@ public final class ModelFormField {
         }
 
         /**
-         * @deprecated Target Parameter is potentially a FlexibleStringExpander expression and should therefore be
-         * evaluated within a given context.
-         * <p> Use {@link #getTargetParameter(Map)} instead.</p>
-         */
-        @Deprecated
-        public List<String> getTargetParameterList() {
-            // Evaluate target-parameter with a null context, treating it as a plain string.
-            return getTargetParameterList(null);
-        }
-
-        /**
          * Gets target parameter list.
          * @param context the context
          * @return the target parameter list
@@ -5955,7 +5948,7 @@ public final class ModelFormField {
             this.size = size;
             Element subHyperlinkElement = UtilXml.firstChildElement(element, "sub-hyperlink");
             if (subHyperlinkElement != null) {
-                this.subHyperlink = new SubHyperlink(subHyperlinkElement, this.getModelFormField());
+                this.subHyperlink = new SubHyperlink(subHyperlinkElement, modelFormField);
             } else {
                 this.subHyperlink = null;
             }
@@ -6201,9 +6194,9 @@ public final class ModelFormField {
                 this.defaultOption = UtilProperties.getPropertyValue("widget", "widget.form.defaultTextFindOption", "contains");
             }
             this.hideIgnoreCase = "true".equals(element.getAttribute("hide-options"))
-                || "ignore-case".equals(element.getAttribute("hide-options"));
+                    || "ignore-case".equals(element.getAttribute("hide-options"));
             this.hideOptions = "true".equals(element.getAttribute("hide-options"))
-                || "options".equals(element.getAttribute("hide-options"));
+                    || "options".equals(element.getAttribute("hide-options"));
             this.ignoreCase = "true".equals(element.getAttribute("ignore-case"));
         }
 

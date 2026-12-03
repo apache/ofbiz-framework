@@ -1,4 +1,4 @@
-/*******************************************************************************
+/*
  * Licensed to the Apache Software Foundation (ASF) under one
  * or more contributor license agreements.  See the NOTICE file
  * distributed with this work for additional information
@@ -23,6 +23,7 @@ import java.net.HttpURLConnection;
 import java.net.URL;
 import java.net.URLConnection;
 import java.security.GeneralSecurityException;
+import java.security.KeyStore;
 
 import javax.net.ssl.HostnameVerifier;
 import javax.net.ssl.HttpsURLConnection;
@@ -41,15 +42,15 @@ public class URLConnector {
     private URL url = null;
     private String clientCertAlias = null;
     private boolean timedOut = false;
-    private boolean trustAnyCert = false;
-    private int hostCertLevel = 2;
+    private KeyStore trustStore = null;
+    private HostnameVerifier hostnameVerifier = null;
 
     protected URLConnector() { }
-    private URLConnector(URL url, String clientCertAlias, int hostCertLevel, boolean trustAnyCert) {
+    private URLConnector(URL url, String clientCertAlias, HostnameVerifier hostnameVerifier, KeyStore trustStore) {
         this.clientCertAlias = clientCertAlias;
         this.url = url;
-        this.trustAnyCert = trustAnyCert;
-        this.hostCertLevel = hostCertLevel;
+        this.trustStore = trustStore;
+        this.hostnameVerifier = hostnameVerifier;
     }
 
     /**
@@ -86,33 +87,30 @@ public class URLConnector {
     }
 
     public static URLConnection openConnection(URL url, int timeout) throws IOException {
-        return openConnection(url, timeout, null, SSLUtil.getHostCertNormalCheck());
+        return openConnection(url, timeout, null, null);
     }
 
     public static URLConnection openConnection(URL url, String clientCertAlias) throws IOException {
-        return openConnection(url, 30000, clientCertAlias, SSLUtil.getHostCertNormalCheck());
+        return openConnection(url, 30000, clientCertAlias, null);
     }
 
-    public static URLConnection openConnection(URL url, int timeout, String clientCertAlias, int hostCertLevel) throws IOException {
-        URLConnector uc = new URLConnector(url, clientCertAlias, hostCertLevel, false);
-        return uc.openConnection(timeout);
+    /**
+     * Open a connection, trusting only valid certificates.
+     * @param hostnameVerifier the host name verifier to use for HTTPS, or {@code null} for the default verification
+     */
+    public static URLConnection openConnection(URL url, int timeout, String clientCertAlias, HostnameVerifier hostnameVerifier)
+            throws IOException {
+        return openConnection(url, timeout, clientCertAlias, hostnameVerifier, null);
     }
 
-    // allow untrusted certs
-    public static URLConnection openUntrustedConnection(URL url) throws IOException {
-        return openUntrustedConnection(url, 30000);
-    }
-
-    public static URLConnection openUntrustedConnection(URL url, int timeout) throws IOException {
-        return openUntrustedConnection(url, timeout, null, SSLUtil.getHostCertNormalCheck());
-    }
-
-    public static URLConnection openUntrustedConnection(URL url, String clientCertAlias) throws IOException {
-        return openUntrustedConnection(url, 30000, clientCertAlias, SSLUtil.getHostCertNormalCheck());
-    }
-
-    static URLConnection openUntrustedConnection(URL url, int timeout, String clientCertAlias, int hostCertLevel) throws IOException {
-        URLConnector uc = new URLConnector(url, clientCertAlias, hostCertLevel, true);
+    /**
+     * Open a connection, trusting only valid certificates and the certificates of the given truststore.
+     * @param hostnameVerifier the host name verifier to use for HTTPS, or {@code null} for the default verification
+     * @param trustStore an extra truststore whose certificates are trusted, or {@code null} for none
+     */
+    public static URLConnection openConnection(URL url, int timeout, String clientCertAlias, HostnameVerifier hostnameVerifier,
+            KeyStore trustStore) throws IOException {
+        URLConnector uc = new URLConnector(url, clientCertAlias, hostnameVerifier, trustStore);
         return uc.openConnection(timeout);
     }
 
@@ -127,10 +125,9 @@ public class URLConnector {
                 if ("HTTPS".equalsIgnoreCase(url.getProtocol())) {
                     HttpsURLConnection scon = (HttpsURLConnection) con;
                     try {
-                        scon.setSSLSocketFactory(SSLUtil.getSSLSocketFactory(clientCertAlias, trustAnyCert));
-                        HostnameVerifier hv = SSLUtil.getHostnameVerifier(hostCertLevel);
-                        if (hv != null) {
-                            scon.setHostnameVerifier(hv);
+                        scon.setSSLSocketFactory(SSLUtil.getSSLSocketFactory(clientCertAlias, trustStore));
+                        if (hostnameVerifier != null) {
+                            scon.setHostnameVerifier(hostnameVerifier);
                         }
                     } catch (GeneralSecurityException | GenericConfigException e) {
                         Debug.logError(e, MODULE);

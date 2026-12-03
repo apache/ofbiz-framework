@@ -12,7 +12,7 @@ runtime/logs/access_log.*
 runtime/logs/*.log*
 runtime/logs/*.html*
 runtime/logs/test-results/*
-runtime/logs/birt
+runtime/logs/test-reports-history/
 runtime/data/h2/*
 runtime/data/utilcache.*
 runtime/catalina/work/*
@@ -32,6 +32,7 @@ desktop.ini
 *.iml
 *.ipr
 *.iws
+.vscode
 *~
 *#
 .*.swp

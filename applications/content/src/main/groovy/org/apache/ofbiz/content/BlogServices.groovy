@@ -29,9 +29,7 @@ Map createBlogEntry() {
     parameters.statusId = parameters.statusId ?: 'CTNT_INITIAL_DRAFT'
     parameters.templateDataResourceId = parameters.templateDataResourceId ?: 'BLOG_TPL_TOPLEFT'
 
-    if (!parameters.contentName) {
-        return error(label('ContentUiLabels', 'ContentArticleNameIsMissing'))
-    }
+    require(parameters.contentName as boolean, label('ContentUiLabels', 'ContentArticleNameIsMissing'))
     Map serviceResult = run service: 'createContent',
             with: [dataResourceId: parameters.templateDataResourceId,
                    contentAssocTypeId: 'PUBLISH_LINK',
@@ -133,9 +131,9 @@ Map getBlogEntry() {
                      contentId: content.contentId,
                      contentName: content.contentName,
                      description: content.description,
-                     statusId: content.statusId]
+                     statusId: content.statusId,
+                     templateDataResourceId: content.dataResourceId]
     if (imageContent) {
-        resultMap.templateDataResourceId = content.dataResourceId
         resultMap.imageContentId = imageContent.contentId
         resultMap.imageDataResourceId = imageContent.dataResourceId
     }
@@ -168,7 +166,7 @@ Map updateBlogEntry() {
         }
     }
 
-    if (!blog.articleText && parameters.articleData) {
+    if (!blog.articleData && parameters.articleData) {
         run service: 'createTextContent',
                 with: [
                         dataResourceTypeId: 'ELECTRONIC_TEXT',

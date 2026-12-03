@@ -1,4 +1,4 @@
-/*******************************************************************************
+/*
  * Licensed to the Apache Software Foundation (ASF) under one
  * or more contributor license agreements.  See the NOTICE file
  * distributed with this work for additional information
@@ -35,7 +35,6 @@ public class UtilTimer {
     private String timerName = null;
     private String lastMessage = null;
 
-    private long realStartTime;
     private long startTime;
     private long lastMessageTime;
     private boolean running = false;
@@ -56,9 +55,9 @@ public class UtilTimer {
 
     public UtilTimer(String timerName, boolean start, boolean log) {
         this.timerName = timerName;
-        this.setLog(log);
+        this.log = log;
         if (start) {
-            this.startTimer();
+            start();
         }
     }
 
@@ -66,8 +65,11 @@ public class UtilTimer {
      * Start timer.
      */
     public void startTimer() {
+        start();
+    }
+
+    private void start() {
         startTime = System.currentTimeMillis();
-        realStartTime = startTime;
         this.lastMessageTime = startTime;
         this.lastMessage = "Begin";
         this.running = true;

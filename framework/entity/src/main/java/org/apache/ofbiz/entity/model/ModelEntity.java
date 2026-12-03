@@ -18,7 +18,6 @@
  */
 package org.apache.ofbiz.entity.model;
 
-import java.io.PrintWriter;
 import java.io.Serializable;
 import java.util.ArrayList;
 import java.util.Arrays;
@@ -39,8 +38,6 @@ import org.apache.ofbiz.base.util.Debug;
 import org.apache.ofbiz.base.util.GeneralException;
 import org.apache.ofbiz.base.util.ObjectType;
 import org.apache.ofbiz.base.util.UtilMisc;
-import org.apache.ofbiz.base.util.UtilPlist;
-import org.apache.ofbiz.base.util.UtilTimer;
 import org.apache.ofbiz.base.util.UtilValidate;
 import org.apache.ofbiz.base.util.UtilXml;
 import org.apache.ofbiz.entity.Delegator;
@@ -112,12 +109,6 @@ public class ModelEntity implements Comparable<ModelEntity>, Serializable {
     /** indexes on fields/columns in this entity */
     private CopyOnWriteArrayList<ModelIndex> indexes = new CopyOnWriteArrayList<>();
 
-    /** The reference of the dependentOn entity model */
-    private ModelEntity specializationOfModelEntity = null;
-
-    /** The list of entities that are specialization of on this entity */
-    private Map<String, ModelEntity> specializedEntities = new HashMap<>();
-
     /** map of ModelViewEntities that references this model */
     private final Set<String> viewEntities = new HashSet<>();
 
@@ -157,37 +148,64 @@ public class ModelEntity implements Comparable<ModelEntity>, Serializable {
         this.modelInfo = modelInfo;
     }
 
-    /** XML Constructor */
-    protected ModelEntity(ModelReader reader, Element entityElement, ModelInfo modelInfo) {
-        this.modelReader = reader;
-        this.modelInfo = ModelInfo.createFromAttributes(modelInfo, entityElement);
+    /**
+     * Creates the model of an entity defined by an {@code <entity>} element.
+     * @param reader the reader the entity belongs to
+     * @param entityElement the {@code <entity>} element
+     * @param def the default model information of the entity-model file
+     * @return the entity model
+     */
+    static ModelEntity createFromXml(ModelReader reader, Element entityElement, ModelInfo def) {
+        ModelEntity modelEntity = new ModelEntity(reader, ModelInfo.createFromAttributes(def, entityElement));
+        modelEntity.populateFromXml(reader, entityElement);
+        return modelEntity;
     }
 
-    /** XML Constructor */
-    public ModelEntity(ModelReader reader, Element entityElement, UtilTimer utilTimer, ModelInfo modelInfo) {
-        this.modelReader = reader;
-        this.modelInfo = ModelInfo.createFromAttributes(modelInfo, entityElement);
-        if (utilTimer != null) utilTimer.timerString("  createModelEntity: before general/basic info");
+    /**
+     * Creates the model of an entity from the metadata of an existing database table.
+     * @param tableName the table name, optionally prefixed by the schema name
+     * @param colMap the columns of the table
+     * @param refMap the foreign keys of the table, may be {@code null}
+     * @param modelFieldTypeReader the field type reader of the datasource
+     * @return the entity model
+     */
+    public static ModelEntity createFromDatabaseMetaData(String tableName, Map<String, DatabaseUtil.ColumnCheckInfo> colMap,
+            Map<String, DatabaseUtil.ReferenceCheckInfo> refMap, ModelFieldTypeReader modelFieldTypeReader) {
+        ModelEntity modelEntity = new ModelEntity();
+        // if there is a dot in the name, remove it and everything before it, should be the schema name
+        int dotIndex = tableName.indexOf('.');
+        modelEntity.tableName = dotIndex >= 0 ? tableName.substring(dotIndex + 1) : tableName;
+        modelEntity.entityName = ModelUtil.dbNameToClassName(modelEntity.tableName);
+        for (DatabaseUtil.ColumnCheckInfo ccInfo : colMap.values()) {
+            modelEntity.addField(ModelField.create(modelEntity, ccInfo, modelFieldTypeReader));
+        }
+        if (UtilValidate.isNotEmpty(refMap)) {
+            for (DatabaseUtil.ReferenceCheckInfo rcInfo : refMap.values()) {
+                modelEntity.addRelation(ModelRelation.create(modelEntity, rcInfo, false));
+            }
+        }
+        return modelEntity;
+    }
+
+    private void populateFromXml(ModelReader reader, Element entityElement) {
         this.populateBasicInfo(entityElement);
-        if (utilTimer != null) utilTimer.timerString("  createModelEntity: before prim-keys");
         for (Element pkElement: UtilXml.childElementList(entityElement, "prim-key")) {
             pkFieldNames.add(pkElement.getAttribute("field").intern());
         }
-        if (utilTimer != null) utilTimer.timerString("  createModelEntity: before fields");
         for (Element fieldElement: UtilXml.childElementList(entityElement, "field")) {
             String fieldName = UtilXml.checkEmpty(fieldElement.getAttribute("name")).intern();
             boolean isPk = pkFieldNames.contains(fieldName);
             ModelField field = ModelField.create(this, fieldElement, isPk);
-            internalAddField(field, pkFieldNames);
+            internalAddField(field);
         }
         // if applicable automatically add the STAMP_FIELD and STAMP_TX_FIELD fields
         if ((this.doLock || !this.noAutoStamp) && !fieldsMap.containsKey(STAMP_FIELD)) {
             ModelField newField = ModelField.create(this, "", STAMP_FIELD, "date-time", null, null, null, false, false, false, true, false, null);
-            internalAddField(newField, pkFieldNames);
+            internalAddField(newField);
         }
         if (!this.noAutoStamp && !fieldsMap.containsKey(STAMP_TX_FIELD)) {
             ModelField newField = ModelField.create(this, "", STAMP_TX_FIELD, "date-time", null, null, null, false, false, false, true, false, null);
-            internalAddField(newField, pkFieldNames);
+            internalAddField(newField);
             // also add an index for this field
             String indexName = ModelUtil.shortenDbName(this.tableName + "_TXSTMP", 18);
             Field indexField = new Field(STAMP_TX_FIELD, null);
@@ -198,12 +216,12 @@ public class ModelEntity implements Comparable<ModelEntity>, Serializable {
         if ((this.doLock || !this.noAutoStamp) && !fieldsMap.containsKey(CREATE_STAMP_FIELD)) {
             ModelField newField = ModelField.create(this, "", CREATE_STAMP_FIELD, "date-time", null, null, null, false, false, false, true,
                     false, null);
-            internalAddField(newField, pkFieldNames);
+            internalAddField(newField);
         }
         if (!this.noAutoStamp && !fieldsMap.containsKey(CREATE_STAMP_TX_FIELD)) {
             ModelField newField = ModelField.create(this, "", CREATE_STAMP_TX_FIELD, "date-time", null, null, null, false, false, false, true,
                     false, null);
-            internalAddField(newField, pkFieldNames);
+            internalAddField(newField);
             // also add an index for this field
             String indexName = ModelUtil.shortenDbName(this.tableName + "_TXCRTS", 18);
             Field indexField = new Field(CREATE_STAMP_TX_FIELD, null);
@@ -223,62 +241,15 @@ public class ModelEntity implements Comparable<ModelEntity>, Serializable {
         pks.trimToSize();
         nopks.trimToSize();
         reader.incrementFieldCount(fieldsMap.size());
-        if (utilTimer != null) utilTimer.timerString("  createModelEntity: before relations");
         this.populateRelated(reader, entityElement);
         this.populateIndexes(entityElement);
-    }
-
-    /** DB Names Constructor */
-    public ModelEntity(String tableName, Map<String, DatabaseUtil.ColumnCheckInfo> colMap, ModelFieldTypeReader modelFieldTypeReader,
-                       boolean isCaseSensitive) {
-        // if there is a dot in the name, remove it and everything before it, should be the schema name
-        this.modelReader = null;
-        this.modelInfo = ModelInfo.DEFAULT;
-        this.tableName = tableName;
-        int dotIndex = this.tableName.indexOf('.');
-        if (dotIndex >= 0) {
-            this.tableName = this.tableName.substring(dotIndex + 1);
-        }
-        this.entityName = ModelUtil.dbNameToClassName(this.tableName);
-        for (Map.Entry<String, DatabaseUtil.ColumnCheckInfo> columnEntry : colMap.entrySet()) {
-            DatabaseUtil.ColumnCheckInfo ccInfo = columnEntry.getValue();
-            ModelField newField = ModelField.create(this, ccInfo, modelFieldTypeReader);
-            addField(newField);
-        }
-    }
-
-    public ModelEntity(String tableName, Map<String, DatabaseUtil.ColumnCheckInfo> colMap,
-            Map<String, DatabaseUtil.ReferenceCheckInfo> refMap, ModelFieldTypeReader modelFieldTypeReader,
-            boolean isCaseSensitive) {
-        // if there is a dot in the name, remove it and everything before it, should be
-        // the schema name
-        this.modelReader = null;
-        this.modelInfo = ModelInfo.DEFAULT;
-        this.tableName = tableName;
-        int dotIndex = this.tableName.indexOf('.');
-        if (dotIndex >= 0) {
-            this.tableName = this.tableName.substring(dotIndex + 1);
-        }
-        this.entityName = ModelUtil.dbNameToClassName(this.tableName);
-        for (Map.Entry<String, DatabaseUtil.ColumnCheckInfo> columnEntry : colMap.entrySet()) {
-            DatabaseUtil.ColumnCheckInfo ccInfo = columnEntry.getValue();
-            ModelField newField = ModelField.create(this, ccInfo, modelFieldTypeReader);
-            addField(newField);
-        }
-        if (UtilValidate.isNotEmpty(refMap)) {
-            for (Map.Entry<String, DatabaseUtil.ReferenceCheckInfo> referenceEntry : refMap.entrySet()) {
-                DatabaseUtil.ReferenceCheckInfo rcInfo = referenceEntry.getValue();
-                ModelRelation newRel = ModelRelation.create(this, rcInfo, false);
-                addRelation(newRel);
-            }
-        }
     }
 
     /**
      * Populate basic info.
      * @param entityElement the entity element
      */
-    protected void populateBasicInfo(Element entityElement) {
+    void populateBasicInfo(Element entityElement) {
         this.entityName = UtilXml.checkEmpty(entityElement.getAttribute("entity-name")).intern();
         this.tableName = UtilXml.checkEmpty(entityElement.getAttribute("table-name"), ModelUtil.javaNameToDbName(this.entityName)).intern();
         this.packageName = UtilXml.checkEmpty(entityElement.getAttribute("package-name")).intern();
@@ -299,7 +270,7 @@ public class ModelEntity implements Comparable<ModelEntity>, Serializable {
         }
     }
 
-    private void internalAddField(ModelField newField, List<String> pkFieldNames) {
+    private void internalAddField(ModelField newField) {
         if (!newField.getIsPk()) {
             this.nopks.add(newField);
         }
@@ -312,7 +283,7 @@ public class ModelEntity implements Comparable<ModelEntity>, Serializable {
      * @param reader the reader
      * @param entityElement the entity element
      */
-    protected void populateRelated(ModelReader reader, Element entityElement) {
+    void populateRelated(ModelReader reader, Element entityElement) {
         List<ModelRelation> tempList = new ArrayList<>(this.relations);
         for (Element relationElement: UtilXml.childElementList(entityElement, "relation")) {
             ModelRelation relation = reader.createRelation(this, relationElement);
@@ -328,7 +299,7 @@ public class ModelEntity implements Comparable<ModelEntity>, Serializable {
      * Populate indexes.
      * @param entityElement the entity element
      */
-    protected void populateIndexes(Element entityElement) {
+    private void populateIndexes(Element entityElement) {
         List<ModelIndex> tempList = new ArrayList<>(this.indexes);
         for (Element indexElement: UtilXml.childElementList(entityElement, "index")) {
             ModelIndex index = ModelIndex.create(this, indexElement);
@@ -2158,163 +2129,6 @@ public class ModelEntity implements Comparable<ModelEntity>, Serializable {
         root.setAttribute("entity", this.getEntityName());
 
         return root;
-    }
-
-    /**
-     * Writes entity model information in the Apple EOModelBundle format.
-     * For document structure and definition see: http://developer.apple.com/documentation/InternetWeb/Reference/WO_BundleReference/
-     * Articles/EOModelBundle.html
-     * For examples see the JavaRealEstate.framework and JavaBusinessLogic.framework packages which are in the /Library/Frameworks
-     * directory after installing the WebObjects Examples package (get latest version of WebObjects download for this).
-     * This is based on examples and documentation from WebObjects 5.4, downloaded 20080221.
-     * @param writer
-     * @param entityPrefix
-     * @param helperName
-     */
-    public void writeEoModelText(PrintWriter writer, String entityPrefix, String helperName, Set<String> entityNameIncludeSet,
-                                 ModelReader entityModelReader) throws GenericEntityException {
-        if (entityPrefix == null) entityPrefix = "";
-        if (helperName == null) helperName = "localh2";
-
-        UtilPlist.writePlistPropertyMap(this.createEoModelMap(entityPrefix, helperName, entityNameIncludeSet, entityModelReader), 0, writer, false);
-    }
-
-
-    /**
-     * Create eo model map map.
-     * @param entityPrefix the entity prefix
-     * @param helperName the helper name
-     * @param entityNameIncludeSet the entity name include set
-     * @param entityModelReader the entity model reader
-     * @return the map
-     * @throws GenericEntityException the generic entity exception
-     */
-    public Map<String, Object> createEoModelMap(String entityPrefix, String helperName, Set<String> entityNameIncludeSet,
-                                                ModelReader entityModelReader) throws GenericEntityException {
-        final boolean useRelationshipNames = false;
-        ModelFieldTypeReader modelFieldTypeReader = ModelFieldTypeReader.getModelFieldTypeReader(helperName);
-
-        Map<String, Object> topLevelMap = new HashMap<>();
-
-        topLevelMap.put("name", this.getEntityName());
-        topLevelMap.put("externalName", this.getTableName(helperName));
-        topLevelMap.put("className", "EOGenericRecord");
-
-        // for classProperties add field names AND relationship names to get a nice, complete chart
-        List<String> classPropertiesList = new LinkedList<>();
-        topLevelMap.put("classProperties", classPropertiesList);
-        for (ModelField field: this.fieldsList) {
-            if (field.getIsAutoCreatedInternal()) continue;
-            if (field.getIsPk()) {
-                classPropertiesList.add(field.getName() + "*");
-            } else {
-                classPropertiesList.add(field.getName());
-            }
-        }
-        for (ModelRelation relationship: this.relations) {
-            if (!entityNameIncludeSet.contains(relationship.getRelEntityName())) continue;
-            if (useRelationshipNames || relationship.isAutoRelation()) {
-                classPropertiesList.add(relationship.getCombinedName());
-            }
-        }
-
-        // attributes
-        List<Map<String, Object>> attributesList = new LinkedList<>();
-        topLevelMap.put("attributes", attributesList);
-        for (ModelField field: this.fieldsList) {
-            if (field.getIsAutoCreatedInternal()) continue;
-
-            ModelFieldType fieldType = modelFieldTypeReader.getModelFieldType(field.getType());
-
-            Map<String, Object> attributeMap = new HashMap<>();
-            attributesList.add(attributeMap);
-
-            if (field.getIsPk()) {
-                attributeMap.put("name", field.getName() + "*");
-            } else {
-                attributeMap.put("name", field.getName());
-            }
-            attributeMap.put("columnName", field.getColName());
-            attributeMap.put("valueClassName", fieldType.getJavaType());
-
-            String sqlType = fieldType.getSqlType();
-            if (sqlType.indexOf('(') >= 0) {
-                attributeMap.put("externalType", sqlType.substring(0, sqlType.indexOf('(')));
-                // since there is a field length set that
-                String widthStr = sqlType.substring(sqlType.indexOf('(') + 1, sqlType.indexOf(')'));
-                // if there is a comma split by it for width, precision
-                if (widthStr.indexOf(',') >= 0) {
-                    attributeMap.put("width", widthStr.substring(0, widthStr.indexOf(',')));
-                    // since there is a field precision set that
-                    attributeMap.put("precision", widthStr.substring(widthStr.indexOf(',') + 1));
-                } else {
-                    attributeMap.put("width", widthStr);
-                }
-            } else {
-                attributeMap.put("externalType", sqlType);
-            }
-        }
-
-        // primaryKeyAttributes
-        List<String> primaryKeyAttributesList = new LinkedList<>();
-        topLevelMap.put("primaryKeyAttributes", primaryKeyAttributesList);
-        for (ModelField pkField : getPkFields()) {
-            primaryKeyAttributesList.add(pkField.getName());
-        }
-
-        // relationships
-        List<Map<String, Object>> relationshipsMapList = new LinkedList<>();
-        for (ModelRelation relationship: this.relations) {
-            if (entityNameIncludeSet.contains(relationship.getRelEntityName())) {
-                ModelEntity relEntity = entityModelReader.getModelEntity(relationship.getRelEntityName());
-
-                Map<String, Object> relationshipMap = new HashMap<>();
-                relationshipsMapList.add(relationshipMap);
-
-                if (useRelationshipNames || relationship.isAutoRelation()) {
-                    relationshipMap.put("name", relationship.getCombinedName());
-                } else {
-                    relationshipMap.put("name", relationship.getKeyMaps().iterator().next().getFieldName());
-                }
-                relationshipMap.put("destination", relationship.getRelEntityName());
-                if ("many".equals(relationship.getType())) {
-                    relationshipMap.put("isToMany", "Y");
-                    relationshipMap.put("isMandatory", "N");
-                } else {
-                    relationshipMap.put("isToMany", "N");
-                    relationshipMap.put("isMandatory", "Y");
-                }
-                relationshipMap.put("joinSemantic", "EOInnerJoin");
-
-
-                List<Map<String, Object>> joinsMapList = new LinkedList<>();
-                relationshipMap.put("joins", joinsMapList);
-                for (ModelKeyMap keyMap: relationship.getKeyMaps()) {
-                    Map<String, Object> joinsMap = new HashMap<>();
-                    joinsMapList.add(joinsMap);
-
-                    ModelField thisField = this.getField(keyMap.getFieldName());
-                    if (thisField != null && thisField.getIsPk()) {
-                        joinsMap.put("sourceAttribute", keyMap.getFieldName() + "*");
-                    } else {
-                        joinsMap.put("sourceAttribute", keyMap.getFieldName());
-                    }
-
-                    ModelField relField = null;
-                    if (relEntity != null) relField = relEntity.getField(keyMap.getRelFieldName());
-                    if (relField != null && relField.getIsPk()) {
-                        joinsMap.put("destinationAttribute", keyMap.getRelFieldName() + "*");
-                    } else {
-                        joinsMap.put("destinationAttribute", keyMap.getRelFieldName());
-                    }
-                }
-            }
-        }
-        if (!relationshipsMapList.isEmpty()) {
-            topLevelMap.put("relationships", relationshipsMapList);
-        }
-
-        return topLevelMap;
     }
 
     /**

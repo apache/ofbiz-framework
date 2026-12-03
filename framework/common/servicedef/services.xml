@@ -45,10 +45,6 @@ under the License.
             location="org.apache.ofbiz.common.CommonServices" invoke="echoService">
         <description>Echoes back all passed parameters</description>
     </service>
-    <service name="echoClojureService" engine="clojure" validate="false"
-             location="org.apache.ofbiz.common.clojure-test" invoke="echo-service">
-        <description>Echoes back all passed parameters</description>
-    </service>
     <service name="returnErrorService" engine="java" validate="false"
             location="org.apache.ofbiz.common.CommonServices" invoke="returnErrorService">
         <description>Always returns error</description>
@@ -71,7 +67,7 @@ under the License.
         <attribute name="noteId" type="String" mode="OUT"/>
     </service>
 
-    <service name="updateNote" default-entity-name="NoteData" engine="entity-auto" invoke="update">
+    <service name="updateNote" default-entity-name="NoteData" engine="entity-auto" invoke="update" auth="true">
         <description>Update a note record</description>
         <auto-attributes include="pk" mode="IN" optional="false"/>
         <auto-attributes include="nonpk" mode="IN" optional="true"/>
@@ -417,6 +413,29 @@ under the License.
         <description>Used to Automatically Authenticate a username/password; create a UserLogin object</description>
         <implements service="authenticationInterface"/>
         <attribute name="request" mode="IN" type="jakarta.servlet.http.HttpServletRequest" optional="true"/>
+        <attribute name="passwordResetOnly" type="String" mode="OUT" optional="true">
+            <description>Set to "Y" when login succeeded only via a password-reset-purpose JWT, meaning the
+                resulting session must be confined to completing that reset, never treated as a full login.</description>
+        </attribute>
+    </service>
+    <service name="userLoginMfaPending" engine="java" auth="false" export="false"
+            location="org.apache.ofbiz.common.login.LoginServices" invoke="userLoginMfaPending">
+        <description>Authenticates primary credentials without committing successful-login state, pending MFA verification</description>
+        <attribute name="username" type="String" mode="IN" optional="false"/>
+        <attribute name="password" type="String" mode="IN" optional="true"/>
+        <attribute name="token" type="String" mode="IN" optional="true"/>
+        <attribute name="visitId" type="String" mode="IN" optional="true"/>
+        <attribute name="isServiceAuth" type="Boolean" mode="IN" optional="true"/>
+        <attribute name="userLogin" type="org.apache.ofbiz.entity.GenericValue" mode="OUT"/>
+        <attribute name="userLoginSession" type="java.util.Map" mode="OUT" optional="true"/>
+        <attribute name="request" mode="IN" type="jakarta.servlet.http.HttpServletRequest" optional="true"/>
+    </service>
+    <service name="completeUserLoginMfa" engine="java" auth="false" export="false"
+            location="org.apache.ofbiz.common.login.LoginServices" invoke="completeUserLoginMfa">
+        <description>Commit interactive login state only after session-bound MFA completion</description>
+        <attribute name="request" type="jakarta.servlet.http.HttpServletRequest" mode="IN" optional="false"/>
+        <attribute name="userLogin" type="org.apache.ofbiz.entity.GenericValue" mode="OUT"/>
+        <attribute name="userLoginSession" type="java.util.Map" mode="OUT" optional="true"/>
     </service>
     <service name="userImpersonate" engine="java" location="org.apache.ofbiz.common.login.LoginServices" invoke="userImpersonate" auth="true">
         <description>Used to Automatically Authenticate a username/password; create a UserLogin object</description>
@@ -457,6 +476,10 @@ under the License.
         <attribute name="newPasswordVerify" type="String" mode="IN" optional="true"/>
         <attribute name="passwordHint" type="String" mode="IN" optional="true"/>
         <attribute name="requirePasswordChange" type="String" mode="IN" optional="true"/>
+        <attribute name="login.token" type="String" mode="IN" optional="true">
+            <description>A password-reset-purpose JWT authorizing this user to set a new password without
+                supplying their (forgotten) current password.</description>
+        </attribute>
         <attribute name="updatedUserLogin" type="org.apache.ofbiz.entity.GenericValue" mode="OUT" optional="false"/>
     </service>
     <service name="updateUserLoginSecurity" engine="java" default-entity-name="UserLogin"
@@ -692,14 +715,16 @@ under the License.
     </service>
 
     <!-- Portal Page services -->
-    <service name="createPortalPage" default-entity-name="PortalPage" engine="entity-auto" auth="true" invoke="create">
+    <service name="createPortalPage" default-entity-name="PortalPage" engine="groovy" auth="true"
+        location="component://common/src/main/groovy/org/apache/ofbiz/common/PortalPageServices.groovy" invoke="createPortalPage">
         <description>Create a new Portal Page</description>
         <auto-attributes include="pk" mode="IN" optional="true"/>
         <auto-attributes include="nonpk" mode="IN" optional="true"/>
         <override name="portalPageName" mode="IN"/>
         <override name="portalPageId" mode="OUT"/>
     </service>
-    <service name="updatePortalPage" default-entity-name="PortalPage" engine="entity-auto" invoke="update" auth="true">
+    <service name="updatePortalPage" default-entity-name="PortalPage" engine="groovy" auth="true"
+        location="component://common/src/main/groovy/org/apache/ofbiz/common/PortalPageServices.groovy" invoke="updatePortalPage">
         <description>Update a Portal Page</description>
         <auto-attributes include="pk" mode="IN"/>
         <auto-attributes include="nonpk" mode="IN" optional="true"/>

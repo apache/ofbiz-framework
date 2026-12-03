@@ -1,4 +1,4 @@
-/*******************************************************************************
+/*
  * Licensed to the Apache Software Foundation (ASF) under one
  * or more contributor license agreements.  See the NOTICE file
  * distributed with this work for additional information
@@ -174,7 +174,6 @@ public class OfbizCurrencyTransform implements TemplateTransformModel {
             }
 
             @Override
-            @SuppressWarnings("deprecation")
             public void close() throws IOException {
                 try {
                     if (Debug.verboseOn()) {
@@ -193,7 +192,7 @@ public class OfbizCurrencyTransform implements TemplateTransformModel {
                             // we set the max to 10 digits as an hack to not round numbers in the ui
                         }
                     } else {
-                        out.write(UtilFormatOut.formatCurrency(amount, isoCode, new Locale(locale), rounding));
+                        out.write(UtilFormatOut.formatCurrency(amount, isoCode, Locale.of(locale), rounding));
                         // we set the max to 10 digits as an hack to not round numbers in the ui
                     }
                 } catch (TemplateModelException e) {

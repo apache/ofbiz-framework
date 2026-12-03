@@ -1,4 +1,4 @@
-/*******************************************************************************
+/*
  * Licensed to the Apache Software Foundation (ASF) under one
  * or more contributor license agreements.  See the NOTICE file
  * distributed with this work for additional information
@@ -47,7 +47,6 @@ import groovy.lang.Script;
  */
 public class GroovyEngine extends GenericAsyncEngine {
 
-    private static final String MODULE = GroovyEngine.class.getName();
     private static final Object[] EMPTY_ARGS = {};
     private static final Set<String> PROTECTED_KEYS = createProtectedKeys();
 

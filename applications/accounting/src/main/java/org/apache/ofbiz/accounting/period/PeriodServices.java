@@ -1,4 +1,4 @@
-/*******************************************************************************
+/*
  * Licensed to the Apache Software Foundation (ASF) under one
  * or more contributor license agreements.  See the NOTICE file
  * distributed with this work for additional information
@@ -39,7 +39,6 @@ import org.apache.ofbiz.service.ServiceUtil;
 
 public class PeriodServices {
 
-    private static final String MODULE = PeriodServices.class.getName();
     private static final String RESOURCE = "AccountingUiLabels";
 
     /*

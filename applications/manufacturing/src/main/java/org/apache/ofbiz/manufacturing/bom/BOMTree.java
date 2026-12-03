@@ -1,4 +1,4 @@
-/*******************************************************************************
+/*
  * Licensed to the Apache Software Foundation (ASF) under one
  * or more contributor license agreements.  See the NOTICE file
  * distributed with this work for additional information
@@ -45,7 +45,6 @@ public class BOMTree {
     public static final int EXPLOSION_MANUFACTURING = 2;
     public static final int IMPLOSION = 3;
 
-    private LocalDispatcher dispatcher = null;
     private Delegator delegator = null;
 
     private BOMNode root;
@@ -92,7 +91,6 @@ public class BOMTree {
         if (inDate == null) inDate = new Date();
 
         this.delegator = delegator;
-        this.dispatcher = dispatcher;
         this.bomTypeId = bomTypeId;
 
         inputProduct = EntityQuery.use(delegator).from("Product").where("productId", productId).queryOne();
@@ -119,7 +117,6 @@ public class BOMTree {
                 .queryOne();
         if (product == null) return;
         BOMNode originalNode = new BOMNode(product, dispatcher, userLogin);
-        originalNode.setTree(this);
         // If the product hasn't a bill of materials we try to retrieve
         // the bill of materials of its virtual product (if the current
         // product is variant).
@@ -142,7 +139,6 @@ public class BOMTree {
         if (product == null) return;
         try {
             root = new BOMNode(product, dispatcher, userLogin);
-            root.setTree(this);
             root.setProductForRules(productIdForRules);
             root.setSubstitutedNode(originalNode);
             if (type == IMPLOSION) {
@@ -270,7 +266,7 @@ public class BOMTree {
      */
     public void print(List<BOMNode> arr, int initialDepth, boolean excludeWIPs) {
         if (root != null) {
-            root.print(arr, getRootQuantity(), initialDepth, excludeWIPs);
+            root.print(arr, getRootQuantity(), getRootAmount(), initialDepth, excludeWIPs);
         }
     }
 

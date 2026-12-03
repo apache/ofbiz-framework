@@ -1,4 +1,4 @@
-/*******************************************************************************
+/*
  * Licensed to the Apache Software Foundation (ASF) under one
  * or more contributor license agreements.  See the NOTICE file
  * distributed with this work for additional information
@@ -23,6 +23,7 @@ import org.apache.ofbiz.entity.Delegator;
 import org.apache.ofbiz.entity.DelegatorFactory;
 import org.apache.ofbiz.service.LocalDispatcher;
 import org.apache.ofbiz.service.ServiceContainer;
+import org.apache.ofbiz.webapp.WebAppUtil;
 
 import jakarta.servlet.ServletContext;
 import jakarta.servlet.ServletContextEvent;
@@ -43,8 +44,6 @@ import jakarta.servlet.ServletContextListener;
 public class ApiContextListener implements ServletContextListener {
 
     public static final String MODULE = ApiContextListener.class.getName();
-    // TODO: remove after the refactoring of OFBizOpenApiReader
-    private static ServletContext servletContext = null;
 
     /**
      * {@inheritDoc}
@@ -56,12 +55,13 @@ public class ApiContextListener implements ServletContextListener {
      */
     @Override
     public void contextInitialized(ServletContextEvent sce) {
-        servletContext = sce.getServletContext();
+        ServletContext servletContext = sce.getServletContext();
         Delegator delegator = DelegatorFactory.getDelegator(servletContext.getInitParameter("entityDelegatorName"));
         LocalDispatcher dispatcher = ServiceContainer.getLocalDispatcher(servletContext.getInitParameter("localDispatcherName"), delegator);
         Debug.logInfo("Api Jersey Context initialized, delegator " + delegator + ", dispatcher", MODULE);
         servletContext.setAttribute("delegator", delegator);
         servletContext.setAttribute("dispatcher", dispatcher);
+        servletContext.setAttribute("security", WebAppUtil.getSecurity(servletContext));
     }
 
     /**
@@ -76,22 +76,7 @@ public class ApiContextListener implements ServletContextListener {
         Debug.logInfo("Api Jersey Context destroyed, removing delegator and dispatcher ", MODULE);
         context.removeAttribute("delegator");
         context.removeAttribute("dispatcher");
+        context.removeAttribute("security");
         context = null;
-    }
-
-
-    /**
-     * Returns the servlet context stored at initialization time.
-     *
-     * @return the application {@link ServletContext}, or {@code null} if the
-     *         context has not yet been initialized
-     * @deprecated Temporary workaround to provide servlet context access to
-     *             {@code OFBizOpenApiReader}; will be removed once that class
-     *             is refactored
-     */
-    // TODO: remove after the refactoring of OFBizOpenApiReader
-    @Deprecated
-    public static ServletContext getApplicationCntx() {
-        return servletContext;
     }
 }

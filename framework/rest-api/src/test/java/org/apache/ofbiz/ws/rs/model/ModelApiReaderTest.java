@@ -1,4 +1,4 @@
-/*******************************************************************************
+/*
  * Licensed to the Apache Software Foundation (ASF) under one
  * or more contributor license agreements.  See the NOTICE file
  * distributed with this work for additional information
@@ -19,7 +19,6 @@
 package org.apache.ofbiz.ws.rs.model;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
@@ -54,7 +53,7 @@ class ModelApiReaderTest {
     @Test
     void testGetModelApiParsesTopLevelAttributes() throws IOException {
         File file = writeXml("""
-                <api displayName="My API" name="myApi" description="desc" path="/api" publish="true"/>
+                <api displayName="My API" name="myApi" description="desc" apiGroupPath="/api" publish="true"/>
                 """);
 
         ModelApi api = ModelApiReader.getModelApi(file);
@@ -62,20 +61,19 @@ class ModelApiReaderTest {
         assertEquals("My API", api.getDisplayName());
         assertEquals("myApi", api.getName());
         assertEquals("desc", api.getDescription());
-        assertEquals("/api", api.getPath());
+        assertEquals("/api", api.getApiGroupPath());
         assertTrue(api.isPublish());
     }
 
     @Test
-    void testGetModelApiMissingPublishAttributeDefaultsToFalse() throws IOException {
-        // No "publish" attribute at all -> UtilXml.checkEmpty(...) yields "",
-        // and Boolean.parseBoolean("") is false. This locks in that implicit
-        // default so a change in checkEmpty/parseBoolean behavior is caught.
+    void testGetModelApiMissingPublishAttributeDefaultsToTrue() throws IOException {
+        // No "publish" attribute at all -> rest-api.xsd declares this attribute
+        // default="true", so an omitted attribute must resolve to true.
         File file = writeXml("<api name=\"myApi\"/>");
 
         ModelApi api = ModelApiReader.getModelApi(file);
 
-        assertFalse(api.isPublish());
+        assertTrue(api.isPublish());
     }
 
     @Test

@@ -1,4 +1,4 @@
-/*******************************************************************************
+/*
  * Licensed to the Apache Software Foundation (ASF) under one
  * or more contributor license agreements.  See the NOTICE file
  * distributed with this work for additional information
@@ -85,11 +85,11 @@ public class HashCrypt {
         byte[] digestBytes = messagedigest.digest();
         char[] digestChars = Hex.encodeHex(digestBytes);
         String checkCrypted = new String(digestChars);
-        if (hashed.equals(checkCrypted)) {
+        if (isEqual(hashed, checkCrypted)) {
             return true;
         }
         // This next block should be removed when all {prefix}oldFunnyHex are fixed.
-        if (hashed.equals(oldFunnyHex(digestBytes))) {
+        if (isEqual(hashed, oldFunnyHex(digestBytes))) {
             Debug.logWarning("Warning: detected oldFunnyHex password prefixed with a hashType; this is not valid, please update the value "
                     + "in the database with ({%s}%s)", MODULE, hashType, checkCrypted);
             return true;
@@ -103,7 +103,7 @@ public class HashCrypt {
         String hashType = crypted.substring(1, typeEnd);
         String salt = crypted.substring(typeEnd + 1, saltEnd);
         String hashed = crypted.substring(saltEnd + 1);
-        return hashed.equals(getCryptedBytes(hashType, salt, bytes));
+        return isEqual(hashed, getCryptedBytes(hashType, salt, bytes));
     }
 
     private static boolean doCompareBare(String crypted, String defaultCrypt, byte[] bytes) {
@@ -111,7 +111,14 @@ public class HashCrypt {
         String hashed = crypted;
         MessageDigest messagedigest = getMessageDigest(hashType);
         messagedigest.update(bytes);
-        return hashed.equals(oldFunnyHex(messagedigest.digest()));
+        return isEqual(hashed, oldFunnyHex(messagedigest.digest()));
+    }
+
+    /**
+     * Compares two hash strings in constant time, so the comparison does not stop at the first differing character.
+     */
+    private static boolean isEqual(String hashed, String computed) {
+        return MessageDigest.isEqual(hashed.getBytes(StandardCharsets.UTF_8), computed.getBytes(StandardCharsets.UTF_8));
     }
 
     /*
@@ -217,8 +224,7 @@ public class HashCrypt {
             String hashType = crypted.substring(1, typeEnd);
             String[] parts = crypted.split("\\$");
             int iterations = Integer.parseInt(parts[0].substring(typeEnd + 1));
-            byte[] salt = Arrays.toString(java.util.Base64.getMimeDecoder().decode(parts[1].getBytes(StandardCharsets.UTF_8)))
-                    .getBytes(StandardCharsets.UTF_8);
+            byte[] salt = java.util.Base64.getMimeDecoder().decode(parts[1].getBytes(StandardCharsets.UTF_8));
             byte[] hash = Base64.decodeBase64(parts[2].getBytes(StandardCharsets.UTF_8));
 
             PBEKeySpec spec = new PBEKeySpec(password.toCharArray(), salt, iterations, hash.length * 8);
@@ -295,24 +301,6 @@ public class HashCrypt {
         }
     }
 
-    public static String digestHash64(String hashType, byte[] bytes) {
-        if (hashType == null) {
-            hashType = "SHA";
-        }
-        try {
-            MessageDigest messagedigest = MessageDigest.getInstance(hashType);
-            messagedigest.update(bytes);
-            byte[] digestBytes = messagedigest.digest();
-
-            StringBuilder sb = new StringBuilder();
-            sb.append("{").append(hashType).append("}");
-            sb.append(Base64.encodeBase64URLSafeString(digestBytes).replace('+', '.'));
-            return sb.toString();
-        } catch (NoSuchAlgorithmException e) {
-            throw new GeneralRuntimeException("Error while computing hash of type " + hashType, e);
-        }
-    }
-
     /**
      * @deprecated use cryptPassword
      */
@@ -335,33 +323,6 @@ public class HashCrypt {
         }
 
         return hashString.substring(hashString.indexOf('}') + 1);
-    }
-
-    /**
-     * @deprecated use digestHashOldFunnyHex(hashType, str)
-     */
-    @Deprecated
-    public static String getDigestHashOldFunnyHexEncode(String str, String hashType) {
-        return digestHashOldFunnyHex(hashType, str);
-    }
-
-    public static String digestHashOldFunnyHex(String hashType, String str) {
-        if (UtilValidate.isEmpty(hashType)) {
-            hashType = "SHA";
-        }
-        if (str == null) {
-            return null;
-        }
-        try {
-            MessageDigest messagedigest = MessageDigest.getInstance(hashType);
-            byte[] strBytes = str.getBytes(StandardCharsets.UTF_8);
-
-            messagedigest.update(strBytes);
-            return oldFunnyHex(messagedigest.digest());
-        } catch (Exception e) {
-            Debug.logError(e, "Error while computing hash of type " + hashType, MODULE);
-        }
-        return str;
     }
 
     // This next block should be removed when all {prefix}oldFunnyHex are fixed.

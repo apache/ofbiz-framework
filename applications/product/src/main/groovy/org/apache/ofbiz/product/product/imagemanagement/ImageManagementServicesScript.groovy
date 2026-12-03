@@ -23,6 +23,7 @@ import org.apache.ofbiz.base.util.StringUtil
 import org.apache.ofbiz.base.util.UtilDateTime
 import org.apache.ofbiz.base.util.UtilProperties
 import org.apache.ofbiz.entity.GenericValue
+import org.apache.ofbiz.entity.util.EntityUtilProperties
 import org.apache.ofbiz.service.ServiceUtil
 
 import java.sql.Timestamp
@@ -34,7 +35,7 @@ Map uploadProductImages() {
     Map result = success()
     Map serviceResult = [:]
     result.productId = parameters.productId
-    Map addAdditionalViewForProductMap = parameters
+    Map addAdditionalViewForProductMap = new HashMap<>(parameters)
     if (parameters._additionalImageOne_fileName) {
         addAdditionalViewForProductMap.productId = parameters.productId
         addAdditionalViewForProductMap.imageResize = parameters.imageResize
@@ -43,9 +44,7 @@ Map uploadProductImages() {
         addAdditionalViewForProductMap._uploadedFile_fileName = parameters._additionalImageOne_fileName
         addAdditionalViewForProductMap._uploadedFile_contentType = parameters._additionalImageOne_contentType
         serviceResult = run service: 'addMultipleuploadForProduct', with: addAdditionalViewForProductMap
-        if (!ServiceUtil.isSuccess(serviceResult)) {
-            return error(serviceResult.errorMessage)
-        }
+        require(ServiceUtil.isSuccess(serviceResult) as boolean, serviceResult.errorMessage)
         addAdditionalViewForProductMap.clear()
     }
     if (parameters._additionalImageTwo_fileName) {
@@ -56,9 +55,7 @@ Map uploadProductImages() {
         addAdditionalViewForProductMap._uploadedFile_fileName = parameters._additionalImageTwo_fileName
         addAdditionalViewForProductMap._uploadedFile_contentType = parameters._additionalImageTwo_contentType
         serviceResult = run service: 'addMultipleuploadForProduct', with: addAdditionalViewForProductMap
-        if (!ServiceUtil.isSuccess(serviceResult)) {
-            return error(serviceResult.errorMessage)
-        }
+        require(ServiceUtil.isSuccess(serviceResult) as boolean, serviceResult.errorMessage)
         addAdditionalViewForProductMap.clear()
     }
     if (parameters._additionalImageThree_fileName) {
@@ -69,9 +66,7 @@ Map uploadProductImages() {
         addAdditionalViewForProductMap._uploadedFile_fileName = parameters._additionalImageThree_fileName
         addAdditionalViewForProductMap._uploadedFile_contentType = parameters._additionalImageThree_contentType
         serviceResult = run service: 'addMultipleuploadForProduct', with: addAdditionalViewForProductMap
-        if (!ServiceUtil.isSuccess(serviceResult)) {
-            return error(serviceResult.errorMessage)
-        }
+        require(ServiceUtil.isSuccess(serviceResult) as boolean, serviceResult.errorMessage)
         addAdditionalViewForProductMap.clear()
     }
     if (parameters._additionalImageFour_fileName) {
@@ -82,9 +77,7 @@ Map uploadProductImages() {
         addAdditionalViewForProductMap._uploadedFile_fileName = parameters._additionalImageFour_fileName
         addAdditionalViewForProductMap._uploadedFile_contentType = parameters._additionalImageFour_contentType
         serviceResult = run service: 'addMultipleuploadForProduct', with: addAdditionalViewForProductMap
-        if (!ServiceUtil.isSuccess(serviceResult)) {
-            return error(serviceResult.errorMessage)
-        }
+        require(ServiceUtil.isSuccess(serviceResult) as boolean, serviceResult.errorMessage)
         addAdditionalViewForProductMap.clear()
     }
     if (parameters._additionalImageFive_fileName) {
@@ -95,9 +88,7 @@ Map uploadProductImages() {
         addAdditionalViewForProductMap._uploadedFile_fileName = parameters._additionalImageFive_fileName
         addAdditionalViewForProductMap._uploadedFile_contentType = parameters._additionalImageFive_contentType
         serviceResult = run service: 'addMultipleuploadForProduct', with: addAdditionalViewForProductMap
-        if (!ServiceUtil.isSuccess(serviceResult)) {
-            return error(serviceResult.errorMessage)
-        }
+        require(ServiceUtil.isSuccess(serviceResult) as boolean, serviceResult.errorMessage)
         addAdditionalViewForProductMap.clear()
     }
     if (parameters._additionalImageSix_fileName) {
@@ -108,9 +99,7 @@ Map uploadProductImages() {
         addAdditionalViewForProductMap._uploadedFile_fileName = parameters._additionalImageSix_fileName
         addAdditionalViewForProductMap._uploadedFile_contentType = parameters._additionalImageSix_contentType
         serviceResult = run service: 'addMultipleuploadForProduct', with: addAdditionalViewForProductMap
-        if (!ServiceUtil.isSuccess(serviceResult)) {
-            return error(serviceResult.errorMessage)
-        }
+        require(ServiceUtil.isSuccess(serviceResult) as boolean, serviceResult.errorMessage)
         addAdditionalViewForProductMap.clear()
     }
     if (parameters._additionalImageSeven_fileName) {
@@ -121,9 +110,7 @@ Map uploadProductImages() {
         addAdditionalViewForProductMap._uploadedFile_fileName = parameters._additionalImageSeven_fileName
         addAdditionalViewForProductMap._uploadedFile_contentType = parameters._additionalImageSeven_contentType
         serviceResult = run service: 'addMultipleuploadForProduct', with: addAdditionalViewForProductMap
-        if (!ServiceUtil.isSuccess(serviceResult)) {
-            return error(serviceResult.errorMessage)
-        }
+        require(ServiceUtil.isSuccess(serviceResult) as boolean, serviceResult.errorMessage)
         addAdditionalViewForProductMap.clear()
     }
     if (parameters._additionalImageEight_fileName) {
@@ -134,9 +121,7 @@ Map uploadProductImages() {
         addAdditionalViewForProductMap._uploadedFile_fileName = parameters._additionalImageEight_fileName
         addAdditionalViewForProductMap._uploadedFile_contentType = parameters._additionalImageEight_contentType
         serviceResult = run service: 'addMultipleuploadForProduct', with: addAdditionalViewForProductMap
-        if (!ServiceUtil.isSuccess(serviceResult)) {
-            return error(serviceResult.errorMessage)
-        }
+        require(ServiceUtil.isSuccess(serviceResult) as boolean, serviceResult.errorMessage)
         addAdditionalViewForProductMap.clear()
     }
     if (parameters._additionalImageNine_fileName) {
@@ -147,9 +132,7 @@ Map uploadProductImages() {
         addAdditionalViewForProductMap._uploadedFile_fileName = parameters._additionalImageNine_fileName
         addAdditionalViewForProductMap._uploadedFile_contentType = parameters._additionalImageNine_contentType
         serviceResult = run service: 'addMultipleuploadForProduct', with: addAdditionalViewForProductMap
-        if (!ServiceUtil.isSuccess(serviceResult)) {
-            return error(serviceResult.errorMessage)
-        }
+        require(ServiceUtil.isSuccess(serviceResult) as boolean, serviceResult.errorMessage)
         addAdditionalViewForProductMap.clear()
     }
     if (parameters._additionalImageTen_fileName) {
@@ -160,9 +143,7 @@ Map uploadProductImages() {
         addAdditionalViewForProductMap._uploadedFile_fileName = parameters._additionalImageTen_fileName
         addAdditionalViewForProductMap._uploadedFile_contentType = parameters._additionalImageTen_contentType
         serviceResult = run service: 'addMultipleuploadForProduct', with: addAdditionalViewForProductMap
-        if (!ServiceUtil.isSuccess(serviceResult)) {
-            return error(serviceResult.errorMessage)
-        }
+        require(ServiceUtil.isSuccess(serviceResult) as boolean, serviceResult.errorMessage)
         addAdditionalViewForProductMap.clear()
     }
     return result
@@ -179,7 +160,7 @@ Map removeProductContentAndImageFile() {
     if (checkDefaultImage) {
         String errorMessage = UtilProperties.getMessage('ProductErrorUiLabels', 'ImageManagementErrorRmoveDefaultImage', locale)
         logError("Cannot remove image contentId ${parameters.contentId}")
-        return error(errorMessage)
+        fail(errorMessage)
     }
     List contentAssocs = from('ContentAssoc').where(contentId: parameters.contentId, contentAssocTypeId: 'IMAGE_THUMBNAIL').queryList()
     if (contentAssocs) {
@@ -187,18 +168,14 @@ Map removeProductContentAndImageFile() {
             contentAssoc.remove()
             removeContent = [contentId: contentAssoc.contentIdTo, productId: parameters.productId]
             serviceResult = run service: 'removeProductContentForImageManagement', with: removeContent
-            if (!ServiceUtil.isSuccess(serviceResult)) {
-                return error(serviceResult.errorMessage)
-            }
+            require(ServiceUtil.isSuccess(serviceResult) as boolean, serviceResult.errorMessage)
         }
     }
     GenericValue lookedUpValue = from('ProductContent').where(parameters).queryOne()
     lookedUpValue.remove()
     removeContent = [contentId: parameters.contentId, productId: parameters.productId]
     serviceResult = run service: 'removeProductContentForImageManagement', with: removeContent
-    if (!ServiceUtil.isSuccess(serviceResult)) {
-        return error(serviceResult.errorMessage)
-    }
+    require(ServiceUtil.isSuccess(serviceResult) as boolean, serviceResult.errorMessage)
     return success()
 }
 
@@ -222,9 +199,7 @@ Map removeProductContentForImageManagement() {
     GenericValue content = from('Content').where(contentId: parameters.contentId).queryOne()
     Map removeContentPKMap = [contentId: parameters.contentId]
     serviceResult = run service: 'removeContent', with: removeContentPKMap
-    if (!ServiceUtil.isSuccess(serviceResult)) {
-        return error(serviceResult.errorMessage)
-    }
+    require(ServiceUtil.isSuccess(serviceResult) as boolean, serviceResult.errorMessage)
 
     String dataResourceId = content.dataResourceId
     List dataResourceRoles = from('DataResourceRole').where(dataResourceId: dataResourceId).queryList()
@@ -235,15 +210,11 @@ Map removeProductContentForImageManagement() {
     Map removeImageFile = [productId: parameters.productId, contentId: parameters.contentId, objectInfo: dataResource.objectInfo,
                            dataResourceName: dataResource.dataResourceName]
     serviceResult = run service: 'removeImageFileForImageManagement', with: removeImageFile
-    if (!ServiceUtil.isSuccess(serviceResult)) {
-        return error(serviceResult.errorMessage)
-    }
+    require(ServiceUtil.isSuccess(serviceResult) as boolean, serviceResult.errorMessage)
 
     Map removeDataResourcePKMap = [dataResourceId: dataResourceId]
     serviceResult = run service: 'removeDataResource', with: removeDataResourcePKMap
-    if (!ServiceUtil.isSuccess(serviceResult)) {
-        return error(serviceResult.errorMessage)
-    }
+    require(ServiceUtil.isSuccess(serviceResult) as boolean, serviceResult.errorMessage)
     return success()
 }
 
@@ -267,9 +238,7 @@ Map setImageDetail() {
     content.store()
 
     if (content.statusId == 'IM_APPROVED') {
-        GenericValue dataResource = from('DataResource').where(dataResourceId: content.dataResourceId).queryOne()
-        dataResource.isPublic = parameters.drIsPublic
-        dataResource.store()
+        update('DataResource').where(dataResourceId: content.dataResourceId).set([isPublic: parameters.drIsPublic])
     }
     return success()
 }
@@ -285,8 +254,8 @@ Map updateStatusImageManagement() {
     if (statusId) {
         parameters.checkStatusId = statusId.get(0)
     }
-    String autoApproveImage = UtilProperties.getPropertyValue('catalog.properties', 'image.management.autoApproveImage')
-    String multipleApproval = UtilProperties.getPropertyValue('catalog.properties', 'image.management.multipleApproval')
+    String autoApproveImage = EntityUtilProperties.getPropertyValue('catalog', 'image.management.autoApproveImage', delegator)
+    String multipleApproval = EntityUtilProperties.getPropertyValue('catalog', 'image.management.multipleApproval', delegator)
     if (autoApproveImage == 'Y') {
         List contentApprovals = from('ContentApproval').where(contentId: parameters.contentId, roleTypeId: 'IMAGEAPPROVER').queryList()
         for (GenericValue contentApproval : contentApprovals) {
@@ -294,46 +263,33 @@ Map updateStatusImageManagement() {
             contentApproval.store()
         }
     } else {
-        GenericValue contentApproval = from('ContentApproval').where(partyId: userLogin.partyId, contentId: parameters.contentId,
-                roleTypeId: 'IMAGEAPPROVER').queryFirst()
-        contentApproval.approvalStatusId = parameters.checkStatusId
-        contentApproval.store()
+        update('ContentApproval').where(partyId: userLogin.partyId, contentId: parameters.contentId, roleTypeId: 'IMAGEAPPROVER')
+                .first().set([approvalStatusId: parameters.checkStatusId])
     }
     if (parameters.checkStatusId == 'IM_REJECTED') {
         List checkRejects = from('ContentApproval').where(contentId: parameters.contentId, roleTypeId: 'IMAGEAPPROVER').queryList()
         for (GenericValue checkReject : checkRejects) {
-            checkReject.statusId = 'IM_REJECTED'
+            checkReject.approvalStatusId = 'IM_REJECTED'
             checkReject.store()
         }
-        GenericValue content = from('Content').where(parameters).queryOne()
-        content.statusId = 'IM_REJECTED'
-        content.createdByUserLogin = userLogin.userLoginId
-        content.store()
+        update('Content').where(parameters).set([statusId: 'IM_REJECTED', createdByUserLogin: userLogin.userLoginId])
     } else {
         if (parameters.checkStatusId == 'IM_APPROVED') {
             if (multipleApproval == 'Y') {
                 Long countParty = from('ContentApproval').where(contentId: parameters.contentId, roleTypeId: 'IMAGEAPPROVER').queryCount()
                 if (countParty == (Long) 1) {
-                    GenericValue content = from('Content').where(parameters).queryOne()
-                    content.statusId = 'IM_APPROVED'
-                    content.store()
+                    update('Content').where(parameters).set([statusId: 'IM_APPROVED'])
 
-                    GenericValue productContent = from('ProductContent').where(contentId: parameters.contentId, productContentTypeId: 'IMAGE')
-                            .queryFirst()
-                    productContent.purchaseFromDate = nowTimestamp
-                    productContent.store()
+                    update('ProductContent').where(contentId: parameters.contentId, productContentTypeId: 'IMAGE')
+                            .first().set([purchaseFromDate: nowTimestamp])
                 } else {
                     Long countApprove = from('ContentApproval').where(contentId: parameters.contentId, roleTypeId: 'IMAGEAPPROVER',
                             approvalStatusId: 'IM_APPROVED').queryCount()
                     if (countApprove >= (Long) 2) {
-                        GenericValue content = from('Content').where(parameters).queryOne()
-                        content.statusId = 'IM_APPROVED'
-                        content.store()
+                        update('Content').where(parameters).set([statusId: 'IM_APPROVED'])
 
-                        GenericValue productContent = from('ProductContent').where(contentId: parameters.contentId, productContentTypeId: 'IMAGE')
-                                .queryFirst()
-                        productContent.purchaseFromDate = nowTimestamp
-                        productContent.store()
+                        update('ProductContent').where(contentId: parameters.contentId, productContentTypeId: 'IMAGE')
+                                .first().set([purchaseFromDate: nowTimestamp])
 
                         List checkApproveList = from('ContentApproval').where(contentId: parameters.contentId, roleTypeId: 'IMAGEAPPROVER')
                                 .queryList()
@@ -344,14 +300,10 @@ Map updateStatusImageManagement() {
                     }
                 }
             } else {
-                GenericValue content = from('Content').where(parameters).queryOne()
-                content.statusId = 'IM_APPROVED'
-                content.store()
+                update('Content').where(parameters).set([statusId: 'IM_APPROVED'])
 
-                GenericValue productContent = from('ProductContent')
-                        .where(contentId: parameters.contentId, productContentTypeId: 'IMAGE').queryFirst()
-                productContent.purchaseFromDate = nowTimestamp
-                productContent.store()
+                update('ProductContent').where(contentId: parameters.contentId, productContentTypeId: 'IMAGE')
+                        .first().set([purchaseFromDate: nowTimestamp])
 
                 List checkApproveList = from('ContentApproval').where(contentId: parameters.contentId, roleTypeId: 'IMAGEAPPROVER').queryList()
                 for (GenericValue checkApprove : checkApproveList) {
@@ -370,25 +322,24 @@ Map updateStatusImageManagement() {
  */
 Map addRejectedReasonImageManagement() {
     Timestamp nowTimestamp = UtilDateTime.nowTimestamp()
-    GenericValue content = from('Content').where(parameters).queryOne()
+    String description
     switch (parameters.description) {
         case 'RETAKE_PHOTO':
-            content.description = 'Re-take Photo'
+            description = 'Re-take Photo'
             break
         case 'REMOVE_LOGO':
-            content.description = 'Remove Logo'
+            description = 'Remove Logo'
             break
         case 'OTHER':
-            content.description = 'Other'
+            description = 'Other'
             break
         default:
-            content.description = 'Other'
+            description = 'Other'
             break
     }
-    content.store()
-    GenericValue productContent = from('ProductContent').where(contentId: parameters.contentId, productContentTypeId: 'IMAGE').queryFirst()
-    productContent.thruDate = nowTimestamp
-    productContent.store()
+    update('Content').where(parameters).set([description: description])
+    update('ProductContent').where(contentId: parameters.contentId, productContentTypeId: 'IMAGE')
+            .first().set([thruDate: nowTimestamp])
     return success()
 }
 
@@ -402,9 +353,7 @@ Map createImageContentApproval() {
         Map contentApproval = [partyId: partyRole.partyId, contentId: parameters.contentId, roleTypeId: 'IMAGEAPPROVER',
                                approvalDate: nowTimestamp, approvalStatusId: 'IM_PENDING']
         Map serviceResult = run service: 'createContentApproval', with: contentApproval
-        if (!ServiceUtil.isSuccess(serviceResult)) {
-            return error(serviceResult.errorMessage)
-        }
+        require(ServiceUtil.isSuccess(serviceResult) as boolean, serviceResult.errorMessage)
     }
     return success()
 }
@@ -432,9 +381,7 @@ Map resizeImages() {
             Map resizeImageMap = [productId: productContentAndInfo.productId, dataResourceName: productContentAndInfo.drDataResourceName,
                                   resizeWidth: parameters.size]
             serviceResult = run service: 'resizeImageOfProduct', with: resizeImageMap
-            if (!ServiceUtil.isSuccess(serviceResult)) {
-                return error(serviceResult.errorMessage)
-            }
+            require(ServiceUtil.isSuccess(serviceResult) as boolean, serviceResult.errorMessage)
         }
     }
     if (parameters.resizeOption == 'createNewThumbnail') {
@@ -450,9 +397,7 @@ Map resizeImages() {
                                               drObjectInfo: productContentAndInfo.drObjectInfo,
                                               sizeWidth: parameters.size]
             serviceResult = run service: 'createNewImageThumbnail', with: createNewImageThumbnailMap
-            if (!ServiceUtil.isSuccess(serviceResult)) {
-                return error(serviceResult.errorMessage)
-            }
+            require(ServiceUtil.isSuccess(serviceResult) as boolean, serviceResult.errorMessage)
         }
     }
     return success()
@@ -479,4 +424,14 @@ Map removeImageBySize() {
         }
     }
     return success()
+}
+
+/**
+ * Checks that the user holds an image management permission for the requested main action.
+ * @return the hasPermission result from genericBasePermissionCheck for the IMAGE_MANAGEMENT permission
+ */
+Map imageManagementPermissionCheck() {
+    parameters.primaryPermission = 'IMAGE_MANAGEMENT'
+    Map serviceResult = run service: 'genericBasePermissionCheck', with: parameters
+    return serviceResult
 }

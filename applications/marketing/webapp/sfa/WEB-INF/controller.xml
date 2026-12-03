@@ -145,7 +145,7 @@ under the License.
     </request-map>
     <request-map uri="createLeadFromVCard">
         <security https="true" auth="true"/>
-        <event type="service" invoke="importVCard"/>
+        <event type="service" invoke="createPartyLeadFromVCard"/>
         <response name="success" type="view" value="ViewPartiesCreatedByVCard"/>
         <response name="error" type="view" value="NewLeadFromVCard"/>
     </request-map>
@@ -205,7 +205,7 @@ under the License.
     </request-map>
     <request-map uri="createContactFromVCard">
         <security https="true" auth="true"/>
-        <event type="service" invoke="importVCard"/>
+        <event type="service" invoke="createPartyContactFromVCard"/>
         <response name="success" type="view" value="ViewPartiesCreatedByVCard"/>
         <response name="error" type="view" value="NewContactFromVCard"/>
     </request-map>
@@ -273,12 +273,6 @@ under the License.
     <request-map uri="Events">
         <security https="true" auth="true"/>
         <response name="success" type="view" value="Events" save-home-view="true"/>
-    </request-map>
-    <request-map uri="updateTaskAssigment">
-        <security https="true" auth="true"/>
-        <event type="service" invoke="updateTaskAssigment"/>
-        <response name="success" type="view-home"/>
-        <response name="error" type="view-home"/>
     </request-map>
     <request-map uri="EditEvent">
         <security https="true" auth="true"/>

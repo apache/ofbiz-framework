@@ -1,4 +1,4 @@
-/*******************************************************************************
+/*
  * Licensed to the Apache Software Foundation (ASF) under one
  * or more contributor license agreements.  See the NOTICE file
  * distributed with this work for additional information
@@ -43,6 +43,7 @@ import java.util.ResourceBundle;
 import java.util.Set;
 
 import org.apache.ofbiz.base.location.FlexibleLocation;
+import org.apache.ofbiz.base.secret.SecretValueResolver;
 import org.apache.ofbiz.base.util.cache.UtilCache;
 import org.apache.ofbiz.base.util.collections.ResourceBundleMapWrapper;
 import org.apache.ofbiz.base.util.string.FlexibleStringExpander;
@@ -287,7 +288,7 @@ public final class UtilProperties implements Serializable {
         } catch (Exception e) {
             Debug.logInfo(e, MODULE);
         }
-        return value == null ? "" : value.trim();
+        return value == null ? "" : SecretValueResolver.resolve(value.trim());
     }
 
     /**
@@ -751,7 +752,6 @@ public final class UtilProperties implements Serializable {
      * a list containing <code>en_US</code> and <code>en</code>.
      * @return A list of candidate locales.
      */
-    @SuppressWarnings("deprecation")
     public static List<Locale> localeToCandidateList(Locale locale) {
         List<Locale> localeList = new LinkedList<>();
         localeList.add(locale);
@@ -759,7 +759,7 @@ public final class UtilProperties implements Serializable {
         int pos = localeString.lastIndexOf("_", localeString.length());
         while (pos != -1) {
             localeString = localeString.substring(0, pos);
-            localeList.add(new Locale(localeString));
+            localeList.add(Locale.of(localeString));
             pos = localeString.lastIndexOf("_", localeString.length());
         }
         return localeList;
@@ -1011,11 +1011,15 @@ public final class UtilProperties implements Serializable {
      */
     public static class UtilResourceBundle extends ResourceBundle {
         private static final UtilCache<String, UtilResourceBundle> BUNDLE_CACHE = UtilCache.createUtilCache("properties.UtilPropertiesBundleCache");
-        private Properties properties = null;
-        private Locale locale = null;
-        private int hashCode = hashCode();
+        private final Properties properties;
+        private final Locale locale;
+        private final int hashCode;
 
-        protected UtilResourceBundle() { }
+        protected UtilResourceBundle() {
+            this.properties = null;
+            this.locale = null;
+            this.hashCode = 0;
+        }
 
         UtilResourceBundle(Properties properties, Locale locale, UtilResourceBundle parent) {
             this.properties = properties;

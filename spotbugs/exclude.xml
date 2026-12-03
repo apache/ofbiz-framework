@@ -52,11 +52,6 @@ under the License.
 
 <!-- v v OK see remark about OWASP advice at bottom of OFBIZ-9973 -->
   <Match>
-    <Class name="org.apache.ofbiz.pricat.PricatParseExcelHtmlThread" />
-    <Method name="storePricatFile" />
-    <Bug pattern="NP_NULL_ON_SOME_PATH_FROM_RETURN_VALUE" />
-  </Match>
-  <Match>
     <Class name="org.apache.ofbiz.security.SecuredUpload" />
     <Method name="isValidFileName" />
     <Bug pattern="NP_NULL_ON_SOME_PATH_FROM_RETURN_VALUE" />
@@ -139,34 +134,9 @@ under the License.
     <Bug pattern="PT_RELATIVE_PATH_TRAVERSAL" />
   </Match>
   <Match>
-    <!-- not a problem, this is used only once during test, no possible collisions -->
-    <!-- Moreover this is now commented out to allow building with BuilBot 3.3.2 -->
-    <Class name="org.apache.ofbiz.service.test.XmlRpcTests" />
-    <Field name="url" />
-    <Bug pattern="ST_WRITE_TO_STATIC_FROM_INSTANCE_METHOD" />
-  </Match>
-  <Match>
-    <!-- not a problem, report is initialised by initHtmlReport and then feed by different threads -->
-    <Class name="org.apache.ofbiz.htmlreport.AbstractReportThread" />
-    <Field name="report" />
-    <Bug pattern="UWF_UNWRITTEN_FIELD " />
-  </Match>
-  <Match>
     <!-- not a problem, servletContext is initialised by contextInitialized() and then only read before being destroyed by contextDestroyed() -->
     <Class name="org.apache.ofbiz.ws.rs.listener.ApiContextListener" />
     <Field name="servletContext" />
-    <Bug pattern="ST_WRITE_TO_STATIC_FROM_INSTANCE_METHOD" />
-  </Match>
-  <Match>
-    <!-- not a problem, apiKey is initialised by UtilProperties.getPropertyValue() and then only read or possibly modified by the only constructor -->
-    <Class name="org.apache.ofbiz.ecommerce.janrain.JanrainHelper" />
-    <Field name="apiKey" />
-    <Bug pattern="ST_WRITE_TO_STATIC_FROM_INSTANCE_METHOD" />
-  </Match>
-  <Match>
-    <!-- not a problem, baseUrl is initialised by UtilProperties.getPropertyValue() and then only read or possibly modified by the only constructor -->
-    <Class name="org.apache.ofbiz.ecommerce.janrain.JanrainHelper" />
-    <Field name="baseUrl" />
     <Bug pattern="ST_WRITE_TO_STATIC_FROM_INSTANCE_METHOD" />
   </Match>
   <Match>

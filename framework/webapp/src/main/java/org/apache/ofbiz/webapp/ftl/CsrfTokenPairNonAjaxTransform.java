@@ -1,4 +1,4 @@
-/*******************************************************************************
+/*
  * Licensed to the Apache Software Foundation (ASF) under one
  * or more contributor license agreements.  See the NOTICE file
  * distributed with this work for additional information
@@ -35,8 +35,6 @@ import freemarker.template.TemplateTransformModel;
  * CsrfTokenPairNonAjaxTransform - Freemarker Transform for csrf token in non-Ajax call
  */
 public class CsrfTokenPairNonAjaxTransform implements TemplateTransformModel {
-
-    private static final String MODULE = CsrfTokenPairNonAjaxTransform.class.getName();
 
     @Override
     public Writer getWriter(Writer out, @SuppressWarnings("rawtypes") Map args)

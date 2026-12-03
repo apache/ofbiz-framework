@@ -250,7 +250,7 @@ public class GenericEntity implements Map<String, Object>, LocalizedMap<Object>,
         }
         this.delegatorName = value.delegatorName;
         this.internalDelegator = value.internalDelegator;
-        this.observable = new Observable(value.observable);
+        this.observable = new Observable(value.getObservable());
     }
 
     /**
@@ -292,7 +292,7 @@ public class GenericEntity implements Map<String, Object>, LocalizedMap<Object>,
         this.setDelegator(newValue.getDelegator());
         this.generateHashCode = newValue.generateHashCode;
         this.cachedHashCode = newValue.cachedHashCode;
-        this.observable = new Observable(newValue.observable);
+        this.observable = new Observable(newValue.getObservable());
     }
 
     /**
@@ -533,6 +533,9 @@ public class GenericEntity implements Map<String, Object>, LocalizedMap<Object>,
                         + this.getDelegator().getEntityGroupName(this.getEntityName()) + "]");
             }
 
+            if (value instanceof String && ((String) value).isEmpty() && "indicator".equals(modelField.getType())) {
+                value = null;
+            }
             if (value instanceof Boolean) {
                 // if this is a Boolean check to see if we should convert from an indicator or just leave as is
                 try {
@@ -1857,8 +1860,9 @@ public class GenericEntity implements Map<String, Object>, LocalizedMap<Object>,
     public interface NULL {
     }
 
-    public static class NullGenericEntity extends GenericEntity implements NULL {
-        protected NullGenericEntity() {
+    /** The class of {@link #NULL_ENTITY}, which is shared between threads and therefore immutable from construction. */
+    public static final class NullGenericEntity extends GenericEntity implements NULL {
+        private NullGenericEntity() {
             this.setImmutable();
         }
 

@@ -1,4 +1,4 @@
-/*******************************************************************************
+/*
  * Licensed to the Apache Software Foundation (ASF) under one
  * or more contributor license agreements.  See the NOTICE file
  * distributed with this work for additional information
@@ -28,8 +28,6 @@ import java.util.TreeSet;
 import java.util.concurrent.Callable;
 import java.util.concurrent.Future;
 
-import javax.wsdl.WSDLException;
-
 import org.apache.ofbiz.base.component.ComponentConfig;
 import org.apache.ofbiz.base.concurrent.ExecutionPool;
 import org.apache.ofbiz.base.config.GenericConfigException;
@@ -38,6 +36,7 @@ import org.apache.ofbiz.base.config.ResourceHandler;
 import org.apache.ofbiz.base.util.Debug;
 import org.apache.ofbiz.base.util.cache.UtilCache;
 import org.apache.ofbiz.entity.Delegator;
+import org.apache.ofbiz.entity.DelegatorFactory;
 import org.apache.ofbiz.entity.GenericEntityConfException;
 import org.apache.ofbiz.entity.config.model.DelegatorElement;
 import org.apache.ofbiz.entity.config.model.EntityConfig;
@@ -45,7 +44,6 @@ import org.apache.ofbiz.security.Security;
 import org.apache.ofbiz.service.config.ServiceConfigUtil;
 import org.apache.ofbiz.service.config.model.GlobalServices;
 import org.apache.ofbiz.service.eca.ServiceEcaUtil;
-import org.w3c.dom.Document;
 
 /**
  * Dispatcher Context
@@ -63,10 +61,13 @@ public class DispatchContext implements Serializable {
     private final transient ClassLoader loader;
     private final transient LocalDispatcher dispatcher;
     private final String model;
+    // the delegator used when there is no dispatcher
+    private final transient Delegator modelDelegator;
 
     /**
      * Creates new DispatchContext as an immutable object.
-     * The "dispatcher" argument can be null if the "name" argument matches the name of a valid entity model reader.
+     * The "dispatcher" argument can be null if the "name" argument matches the name of a valid entity model reader:
+     * the first configured delegator that uses this entity model reader is then used.
      * The thread safety of a DispatchContext object is a consequence of its immutability.
      * @param name The immutable name of the DispatchContext
      * @param loader The immutable class loader
@@ -97,7 +98,8 @@ public class DispatchContext implements Serializable {
             modelName = name;
         }
         this.model = modelName;
-        getGlobalServiceMap();
+        this.modelDelegator = dispatcher == null ? getDelegatorForModel(modelName) : null;
+        getGlobalServiceMap(modelName, dispatcher != null ? dispatcher.getDelegator() : modelDelegator);
     }
 
     /**
@@ -129,7 +131,7 @@ public class DispatchContext implements Serializable {
      * @return Delegator associated with this context
      */
     public Delegator getDelegator() {
-        return dispatcher.getDelegator();
+        return dispatcher != null ? dispatcher.getDelegator() : modelDelegator;
     }
 
     /**
@@ -216,24 +218,43 @@ public class DispatchContext implements Serializable {
     }
 
     /**
-     * Gets wsdl.
-     * @param serviceName the service name
-     * @param locationURI the location uri
-     * @return the wsdl
-     * @throws GenericServiceException the generic service exception
-     * @throws WSDLException the wsdl exception
+     * Gets the first configured delegator that uses the given entity model reader.
+     * @param modelName the name of the entity model reader
+     * @return the delegator
+     * @throws IllegalArgumentException if no delegator uses this entity model reader
      */
-    public Document getWSDL(String serviceName, String locationURI) throws GenericServiceException, WSDLException {
-        ModelService model = this.getModelService(serviceName);
-        return model.toWSDL(locationURI);
+    private static Delegator getDelegatorForModel(String modelName) {
+        try {
+            for (DelegatorElement delegatorInfo : EntityConfig.getInstance().getDelegatorList()) {
+                if (modelName.equals(delegatorInfo.getEntityModelReader())) {
+                    Delegator delegator = DelegatorFactory.getDelegator(delegatorInfo.getName());
+                    if (delegator != null) {
+                        return delegator;
+                    }
+                }
+            }
+        } catch (GenericEntityConfException e) {
+            Debug.logWarning(e, "Exception thrown while getting delegator config: ", MODULE);
+        }
+        throw new IllegalArgumentException("No delegator uses the entity model reader [" + modelName + "]");
     }
 
-    private Callable<Map<String, ModelService>> createServiceReaderCallable(final ResourceHandler handler) {
-        return () -> ModelServiceReader.getModelServiceMap(handler, DispatchContext.this.getDelegator());
+    private static Callable<Map<String, ModelService>> createServiceReaderCallable(final ResourceHandler handler, final Delegator delegator) {
+        return () -> ModelServiceReader.getModelServiceMap(handler, delegator);
     }
 
     private Map<String, ModelService> getGlobalServiceMap() {
-        Map<String, ModelService> serviceMap = MODEL_SERVICE_MAP_BY_MODEL.get(this.model);
+        return getGlobalServiceMap(this.model, getDelegator());
+    }
+
+    /**
+     * Gets the service definitions of an entity model reader, reading them into the cache the first time.
+     * @param model the name of the entity model reader
+     * @param delegator the delegator whose entity model completes the service definitions
+     * @return the service definitions
+     */
+    private static Map<String, ModelService> getGlobalServiceMap(String model, Delegator delegator) {
+        Map<String, ModelService> serviceMap = MODEL_SERVICE_MAP_BY_MODEL.get(model);
         if (serviceMap == null) {
             serviceMap = new HashMap<>();
 
@@ -249,12 +270,13 @@ public class DispatchContext implements Serializable {
             for (GlobalServices globalServices : globalServicesList) {
                 ResourceHandler handler = new MainResourceHandler(ServiceConfigUtil.getServiceEngineXmlFileName(), globalServices.getLoader(),
                         globalServices.getLocation());
-                futures.add(ExecutionPool.GLOBAL_FORK_JOIN.submit(createServiceReaderCallable(handler)));
+                futures.add(ExecutionPool.GLOBAL_FORK_JOIN.submit(createServiceReaderCallable(handler, delegator)));
             }
 
             // get all of the component resource model stuff, ie specified in each ofbiz-component.xml file
             for (ComponentConfig.ServiceResourceInfo componentResourceInfo: ComponentConfig.getAllServiceResourceInfos("model")) {
-                futures.add(ExecutionPool.GLOBAL_FORK_JOIN.submit(createServiceReaderCallable(componentResourceInfo.createResourceHandler())));
+                futures.add(ExecutionPool.GLOBAL_FORK_JOIN.submit(createServiceReaderCallable(componentResourceInfo.createResourceHandler(),
+                        delegator)));
             }
             for (Map<String, ModelService> servicesMap: ExecutionPool.getAllFutures(futures)) {
                 if (servicesMap != null) {
@@ -262,7 +284,7 @@ public class DispatchContext implements Serializable {
                 }
             }
 
-            Map<String, ModelService> cachedServiceMap = MODEL_SERVICE_MAP_BY_MODEL.putIfAbsentAndGet(this.model, serviceMap);
+            Map<String, ModelService> cachedServiceMap = MODEL_SERVICE_MAP_BY_MODEL.putIfAbsentAndGet(model, serviceMap);
             if (cachedServiceMap == serviceMap) { // same object: this means that the object created by this thread was actually added to the cache
                 ServiceEcaUtil.reloadConfig();
             }

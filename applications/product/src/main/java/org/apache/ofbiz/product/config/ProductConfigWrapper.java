@@ -1,4 +1,4 @@
-/*******************************************************************************
+/*
  * Licensed to the Apache Software Foundation (ASF) under one
  * or more contributor license agreements.  See the NOTICE file
  * distributed with this work for additional information
@@ -146,7 +146,7 @@ public class ProductConfigWrapper implements Serializable {
             Set<String> itemIds = new HashSet<>();
             for (GenericValue questionsValue: questionsValues) {
                 ConfigItem oneQuestion = new ConfigItem(questionsValue);
-                oneQuestion.setContent(locale, "text/html"); // TODO: mime-type shouldn't be hardcoded
+                oneQuestion.setContent(dispatcher, locale, "text/html"); // TODO: mime-type shouldn't be hardcoded
                 if (itemIds.contains(oneQuestion.getConfigItem().getString("configItemId"))) {
                     oneQuestion.setFirst(false);
                 } else {
@@ -156,8 +156,8 @@ public class ProductConfigWrapper implements Serializable {
                 List<GenericValue> configOptions = EntityQuery.use(delegator).from("ProductConfigOption").where("configItemId",
                         oneQuestion.getConfigItemAssoc().getString("configItemId")).orderBy("sequenceNum").filterByDate().queryList();
                 for (GenericValue configOption: configOptions) {
-                    ConfigOption option = new ConfigOption(delegator, dispatcher, configOption, oneQuestion, catalogId, webSiteId,
-                            currencyUomId, autoUserLogin);
+                    ConfigOption option = new ConfigOption(delegator, dispatcher, configOption, oneQuestion, productStoreId, catalogId,
+                            webSiteId, currencyUomId, autoUserLogin);
                     oneQuestion.addOption(option);
                 }
             }
@@ -404,6 +404,10 @@ public class ProductConfigWrapper implements Serializable {
      * @return the default options
      */
     public List<ConfigOption> getDefaultOptions() {
+        return defaultOptions();
+    }
+
+    private List<ConfigOption> defaultOptions() {
         List<ConfigOption> defaultOptions = new LinkedList<>();
         for (ConfigItem ci: questions) {
             ConfigOption co = ci.getDefault();
@@ -442,7 +446,7 @@ public class ProductConfigWrapper implements Serializable {
 
     private void setDefaultPrice() {
         BigDecimal totalPrice = basePrice;
-        List<ConfigOption> options = getDefaultOptions();
+        List<ConfigOption> options = defaultOptions();
         for (ConfigOption oneOption: options) {
             totalPrice = totalPrice.add(oneOption.getPrice());
         }
@@ -500,8 +504,8 @@ public class ProductConfigWrapper implements Serializable {
         return null;
     }
 
-    public class ConfigItem implements java.io.Serializable {
-        private transient GenericValue configItem = null;
+    public static class ConfigItem implements java.io.Serializable {
+        private GenericValue configItem = null;
         private GenericValue configItemAssoc = null;
         private transient ProductConfigItemContentWrapper content = null;
         private List<ConfigOption> options = null;
@@ -518,7 +522,7 @@ public class ProductConfigWrapper implements Serializable {
             configItemAssoc = GenericValue.create(ci.configItemAssoc);
             options = new LinkedList<>();
             for (ConfigOption co: ci.options) {
-                options.add(new ConfigOption(co));
+                options.add(new ConfigOption(co, this));
             }
             first = ci.first;
             content = ci.content; // FIXME: this should be cloned
@@ -526,10 +530,11 @@ public class ProductConfigWrapper implements Serializable {
 
         /**
          * Sets content.
+         * @param dispatcher the dispatcher
          * @param locale     the locale
          * @param mimeTypeId the mime type id
          */
-        public void setContent(Locale locale, String mimeTypeId) {
+        public void setContent(LocalDispatcher dispatcher, Locale locale, String mimeTypeId) {
             content = new ProductConfigItemContentWrapper(dispatcher, configItem, locale, mimeTypeId);
         }
 
@@ -623,7 +628,7 @@ public class ProductConfigWrapper implements Serializable {
                 question = configItemAssoc.getString("description");
             } else {
                 if (content != null) {
-                    question = content.get("DESCRIPTION", "html").toString();
+                    question = Objects.toString(content.get("DESCRIPTION", "html"), "");
                 } else {
                     question = (configItem.getString("description") != null ? configItem.getString("description") : "");
                 }
@@ -641,7 +646,7 @@ public class ProductConfigWrapper implements Serializable {
                 description = configItemAssoc.getString("longDescription");
             } else {
                 if (content != null) {
-                    description = content.get("LONG_DESCRIPTION", "html").toString();
+                    description = Objects.toString(content.get("LONG_DESCRIPTION", "html"), "");
                 } else {
                     description = (configItem.getString("longDescription") != null ? configItem.getString("longDescription") : "");
                 }
@@ -738,7 +743,7 @@ public class ProductConfigWrapper implements Serializable {
     /**
      * The type Config option.
      */
-    public class ConfigOption implements java.io.Serializable {
+    public static class ConfigOption implements java.io.Serializable {
         private BigDecimal optionListPrice = BigDecimal.ZERO;
         private BigDecimal optionPrice = BigDecimal.ZERO;
         private Date availabilityDate = null;
@@ -758,8 +763,8 @@ public class ProductConfigWrapper implements Serializable {
             return configOption;
         }
 
-        public ConfigOption(Delegator delegator, LocalDispatcher dispatcher, GenericValue option, ConfigItem configItem, String catalogId,
-                            String webSiteId, String currencyUomId, GenericValue autoUserLogin) throws Exception {
+        public ConfigOption(Delegator delegator, LocalDispatcher dispatcher, GenericValue option, ConfigItem configItem, String productStoreId,
+                            String catalogId, String webSiteId, String currencyUomId, GenericValue autoUserLogin) throws Exception {
             configOption = option;
             parentConfigItem = configItem;
             componentList = option.getRelated("ConfigOptionProductConfigProduct", null, null, false);
@@ -815,13 +820,17 @@ public class ProductConfigWrapper implements Serializable {
         }
 
         public ConfigOption(ConfigOption co) {
+            this(co, co.parentConfigItem);
+        }
+
+        private ConfigOption(ConfigOption co, ConfigItem parentConfigItem) {
             configOption = GenericValue.create(co.configOption);
             componentList = new LinkedList<>();
             for (GenericValue component: co.componentList) {
                 componentList.add(GenericValue.create(component));
             }
-            parentConfigItem = co.parentConfigItem;
-            componentOptions = co.componentOptions;
+            this.parentConfigItem = parentConfigItem;
+            componentOptions = co.componentOptions == null ? null : new HashMap<>(co.componentOptions);
             optionListPrice = co.optionListPrice;
             optionPrice = co.optionPrice;
             available = co.available;
@@ -844,17 +853,16 @@ public class ProductConfigWrapper implements Serializable {
                 String variantProductId = componentOptions.get(oneComponent.getString("productId"));
 
                 if (UtilValidate.isNotEmpty(variantProductId)) {
-                    oneComponentProduct = EntityQuery.use(delegator).from("Product").where("productId", variantProductId).queryOne();
+                    oneComponentProduct = EntityQuery.use(pcw.getDelegator()).from("Product").where("productId", variantProductId).queryOne();
                 }
 
                 // Get the component's price
                 Map<String, Object> fieldMap = UtilMisc.toMap("product", oneComponentProduct, "prodCatalogId", pcw.catalogId, "webSiteId",
                         pcw.webSiteId, "currencyUomId", pcw.currencyUomId, "productPricePurposeId", "COMPONENT_PRICE", "autoUserLogin",
-                        pcw.autoUserLogin, "productStoreId", productStoreId);
+                        pcw.autoUserLogin, "productStoreId", pcw.productStoreId);
                 Map<String, Object> priceMap = pcw.getDispatcher().runSync("calculateProductPrice", fieldMap);
-                Map<String, Object> purchasePriceResultMap = dispatcher.runSync("calculateProductPrice", fieldMap);
-                if (ServiceUtil.isError(purchasePriceResultMap)) {
-                    String errorMessage = ServiceUtil.getErrorMessage(purchasePriceResultMap);
+                if (ServiceUtil.isError(priceMap)) {
+                    String errorMessage = ServiceUtil.getErrorMessage(priceMap);
                     throw new GeneralException(errorMessage);
                 }
                 BigDecimal componentListPrice = (BigDecimal) priceMap.get("listPrice");
@@ -876,7 +884,7 @@ public class ProductConfigWrapper implements Serializable {
                     }
                 } else {
                     fieldMap.put("productPricePurposeId", "PURCHASE");
-                    purchasePriceResultMap = pcw.getDispatcher().runSync("calculateProductPrice", fieldMap);
+                    Map<String, Object> purchasePriceResultMap = pcw.getDispatcher().runSync("calculateProductPrice", fieldMap);
                     if (ServiceUtil.isError(purchasePriceResultMap)) {
                         String errorMessage = ServiceUtil.getErrorMessage(purchasePriceResultMap);
                         throw new GeneralException(errorMessage);

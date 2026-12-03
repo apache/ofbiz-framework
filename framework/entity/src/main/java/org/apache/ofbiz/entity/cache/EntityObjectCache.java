@@ -1,4 +1,4 @@
-/*******************************************************************************
+/*
  * Licensed to the Apache Software Foundation (ASF) under one
  * or more contributor license agreements.  See the NOTICE file
  * distributed with this work for additional information
@@ -22,8 +22,6 @@ package org.apache.ofbiz.entity.cache;
 import org.apache.ofbiz.entity.condition.EntityCondition;
 
 public class EntityObjectCache extends AbstractEntityConditionCache<String, Object> {
-
-    private static final String MODULE = EntityObjectCache.class.getName();
 
     public EntityObjectCache(String delegatorName) {
         super(delegatorName, "object-list");

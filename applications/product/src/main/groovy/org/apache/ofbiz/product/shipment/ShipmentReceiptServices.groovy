@@ -21,8 +21,8 @@ package org.apache.ofbiz.product.shipment
 import java.math.RoundingMode
 import java.sql.Timestamp
 
+import org.apache.ofbiz.base.util.ObjectType
 import org.apache.ofbiz.base.util.UtilDateTime
-import org.apache.ofbiz.base.util.UtilProperties
 import org.apache.ofbiz.entity.GenericValue
 import org.apache.ofbiz.entity.condition.EntityCondition
 
@@ -43,11 +43,9 @@ Map createShipmentReceipt() {
     newEntity.create()
 
     if (parameters.inventoryItemDetailSeqId) {
-        GenericValue invDet = from('InventoryItemDetail')
+        update('InventoryItemDetail')
                 .where(inventoryItemDetailSeqId: parameters.inventoryItemDetailSeqId, inventoryItemId: parameters.inventoryItemId)
-                .queryOne()
-        invDet.receiptId = receiptId
-        invDet.store()
+                .set([receiptId: receiptId])
     }
     Boolean affectAccounting = true
 
@@ -77,10 +75,9 @@ Map receiveInventoryProduct () {
 
     // Return an error if both quantityAccepted and quantityRejected are zero or less than zero
     BigDecimal quantityRejected = parameters.quantityRejected ?: BigDecimal.ZERO
-    if ((quantityRejected == BigDecimal.ZERO && parameters.quantityAccepted == BigDecimal.ZERO)
-        || (quantityRejected  < BigDecimal.ZERO || parameters.quantityAccepted < BigDecimal.ZERO)) {
-        return error(UtilProperties.getMessage('ProductUiLabels', 'ProductNoItemsToAcceptOrReject',  parameters.locale))
-    }
+    require((quantityRejected != BigDecimal.ZERO || parameters.quantityAccepted != BigDecimal.ZERO)
+        && (quantityRejected >= BigDecimal.ZERO && parameters.quantityAccepted >= BigDecimal.ZERO),
+        'ProductUiLabels', 'ProductNoItemsToAcceptOrReject')
 
     Map result = success()
     List successMessageList = []
@@ -90,7 +87,7 @@ Map receiveInventoryProduct () {
         // if we are serialized and either a serialNumber or inventoyItemId is passed in and the quantityAccepted is greater than 1 then complain
         if ((parameters.serialNumber || parameters.currentInventoryItemId) && (parameters.quantityAccepted > (BigDecimal.ONE))) {
             Map errorLog = [parameters: parameters]
-            return error(UtilProperties.getMessage('ProductUiLabels', 'FacilityReceiveInventoryProduct', errorLog,  parameters.locale))
+            fail('ProductUiLabels', 'FacilityReceiveInventoryProduct', errorLog)
             // before getting going, see if there are any validation issues so far
         }
         if (parameters.quantityAccepted > BigDecimal.ZERO) {
@@ -178,10 +175,13 @@ Map receiveInventoryProduct () {
             }
         }
         if (parameters.quantityAccepted > BigDecimal.ZERO) {
-            serviceInMap = [:]
-            serviceInMap = parameters
-            serviceInMap.inventoryItemId = currentInventoryItemId
-            run service: 'balanceInventoryItems', with: serviceInMap
+            // balanceInventoryItems requires ORDERMGR_UPDATE; run as the "system" user since this is a trusted side effect of an
+            // already-permitted shipment-receipt operation. A copy (not an alias of parameters/serviceInMap) is used here so this
+            // elevation doesn't leak into later iterations' calls that reuse the shared parameters map.
+            Map balanceInventoryMap = new HashMap(parameters)
+            balanceInventoryMap.inventoryItemId = currentInventoryItemId
+            balanceInventoryMap.userLogin = from('UserLogin').where(userLoginId: 'system').cache().queryOne()
+            run service: 'balanceInventoryItems', with: balanceInventoryMap
 
             successMessageList << "Received ${parameters.quantityAccepted} of ${parameters.productId}"
                     .concat(" in inventory item ${currentInventoryItemId}.") as String
@@ -256,17 +256,17 @@ Map quickReceiveReturn() {
                         parameters.inventoryItemTypeId = 'SERIALIZED_INV_ITEM'
                         returnItem.returnQuantity = BigDecimal.ONE
                     }
-                    receiveCtx = [inventoryItemTypeId: parameters.inventoryItemTypeId,
-                                  statusId: returnItem.expectedItemStatus,
-                                  productId: returnItem.productId,
-                                  returnItemSeqId: returnItem.returnItemSeqId,
-                                  returnId: returnItem.returnId,
-                                  quantityAccepted: returnItem.returnQuantity,
-                                  facilityId: returnHeader.destinationFacilityId,
-                                  shipmentId: shipmentId, // important: associate ShipmentReceipt with return shipment created
-                                  comments: "Returned Item RA# ${returnItem.returnId}",
-                                  datetimeReceived: nowTimestamp,
-                                  quantityRejected: BigDecimal.ZERO
+                    receiveCtx << [inventoryItemTypeId: parameters.inventoryItemTypeId,
+                                   statusId: returnItem.expectedItemStatus,
+                                   productId: returnItem.productId,
+                                   returnItemSeqId: returnItem.returnItemSeqId,
+                                   returnId: returnItem.returnId,
+                                   quantityAccepted: returnItem.returnQuantity,
+                                   facilityId: returnHeader.destinationFacilityId,
+                                   shipmentId: shipmentId, // important: associate ShipmentReceipt with return shipment created
+                                   comments: "Returned Item RA# ${returnItem.returnId}",
+                                   datetimeReceived: nowTimestamp,
+                                   quantityRejected: BigDecimal.ZERO
                     ]
                     Map serviceResult = run service: 'receiveInventoryProduct', with: receiveCtx
                     result.successMessageList = serviceResult.successMessageList
@@ -307,14 +307,12 @@ BigDecimal getReceivedQuantityForOrderItem (GenericValue orderItem) {
  */
 Map updateIssuanceShipmentAndPoOnReceiveInventory() {
     GenericValue orderItem = from('OrderItem').where(parameters).queryOne()
-    if (parameters.orderCurrencyUnitPrice) {
-        if (parameters.orderCurrencyUnitPrice != orderItem.unitPrice) {
-            orderItem.unitPrice = new BigDecimal (parameters.orderCurrencyUnitPrice)
-            orderItem.store()
-        }
-    } else {
-        if (parameters.unitCost != orderItem.unitPrice) {
-            orderItem.unitPrice = parameters.unitCost
+    // orderCurrencyUnitPrice takes precedence over unitCost; both are Strings, an empty one leaves the price untouched
+    Object newUnitPriceValue = parameters.orderCurrencyUnitPrice ?: parameters.unitCost
+    if (newUnitPriceValue) {
+        BigDecimal newUnitPrice = ObjectType.simpleTypeOrObjectConvert(newUnitPriceValue, 'BigDecimal', null, locale)
+        if (newUnitPrice != orderItem.unitPrice) {
+            orderItem.unitPrice = newUnitPrice
             orderItem.store()
         }
     }
@@ -384,22 +382,25 @@ Map cancelReceivedItems() {
     // 4. updateProductIfAvailableFromShipment
 
     // update the accepted and received quantity to zero in ShipmentReceipt entity
-    GenericValue shipmentReceipt = from('ShipmentReceipt').where(parameters).queryOne()
-    shipmentReceipt.quantityAccepted = 0.0
-    shipmentReceipt.quantityRejected = 0.0
-    shipmentReceipt.store()
+    GenericValue shipmentReceipt = update('ShipmentReceipt').where(parameters).set([quantityAccepted: 0.0, quantityRejected: 0.0])
 
-    // create record for InventoryItemDetail entity
+    // a receipt without accepted units has no inventory item (OFBIZ-13376), so there is nothing to zero out or balance
     GenericValue inventoryItem = delegator.getRelatedOne('InventoryItem', shipmentReceipt, false)
-    Map inventoryItemDetailMap = [inventoryItemId: inventoryItem.inventoryItemId]
-    inventoryItemDetailMap.quantityOnHandDiff = inventoryItem.quantityOnHandTotal * (-1)
-    inventoryItemDetailMap.availableToPromiseDiff = inventoryItem.availableToPromiseTotal * (-1)
-    run service: 'createInventoryItemDetail', with: inventoryItemDetailMap
+    if (inventoryItem) {
+        // create record for InventoryItemDetail entity
+        Map inventoryItemDetailMap = [inventoryItemId: inventoryItem.inventoryItemId]
+        inventoryItemDetailMap.quantityOnHandDiff = inventoryItem.quantityOnHandTotal * (-1)
+        inventoryItemDetailMap.availableToPromiseDiff = inventoryItem.availableToPromiseTotal * (-1)
+        run service: 'createInventoryItemDetail', with: inventoryItemDetailMap
 
-    // Balance the inventory item
-    Map balanceInventoryItemMap = [inventoryItemId: inventoryItem.inventoryItemId,
-                                   priorityOrderId: shipmentReceipt.orderId, priorityOrderItemSeqId: shipmentReceipt.orderItemSeqId]
-    run service: 'balanceInventoryItems', with: balanceInventoryItemMap
+        // Balance the inventory item
+        // balanceInventoryItems requires ORDERMGR_UPDATE; run as the "system" user since this is a trusted side
+        // effect of an already-permitted shipment-receipt operation
+        Map balanceInventoryItemMap = [inventoryItemId: inventoryItem.inventoryItemId,
+                                       priorityOrderId: shipmentReceipt.orderId, priorityOrderItemSeqId: shipmentReceipt.orderItemSeqId,
+                                       userLogin: from('UserLogin').where(userLoginId: 'system').cache().queryOne()]
+        run service: 'balanceInventoryItems', with: balanceInventoryItemMap
+    }
 
     // update the shipment status, if shipment was received
     GenericValue shipment = delegator.getRelatedOne('Shipment', shipmentReceipt, false)

@@ -1,4 +1,4 @@
-/*******************************************************************************
+/*
  * Licensed to the Apache Software Foundation (ASF) under one
  * or more contributor license agreements.  See the NOTICE file
  * distributed with this work for additional information
@@ -109,6 +109,21 @@ public final class RequestHandler {
         this.trackVisit = !"false".equalsIgnoreCase(context.getInitParameter("track-visit"));
     }
 
+    /**
+     * Tells whether a parameter name designates a widget resource location override, such as a
+     * decorator, screen, template or menu location. These names must not be persisted with a saved
+     * view nor restored from one, because they select which resource gets rendered.
+     * @param key the parameter name, may be {@code null}
+     * @return {@code true} if the parameter must be dropped from saved view parameters
+     */
+    static boolean isLocationOverrideParameter(String key) {
+        return key != null && (key.endsWith("Location")
+                || key.endsWith("Decorator")
+                || key.endsWith("Screen")
+                || key.endsWith("Template")
+                || key.endsWith("Uri"));
+    }
+
     public static RequestHandler getRequestHandler(ServletContext servletContext) {
         RequestHandler rh = (RequestHandler) servletContext.getAttribute("_REQUEST_HANDLER_");
         if (rh == null) {
@@ -136,8 +151,7 @@ public final class RequestHandler {
             String overrideViewUri = getOverrideViewUri(path);
             if (requestMapMap.containsKey(requestUri)
                     // Ensure that overridden view exists.
-                    && (overrideViewUri == null || viewMapMap.containsKey(overrideViewUri)
-                    || ("SOAPService".equals(requestUri) && "wsdl".equalsIgnoreCase(req.getQueryString())))) {
+                    && (overrideViewUri == null || viewMapMap.containsKey(overrideViewUri))) {
                 rmaps = requestMapMap.get(requestUri);
                 req.setAttribute("overriddenView", overrideViewUri);
             } else if (defaultRequest != null) {
@@ -197,6 +211,39 @@ public final class RequestHandler {
         return Collections.emptyList();
     }
 
+    /**
+     * Determines whether {@code overrideViewUri} must not be reachable anonymously
+     * because it is the declared view response of at least one authenticated request map.
+     * <p>{@link #resolveURI} lets a client-supplied path suffix substitute the view
+     * rendered by a matched request map (see {@link #getOverrideViewUri}), and the
+     * substituted view is later authorized only against its own, often-unset,
+     * {@code ViewMap.auth} flag. Without this check, an anonymous request to any
+     * unauthenticated request map could render a view that is otherwise only ever
+     * reached through an authenticated request map, bypassing that request map's
+     * {@code security auth="true"} declaration entirely.
+     * @param ccfg the controller containing the current configuration
+     * @param overrideViewUri the view suffix taken from the request path, may be {@code null}
+     * @return true if {@code overrideViewUri} must not be rendered anonymously
+     */
+    static boolean overrideViewRequiresAuth(ControllerConfig ccfg, String overrideViewUri) {
+        if (overrideViewUri == null) {
+            return false;
+        }
+        for (List<RequestMap> maps : ccfg.getRequestMapMultiMap().values()) {
+            for (RequestMap requestMap : maps) {
+                if (!requestMap.isSecurityAuth()) {
+                    continue;
+                }
+                for (ConfigXMLReader.RequestResponse response : requestMap.getRequestResponseMap().values()) {
+                    if ("view".equals(response.getType()) && overrideViewUri.equals(response.getValue())) {
+                        return true;
+                    }
+                }
+            }
+        }
+        return false;
+    }
+
     public static String getRequestUri(String path) {
         List<String> pathInfo = StringUtil.split(path, "/");
         if (UtilValidate.isEmpty(pathInfo)) {
@@ -231,8 +278,10 @@ public final class RequestHandler {
 
     private static void callRedirect(String url, HttpServletResponse resp, HttpServletRequest req, String statusCodeString)
             throws RequestHandlerException {
+        // the url may contain values of the request, keep any control character out of the header and the log
+        String location = UtilHttp.stripControlCharacters(url);
         if (Debug.infoOn()) {
-            Debug.logInfo("Sending redirect to: [" + url + "]. " + showSessionId(req), MODULE);
+            Debug.logInfo("Sending redirect to: [" + location + "]. " + showSessionId(req), MODULE);
         }
         // set the attributes in the session so we can access it.
         Enumeration<String> attributeNameEnum = UtilGenerics.cast(req.getAttributeNames());
@@ -270,7 +319,7 @@ public final class RequestHandler {
         // send the redirect
         try {
             resp.setStatus(statusCode);
-            resp.setHeader("Location", url);
+            resp.setHeader("Location", location);
             resp.setHeader("Connection", "close");
         } catch (IllegalStateException ise) {
             throw new RequestHandlerException(ise.getMessage(), ise);
@@ -606,7 +655,10 @@ public final class RequestHandler {
         }
 
         // Perform security check.
-        if (requestMap.isSecurityAuth()) {
+        // A view-suffix override (see resolveURI/getOverrideViewUri) must not let an anonymous
+        // request map render a view that is otherwise only ever handed out by an authenticated
+        // request map: treat that case as if this request map itself required auth.
+        if (requestMap.isSecurityAuth() || overrideViewRequiresAuth(ccfg, overrideViewUri)) {
             // Invoke the security handler
             // catch exceptions and throw RequestHandlerException if failed.
             if (Debug.verboseOn()) {
@@ -968,8 +1020,10 @@ public final class RequestHandler {
                 if (urlParams != null) {
                     for (Map.Entry<String, Object> urlParamEntry : urlParams.entrySet()) {
                         String key = urlParamEntry.getKey();
-                        // Don't overwrite messages coming from the current event
-                        if (!("_EVENT_MESSAGE_".equals(key) || "_ERROR_MESSAGE_".equals(key)
+                        // Filter out event messages and dynamic resource/location override parameters
+                        if (key != null && !key.startsWith("_")
+                                && !isLocationOverrideParameter(key)
+                                && !("_EVENT_MESSAGE_".equals(key) || "_ERROR_MESSAGE_".equals(key)
                                 || "_EVENT_MESSAGE_LIST_".equals(key) || "_ERROR_MESSAGE_LIST_".equals(key))) {
                             request.setAttribute(key, urlParamEntry.getValue());
                         }
@@ -1055,13 +1109,15 @@ public final class RequestHandler {
                         responseMessage.getRessource(), value,
                         context, UtilHttp.getLocale(request))
                         : value;
-            } else if (responseMessage.getFromField() != null
-                    && context.containsKey(responseMessage.getFromField())) {
+            } else if (responseMessage.getFromField() != null) {
 
-                // now analyze each field to found a flexible string to expand
-                userMessage = FlexibleStringExpander.getInstance(
-                                (String) context.get(responseMessage.getFromField()))
-                        .expandString(context);
+                // The message is looked up in the request attributes only, where events and services put their results, and not in
+                // the request parameters, so that what the client sends is never evaluated as an expression.
+                Object fieldValue = request.getAttribute(responseMessage.getFromField());
+                if (fieldValue instanceof String) {
+                    // now analyze the field to found a flexible string to expand
+                    userMessage = FlexibleStringExpander.getInstance((String) fieldValue).expandString(context);
+                }
             }
 
             if (UtilValidate.isNotEmpty(userMessage)) {
@@ -1177,22 +1233,44 @@ public final class RequestHandler {
         // add in the attributes as well so everything needed for the rendering context will be in place if/when we get back to this view
         paramMap.putAll(UtilHttp.getAttributeMap(req));
         UtilMisc.makeMapSerializable(paramMap);
-        // Used by lookups to keep the real view (request); accept the request parameter only if it is a safe view name (alphanumeric/dash/underscore)
-        String lastViewNameParam = (String) paramMap.get("_LAST_VIEW_NAME_");
-        String lastViewName = (lastViewNameParam != null && lastViewNameParam.matches("[\\w\\-]+")) ? lastViewNameParam : view;
-        req.getSession().setAttribute("_LAST_VIEW_NAME_", lastViewName);
-        req.getSession().setAttribute("_LAST_VIEW_PARAMS_", paramMap);
+
+        // Used by lookups to keep the real view (request); validate candidate last view against controller authorization policy
+        String candidateLastView = (String) paramMap.get("_LAST_VIEW_NAME_");
+        String safeLastView = view;
+        if (UtilValidate.isNotEmpty(candidateLastView) && candidateLastView.matches("[\\w\\-]+")) {
+            ConfigXMLReader.ControllerConfig cConfig = getControllerConfig();
+            if (cConfig != null) {
+                ConfigXMLReader.ViewMap candidateViewMap = cConfig.getViewMapMap().get(candidateLastView);
+                ConfigXMLReader.RequestMap candidateReqMap = cConfig.getRequestMapMap().get(candidateLastView);
+                if (candidateViewMap != null) {
+                    boolean requiresAuth = candidateViewMap.isSecurityAuth()
+                            || (candidateReqMap != null && candidateReqMap.isSecurityAuth());
+                    if (!requiresAuth || UtilValidate.isNotEmpty(userLogin)) {
+                        safeLastView = candidateLastView;
+                    } else {
+                        Debug.logWarning("Blocked unauthorized _LAST_VIEW_NAME_ attempt: [" + candidateLastView
+                                + "] for unauthenticated session " + showSessionId(req), MODULE);
+                    }
+                }
+            }
+        }
+        req.getSession().setAttribute("_LAST_VIEW_NAME_", safeLastView);
+
+        // Filter out sensitive dynamic location/template override parameters from persisted session params
+        Map<String, Object> sanitizedParamMap = new HashMap<>(paramMap);
+        sanitizedParamMap.keySet().removeIf(RequestHandler::isLocationOverrideParameter);
+        req.getSession().setAttribute("_LAST_VIEW_PARAMS_", sanitizedParamMap);
 
         if ("SAVED".equals(saveName)) {
             //Debug.logInfo("======save current view: " + view);
             req.getSession().setAttribute("_SAVED_VIEW_NAME_", view);
-            req.getSession().setAttribute("_SAVED_VIEW_PARAMS_", paramMap);
+            req.getSession().setAttribute("_SAVED_VIEW_PARAMS_", sanitizedParamMap);
         }
 
         if ("HOME".equals(saveName)) {
             //Debug.logInfo("======save home view: " + view);
             req.getSession().setAttribute("_HOME_VIEW_NAME_", view);
-            req.getSession().setAttribute("_HOME_VIEW_PARAMS_", paramMap);
+            req.getSession().setAttribute("_HOME_VIEW_PARAMS_", sanitizedParamMap);
             // clear other saved views
             req.getSession().removeAttribute("_SAVED_VIEW_NAME_");
             req.getSession().removeAttribute("_SAVED_VIEW_PARAMS_");
@@ -1468,10 +1546,12 @@ public final class RequestHandler {
         }
 
         if (addExternalKeyParam) {
+            String externalLoginKey = ExternalLoginKeysManager.getExternalLoginKey(request);
+            ExternalLoginKeysManager.registerInterAppDestination(externalLoginKey, targetControlPath);
             if (url.contains("?")) {
-                url += "&externalLoginKey=" + ExternalLoginKeysManager.getExternalLoginKey(request);
+                url += "&externalLoginKey=" + externalLoginKey;
             } else {
-                url += "?externalLoginKey=" + ExternalLoginKeysManager.getExternalLoginKey(request);
+                url += "?externalLoginKey=" + externalLoginKey;
             }
         }
 

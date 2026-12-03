@@ -1,4 +1,4 @@
-/*******************************************************************************
+/*
  * Licensed to the Apache Software Foundation (ASF) under one
  * or more contributor license agreements.  See the NOTICE file
  * distributed with this work for additional information
@@ -104,9 +104,6 @@ public class RenderSubContentTransform implements TemplateTransformModel {
                 throw new RuntimeException(e.getMessage());
             }
         }
-
-        final GenericValue subContentDataResourceView = subContentDataResourceViewTemp;
-
 
         final Map<String, Object> templateContext = ctx;
 

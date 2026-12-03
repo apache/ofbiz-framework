@@ -1,4 +1,4 @@
-/*******************************************************************************
+/*
  * Licensed to the Apache Software Foundation (ASF) under one
  * or more contributor license agreements.  See the NOTICE file
  * distributed with this work for additional information
@@ -96,7 +96,7 @@ public class CheckOutEvents {
                 Map<String, Object> createDropShipGroupResult = cart.createDropShipGroups(dispatcher);
                 if ("error".equals(createDropShipGroupResult.get("responseMessage"))) {
                     Debug.logError((String) createDropShipGroupResult.get("errorMessage"), MODULE);
-                    request.setAttribute("_ERROR_MESSAGE_", (String) createDropShipGroupResult.get("errorMessage"));
+                    request.setAttribute("_ERROR_MESSAGE_", createDropShipGroupResult.get("errorMessage"));
                     return "error";
                 }
             } catch (CartItemModifyException e) {
@@ -696,28 +696,6 @@ public class CheckOutEvents {
         return result;
     }
 
-    public static String checkExternalCheckout(HttpServletRequest request, HttpServletResponse response) {
-        Delegator delegator = (Delegator) request.getAttribute("delegator");
-        ShoppingCart cart = ShoppingCartEvents.getCartObject(request);
-        GenericValue productStore = ProductStoreWorker.getProductStore(cart.getProductStoreId(), delegator);
-        String paymentMethodTypeId = request.getParameter("paymentMethodTypeId");
-        if ("EXT_PAYPAL".equals(paymentMethodTypeId) || cart.getPaymentMethodTypeIds().contains("EXT_PAYPAL")) {
-            try {
-                GenericValue payPalProdStorePaySetting = EntityQuery.use(delegator).from("ProductStorePaymentSetting").where("productStoreId",
-                        productStore.getString("productStoreId"), "paymentMethodTypeId", "EXT_PAYPAL").queryFirst();
-                if (payPalProdStorePaySetting != null) {
-                    GenericValue gatewayConfig = payPalProdStorePaySetting.getRelatedOne("PaymentGatewayConfig", false);
-                    if (gatewayConfig != null && "PAY_GATWY_PAYFLOWPRO".equals(gatewayConfig.getString("paymentGatewayConfigTypeId"))) {
-                        return "paypal";
-                    }
-                }
-            } catch (GenericEntityException e) {
-                Debug.logError(e, MODULE);
-            }
-        }
-        return "success";
-    }
-
     public static String checkExternalPayment(HttpServletRequest request, HttpServletResponse response) {
         // warning there can only be ONE payment preference for this to work
         // you cannot accept multiple payment type when using an external gateway
@@ -786,7 +764,7 @@ public class CheckOutEvents {
                 Map<String, Object> createDropShipGroupResult = cart.createDropShipGroups(dispatcher);
                 if ("error".equals(createDropShipGroupResult.get("responseMessage"))) {
                     Debug.logError((String) createDropShipGroupResult.get("errorMessage"), MODULE);
-                    request.setAttribute("_ERROR_MESSAGE_", (String) createDropShipGroupResult.get("errorMessage"));
+                    request.setAttribute("_ERROR_MESSAGE_", createDropShipGroupResult.get("errorMessage"));
                     return "error";
                 }
             } catch (CartItemModifyException e) {
@@ -864,12 +842,40 @@ public class CheckOutEvents {
                     if (UtilValidate.isNotEmpty(facilityId)) {
                         cart.setShipGroupFacilityId(shipGroupIndex, facilityId);
                     }
-                    // If shipTo party is different than order party
-                    shipToPartyId = request.getParameter("shipToPartyId");
-                    if (UtilValidate.isNotEmpty(shipToPartyId)) {
-                        cart.setShipToCustomerPartyId(shipToPartyId);
-                    } else {
-                        cart.setShipToCustomerPartyId(request.getParameter("orderPartyId"));
+                    // If shipTo party is different than order party. This finalizeOrder request is
+                    // shared by staff purchase-order and sales-order entry (which have a real
+                    // shipToPartyId lookup field); honoring it for any other caller (e.g. an anonymous
+                    // ecommerce shopper, whose finalizeOrder has no such field) lets a caller poison
+                    // the cart's own party identity and bypass later "does this belong to the caller"
+                    // ownership checks. Mirrors the PO/SO permission split in
+                    // ShoppingCartEvents.initializeOrderEntry, which already gated creating this cart.
+                    boolean mayEditShipToParty = false;
+                    if ("PURCHASE_ORDER".equals(cart.getOrderType())) {
+                        mayEditShipToParty = dispatcher != null
+                                && dispatcher.getSecurity().hasEntityPermission("ORDERMGR", "_PURCHASE_CREATE", userLogin);
+                    } else if ("SALES_ORDER".equals(cart.getOrderType())) {
+                        mayEditShipToParty = dispatcher != null
+                                && dispatcher.getSecurity().hasEntityPermission("ORDERMGR", "_SALES_CREATE", userLogin);
+                        if (!mayEditShipToParty && userLogin != null) {
+                            try {
+                                mayEditShipToParty = UtilValidate.isNotEmpty(EntityQuery.use(delegator).from("ProductStoreRole")
+                                        .where("productStoreId", cart.getProductStoreId(), "partyId", userLogin.getString("partyId"),
+                                                "roleTypeId", "SALES_REP")
+                                        .filterByDate()
+                                        .queryList());
+                            } catch (GenericEntityException e) {
+                                Debug.logError(e, MODULE);
+                            }
+                        }
+                    }
+                    if (mayEditShipToParty) {
+                        shipToPartyId = request.getParameter("shipToPartyId");
+                        if (UtilValidate.isEmpty(shipToPartyId)) {
+                            shipToPartyId = request.getParameter("orderPartyId");
+                        }
+                        if (shipToPartyId != null) {
+                            cart.setShipToCustomerPartyId(shipToPartyId);
+                        }
                     }
                     callResult = checkOutHelper.finalizeOrderEntryShip(shipGroupIndex, shippingContactMechId, supplierPartyId, supplierAgreementId);
                     ServiceUtil.addErrors(errorMessages, errorMaps, callResult);

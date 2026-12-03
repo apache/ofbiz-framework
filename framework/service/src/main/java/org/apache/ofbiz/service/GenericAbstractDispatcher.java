@@ -1,4 +1,4 @@
-/*******************************************************************************
+/*
  * Licensed to the Apache Software Foundation (ASF) under one
  * or more contributor license agreements.  See the NOTICE file
  * distributed with this work for additional information
@@ -21,7 +21,7 @@ package org.apache.ofbiz.service;
 import java.util.Date;
 import java.util.Map;
 
-import javax.transaction.Transaction;
+import jakarta.transaction.Transaction;
 
 import org.apache.ofbiz.base.util.Debug;
 import org.apache.ofbiz.entity.Delegator;
@@ -250,7 +250,9 @@ public abstract class GenericAbstractDispatcher implements LocalDispatcher {
     }
 
     @Override
-    public JmsListenerFactory getJMSListeneFactory() {
+    @Deprecated(since = "26.11", forRemoval = true)
+    @SuppressWarnings("removal") // JMS, deprecated, removed by OFBIZ-13829
+    public JmsListenerFactory getJMSListenerFactory() {
         return dispatcher.getJMSListenerFactory();
     }
 

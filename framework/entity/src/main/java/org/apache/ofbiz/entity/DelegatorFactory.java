@@ -39,10 +39,13 @@ public abstract class DelegatorFactory implements Factory<Delegator, String> {
             Runtime.getRuntime().availableProcessors(), 10, true);
 
     public static Delegator getDelegator(String delegatorName) {
-        Future<Delegator> future = getDelegatorFuture(delegatorName);
+        String cacheKey = delegatorName == null ? "default" : delegatorName;
+        Future<Delegator> future = getDelegatorFuture(cacheKey);
         try {
             return future.get();
         } catch (ExecutionException | InterruptedException e) {
+            // do not let a failed lookup permanently occupy the cache under its (possibly caller-supplied) key
+            DELEGATORS.remove(cacheKey, future);
             Debug.logError(e, MODULE);
             return null;
         }
@@ -73,9 +76,12 @@ public abstract class DelegatorFactory implements Factory<Delegator, String> {
         }
 
         @Override
-        public Delegator call() throws ClassNotFoundException {
+        public Delegator call() throws ClassNotFoundException, GenericEntityException {
             try {
                 Delegator delegator = UtilObject.getObjectFromFactory(DelegatorFactory.class, delegatorName);
+
+                // check the entity definitions and setup the datasource helpers
+                delegator.initialize();
 
                 // setup the Entity ECA Handler
                 delegator.initEntityEcaHandler();

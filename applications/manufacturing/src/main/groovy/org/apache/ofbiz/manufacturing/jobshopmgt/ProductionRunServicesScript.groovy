@@ -34,7 +34,7 @@ Map createProductionRunPartyAssign() {
     if (ServiceUtil.isError(serviceResult)) {
         return serviceResult
     }
-    return [successMessage: null, productionRunId: parameters.workEffortId]
+    return [successMessage: null, productionRunId: parameters.productionRunId]
 }
 
 /**
@@ -135,7 +135,7 @@ Map issueProductionRunTask() {
                     Map paramMap = [productId: component.productId,
                                     internalName: product ? product.internalName : '',
                                     parameters: parameters]
-                    return error(label('ManufacturingUiLabels', 'ManufacturingMaterialsNotAvailable', paramMap))
+                    fail(label('ManufacturingUiLabels', 'ManufacturingMaterialsNotAvailable', paramMap))
                 }
             }
         }
@@ -174,6 +174,9 @@ Map issueProductionRunTask() {
  */
 Map issueProductionRunTaskComponent() {
     GenericValue workEffort = from('WorkEffort').where(workEffortId: parameters.workEffortId).queryOne()
+    if (!workEffort) {
+        return ServiceUtil.returnError("Cannot find the production run task with id: ${parameters.workEffortId}")
+    }
 
     // POLICY GATE: Early enforcement
     String facilityId = parameters.facilityId ?: workEffort?.facilityId
@@ -184,9 +187,11 @@ Map issueProductionRunTaskComponent() {
     }
 
     GenericValue productionRun = from('WorkEffort').where(workEffortId: workEffort.workEffortParentId).queryOne()
-    if (['PRUN_CANCELLED', 'PRUN_CLOSED'].contains(productionRun.currentStatusId)) {
-        return error(label('ManufacturingUiLabels', 'ManufacturingAddProdCompInCompCanStatusError'))
+    if (!productionRun) {
+        return ServiceUtil.returnError("Cannot find the production run with id: ${workEffort.workEffortParentId}")
     }
+    require(!(['PRUN_CANCELLED', 'PRUN_CLOSED'].contains(productionRun.currentStatusId)),
+            label('ManufacturingUiLabels', 'ManufacturingAddProdCompInCompCanStatusError'))
     String productId = parameters.productId
     GenericValue workEffortGoodStandard = null
 
@@ -356,7 +361,7 @@ Map issueProductionRunTaskComponent() {
                 String errorMsg = label('ManufacturingUiLabels', 'ManufacturingMaterialsNotAvailable', paramMap)
                 logError('issueProductionRunTaskComponent - FAILED: '
                         + "${errorMsg}. Shortfall: ${parameters.quantityNotIssued} for Product [${productId}]")
-                return error(errorMsg)
+                fail(errorMsg)
             }
 
             GenericValue lastNonSerInventoryItem = null
@@ -410,7 +415,7 @@ Map issueProductionRunTaskComponent() {
                     String errorMsg = label('ManufacturingUiLabels', 'ManufacturingMaterialsNotAvailable', paramMap)
                     logError('issueProductionRunTaskComponent - FAILED: '
                             + "${errorMsg}. Shortfall: ${parameters.quantityNotIssued} for Product [${productId}]")
-                    return error(errorMsg)
+                    fail(errorMsg)
                 }
 
                 // If we got here, it means both fail flags were 'N', allowing negative issuance on the last non-serialized item
@@ -427,7 +432,11 @@ Map issueProductionRunTaskComponent() {
                                                              quantityOnHandDiff: -parameters.quantityNotIssued,
                                                              reasonEnumId: parameters.reasonEnumId,
                                                                      description: parameters.description]
-                    run service: 'balanceInventoryItems', with: [inventoryItemId: lastNonSerInventoryItem.inventoryItemId]
+                    // balanceInventoryItems requires ORDERMGR_UPDATE; run as the "system" user since this is a trusted side
+                    // effect of an already-permitted production-run operation
+                    GenericValue balanceInventoryPermUserLogin = from('UserLogin').where(userLoginId: 'system').cache().queryOne()
+                    run service: 'balanceInventoryItems', with: [inventoryItemId: lastNonSerInventoryItem.inventoryItemId,
+                                                                  userLogin: balanceInventoryPermUserLogin]
                 } else {
                     // no non-ser inv item, create a non-ser InventoryItem with availableToPromise = -quantityNotIssued
                     Map serviceResult = run service: 'createInventoryItem', with: [productId: productId,
@@ -518,7 +527,11 @@ Map issueProductionRunTaskComponentInline(Map parameters,
             GenericValue facility = task ? from('Facility').where(facilityId: task.facilityId).queryOne() : null
             String allowReallocation = facility?.allowInventoryReallocation ?: 'N'
 
-            BigDecimal effectiveAvailable = (inventoryItem.getBigDecimal('availableToPromiseTotal') ?: BigDecimal.ZERO) + ourPhysicalResQty
+            // Use the un-netted reservation quantity here, matching the capacity formula the caller
+            // (issueProductionRunTaskComponent's pool-stock loop) already used to size quantityNotIssued;
+            // netting by quantityNotAvailable here would make this guard stricter than the caller's own
+            // sizing and could wrongly abort the whole multi-item issuance instead of issuing what fits.
+            BigDecimal effectiveAvailable = (inventoryItem.getBigDecimal('availableToPromiseTotal') ?: BigDecimal.ZERO) + ourResQty
             BigDecimal inventoryItemQuantity
 
             // POLICY GATE: Traditional (Strict) vs Fluid (Reallocation)
@@ -647,7 +660,11 @@ Map issueProductionRunTaskComponentInline(Map parameters,
                     parameters.workEffortId, strategy, parameters.failIfItemsAreNotAvailable, taskAllowReallocation)
 
             parameters.quantityNotIssued = ((BigDecimal) parameters.quantityNotIssued).subtract(deductAmount)
-            serviceResult = runService('balanceInventoryItems', [inventoryItemId: inventoryItem.inventoryItemId])
+            // balanceInventoryItems requires ORDERMGR_UPDATE; run as the "system" user since this is a trusted side
+            // effect of an already-permitted production-run operation
+            GenericValue balanceInventoryPermUserLogin = from('UserLogin').where(userLoginId: 'system').cache().queryOne()
+            serviceResult = runService('balanceInventoryItems', [inventoryItemId: inventoryItem.inventoryItemId,
+                                                                  userLogin: balanceInventoryPermUserLogin])
             if (ServiceUtil.isError(serviceResult)) {
                 return serviceResult
             }
@@ -678,9 +695,9 @@ Map issueInventoryItemToWorkEffort() {
     }
 
     if (inventoryItem.inventoryItemTypeId == 'NON_SERIAL_INV_ITEM') {
-        BigDecimal qoh = inventoryItem.getBigDecimal('quantityOnHandTotal') ?: 0.0
-        if (qoh > 0) {
-            quantityIssued = (parameters.quantity == null || parameters.quantity > qoh) ? qoh : parameters.quantity
+        BigDecimal atp = inventoryItem.getBigDecimal('availableToPromiseTotal') ?: 0.0
+        if (atp > 0) {
+            quantityIssued = (parameters.quantity == null || parameters.quantity > atp) ? atp : parameters.quantity
 
             Map serviceResult = run service: 'assignInventoryToWorkEffort', with: [workEffortId: workEffortId,
                                                                                    inventoryItemId: inventoryItem.inventoryItemId,
@@ -818,7 +835,10 @@ Map handleManualIssuanceOverride(Map parameters) {
     BigDecimal amountToIssue = parameters.quantityNotIssued
     Map issueParams = [*:parameters, inventoryItemId: inventoryItem.inventoryItemId,
                        quantityNotIssued: amountToIssue, failIfItemsAreNotAvailable: 'N']
-    issueProductionRunTaskComponentInline(issueParams, inventoryItem, null)
+    Map inlineResult = issueProductionRunTaskComponentInline(issueParams, inventoryItem, null)
+    if (ServiceUtil.isError(inlineResult)) {
+        return inlineResult
+    }
 
     List impactedTasks = [] // reconcileGlobalReservationsInternal already called via issueProductionRunTaskComponentInline
 

@@ -23,34 +23,33 @@ import java.sql.Timestamp
 import org.apache.ofbiz.base.util.GeneralException
 import org.apache.ofbiz.base.util.ObjectType
 import org.apache.ofbiz.base.util.UtilDateTime
-import org.apache.ofbiz.base.util.UtilProperties
 import org.apache.ofbiz.entity.GenericValue
 import org.apache.ofbiz.entity.condition.EntityCondition
 import org.apache.ofbiz.entity.condition.EntityConditionBuilder
 import org.apache.ofbiz.entity.condition.EntityOperator
+import org.apache.ofbiz.entity.util.EntityQuery
+import org.apache.ofbiz.entity.util.EntityUtilProperties
 import org.apache.ofbiz.order.customer.CheckoutMapProcs
 import org.apache.ofbiz.order.shoppingcart.ShoppingCart
 import org.apache.ofbiz.order.shoppingcart.ShoppingCart.CartShipInfo
 import org.apache.ofbiz.order.shoppingcart.ShoppingCartItem
+import org.apache.ofbiz.service.ServiceUtil
 
 /**
  * Service to create OrderHeader
  */
 Map createOrderHeader() {
     Timestamp nowTimestamp = UtilDateTime.nowTimestamp()
-    if (!(security.hasEntityPermission('ORDERMGR', '_CREATE', parameters.userLogin))) {
-        return error(label('OrderErrorUiLabels', 'OrderSecurityErrorToRunCreateOrderShipment'))
-    }
+    require(security.hasEntityPermission('ORDERMGR', '_CREATE', parameters.userLogin) as boolean,
+            label('OrderErrorUiLabels', 'OrderSecurityErrorToRunCreateOrderShipment'))
 
     GenericValue orderHeader = makeValue('OrderHeader',
             [orderId: parameters.orderId ?: delegator.getNextSeqId('OrderHeader')])
-    orderHeader.with {
-        setNonPKFields(parameters)
-        statusId = orderHeader.statusId ?: 'ORDER_CREATED'
-        orderDate = orderHeader.orderDate ?: nowTimestamp
-        entryDate = orderHeader.entryDate ?: nowTimestamp
-        create()
-    }
+    orderHeader.setNonPKFields(parameters)
+    orderHeader.statusId = orderHeader.statusId ?: 'ORDER_CREATED'
+    orderHeader.orderDate = orderHeader.orderDate ?: nowTimestamp
+    orderHeader.entryDate = orderHeader.entryDate ?: nowTimestamp
+    orderHeader.create()
     return success([orderId: orderHeader.orderId])
 }
 
@@ -109,7 +108,8 @@ Map getOrderedSummaryInformation() {
         return result
     }
     */
-    Timestamp fromDate = null, thruDate = null
+    Timestamp fromDate = parameters.fromDate
+    Timestamp thruDate = parameters.thruDate
     Timestamp now = UtilDateTime.nowTimestamp()
     Integer monthsToInclude = parameters.monthsToInclude
     if (monthsToInclude) {
@@ -209,8 +209,8 @@ Map recreateOrderAdjustments() {
     ShoppingCart cart = loadCartFromOrderInMap.shoppingCart
     List<ShoppingCartItem> items = cart.items()
     for (ShoppingCartItem item : items) {
-        String orderItemSeqId = item.getOrderItemSeqId()
-        if (!orderItemSeqId) {
+        String cartItemSeqId = item.getOrderItemSeqId()
+        if (!cartItemSeqId) {
             // this is a new (promo) item
             // a new order item is created
             GenericValue newOrderItem = makeValue('OrderItem')
@@ -220,7 +220,7 @@ Map recreateOrderAdjustments() {
                 selectedAmount = item.getSelectedAmount()
                 unitPrice = item.getBasePrice()
                 unitListPrice = item.getListPrice()
-                itemDescription = item.getDescription()
+                itemDescription = item.getName()
                 statusId = item.getStatusId()
                 productId = item.getProductId()
                 quantity = item.getQuantity()
@@ -228,7 +228,7 @@ Map recreateOrderAdjustments() {
                 isPromo = 'Y'
                 statusId = order.statusId == 'ORDER_APPROVED' ? 'ITEM_APPROVED' : 'ITEM_CREATED'
             }
-            newOrderItem.orderItemSeqId = delegator.getNextSeqId('OrderItem')
+            delegator.setNextSubSeqId(newOrderItem, 'orderItemSeqId', 5, 1)
             newOrderItem.create()
 
             // create the OrderItemShipGroupAssoc
@@ -281,9 +281,8 @@ Map recreateOrderAdjustments() {
  * Update OrderContactMech
  */
 Map updateOrderContactMech() {
-    if (!(security.hasEntityPermission('ORDERMGR', '_UPDATE', parameters.userLogin))) {
-        return error(label('OrderErrorUiLabels', 'OrderSecurityErrorToRunUpdateOrderContactMech'))
-    }
+    require(security.hasEntityPermission('ORDERMGR', '_UPDATE', parameters.userLogin) as boolean,
+            label('OrderErrorUiLabels', 'OrderSecurityErrorToRunUpdateOrderContactMech'))
 
     if (parameters.contactMechPurposeTypeId == 'SHIPPING_LOCATION' &&
             parameters.contactMechId != parameters.oldContactMechId) {
@@ -329,13 +328,8 @@ Map updateOrderContactMech() {
  * Update OrderItemShipGroup
  */
 Map updateOrderItemShipGroup() {
-    if (!(security.hasEntityPermission('ORDERMGR', '_UPDATE', parameters.userLogin))) {
-        return error(label('OrderErrorUiLabels', 'OrderSecurityErrorToRunUpdateOrderItemShipGroup'))
-    }
-    GenericValue lookedUpValue =  from('OrderItemShipGroup')
-            .where(parameters)
-            .queryOne()
-
+    require(security.hasEntityPermission('ORDERMGR', '_UPDATE', parameters.userLogin) as boolean,
+            label('OrderErrorUiLabels', 'OrderSecurityErrorToRunUpdateOrderItemShipGroup'))
     // splitting shipmentMethod request parameter value that contains '@' symbol into
     // 'shipmentMethodTypeId', 'carrierPartyId' and 'carrierRoleTypeId'.
     String shipmentMethod = parameters.shipmentMethod
@@ -345,7 +339,6 @@ Map updateOrderItemShipGroup() {
         parameters.put('carrierPartyId', arr[1])
         parameters.put('carrierRoleTypeId', arr[2])
     }
-    lookedUpValue.setNonPKFields(parameters)
 
     Map inputMap = [orderId: parameters.orderId,
                     contactMechPurposeTypeId: parameters.contactMechPurposeTypeId]
@@ -359,7 +352,7 @@ Map updateOrderItemShipGroup() {
     if (!orderContactMechList && parameters.contactMechId) {
         run service: 'createOrderContactMech', with: [*: inputMap]
     }
-    lookedUpValue.store()
+    update('OrderItemShipGroup').where(parameters).set(parameters)
 
     // Remove the old values from OrderContactMech entity with the help of oldContactMechId
     Map shipGroupLookupMap = [orderId: parameters.orderId]
@@ -395,23 +388,22 @@ Map updateOrderItemShipGroup() {
 Map getOrderItemShipGroupEstimatedShipDate() {
     GenericValue orderItemShipGroup = from('OrderItemShipGroup')
         .where('orderId', parameters.orderId,
-               'contactMechId', parameters.oldContactMechId)
-        .queryFirst()
+               'shipGroupSeqId', parameters.shipGroupSeqId)
+        .queryOne()
     GenericValue orderItemShipGroupInvRes =  from('OrderItemShipGrpInvRes')
         .where('orderId', parameters.orderId,
                'shipGroupSeqId', parameters.shipGroupSeqId)
-        .orderBy((orderItemShipGroup.maySplit == 'Y' ? '+' : '-') + 'promisedDatetime')
+        .orderBy((orderItemShipGroup?.maySplit == 'Y' ? '+' : '-') + 'promisedDatetime')
         .queryFirst()
-    return success(estimatedShipDate: orderItemShipGroupInvRes.promisedDatetime)
+    return success(estimatedShipDate: orderItemShipGroupInvRes?.promisedDatetime)
 }
 
 /*
  * Create a PaymentMethodToOrder
  */
 Map addPaymentMethodToOrder() {
-    if (!(security.hasEntityPermission('ORDERMGR', '_CREATE', parameters.userLogin))) {
-        return error(label('OrderErrorUiLabels', 'OrderSecurityErrorToRunAddPaymentMethodToOrder'))
-    }
+    require(security.hasEntityPermission('ORDERMGR', '_CREATE', parameters.userLogin) as boolean,
+            label('OrderErrorUiLabels', 'OrderSecurityErrorToRunAddPaymentMethodToOrder'))
     GenericValue paymentMethod = from('PaymentMethod')
         .where('paymentMethodId', parameters.paymentMethodId)
         .queryOne()
@@ -441,7 +433,7 @@ Map checkOrderIsOnBackOrder() {
     EntityCondition condition = new EntityConditionBuilder().AND {
             EQUALS(orderId: parameters.orderId)
             NOT_EQUAL(quantityNotAvailable: null)
-            GREATER_THAN_EQUAL_TO(quantityNotAvailable: BigDecimal.ZERO)
+            GREATER_THAN(quantityNotAvailable: BigDecimal.ZERO)
         }
     return success([isBackOrder: from('OrderItemShipGrpInvRes')
             .where(condition)
@@ -469,6 +461,9 @@ Map createUpdateShippingAddress() {
     String keepAddressBook = parameters.keepAddressBook ?: 'Y'
     // Call map Processor
     Map shipToAddressCtx = CheckoutMapProcs.shipToAddress(parameters)
+    if (ServiceUtil.isError(shipToAddressCtx)) {
+        return shipToAddressCtx
+    }
     String partyId = parameters.partyId
     shipToAddressCtx.partyId = partyId
 
@@ -479,7 +474,7 @@ Map createUpdateShippingAddress() {
         logInfo("Shipping address created with contactMechId ${parameters.shipToContactMechId}")
     } else if (keepAddressBook == 'Y') {
         GenericValue newValue = makeValue('PostalAddress', shipToAddressCtx)
-        GenericValue oldValue = from('PostalAddress').where(parameters).queryOne()
+        GenericValue oldValue = from('PostalAddress').where(contactMechId: shipToAddressCtx.contactMechId).queryOne()
         if (newValue != oldValue) {
             shipToAddressCtx.contactMechId = null
             Map serviceResult = run service: 'createPartyPostalAddress', with: shipToAddressCtx
@@ -516,7 +511,7 @@ Map createUpdateShippingAddress() {
         shipToAddressCtx.shipToContactMechId = shipToAddressCtx.contactMechId
         if (shipToAddressCtx.shipToContactMechId == parameters.billToContactMechId) {
             GenericValue newValue = makeValue('PostalAddress', shipToAddressCtx)
-            GenericValue oldValue = from('PostalAddress').where(parameters).queryOne()
+            GenericValue oldValue = from('PostalAddress').where(contactMechId: shipToAddressCtx.contactMechId).queryOne()
             if (newValue != oldValue) {
                 List<GenericValue> pcmpShipList = from('PartyContactMechPurpose')
                     .where(partyId: partyId,
@@ -553,6 +548,9 @@ Map createUpdateBillingAddress() {
     if (parameters.useShippingAddressForBilling != 'Y') {
         // Call map Processor
         billToAddressCtx = CheckoutMapProcs.billToAddress(parameters)
+        if (ServiceUtil.isError(billToAddressCtx)) {
+            return billToAddressCtx
+        }
     }
     String partyId = parameters.partyId
     billToAddressCtx.partyId = partyId
@@ -567,10 +565,10 @@ Map createUpdateBillingAddress() {
                     .filterByDate()
                     .queryList()
                 for (GenericValue pcmp: pcmpList) {
-                    run service: 'deletePartyContactMech', with: pcmp.getAllFields()
+                    run service: 'expirePartyContactMechPurpose', with: pcmp.getAllFields()
                 }
                 if (keepAddressBook == 'N') {
-                    run service: 'createPartyContactMechPurpose', with: [contactMechId: parameters.billToContactMechId]
+                    run service: 'deletePartyContactMech', with: [contactMechId: parameters.billToContactMechId]
                 }
                 // Check that the ship-to address doesn't already have a bill-to purpose
                 pcmpList = from('PartyContactMechPurpose')
@@ -625,7 +623,7 @@ Map createUpdateBillingAddress() {
                     parameters.billToContactMechId = serviceResult.contactMechId
                 } else if (keepAddressBook == 'Y') {
                     GenericValue newValue = makeValue('PostalAddress', billToAddressCtx)
-                    GenericValue oldValue = from('PostalAddress').where(parameters).queryOne()
+                    GenericValue oldValue = from('PostalAddress').where(contactMechId: billToAddressCtx.contactMechId).queryOne()
                     if (newValue != oldValue) {
                         billToAddressCtx.contactMechId = null
                         Map serviceResult = run service: 'createPartyPostalAddress', with: billToAddressCtx
@@ -682,8 +680,9 @@ Map createUpdateCreditCard() {
             .where(partyId: parameters.partyId,
                    paymentMethodTypeId: 'CREDIT_CARD')
             .orderBy('-fromDate')
+            .filterByDate()
             .queryFirst()
-        paymentMethodId = paymentMethod ? paymentMethod.paymentMethodId : ''
+        paymentMethodId = paymentMethod ? paymentMethod.paymentMethodId : paymentMethodId
         serviceResult = run service: 'updateCreditCard', with: [*: parameters,
                                                               paymentMethodId: paymentMethodId]
     } else {
@@ -716,18 +715,14 @@ Map setUnitPriceAsLastPrice() {
                    partyId: orderSupplier.partyId,
                    availableThruDate: null)
             .queryList()
+        // the order currency unit price wins; the unit cost is only used when no order currency unit price is given
+        BigDecimal newLastPrice = (BigDecimal) ObjectType.simpleTypeOrObjectConvert(
+                parameters.orderCurrencyUnitPrice ?: parameters.unitCost, 'BigDecimal', null, locale)
         for (GenericValue supplierProduct: supplierProducts) {
-            if (parameters.orderCurrencyUnitPrice && parameters.orderCurrencyUnitPrice != supplierProduct.lastPrice) {
+            if (newLastPrice != null && newLastPrice != supplierProduct.lastPrice) {
                 GenericValue newSupplierProduct = supplierProduct.clone()
                 newSupplierProduct.availableFromDate = nowTimestamp
-                newSupplierProduct.lastPrice = parameters.orderCurrencyUnitPrice
-                newSupplierProduct.create()
-                supplierProduct.availableThruDate = nowTimestamp
-                supplierProduct.store()
-            } else if (parameters.unitCost != supplierProduct.lastPrice) {
-                GenericValue newSupplierProduct = supplierProduct.clone()
-                newSupplierProduct.availableFromDate = nowTimestamp
-                newSupplierProduct.lastPrice = parameters.unitCost
+                newSupplierProduct.lastPrice = newLastPrice
                 newSupplierProduct.create()
                 supplierProduct.availableThruDate = nowTimestamp
                 supplierProduct.store()
@@ -743,7 +738,7 @@ Map setUnitPriceAsLastPrice() {
         Set<String> productIds = []
         for (Map.Entry<String, String> itemPrice : itemPriceMap.entrySet()) {
             String orderItemSeqId = itemPrice.getKey()
-            BigDecimal unitPrice = itemPrice.getValue()
+            BigDecimal unitPrice = (BigDecimal) ObjectType.simpleTypeOrObjectConvert(itemPrice.getValue(), 'BigDecimal', null, locale)
             GenericValue orderItem = orderItems.find { it.orderItemSeqId == orderItemSeqId }
             Map.Entry<String, String> overridePrice = overridePriceMap.find { it.key == orderItemSeqId }
             if (orderItem && overridePrice) {
@@ -838,13 +833,14 @@ Map updateShippingMethodAndCharges() {
     BigDecimal newAmount
     BigDecimal shippingAmount
     BigDecimal percentAllowedBd
-    String percentAllowed = UtilProperties.getPropertyValue('shipment.properties', 'shipment.default.cost_actual_over_estimated_percent_allowed')
+    String percentAllowed = EntityUtilProperties.getPropertyValue('shipment',
+            'shipment.default.cost_actual_over_estimated_percent_allowed', delegator)
     try {
         newAmount = (BigDecimal) ObjectType.simpleTypeOrObjectConvert(parameters.amount, 'BigDecimal', null, locale)
         shippingAmount = (BigDecimal) ObjectType.simpleTypeOrObjectConvert(parameters.shippingAmount, 'BigDecimal', null, locale)
         percentAllowedBd = (BigDecimal) ObjectType.simpleTypeOrObjectConvert(percentAllowed, 'BigDecimal', null, locale)
     } catch (GeneralException e) {
-        return error(e.getMessage())
+        fail(e.getMessage())
     }
     BigDecimal diffPercentage = (newAmount > shippingAmount
             ? (newAmount - shippingAmount / shippingAmount)
@@ -866,9 +862,11 @@ Map updateShippingMethodAndCharges() {
  */
 Map productAvailabilityByFacility() {
     List availabilityList = []
-    List<GenericValue> facilityList = from('Facility')
-        .where(ownerPartyId: parameters.ownerPartyId)
-        .queryList()
+    EntityQuery facilityQuery = from('Facility')
+    if (parameters.ownerPartyId) {
+        facilityQuery = facilityQuery.where(ownerPartyId: parameters.ownerPartyId)
+    }
+    List<GenericValue> facilityList = facilityQuery.queryList()
     for (GenericValue facility: facilityList) {
         Map serviceResult = run service: 'getInventoryAvailableByFacility', with: [
             facilityId: facility.facilityId,
@@ -885,14 +883,13 @@ Map productAvailabilityByFacility() {
  */
 Map createOrderPaymentApplication() {
     GenericValue payment = from('Payment').where(parameters).queryOne()
-    if (!payment) {
-        return error(label('AccountingUiLabels', 'AccountingNoPaymentsfound'))
-    }
+    require(payment as boolean, label('AccountingUiLabels', 'AccountingNoPaymentsfound'))
     GenericValue orderPaymentPref = from('OrderPaymentPreference')
         .where(orderPaymentPreferenceId: payment.paymentPreferenceId)
         .queryOne()
     GenericValue orderItemBilling = from('OrderItemBilling')
         .where(orderId: orderPaymentPref.orderId)
+        .orderBy('invoiceId')
         .queryFirst()
     if (orderItemBilling) {
         run service: 'createPaymentApplication', with: [amountApplied: payment.amount,
@@ -932,12 +929,27 @@ Map moveItemBetweenShipGroups() {
                orderItemSeqId: parameters.orderItemSeqId,
                shipGroupSeqId: parameters.fromGroupIndex)
         .queryOne()
-    if (!fromOisga) {
-        return error(label('OrderErrorUiLabels', 'OrderServiceOrderItemShipGroupAssocNotExist'))
-    }
+    require(fromOisga as boolean, label('OrderErrorUiLabels', 'OrderServiceOrderItemShipGroupAssocNotExist'))
     run service: 'updateOrderItemShipGroupAssoc', with: [orderId: parameters.orderId,
                                                          orderItemSeqId: parameters.orderItemSeqId,
                                                          shipGroupSeqId: parameters.fromGroupIndex,
                                                          quantity: fromOisga.quantity - parameters.quantity]
+    return success()
+}
+
+/**
+ * Send an order confirmation email written in the order manager.
+ * Only the message fields are passed on, so the mail is sent through the configured mail server.
+ */
+Map sendOrderConfirmationMail() {
+    run service: 'sendMail', with: [orderId: parameters.orderId,
+                                    partyId: parameters.partyId,
+                                    sendTo: parameters.sendTo,
+                                    sendCc: parameters.sendCc,
+                                    sendBcc: parameters.sendBcc,
+                                    sendFrom: parameters.sendFrom,
+                                    subject: parameters.subject,
+                                    body: parameters.body,
+                                    contentType: parameters.contentType]
     return success()
 }

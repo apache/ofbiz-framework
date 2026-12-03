@@ -1,4 +1,4 @@
-/*******************************************************************************
+/*
  * Licensed to the Apache Software Foundation (ASF) under one
  * or more contributor license agreements.  See the NOTICE file
  * distributed with this work for additional information
@@ -28,6 +28,8 @@ import jakarta.servlet.http.HttpServletResponse;
 
 import org.apache.ofbiz.base.util.Debug;
 import org.apache.ofbiz.base.util.UtilGenerics;
+import org.apache.ofbiz.base.util.UtilHttp;
+import org.apache.ofbiz.base.util.UtilProperties;
 import org.apache.ofbiz.base.util.UtilValidate;
 import org.apache.ofbiz.entity.Delegator;
 import org.apache.ofbiz.entity.GenericEntityException;
@@ -36,13 +38,36 @@ import org.apache.ofbiz.entity.condition.EntityCondition;
 import org.apache.ofbiz.entity.condition.EntityOperator;
 import org.apache.ofbiz.entity.util.EntityQuery;
 import org.apache.ofbiz.party.party.PartyHelper;
+import org.apache.ofbiz.security.Security;
 
+/**
+ * Controller events for the human resources application.
+ */
 public class HumanResEvents {
     private static final String MODULE = HumanResEvents.class.getName();
     private static final String RES_ERROR = "HumanResErrorUiLabels";
 
     // Please note : the structure of map in this function is according to the JSON data map of the jsTree
+    /**
+     * Builds the child nodes of one node of the employee tree, in jsTree format, and stores them in the
+     * {@code hrTree} request attribute. When {@code partyId} is an employee position the children are the parties
+     * currently filling it; when it is a party group they are its {@code GROUP_ROLLUP} child groups and its active
+     * employee positions. Each node links to {@code hrefString + id + hrefString2} and calls
+     * {@code onclickFunction('id' + additionParam)}. Requires the {@code HUMANRES_VIEW} permission.
+     * @param request the HTTP request, read for the {@code partyId}, {@code onclickFunction}, {@code additionParam},
+     *     {@code hrefString} and {@code hrefString2} parameters
+     * @param response the HTTP response, set to 403 when the permission is missing
+     * @return {@code success}, or {@code error} when the permission is missing or a lookup fails
+     */
     public static String getChildHRCategoryTree(HttpServletRequest request, HttpServletResponse response) {
+        Security security = (Security) request.getAttribute("security");
+        if (security == null || !security.hasEntityPermission("HUMANRES", "_VIEW", request.getSession())) {
+            String errMsg = UtilProperties.getMessage(RES_ERROR, "HumanResViewPermissionError", UtilHttp.getLocale(request));
+            request.setAttribute("_ERROR_MESSAGE_", errMsg);
+            response.setStatus(HttpServletResponse.SC_FORBIDDEN);
+            Debug.logWarning("Unauthorized attempt to access getHRChild by partyId param [%s]", MODULE, request.getParameter("partyId"));
+            return "error";
+        }
         Delegator delegator = (Delegator) request.getAttribute("delegator");
         String partyId = request.getParameter("partyId");
         String onclickFunction = request.getParameter("onclickFunction");
@@ -149,8 +174,6 @@ public class HumanResEvents {
             if (UtilValidate.isNotEmpty(childOfComs)) {
                 for (GenericValue childOfCom : childOfComs) {
                     String catId = null;
-                    String childPartyId = null;
-                    String catNameField = null;
                     String title = null;
                     Map<String, Object> josonMap = new HashMap<>();
                     Map<String, Object> dataMap = new HashMap<>();

@@ -1,4 +1,4 @@
-/*******************************************************************************
+/*
  * Licensed to the Apache Software Foundation (ASF) under one
  * or more contributor license agreements.  See the NOTICE file
  * distributed with this work for additional information
@@ -30,6 +30,7 @@ import jakarta.servlet.http.HttpSession;
 
 import org.apache.ofbiz.base.component.ComponentConfig;
 import org.apache.ofbiz.base.util.Debug;
+import org.apache.ofbiz.base.util.UtilHttp;
 import org.apache.ofbiz.base.util.template.FreeMarkerWorker;
 import org.apache.ofbiz.entity.Delegator;
 import org.apache.ofbiz.entity.GenericEntityException;
@@ -287,7 +288,7 @@ public class UrlRegexpTransform implements TemplateTransformModel {
             } else {
                 response.setStatus(responseCodeInt);
             }
-            response.setHeader("Location", uri);
+            response.setHeader("Location", UtilHttp.stripControlCharacters(uri));
         } else {
             Debug.logInfo("Can NOT forward this url: " + uri, MODULE);
         }
