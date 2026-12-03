@@ -85,8 +85,8 @@ public final class Config {
     }
 
     /**
-     * {@return is config override is enable Read from
-     * {@code ofbiz.admin.host}; defaults to {@code 127.0.0.1}.
+     * {@return is config overload is enable Read from
+     * {@code ofbiz.config.overload.enable} or from command line; defaults to {@code false}.
      */
     public boolean isConfigOverloadEnable() {
         return configOverloadEnabled;
@@ -147,7 +147,6 @@ public final class Config {
         logDir = getAbsolutePath(props, "ofbiz.log.dir", DEFAULT_LOG_DIRECTORY, ofbizHome);
         shutdownAfterLoad = "true".equalsIgnoreCase(getProperty(props, "ofbiz.auto.shutdown", "false"));
         useShutdownHook = "true".equalsIgnoreCase(getProperty(props, "ofbiz.enable.hook", "true"));
-
         configOverloadEnabled = isConfigOverloadEnabled(ofbizCommands, props);
 
         System.out.println("Set OFBIZ_HOME to - " + ofbizHome);

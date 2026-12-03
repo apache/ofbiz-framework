@@ -74,6 +74,7 @@ public final class StartupCommandUtil {
         START("start"),
         /** {@code --status} ({@code -s}): asks a running server for its state through the admin socket. */
         STATUS("status"),
+        /** {@code --configuration} ({@code -c}): send configuration overload, with {@code key=value} arguments */
         CONFIG("configuration"),
         /** {@code --test} ({@code -t}): runs the integration tests, with {@code key=value} arguments to select them. */
         TEST("test");
