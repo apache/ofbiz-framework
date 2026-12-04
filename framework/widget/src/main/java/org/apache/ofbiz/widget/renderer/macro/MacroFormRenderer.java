@@ -524,7 +524,7 @@ public final class MacroFormRenderer implements FormStringRenderer {
             sr.append(formId);
         }
         sr.append("\" confirmation =\"");
-        sr.append(confirmation);
+        sr.append(MacroCommonRenderer.escapeFtlString(confirmation));
         sr.append("\" ajaxUrl=\"");
         if (ajaxEnabled) {
             sr.append(ajaxUrl);
@@ -590,7 +590,7 @@ public final class MacroFormRenderer implements FormStringRenderer {
         sr.append("\" conditionGroup=\"");
         sr.append(conditionGroup);
         sr.append("\" value=\"");
-        sr.append(value);
+        sr.append(MacroCommonRenderer.escapeFtlString(value));
         sr.append("\" id=\"");
         sr.append(id);
         sr.append("\" event=\"");
@@ -2256,13 +2256,13 @@ public final class MacroFormRenderer implements FormStringRenderer {
                     this.request.setAttribute("height", height);
                 }
                 this.request.setAttribute("uniqueItemName", uniqueItemName);
-                makeHyperlinkString(writer, linkStyle, targetType, target, parameterMap, encodedDescription, confirmation, modelFormField, request,
+                makeHyperlinkString(writer, linkStyle, targetType, target, parameterMap, description, confirmation, modelFormField, request,
                         response, context, targetWindow);
                 this.request.removeAttribute("uniqueItemName");
                 this.request.removeAttribute("height");
                 this.request.removeAttribute("width");
             } else {
-                makeHyperlinkString(writer, linkStyle, targetType, target, parameterMap, encodedDescription, confirmation, modelFormField, request,
+                makeHyperlinkString(writer, linkStyle, targetType, target, parameterMap, description, confirmation, modelFormField, request,
                         response, context, targetWindow);
             }
         }
@@ -2342,19 +2342,19 @@ public final class MacroFormRenderer implements FormStringRenderer {
             StringWriter sr = new StringWriter();
             sr.append("<@makeHyperlinkString ");
             sr.append("linkStyle=\"");
-            sr.append(linkStyle == null ? "" : linkStyle);
+            sr.append(MacroCommonRenderer.escapeFtlString(linkStyle == null ? "" : linkStyle));
             sr.append("\" hiddenFormName=\"");
-            sr.append(hiddenFormName);
+            sr.append(MacroCommonRenderer.escapeFtlString(hiddenFormName));
             sr.append("\" event=\"");
-            sr.append(event);
+            sr.append(MacroCommonRenderer.escapeFtlString(event));
             sr.append("\" action=\"");
-            sr.append(action);
+            sr.append(MacroCommonRenderer.escapeFtlString(action));
             sr.append("\" imgSrc=\"");
             sr.append(imgSrc);
             sr.append("\" imgTitle=\"");
             sr.append(imgTitle);
             sr.append("\" title=\"");
-            sr.append(title);
+            sr.append(MacroCommonRenderer.escapeFtlString(title));
             sr.append("\" alternate=\"");
             sr.append(alt);
             sr.append("\" targetParameters=\"");
@@ -2362,11 +2362,11 @@ public final class MacroFormRenderer implements FormStringRenderer {
             sr.append("\" linkUrl=\"");
             sr.append(linkUrl.toString());
             sr.append("\" targetWindow=\"");
-            sr.append(targetWindow);
+            sr.append(MacroCommonRenderer.escapeFtlString(targetWindow));
             sr.append("\" description=\"");
-            sr.append(description);
+            sr.append(MacroCommonRenderer.escapeFtlString(description));
             sr.append("\" confirmation=\"");
-            sr.append(confirmation);
+            sr.append(MacroCommonRenderer.escapeFtlString(confirmation));
             sr.append("\" uniqueItemName=\"");
             sr.append(uniqueItemName);
             sr.append("\" height=\"");
@@ -2374,9 +2374,9 @@ public final class MacroFormRenderer implements FormStringRenderer {
             sr.append("\" width=\"");
             sr.append(width);
             sr.append("\" id=\"");
-            sr.append(id);
+            sr.append(MacroCommonRenderer.escapeFtlString(id));
             sr.append("\" text=\"");
-            sr.append(text);
+            sr.append(MacroCommonRenderer.escapeFtlString(text));
             sr.append("\" />");
             executeMacro(writer, sr.toString());
         }
