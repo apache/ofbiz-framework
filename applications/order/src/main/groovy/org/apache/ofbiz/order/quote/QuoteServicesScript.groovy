@@ -713,7 +713,13 @@ Map updateQuoteNote() {
     if (!from('QuoteNote').where(quoteId: parameters.quoteId, noteId: parameters.noteId).queryOne()) {
         return error(label('OrderErrorUiLabels', 'OrderQuoteNoteNotFound', parameters))
     }
-    Map serviceResult = dispatcher.runSync('updateNote', dctx.makeValidContext('updateNote', ModelService.IN_PARAM, parameters))
+    // updateNote requires COMMON_UPDATE/COMMON_ADMIN; a note's permission is driven by the object it's
+    // attached to, already checked above (ORDERMGR_UPDATE plus the QuoteNote ownership lookup), so run
+    // the inner call as the system user.
+    GenericValue systemUserLogin = from('UserLogin').where(userLoginId: 'system').cache().queryOne()
+    Map updateNoteCtx = dctx.makeValidContext('updateNote', ModelService.IN_PARAM, parameters)
+    updateNoteCtx.userLogin = systemUserLogin
+    Map serviceResult = dispatcher.runSync('updateNote', updateNoteCtx)
     return ServiceUtil.isError(serviceResult) ? serviceResult : success()
 }
 
