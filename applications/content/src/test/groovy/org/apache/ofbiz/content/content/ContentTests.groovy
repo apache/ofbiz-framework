@@ -224,6 +224,45 @@ class ContentTests implements JupiterTestHelper {
         assert serviceResult.view
     }
 
+    @Test
+    @Order(14)
+    void testCreateContent() {
+        Map serviceCtx = [:]
+        serviceCtx.contentName = 'Test Content'
+        serviceCtx.contentTypeId = 'DOCUMENT'
+        serviceCtx.statusId = 'CTNT_IN_PROGRESS'
+        serviceCtx.userLogin = userLogin
+        Map serviceResult = dispatcher.runSync('createContent', serviceCtx)
+        assert ServiceUtil.isSuccess(serviceResult)
+        assert serviceResult.contentId
+
+        GenericValue content = from('Content')
+                .where('contentId', serviceResult.contentId)
+                .queryOne()
+        assert content
+        assert content.contentName == 'Test Content'
+        assert content.contentTypeId == 'DOCUMENT'
+    }
+
+    @Test
+    @Order(15)
+    void testPersistContentAndAssoc() {
+        Map serviceCtx = [:]
+        serviceCtx.contentName = 'Test Content Persist'
+        serviceCtx.contentTypeId = 'DOCUMENT'
+        serviceCtx.statusId = 'CTNT_IN_PROGRESS'
+        serviceCtx.userLogin = userLogin
+        Map serviceResult = dispatcher.runSync('persistContentAndAssoc', serviceCtx)
+        assert ServiceUtil.isSuccess(serviceResult)
+        assert serviceResult.contentId
+
+        GenericValue content = from('Content')
+                .where('contentId', serviceResult.contentId)
+                .queryOne()
+        assert content
+        assert content.contentName == 'Test Content Persist'
+    }
+
     // Regression coverage for the fix to renderContentAsText's service dispatch: Content.serviceName is a
     // legacy, client-writable field (createContent/updateContent both let a plain content editor set it) that
     // used to be looked up and run directly with the live HTTP request parameters as its input. Only a
