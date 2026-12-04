@@ -236,22 +236,23 @@ public class MacroScreenRenderer implements ScreenStringRenderer {
         String linkType = WidgetWorker.determineAutoLinkType(link.getLinkType(), target, link.getUrlMode(), request);
         String actionUrl = "";
         List<Map<String, String>> parameterList = new ArrayList<>();
+        boolean isLayered = WidgetWorker.isLayeredLink(linkType);
         String width = link.getWidth();
         if (UtilValidate.isEmpty(width)) {
-            width = String.valueOf(modelTheme.getLinkDefaultLayeredModalWidth());
+            width = String.valueOf("layered-drawer".equals(linkType)
+                    ? modelTheme.getLinkDefaultLayeredDrawerWidth() : modelTheme.getLinkDefaultLayeredModalWidth());
         }
         String height = link.getHeight();
         if (UtilValidate.isEmpty(height)) {
             height = String.valueOf(modelTheme.getLinkDefaultLayeredModalHeight());
         }
-        boolean isModal = WidgetWorker.isModalLink(linkType);
-        if ("hidden-form".equals(linkType) || isModal) {
+        if ("hidden-form".equals(linkType) || isLayered) {
             final URI actionUri = WidgetWorker.buildHyperlinkUri(target, link.getUrlMode(), null,
                     link.getPrefix(context), link.getFullPath(), link.getSecure(), link.getEncode(),
                     request, response);
             actionUrl = actionUri.toString();
             // Callback propagation only if displaying a modal
-            for (Map.Entry<String, String> parameter: link.getParameterMap(context, isModal).entrySet()) {
+            for (Map.Entry<String, String> parameter: link.getParameterMap(context, isLayered).entrySet()) {
                 parameterList.add(UtilMisc.toMap("name", parameter.getKey(),
                         "value", parameter.getValue() == null ? "" : parameter.getValue()));
             }

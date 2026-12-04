@@ -858,11 +858,12 @@ public final class RenderableFtlFormElementsBuilder {
             return renderableFtlVerbatimBuilder.build();
 
         } else {
-            if (WidgetWorker.isModalLink(realLinkType)) {
+            if (WidgetWorker.isLayeredLink(realLinkType)) {
                 String uniqueItemName = UtilRandom.getUnique("Modal_", true);
                 String width = (String) request.getAttribute("width");
                 if (UtilValidate.isEmpty(width)) {
-                    width = String.valueOf(modelTheme.getLinkDefaultLayeredModalWidth());
+                    width = String.valueOf("layered-drawer".equals(realLinkType)
+                            ? modelTheme.getLinkDefaultLayeredDrawerWidth() : modelTheme.getLinkDefaultLayeredModalWidth());
                     request.setAttribute("width", width);
                 }
                 String height = (String) request.getAttribute("height");
@@ -871,19 +872,19 @@ public final class RenderableFtlFormElementsBuilder {
                     request.setAttribute("height", height);
                 }
                 request.setAttribute("uniqueItemName", uniqueItemName);
-                RenderableFtl renderableFtl = hyperlinkMacroCall(linkStyle, targetType, target, parameterMap,
+                RenderableFtl renderableFtl = hyperlinkMacroCall(realLinkType, linkStyle, targetType, target, parameterMap,
                         description, confirmation, modelFormField, request, response, context, targetWindow);
                 request.removeAttribute("uniqueItemName");
                 request.removeAttribute("height");
                 request.removeAttribute("width");
                 return renderableFtl;
             }
-            return hyperlinkMacroCall(linkStyle, targetType, target, parameterMap, description, confirmation,
+            return hyperlinkMacroCall(realLinkType, linkStyle, targetType, target, parameterMap, description, confirmation,
                     modelFormField, request, response, context, targetWindow);
         }
     }
 
-    public RenderableFtl hyperlinkMacroCall(String linkStyle, String targetType, String target,
+    public RenderableFtl hyperlinkMacroCall(String linkType, String linkStyle, String targetType, String target,
                                             Map<String, String> parameterMap, String description, String confirmation,
                                             ModelFormField modelFormField,
                                             HttpServletRequest request, HttpServletResponse response,
@@ -969,6 +970,7 @@ public final class RenderableFtlFormElementsBuilder {
                     .stringParameter("title", title)
                     .stringParameter("alternate", alt)
                     .stringParameter("targetParameters", targetParameters)
+                    .stringParameter("linkType", linkType)
                     .stringParameter("linkUrl", linkUrl.toString())
                     .stringParameter("targetWindow", nonNull(targetWindow))
                     .stringParameter("description", nonNull(description))

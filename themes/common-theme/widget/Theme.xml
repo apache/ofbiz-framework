@@ -42,6 +42,8 @@ under the License.
         <layered-modal
                 width="800"
                 height="600"/>
+        <layered-drawer
+                width="480"/>
     </widget-properties>
 
     <theme-properties> <!--specific properties dedicate to this theme -->

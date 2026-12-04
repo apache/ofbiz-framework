@@ -191,8 +191,8 @@ public class MacroMenuRenderer implements MenuStringRenderer {
         }
         parameters.put("confirmation", confirmationMessage);
 
-        boolean isModal = WidgetWorker.isModalLink(linkType);
-        if ("hidden-form".equals(linkType) || isModal) {
+        boolean isLayered = WidgetWorker.isLayeredLink(linkType);
+        if ("hidden-form".equals(linkType) || isLayered) {
             final URI actionUri = WidgetWorker.buildHyperlinkUri(target, link.getUrlMode(), null,
                     link.getPrefix(context), link.getFullPath(), link.getSecure(), link.getEncode(),
                     request, response);
@@ -200,7 +200,7 @@ public class MacroMenuRenderer implements MenuStringRenderer {
 
             UtilCodec.SimpleEncoder simpleEncoder = (UtilCodec.SimpleEncoder) context.get("simpleEncoder");
             // Callback propagation only if displaying a modal
-            for (Map.Entry<String, String> parameter : link.getParameterMap(context, isModal).entrySet()) {
+            for (Map.Entry<String, String> parameter : link.getParameterMap(context, isLayered).entrySet()) {
                 String value = parameter.getValue() == null ? "" : parameter.getValue();
                 targetParameters.add(UtilMisc.toMap("name", parameter.getKey(),
                         "value", simpleEncoder != null ? simpleEncoder.encode(value) : value));

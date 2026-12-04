@@ -587,6 +587,7 @@ under the License.
                     </xs:enumeration>
                     <xs:enumeration value="anchor" />
                     <xs:enumeration value="hidden-form" />
+                    <xs:enumeration value="layered-drawer"/>
                     <xs:enumeration value="layered-modal" />
                     <xs:enumeration value="update-area">
                         <xs:annotation>
@@ -595,7 +596,6 @@ under the License.
                             </xs:documentation>
                         </xs:annotation>
                     </xs:enumeration>
-                    <xs:enumeration value="layered-drawer"/>
                 </xs:restriction>
             </xs:simpleType>
         </xs:attribute>
