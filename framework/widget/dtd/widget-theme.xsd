@@ -116,6 +116,11 @@ under the License.
                         <xs:attribute type="xs:integer" name="width" />
                     </xs:complexType>
                 </xs:element>
+                <xs:element name="layered-drawer">
+                    <xs:complexType>
+                        <xs:attribute type="xs:integer" name="width" />
+                    </xs:complexType>
+                </xs:element>
             </xs:sequence>
         </xs:complexType>
     </xs:element>

@@ -18,6 +18,7 @@
  *******************************************************************************/
 package org.apache.ofbiz.widget;
 
+import java.util.List;
 import java.util.Map;
 
 import jakarta.servlet.ServletContext;
@@ -377,5 +378,14 @@ public final class WidgetWorker {
         return qbeString != null
                 ? UtilHttp.getQueryStringOnlyParameterMap(qbeString.replace("&amp;", "&"))
                 : null;
+    }
+
+    /**
+     * Tells whether the link type opens a layered window (modal or drawer).
+     * @param linkType the link type
+     * @return true for "layered-modal" and "layered-drawer"
+     */
+    public static boolean isLayeredLink(String linkType) {
+        return linkType != null && List.of("layered-modal", "layered-drawer").contains(linkType);
     }
 }

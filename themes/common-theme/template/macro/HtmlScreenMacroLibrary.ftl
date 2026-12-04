@@ -97,7 +97,7 @@ under the License.
 </#macro>
 
 <#macro renderLink parameterList target uniqueItemName linkType actionUrl linkUrl targetWindow="" id="" style="" name="" text="" imgStr="" height="600" width="800">
-    <#if "layered-modal" != linkType>
+    <#if !["layered-modal", "layered-drawer"]?seq_contains(linkType)>
         <#if "hidden-form" == linkType>
             <form method="post" action="${actionUrl}" <#if targetWindow?has_content>target="${targetWindow}"</#if> onsubmit="javascript:submitFormDisableSubmits(this)" name="${uniqueItemName}"><#rt/>
                 <#list parameterList as parameter>
@@ -122,6 +122,7 @@ under the License.
         </#if>
         <#local params += "}">
         <a href="javascript:void(0);" id="${uniqueItemName}_link"
+           data-open-in="<#if linkType=='layered-drawer'>drawer<#else>${linkType}</#if>"
            data-dialog-params='${params}'
            data-dialog-width="${width}"
            data-dialog-height="${height}"

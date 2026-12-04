@@ -30,6 +30,7 @@ import org.apache.ofbiz.widget.model.FieldInfo;
 import org.apache.ofbiz.widget.model.ModelForm;
 import org.apache.ofbiz.widget.model.ModelFormField;
 import org.apache.ofbiz.widget.model.ModelScreenWidget;
+import org.apache.ofbiz.widget.model.ModelTheme;
 import org.apache.ofbiz.widget.renderer.VisualTheme;
 import org.apache.ofbiz.widget.renderer.macro.renderable.RenderableFtlMacroCall;
 import org.apache.ofbiz.widget.renderer.macro.renderable.RenderableFtl;
@@ -1049,6 +1050,50 @@ public final class RenderableFtlFormElementsBuilderTest {
                 MacroCallParameterMatcher.hasNameAndStringValue("height", "150"),
                 MacroCallParameterMatcher.hasNameAndStringValue("targetParameters",
                         "{\"k1\":\"v1\",\"k2\":\"v2\",\"presentation\":\"layer\"}")));
+    }
+
+    @Test
+    public void layeredDrawerHyperlinkPassesTheLinkTypeAndTheParametersAsJsonText() {
+        final Map<String, String> parameterMap = new HashMap<>();
+        parameterMap.put("jobId", "10000");
+        when(request.getAttribute("title")).thenReturn("TitleValue");
+        when(request.getAttribute("uniqueItemName")).thenReturn("UniqueItemName");
+        when(request.getAttribute("width")).thenReturn("480");
+        when(request.getAttribute("height")).thenReturn("600");
+
+        final RenderableFtlMacroCall macroCall = macroCall(renderableFtlFormElementsBuilder.makeHyperlinkByType(
+                "layered-drawer", "STYLE", null, "#", parameterMap, "DescriptionValue", "", "",
+                modelFormField, request, response, new HashMap<>()));
+
+        assertThat(macroCall, MacroCallMatcher.hasNameAndParameters("makeHyperlinkString",
+                MacroCallParameterMatcher.hasNameAndStringValue("linkType", "layered-drawer"),
+                MacroCallParameterMatcher.hasNameAndStringValue("linkStyle", "STYLE"),
+                MacroCallParameterMatcher.hasNameAndStringValue("description", "DescriptionValue"),
+                MacroCallParameterMatcher.hasNameAndStringValue("uniqueItemName", "UniqueItemName"),
+                MacroCallParameterMatcher.hasNameAndStringValue("width", "480"),
+                MacroCallParameterMatcher.hasNameAndStringValue("height", "600"),
+                MacroCallParameterMatcher.hasNameAndStringValue("targetParameters",
+                        "{\"jobId\":\"10000\",\"presentation\":\"layer\"}")));
+    }
+
+    @Test
+    public void layeredDrawerUsesTheDrawerDefaultWidthWhenNoWidthIsSet() {
+        final ModelTheme modelTheme = mock(ModelTheme.class);
+        when(visualTheme.getModelTheme()).thenReturn(modelTheme);
+        when(modelTheme.getLinkDefaultLayeredDrawerWidth()).thenReturn(480);
+        when(modelTheme.getLinkDefaultLayeredModalHeight()).thenReturn(600);
+        when(request.getAttribute("width")).thenReturn(null, "480");
+        when(request.getAttribute("height")).thenReturn(null, "600");
+        when(request.getAttribute("uniqueItemName")).thenReturn("UniqueItemName");
+
+        final RenderableFtlMacroCall macroCall = macroCall(renderableFtlFormElementsBuilder.makeHyperlinkByType(
+                "layered-drawer", null, null, "#", new HashMap<>(), "DESCRIPTION", "", "",
+                modelFormField, request, response, new HashMap<>()));
+
+        assertThat(macroCall, MacroCallMatcher.hasNameAndParameters("makeHyperlinkString",
+                MacroCallParameterMatcher.hasNameAndStringValue("linkType", "layered-drawer"),
+                MacroCallParameterMatcher.hasNameAndStringValue("width", "480"),
+                MacroCallParameterMatcher.hasNameAndStringValue("height", "600")));
     }
 
     @Test

@@ -134,6 +134,12 @@ function initializeEvents() {
 
     $("body").on("click", "[data-dialog-url]", function () {
         var element = jQuery(this);
+        var openIn = element.data("open-in");
+        if (openIn && openIn !== "layered-modal") {
+            // only layered-modal links open here (e.g. layered-drawer is handled by drawer.js);
+            // links without data-open-in (screen macro) keep opening a modal
+            return;
+        }
         var url = element.data("dialog-url");
         var title = element.data("dialog-title");
         var width = element.data("dialog-width");

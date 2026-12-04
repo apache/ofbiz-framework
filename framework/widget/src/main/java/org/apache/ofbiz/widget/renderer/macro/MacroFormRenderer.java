@@ -310,7 +310,7 @@ public final class MacroFormRenderer implements FormStringRenderer {
                         targetType = "plain";
                     }
                     StringWriter sr = new StringWriter();
-                    writeFtlElement(sr, renderableFtlFormElementsBuilder.hyperlinkMacroCall(modelFormField.getHeaderLinkStyle(), targetType,
+                    writeFtlElement(sr, renderableFtlFormElementsBuilder.hyperlinkMacroCall(null, modelFormField.getHeaderLinkStyle(), targetType,
                             targetBuffer.toString(), null, encodedTitleText, "", modelFormField, this.request, this.response, context, ""));
                     String hyperlinkTitle = sr.toString().replace("\"", "\'");
                     writeFtlElement(writer, renderableFtlFormElementsBuilder.hyperlinkTitle(modelFormField.getModelForm().getName(),

@@ -701,7 +701,7 @@ public final class MacroFormRendererTest {
 
         macroFormRenderer.renderFieldTitle(appendable, ImmutableMap.of(), modelFormField);
 
-        verify(renderableFtlFormElementsBuilder).hyperlinkMacroCall(nullable(String.class), anyString(), eq("/target"), isNull(),
+        verify(renderableFtlFormElementsBuilder).hyperlinkMacroCall(isNull(), nullable(String.class), anyString(), eq("/target"), isNull(),
                 eq("FIELDTITLE"), eq(""), eq(modelFormField), eq(request), eq(response), notNull(), eq(""));
         genericSingleMacroRenderedVerification();
     }

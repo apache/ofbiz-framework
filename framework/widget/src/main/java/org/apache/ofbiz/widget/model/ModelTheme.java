@@ -68,6 +68,7 @@ public final class ModelTheme implements Serializable {
     //Default size for layered modal windows
     private final Integer linkDefaultLayeredModalWidth;
     private final Integer linkDefaultLayeredModalHeight;
+    private final Integer linkDefaultLayeredDrawerWidth;
 
     //dedicate theme properties
     private final Map<String, Object> themePropertiesMap;
@@ -111,6 +112,7 @@ public final class ModelTheme implements Serializable {
             initWidgetPropertiesMap.put("lookupShowDescription", originTheme.lookupShowDescription);
             initWidgetPropertiesMap.put("linkDefaultLayeredModalWidth", originTheme.linkDefaultLayeredModalWidth);
             initWidgetPropertiesMap.put("linkDefaultLayeredModalHeight", originTheme.linkDefaultLayeredModalHeight);
+            initWidgetPropertiesMap.put("linkDefaultLayeredDrawerWidth", originTheme.linkDefaultLayeredDrawerWidth);
 
             // resolve all decicate properties from origin and sucharge by the present dedicate properties
             if (originTheme.themePropertiesMap != null) {
@@ -228,6 +230,8 @@ public final class ModelTheme implements Serializable {
         this.lookupHeight = (Integer) initWidgetPropertiesMap.get("lookupHeight");
         this.linkDefaultLayeredModalWidth = (Integer) initWidgetPropertiesMap.get("linkDefaultLayeredModalWidth");
         this.linkDefaultLayeredModalHeight = (Integer) initWidgetPropertiesMap.get("linkDefaultLayeredModalHeight");
+        this.linkDefaultLayeredDrawerWidth = (Integer) initWidgetPropertiesMap.get("linkDefaultLayeredDrawerWidth") != null
+                ? (Integer) initWidgetPropertiesMap.get("linkDefaultLayeredDrawerWidth") : this.linkDefaultLayeredModalWidth;
         this.visualThemes = Collections.unmodifiableMap(initVisualThemes);
         this.themePropertiesMap = Collections.unmodifiableMap(initThemePropertiesMap);
         this.modelTemplateMap = Collections.unmodifiableMap(initModelTemplateMap);
@@ -318,6 +322,14 @@ public final class ModelTheme implements Serializable {
     }
 
     /**
+     * Gets link default layered drawer width. Falls back to the layered modal width when not set.
+     * @return the link default layered drawer width
+     */
+    public Integer getLinkDefaultLayeredDrawerWidth() {
+        return linkDefaultLayeredDrawerWidth;
+    }
+
+    /**
      * Gets lookup height.
      * @return the lookup height
      */
@@ -376,6 +388,9 @@ public final class ModelTheme implements Serializable {
             case "layered-modal":
                 initWidgetPropertiesMap.put("linkDefaultLayeredModalHeight", Integer.valueOf(childElement.getAttribute("height")));
                 initWidgetPropertiesMap.put("linkDefaultLayeredModalWidth", Integer.valueOf(childElement.getAttribute("width")));
+                break;
+            case "layered-drawer":
+                initWidgetPropertiesMap.put("linkDefaultLayeredDrawerWidth", Integer.valueOf(childElement.getAttribute("width")));
                 break;
             }
         }
