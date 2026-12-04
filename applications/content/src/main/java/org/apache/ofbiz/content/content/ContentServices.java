@@ -96,7 +96,7 @@ public class ContentServices {
         for (GenericValue content : contentList) {
             serviceInMap.put("currentContent", content);
             try {
-                permResults = dispatcher.runSync("genericContentPermission", serviceInMap);
+                permResults = dispatcher.runSync("checkContentPermission", serviceInMap);
                 if (ServiceUtil.isError(permResults)) {
                     return ServiceUtil.returnError(ServiceUtil.getErrorMessage(permResults));
                 }
@@ -105,8 +105,8 @@ public class ContentServices {
                 return ServiceUtil.returnError(UtilProperties.getMessage(RESOURCE, "ContentPermissionNotGranted", locale));
             }
 
-            Boolean hasPermission = (Boolean) permResults.get("hasPermission");
-            if (Boolean.TRUE.equals(hasPermission)) {
+            String permissionStatus = (String) permResults.get("permissionStatus");
+            if (permissionStatus != null && "granted".equalsIgnoreCase(permissionStatus)) {
                 permittedList.add(content);
             }
 
@@ -261,7 +261,4 @@ public class ContentServices {
         return results;
     }
 
-
-
 }
-
