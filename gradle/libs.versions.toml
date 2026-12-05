@@ -22,7 +22,7 @@ guava = "33.8.0-jre"
 zxing-core = "3.5.4"
 ez-vcard = "0.12.2"
 owasp-java-html-sanitizer = "20261110.1"
-libphonenumber = "9.0.44"
+libphonenumber = "9.0.45"
 icu4j = "79.1"
 jakarta-mail-api = "2.1.5"
 angus-mail = "2.0.5"
@@ -50,7 +50,7 @@ log4j = "2.26.1"
 poi = "6.0.0"
 pdfbox = "3.0.8"
 asciidoctorj = "3.0.1"
-asciidoctorj-pdf = "2.3.27"
+asciidoctorj-pdf = "2.3.28"
 # Shared by shiro-crypto-cipher, shiro-crypto-core, shiro-lang.
 shiro = "3.0.2"
 # Shared by sshd-core, sshd-sftp.
@@ -64,7 +64,7 @@ tomcat = "11.0.29"
 # Shared by batik-anim, batik-util, batik-bridge.
 batik = "1.20"
 fop = "2.12"
-groovy-all = "6.0.0"
+groovy-all = "6.0.1"
 # Remember to change the version number in FreeMarkerWorker class when upgrading. See OFBIZ-10019 if >= 2.4
 freemarker = "2.3.35"
 esapi = "2.7.0.0"
@@ -79,13 +79,13 @@ oro = "2.0.8"
 java-jwt = "4.6.2"
 jwks-rsa = "0.24.2"
 jdom2 = "2.0.6.1"
-re2j = "1.8"
+re2j = "1.9"
 xerces-impl = "2.12.2"
 mustangproject-library = "2.26.0"
 # Shared by junit-jupiter-api, junit-platform-launcher, junit-jupiter-engine, junit-jupiter-params.
 junit = "6.1.3"
 hamcrest-library = "3.0"
-mockito-core = "5.24.0"
+mockito-core = "5.25.0"
 testcontainers = "2.0.5"
 # Shared by barcode4j-core, barcode4j-fop-ext. Not bundled: no bundle was agreed for this pair.
 barcode4j = "2.1"
@@ -94,7 +94,7 @@ h2 = "2.5.252"
 # Keep the plain CodeNarc version (built for Groovy 5), not a "-groovy-x.y" variant: Dependabot
 # only proposes versions carrying the same suffix as the current one.
 codenarc = "4.0.0"
-checkstyle = "14.4.0"
+checkstyle = "14.5.0"
 # CVE-2024-21742
 apache-mime4j-core = "0.8.15"
 # CVE-2024-29857, CVE-2024-30171, CVE-2024-30172, CVE-2024-34447. Shared by bcprov-jdk18on, bcpkix-jdk18on, bcutil-jdk18on.
