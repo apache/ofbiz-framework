@@ -24,6 +24,8 @@ import java.io.IOException;
 import java.util.List;
 import java.util.concurrent.atomic.AtomicReference;
 
+import org.apache.ofbiz.base.container.ConfigContainer;
+import org.apache.ofbiz.base.container.ContainerException;
 import org.apache.ofbiz.base.container.ContainerLoader;
 import org.apache.ofbiz.base.start.Start.ServerState;
 
@@ -58,6 +60,14 @@ final class StartupControlPanel {
     static void start(Config config, AtomicReference<ServerState> serverState, List<StartupCommand> ofbizCommands,
             ContainerLoader loader) throws StartupException {
         createLogDirectoryIfMissing(config.getLogDir().toString());
+
+        // Load the HOCON config overload before any container is initialized, so that the cache, the logging
+        // and every other component read configuration values with the overload already in place.
+        try {
+            ConfigContainer.loadConfigOverload(ofbizCommands);
+        } catch (ContainerException e) {
+            throw new StartupException("Cannot load the config overload", e);
+        }
 
         if (config.isUseShutdownHook()) {
             Runtime.getRuntime().addShutdownHook(new Thread(() -> shutdownServer(loader, serverState)));

@@ -74,6 +74,8 @@ public final class StartupCommandUtil {
         START("start"),
         /** {@code --status} ({@code -s}): asks a running server for its state through the admin socket. */
         STATUS("status"),
+        /** {@code --configuration} ({@code -c}): send configuration overload, with {@code key=value} arguments */
+        CONFIG("configuration"),
         /** {@code --test} ({@code -t}): runs the integration tests, with {@code key=value} arguments to select them. */
         TEST("test");
 
@@ -178,6 +180,22 @@ public final class StartupCommandUtil {
             .optionalArg(true)
             .argName("key=value")
             .get();
+    private static final Option CONFIG = Option.builder("c")
+            .longOpt(StartupOption.CONFIG.getName())
+            .desc("Runs ofbiz with dedicated configuration files to override default ofbiz configuration: "
+                    + System.lineSeparator()
+                    + "-c file=myConf1.conf,myConf2.conf"
+                    + System.lineSeparator()
+                    + "-c enable=true (true by default if any config command is present, except if enable is forced to false)"
+                    + System.lineSeparator()
+                    + "-c env-prefix=OFB_ (only environment variables starting with the given prefix are loaded into the typesafe config context)"
+                    + System.lineSeparator()
+                    + "-c strip-prefix=true (with env-prefix, strip the prefix from the key of each loaded environment variable)")
+            .numberOfArgs(2)
+            .valueSeparator('=')
+            .optionalArg(true)
+            .argName("key=value")
+            .get();
 
     static List<StartupCommand> parseOfbizCommands(final String[] args) throws StartupException {
         CommandLine commandLine = null;
@@ -201,7 +219,7 @@ public final class StartupCommandUtil {
                     "ofbiz|ofbizDebug|ofbizBackground",
                     System.lineSeparator() + "Executes OFBiz command e.g. start, shutdown, check status, etc",
                     getOfbizStartupOptions(),
-                    "note: Only one command can execute at a time. Portoffset may be appended."
+                    "note: Only one command can execute at a time. Portoffset and config may be appended."
                         + System.lineSeparator()
                         + "Also a command must be invoked separately for each argument e.g."
                         + System.lineSeparator()
@@ -234,6 +252,7 @@ public final class StartupCommandUtil {
         Options options = new Options();
         options.addOptionGroup(ofbizCommandOptions);
         options.addOption(PORTOFFSET);
+        options.addOption(CONFIG);
         return options;
     }
 
@@ -269,5 +288,16 @@ public final class StartupCommandUtil {
                 throw new StartupException("you can only pass positive integers to the option --" + StartupOption.PORTOFFSET.getName(), e);
             }
         }
+    }
+
+    private static Map<String, String> getCommandProps(List<StartupCommand> ofbizCommands, String name) {
+        return ofbizCommands.stream()
+                .filter(command -> command.getName().equals(name))
+                .map(StartupCommand::getProperties)
+                .findFirst().orElse(Map.of());
+    }
+
+    public static Map<String, String> getConfigCommandProps(List<StartupCommand> ofbizCommands) {
+        return getCommandProps(ofbizCommands, StartupCommandUtil.StartupOption.CONFIG.getName());
     }
 }
