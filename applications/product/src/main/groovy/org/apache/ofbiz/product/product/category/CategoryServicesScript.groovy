@@ -617,15 +617,18 @@ Map deleteProductCategoryAttribute() {
  * create a ProductCategoryLink
  */
 Map createProductCategoryLink() {
-    GenericValue newEntity = makeValue('ProductCategoryLink', parameters)
-
-    // don't set the fromDate yet; let's get the seq ID first
-    if (!newEntity.linkSeqId) {
+    // setNextSubSeqId matches the existing rows on every primary key field that is set, so only the category
+    // may be in the entity while the sequence is looked up; with a fromDate it would always return 00001
+    GenericValue newEntity = makeValue('ProductCategoryLink', [productCategoryId: parameters.productCategoryId])
+    if (parameters.linkSeqId) {
+        newEntity.linkSeqId = parameters.linkSeqId
+    } else {
         delegator.setNextSubSeqId(newEntity, 'linkSeqId', 5, 1)
     }
 
-    // now set the rest of the PK fields (should just be fromDate now; unless linkSeqId is not empty)
-    newEntity.fromDate = newEntity.fromDate ?: UtilDateTime.nowTimestamp()
+    // now set the rest of the fields; fromDate defaults to now
+    newEntity.setNonPKFields(parameters)
+    newEntity.fromDate = parameters.fromDate ?: UtilDateTime.nowTimestamp()
     newEntity.create()
     return success()
 }
