@@ -112,6 +112,22 @@ MS Windows: `init-gradle-wrapper`
 
 Unix-like OS: `./gradle/init-gradle-wrapper.sh`
 
+### Load all applications
+
+OFBiz business applications (accounting, party, order, etc.) live in the
+[ofbiz-applications](https://github.com/apache/ofbiz-applications) repository.
+Load them before building or running OFBiz.
+
+> **Caution** -
+> This task deletes the /applications directory and replaces it with the official applications.
+
+> **Important** -
+> You need to use the last Git version, at least a 2.26 version
+
+MS Windows: `pullAllApplicationsSource`
+
+Unix-like OS: `./pullAllApplicationsSource.sh`
+
 ### Prepare OFBiz
 
 #### Clean system and load the complete OFBiz data
@@ -654,6 +670,29 @@ and then from that directory you can run either `bin/ofbiz` shell script or
 `bin/ofbiz.bat` batch script with the appropriate ofbiz options.
 
 
+## OFBiz applications
+
+OFBiz business applications live in the separate
+[ofbiz-applications](https://github.com/apache/ofbiz-applications) repository.
+They are not included in this repository and must be loaded separately before
+building or running OFBiz.
+
+### Pull all official applications from source control
+
+Download all official applications from source control and place them in /applications.
+It handles branch switches automatically.
+
+> **Caution** -
+> This task deletes the /applications directory and replaces it with the official applications.
+
+> **Important** -
+> You need to use the last Git version, at least a 2.26 version
+
+MS Windows: `pullAllApplicationsSource`
+
+Unix-like OS: `./pullAllApplicationsSource.sh`
+
+
 ## OFBiz plugin system
 
 OFBiz provides an extension mechanism through plugins. Plugins are standard
@@ -802,18 +841,24 @@ $\{pluginId}"
 
 ### Repository and directory structure
 
-OFBiz is split into two repositories:
+OFBiz is split into three repositories:
 
-* **ofbiz-framework**: Contains the core framework and main applications in the
-system like accounting, party, order, etc
+* **ofbiz-framework**: Contains the core framework — the engine, services, entities,
+and build system that everything else runs on top of
+* **ofbiz-applications**: Contains the main business applications — accounting, party,
+order, product, manufacturing, and more
 * **ofbiz-plugins**: Renamed from "special-purpose" and contains optional
 components that are officially supported by the community
 
 Furthermore, the hot-deploy directory is removed as the plugins directory works
 as a replacement for both "special-purpose" and "hot-deploy".
 
-If you need to load the components in the plugins directory in a specific order
-place a component-load.xml file in the plugins directory listing the order.
+If you need to load the components in the applications or plugins directory in a specific order
+place a component-load.xml file in that directory listing the order.
+
+To check out all applications from source control use the
+**pullAllApplicationsSource** script. **Beware** this deletes a previously existing applications
+directory.
 
 To check out a plugin from source control use the Windows or Unix-like **pullPluginSource** script.
 To check out all plugins from source control use the
