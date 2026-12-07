@@ -19,8 +19,7 @@
 -->
 <entity-engine-xml>
     <!-- REST-API Test-User -->
-    <Party partyId="REST_API_TEST_USER" statusId="PARTY_ENABLED" />
-    <UserLogin userLoginId="REST_API_TEST_USER" currentPassword="{SHA}47b56994cbc2b6d10aa1be30f70165adb305a41a" partyId="REST_API_TEST_USER" hasLoggedOut="N" enabled="Y" />
+    <UserLogin userLoginId="REST_API_TEST_USER" currentPassword="{SHA}47b56994cbc2b6d10aa1be30f70165adb305a41a" hasLoggedOut="N" enabled="Y" />
 
     <!-- TestUser -->
     <UserLoginSecurityGroup groupId="REST-API" userLoginId="REST_API_TEST_USER" fromDate="2026-01-01 12:00:00.0" />
