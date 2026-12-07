@@ -119,13 +119,13 @@ jobs:
           # The same VERSION file will be used for all container images built in this workflow.
 
           # Set the version label for this build.
-          echo "${{fromJSON(steps.runtimemeta.outputs.json).labels['org.opencontainers.image.version']}}. " > VERSION
+          echo "${{ fromJSON(steps.runtimemeta.outputs.json).labels['org.opencontainers.image.version'] }}. " > VERSION
 
           # Append the git commit SHA.
-          echo '${uiLabelMap.CommonRevision}:' "${{fromJSON(steps.runtimemeta.outputs.json).labels['org.opencontainers.image.revision']}}. " >> VERSION
+          echo '${uiLabelMap.CommonRevision}:' "${{ fromJSON(steps.runtimemeta.outputs.json).labels['org.opencontainers.image.revision'] }}. " >> VERSION
 
           # Append the timestamp.
-          echo '${uiLabelMap.CommonBuiltOn}:' "${{fromJSON(steps.runtimemeta.outputs.json).labels['org.opencontainers.image.created']}}. " >> VERSION
+          echo '${uiLabelMap.CommonBuiltOn}:' "${{ fromJSON(steps.runtimemeta.outputs.json).labels['org.opencontainers.image.created'] }}. " >> VERSION
 
           echo "Version file contents:"
           cat VERSION
