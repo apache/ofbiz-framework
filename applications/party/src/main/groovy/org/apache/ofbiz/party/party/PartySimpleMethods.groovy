@@ -18,6 +18,7 @@
 */
 package org.apache.ofbiz.party.party
 
+import org.apache.ofbiz.entity.GenericValue
 import org.apache.ofbiz.minilang.SimpleMapProcessor
 import org.apache.ofbiz.service.GenericServiceException
 import org.apache.ofbiz.service.ServiceUtil
@@ -69,6 +70,20 @@ Map createPartyGroupRoleAndContactMechs() {
 
     run service: 'createPartyContactMechs', with: parameters
     return result
+}
+
+/**
+ * Verify the party already holds the given role before a role-based association is created,
+ * so that a later ensurePartyRole does not silently create a spurious PartyRole
+ * @return success if the PartyRole exists, error otherwise
+ */
+Map checkPartyRoleExists() {
+    if (from('PartyRole').where(partyId: parameters.partyId, roleTypeId: parameters.roleTypeId).cache().queryOne()) {
+        return success()
+    }
+    GenericValue roleType = from('RoleType').where(roleTypeId: parameters.roleTypeId).cache().queryOne()
+    return error('PartyErrorUiLabels', 'PartyRoleAssociationRequired',
+            [partyId: parameters.partyId, roleDescription: roleType?.get('description', locale) ?: parameters.roleTypeId])
 }
 
 // TODO need to convert from MapProcessor
