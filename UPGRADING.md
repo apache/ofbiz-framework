@@ -23,8 +23,10 @@ This file lists what you need to change in your environment, configuration, cust
 the OFBiz framework and themes to a new major release. Each layer keeps its own notes, next to the code they describe:
 
 * the framework and themes: this file
-* the applications: [applications/UPGRADING.md](applications/UPGRADING.md), with the application data model changes
-  in [applications/datamodel/DATAMODEL_CHANGES.adoc](applications/datamodel/DATAMODEL_CHANGES.adoc)
+* the applications: [applications/UPGRADING.md](https://github.com/apache/ofbiz-applications/blob/trunk/UPGRADING.md)
+  in the [ofbiz-applications](https://github.com/apache/ofbiz-applications) repository, with the application data
+  model changes in
+  [applications/datamodel/DATAMODEL_CHANGES.adoc](https://github.com/apache/ofbiz-applications/blob/trunk/datamodel/DATAMODEL_CHANGES.adoc)
 * the plugins: [UPGRADING.md](https://github.com/apache/ofbiz-plugins/blob/trunk/UPGRADING.md) in the ofbiz-plugins
   repository
 

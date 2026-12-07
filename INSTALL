@@ -27,6 +27,14 @@ the command line at the OFBiz top level directory (folder).
 
         The OFBiz specific Gradle tasks are listed using "gradlew tasks"
 
+    Load all applications:
+
+        OFBiz business applications live in a separate repository and must be
+        loaded before building or running OFBiz.
+
+        MS Windows: pullAllApplicationsSource
+        Unix-like OS: ./pullAllApplicationsSource.sh
+
     Prepare OFBiz:
 
          Clean system and load the complete OFBiz data

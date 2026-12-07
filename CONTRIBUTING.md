@@ -38,7 +38,11 @@ Click **Fork** in the top-right corner of the page
 
 https://github.com/apache/ofbiz-framework
 
-If you want to work with the `ofbiz-plugins` repository, which is included in OFBiz releases, repeat the same step for
+If you want to work with the `ofbiz-applications` repository, which contains the business applications (accounting, party, order, etc.), repeat the same step for
+
+https://github.com/apache/ofbiz-applications
+
+If you want to work with the `ofbiz-plugins` repository, which contains optional community-supported components, repeat the same step for
 
 https://github.com/apache/ofbiz-plugins
 
@@ -55,6 +59,20 @@ Add the upstream repository:
 
 ```bash
 git remote add upstream https://github.com/apache/ofbiz-framework.git
+```
+
+If you have forked the `ofbiz-applications` repository, you can clone it directly into an `applications` folder inside the `ofbiz-framework` folder:
+
+```bash
+git clone https://github.com/YOUR_GITHUB_USERNAME/ofbiz-applications.git applications
+```
+
+Add the upstream repository:
+
+```bash
+cd applications
+git remote add upstream https://github.com/apache/ofbiz-applications.git
+cd ..
 ```
 
 If you have forked the `ofbiz-plugins` repository, you can clone it directly into a `plugins` folder inside the `ofbiz-framework` folder:
@@ -88,6 +106,8 @@ Please try to:
 * Keep changes small and focused.
 * Add or update tests when appropriate.
 * Ensure that all automated tasks, tests, and verification steps are successful. For example, run:
+  * `./pullAllApplicationsSource.sh` (if you have not already cloned `ofbiz-applications` manually)
+  * `./pullAllPluginsSource.sh` (optional, for plugin-related changes)
   * `./gradlew cleanAll loadAll testIntegration`
   * `./gradlew check`
   * `./gradlew javadoc`
