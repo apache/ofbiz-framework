@@ -108,6 +108,11 @@ jobs:
             # Build container tag based on branch name and string '-snapshot'
             type=ref,event=branch,suffix=-snapshot,priority=650
 
+      - name: Grant execute permission for pullAllApplicationsSource.sh
+        run: chmod +x pullAllApplicationsSource.sh
+      - name: Load all applications
+        run: ./pullAllApplicationsSource.sh
+
       - name: Update VERSION file
         run: |
           # Populate the VERSION file based on the outputs of the metadata-action above.
