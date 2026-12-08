@@ -39,12 +39,16 @@
     <!-- Impersonation security -->
     <SecurityPermission description="Admin Impersonation operation" permissionId="IMPERSONATE_ADMIN"/>
 
-    <!-- exception for SUPER user and group shoul be loaded as seed-->
+    <!-- FTP services security -->
+    <SecurityPermission description="Permission to use FTP services (ftpPutFile, ftpGetFile)." permissionId="SERVICE_ANY_FTP"/>
+
+    <!-- exception for SUPER user and group should be loaded as seed-->
     <SecurityGroupPermission fromDate="2001-05-13 12:00:00.0" groupId="SUPER" permissionId="COMMON_ADMIN"/>
     <SecurityGroupPermission fromDate="2001-05-13 12:00:00.0" groupId="SUPER" permissionId="PORTALPAGE_ADMIN"/>
     <SecurityGroupPermission fromDate="2001-05-13 12:00:00.0" groupId="SUPER" permissionId="VISUALTHEME_ADMIN"/>
     <SecurityGroupPermission fromDate="2001-05-13 12:00:00.0" groupId="SUPER" permissionId="USERPREF_ADMIN"/>
     <SecurityGroupPermission fromDate="2001-05-13 12:00:00.0" groupId="SUPER" permissionId="TEMPEXPR_ADMIN"/>
     <SecurityGroupPermission fromDate="2001-05-13 12:00:00.0" groupId="SUPER" permissionId="IMPERSONATE_ADMIN"/>
+    <SecurityGroupPermission fromDate="2001-05-13 12:00:00.0" groupId="SUPER" permissionId="SERVICE_ANY_FTP"/>
 
 </entity-engine-xml>

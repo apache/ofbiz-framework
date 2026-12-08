@@ -1983,6 +1983,10 @@
         <value xml:lang="zh">远程调用任何服务的权限。</value>
         <value xml:lang="zh-TW">遠端呼叫任何服務的權限.</value>
     </property>
+    <property key="SecurityPermission.description.SERVICE_ANY_FTP">
+        <value xml:lang="en">Permission to use FTP services (ftpPutFile, ftpGetFile).</value>
+        <value xml:lang="fr">Autorisation d'utiliser les services FTP (ftpPutFile, ftpGetFile).</value>
+    </property>
     <property key="SecurityPermission.description.SERVICE_MAINT">
         <value xml:lang="en">Use the Service Maintenance pages.</value>
         <value xml:lang="es">Usar las páginas de Mantenimiento de Servicios.</value>

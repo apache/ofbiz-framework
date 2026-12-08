@@ -5025,17 +5025,17 @@
         <value xml:lang="zh-TW">不能成功發送檔:${replyString}</value>
     </property>
     <property key="CommonFtpLoginFailure">
-        <value xml:lang="ar">محاولة الدخل فشلت (${username}, ${password})</value>
-        <value xml:lang="cs">Přihlášení selhalo (${username}, ${password})</value>
-        <value xml:lang="en">Login failed (${username}, ${password})</value>
-        <value xml:lang="es">Fallo de conexión (${username}, ${password})</value>
-        <value xml:lang="fr">Échec de l'authentification (${username}, ${password})</value>
-        <value xml:lang="it">Login fallito (${username}, ${password})</value>
-        <value xml:lang="ja">ログイン失敗 (${username}, ${password})</value>
-        <value xml:lang="ru">Логин ошибочен: (${username}, ${password})</value>
-        <value xml:lang="vi">Đăng nhập không thành công (${username}, ${password})</value>
-        <value xml:lang="zh">登录失败（${username}，${password}）</value>
-        <value xml:lang="zh-TW">登入失敗(${username},${password})</value>
+        <value xml:lang="ar">محاولة الدخل فشلت (${username})</value>
+        <value xml:lang="cs">Přihlášení selhalo (${username})</value>
+        <value xml:lang="en">Login failed (${username})</value>
+        <value xml:lang="es">Fallo de conexión (${username})</value>
+        <value xml:lang="fr">Échec de l'authentification (${username})</value>
+        <value xml:lang="it">Login fallito (${username})</value>
+        <value xml:lang="ja">ログイン失敗 (${username})</value>
+        <value xml:lang="ru">Логин ошибочен: (${username})</value>
+        <value xml:lang="vi">Đăng nhập không thành công (${username})</value>
+        <value xml:lang="zh">登录失败（${username}）</value>
+        <value xml:lang="zh-TW">登入失敗(${username})</value>
     </property>
     <property key="CommonFtpProblemWithTransfer">
         <value xml:lang="ar">حدثت مشكلة أثناء نقل الملفات عبر الشبكة: ${errorString}</value>
