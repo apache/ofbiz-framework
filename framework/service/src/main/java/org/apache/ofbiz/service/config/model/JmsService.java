@@ -18,12 +18,13 @@
  *******************************************************************************/
 package org.apache.ofbiz.service.config.model;
 
-import java.util.ArrayList;
-import java.util.Collections;
 import java.util.List;
+import java.util.Map;
 
+import org.apache.ofbiz.base.config.AbstractConfigElement;
+import org.apache.ofbiz.base.config.ConfigHelper;
 import org.apache.ofbiz.base.lang.ThreadSafe;
-import org.apache.ofbiz.base.util.UtilXml;
+import org.apache.ofbiz.entity.GenericEntityConfException;
 import org.apache.ofbiz.service.config.ServiceConfigException;
 import org.w3c.dom.Element;
 
@@ -35,35 +36,58 @@ import org.w3c.dom.Element;
 @Deprecated(since = "26.11", forRemoval = true)
 @SuppressWarnings("removal") // uses the other JMS classes, deprecated with it
 @ThreadSafe
-public final class JmsService {
+public final class JmsService extends AbstractConfigElement {
+
+    private final ServiceConfigGetter config = ServiceConfigGetter.getInstance();
+    public static final String ELEMENT_NAME = "jms-service";
+    private final String xPath;
 
     private final String name;
     private final String sendMode;
     private final List<Server> servers;
 
-    JmsService(Element jmsServiceElement) throws ServiceConfigException {
+    JmsService(Element jmsServiceElement, String xPathParent) throws ServiceConfigException {
+        boolean checkStructure = ConfigHelper.checkStrictXmlStructure();
         String name = jmsServiceElement.getAttribute("name").intern();
-        if (name.isEmpty()) {
+        if (name.isEmpty() && checkStructure) {
             throw new ServiceConfigException("<jms-service> element name attribute is empty");
         }
         this.name = name;
-        String sendMode = jmsServiceElement.getAttribute("send-mode").intern();
+        xPath = xPathParent.concat("/" + ELEMENT_NAME + "[@name='" + name + "']");
+        String sendMode = config.getValue(xPath.concat("/@send-mode"));
         if (sendMode.isEmpty()) {
             sendMode = "none";
         }
         this.sendMode = sendMode;
-        List<? extends Element> serverElementList = UtilXml.childElementList(jmsServiceElement, "server");
-        if (serverElementList.isEmpty()) {
-            this.servers = Collections.emptyList();
-        } else {
-            List<Server> servers = new ArrayList<>(serverElementList.size());
-            for (Element serverElement : serverElementList) {
-                servers.add(new Server(serverElement));
-            }
-            this.servers = Collections.unmodifiableList(servers);
-        }
+        this.servers = config.getSubElementsAsListEntries(xPath, jmsServiceElement, Server.class);
     }
 
+    JmsService(Map<String, Object> configObject, String xPath) throws ServiceConfigException {
+        this.xPath = xPath;
+        String name = getNameFromXPath(xPath);
+        if (name.isEmpty()) {
+            throw new ServiceConfigException("<jms-service> element name attribute is empty");
+        }
+        this.name = name;
+        String sendMode = config.getValue(configObject, "/@send-mode");
+        if (sendMode.isEmpty()) {
+            sendMode = "none";
+        }
+        this.sendMode = sendMode;
+        this.servers = config.getSubElementsAsListEntries(xPath, null, Server.class);
+    }
+
+    public static JmsService loadFromXml(Element element, String xPathParent)
+            throws GenericEntityConfException, ServiceConfigException {
+        return new JmsService(element, xPathParent);
+    }
+
+    public static JmsService loadFromConfig(Map<String, Object> configMap, String xPath)
+            throws GenericEntityConfException, ServiceConfigException {
+        return new JmsService(configMap, xPath);
+    }
+
+    @Override
     public String getName() {
         return name;
     }

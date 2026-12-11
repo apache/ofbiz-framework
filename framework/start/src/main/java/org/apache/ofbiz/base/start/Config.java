@@ -27,6 +27,7 @@ import java.nio.file.Paths;
 import java.util.Arrays;
 import java.util.List;
 import java.util.Locale;
+import java.util.Map;
 import java.util.Optional;
 import java.util.Properties;
 import java.util.TimeZone;
@@ -48,6 +49,7 @@ public final class Config {
     private final Path logDir;
     private final boolean shutdownAfterLoad;
     private final boolean useShutdownHook;
+    private final boolean configOverloadEnabled;
 
     /**
      * {@return the directory for log files} Read from {@code ofbiz.log.dir}, resolved against the OFBiz home
@@ -80,6 +82,14 @@ public final class Config {
      */
     public boolean isUseShutdownHook() {
         return useShutdownHook;
+    }
+
+    /**
+     * {@return whether the config overload is enabled} Read from
+     * {@code ofbiz.config.overload.enable} or from the {@code -c enable=true} command line; defaults to {@code false}.
+     */
+    public boolean isConfigOverloadEnable() {
+        return configOverloadEnabled;
     }
 
     /**
@@ -137,6 +147,7 @@ public final class Config {
         logDir = getAbsolutePath(props, "ofbiz.log.dir", DEFAULT_LOG_DIRECTORY, ofbizHome);
         shutdownAfterLoad = "true".equalsIgnoreCase(getProperty(props, "ofbiz.auto.shutdown", "false"));
         useShutdownHook = "true".equalsIgnoreCase(getProperty(props, "ofbiz.enable.hook", "true"));
+        configOverloadEnabled = isConfigOverloadEnabled(ofbizCommands, props);
 
         System.out.println("Set OFBIZ_HOME to - " + ofbizHome);
 
@@ -146,6 +157,23 @@ public final class Config {
         // set default locale and timezone
         Locale.setDefault(getDefaultLocale(props, "en"));
         TimeZone.setDefault(getDefaultTimeZone(props));
+    }
+
+    /**
+     *
+     * -c enable=true or any other config command is present on the command line enables the config overload
+     * even when the ofbiz.config.overload.enable property is not set; DefaultConfiguration relies on this flag
+     * to decide whether the HOCON override reader must be created
+     * @param ofbizCommands
+     * @param props
+     * @return true if ofbiz.config.overload.enable true or enable=true is true or (enable != false and any config cmd is present)
+     */
+    private static boolean isConfigOverloadEnabled(List<StartupCommand> ofbizCommands, Properties props) {
+        Map<String, String> configCmds = StartupCommandUtil.getConfigCommandProps(ofbizCommands);
+        return "true".equalsIgnoreCase(getProperty(props, "ofbiz.config.overload.enable", "false"))
+                || "true".equalsIgnoreCase(configCmds.get("enable"))
+                || (!"false".equalsIgnoreCase(configCmds.get("enable"))
+                && !configCmds.isEmpty());
     }
 
     private static String getProperty(Properties props, String key, String defaultValue) {
@@ -184,9 +212,8 @@ public final class Config {
         } else if (ofbizCommands.stream().anyMatch(
                 option -> option.getName().equals(StartupCommandUtil.StartupOption.TEST.getName()))) {
             return "test.properties";
-        } else {
-            return "start.properties";
         }
+        return "start.properties";
     }
 
     private static int getPortOffsetValue(List<StartupCommand> ofbizCommands, String defaultOffset) throws StartupException {
