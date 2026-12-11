@@ -401,18 +401,18 @@ under the License.
     </service>
     <service name="ftpPutFile" engine="java" use-transaction="false" auth="true"
         location="org.apache.ofbiz.common.FtpServices" invoke="putFile">
-        <implements service="ftpInterface"/>
         <required-permissions join-type="AND">
             <check-permission permission="SERVICE_ANY_FTP"/>
         </required-permissions>
+        <implements service="ftpInterface"/>
         <attribute name="siteCommands" type="List" mode="IN" optional="true"/>
     </service>
     <service name="ftpGetFile" engine="java" use-transaction="false" auth="true"
         location="org.apache.ofbiz.common.FtpServices" invoke="getFile">
-        <implements service="ftpInterface"/>
         <required-permissions join-type="AND">
             <check-permission permission="SERVICE_ANY_FTP"/>
         </required-permissions>
+        <implements service="ftpInterface"/>
     </service>
 
     <!-- UserLogin services -->
