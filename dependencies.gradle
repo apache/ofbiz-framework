@@ -73,7 +73,7 @@ dependencies {
     implementation libs.typesafe
     implementation libs.re2j
     implementation libs.xerces.impl
-    implementation('org.mustangproject:library:2.22.0') {
+    implementation('org.mustangproject:library:2.26.0') {
       exclude group: 'pull-parser', module: 'pull-parser'
       exclude group: 'xpp3', module: 'xpp3'
     }
