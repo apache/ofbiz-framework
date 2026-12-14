@@ -45,7 +45,9 @@ import junit.framework.TestSuite;
  */
 public class ModelTestSuite {
     private static final String MODULE = ModelTestSuite.class.getName();
+    /** Name of the delegator configuration that each suite's test delegator is made from. */
     public static final String DELEGATOR_NAME = "test";
+    /** Base name of each suite's test dispatcher; a random suffix makes it unique per suite. */
     public static final String DISPATCHER_NAME = "test-dispatcher";
 
     private String suiteName;
@@ -53,6 +55,14 @@ public class ModelTestSuite {
     private LocalDispatcher dispatcher;
     private List<SuiteEntry> testList = new ArrayList<>();
 
+    /**
+     * Builds a suite from a testdef {@code test-suite} element: creates a test delegator and a test dispatcher with
+     * a unique name for it, and parses the selected {@code test-case} and {@code test-group} elements into tests.
+     * Callers must deregister the dispatcher when the suite is no longer needed.
+     * @param mainElement the {@code test-suite} element
+     * @param testCase the case name to run, together with the data-load cases it depends on, or {@code null} for
+     *     every case
+     */
     public ModelTestSuite(Element mainElement, String testCase) {
         String uniqueSuffix = "-" + StringUtil.randomString(10, StringUtil.ALPHANUMERIC_CHARS);
         this.suiteName = mainElement.getAttribute("suite-name");

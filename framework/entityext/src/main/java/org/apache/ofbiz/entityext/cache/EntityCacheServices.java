@@ -52,6 +52,10 @@ public class EntityCacheServices implements DistributedCacheClear {
     private LocalDispatcher dispatcher = null;
     private String userLoginId = null;
 
+    /**
+     * Creates an unconfigured instance; the delegator instantiates it by reflection from its
+     * {@code distributed-cache-clear-class-name} and then calls {@link #setDelegator(Delegator, String)}.
+     */
     public EntityCacheServices() { }
 
     @Override

@@ -32,6 +32,11 @@ import org.w3c.dom.Element;
 import junit.framework.AssertionFailedError;
 import junit.framework.TestResult;
 
+/**
+ * Test case for a testdef {@code entity-xml} element: loads the referenced entity XML file into the test
+ * delegator ({@code action="load"}), or checks that the database matches it ({@code action="assert"}, the default),
+ * reporting each mismatch as a separate failure.
+ */
 public class EntityXmlAssertTest extends OFBizTestCase {
 
     private String entityXmlUrlString;

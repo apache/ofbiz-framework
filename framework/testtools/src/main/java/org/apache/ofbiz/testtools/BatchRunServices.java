@@ -81,6 +81,16 @@ public final class BatchRunServices {
     private BatchRunServices() {
     }
 
+    /**
+     * Implements the {@code runBatchTestSuite} service: queues a full-suite {@code runTestSuite} run for each
+     * requested component, or for every eligible component when {@code components} is omitted, and tracks them
+     * under one new batch ID. A component whose own run cannot be queued is left out of the batch.
+     * @param dctx the dispatch context
+     * @param context the service context: {@code userLogin}, which needs {@code TESTEXEC_ADMIN}, and the optional
+     *     {@code components} list of component names
+     * @return a success result holding the {@code batchId}, or an error result when the permission is missing, the
+     *     list is empty or names an ineligible component, no component is eligible, or no run could be queued
+     */
     public static Map<String, Object> runBatchTestSuite(DispatchContext dctx, Map<String, ?> context) {
         GenericValue userLogin = (GenericValue) context.get("userLogin");
         String userLoginId = userLogin == null ? "unknown" : userLogin.getString("userLoginId");
@@ -154,6 +164,16 @@ public final class BatchRunServices {
         return response;
     }
 
+    /**
+     * Implements the {@code getBatchTestRunStatus} service: reports a batch's aggregate status, derived live from
+     * its runs' tracked statuses ({@code ERROR} if any run errored, else {@code FAILED} if any failed, else
+     * {@code RUNNING} while any is queued or running, else {@code PASSED}), with per-status counts and each run's
+     * own status as {@code getTestRunStatus} describes it.
+     * @param dctx the dispatch context
+     * @param context the service context: {@code userLogin}, which needs {@code TESTEXEC_ADMIN}, and {@code batchId}
+     * @return a success result holding {@code status}, {@code summary} and {@code components}, or an error result
+     *     when the permission is missing or the batch ID is unknown
+     */
     public static Map<String, Object> getBatchTestRunStatus(DispatchContext dctx, Map<String, ?> context) {
         GenericValue userLogin = (GenericValue) context.get("userLogin");
         String userLoginId = userLogin == null ? "unknown" : userLogin.getString("userLoginId");

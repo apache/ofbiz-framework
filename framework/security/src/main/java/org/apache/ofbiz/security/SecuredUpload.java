@@ -116,6 +116,11 @@ import com.drew.imaging.ImageProcessingException;
 import com.drew.metadata.Directory;
 import com.drew.metadata.Tag;
 
+/**
+ * Checks uploaded files, file names and text content before OFBiz accepts them: it enforces the allowed file types
+ * and extensions from {@code security.properties}, validates and sanitizes image, PDF, SVG, archive and text content,
+ * and rejects content containing web shell tokens.
+ */
 public class SecuredUpload {
 
     // To check if a webshell is not uploaded or a reverse shell put in the query string
@@ -277,6 +282,15 @@ public class SecuredUpload {
 
     // check there is no web shell in the uploaded file
     // A file containing a reverse shell will be rejected.
+    /**
+     * Checks text for web shell code: it is rejected when it contains a string concatenation ({@code "+"} or
+     * {@code '+'}, ignoring spaces) while {@code allowStringConcatenationInUploadedFiles} is off, or when it contains,
+     * ignoring case, one of the {@code deniedWebShellTokens} that is not in {@code allowed}.
+     * @param content the text to check
+     * @param allowed denied tokens that are accepted for this check, in lower case
+     * @return {@code true} when the text is accepted, {@code false} when it is {@code null} or rejected
+     * @throws IOException declared but not thrown by this implementation
+     */
     public static boolean isValidText(String content, List<String> allowed) throws IOException {
         if (content == null) {
             return false;

@@ -56,20 +56,38 @@ import org.apache.ofbiz.service.ServiceUtil;
 
 /** Services for interactive TOTP and recovery-code authentication. */
 public final class MfaServices {
+    /** Session attribute holding the ID of the MFA challenge the pending login must answer. */
     public static final String PENDING_CHALLENGE = "_MFA_PENDING_CHALLENGE_";
+    /** Session attribute holding the {@code userLoginId} whose login waits for MFA completion. */
     public static final String PENDING_USER = "_MFA_PENDING_USERLOGIN_";
+    /** Session attribute holding the ID of the challenge this session answered, consumed when the login completes. */
     public static final String VERIFIED_CHALLENGE = "_MFA_VERIFIED_CHALLENGE_";
+    /**
+     * Session attribute set to {@code TRUE} when the login needs no second factor and can complete on the primary
+     * credential.
+     */
     public static final String PRIMARY_VERIFIED = "_MFA_PRIMARY_VERIFIED_";
+    /** Session attribute set to {@code TRUE} when the pending login must first enroll a TOTP factor. */
     public static final String PENDING_ENROLLMENT = "_MFA_PENDING_ENROLLMENT_";
+    /** Session attribute holding the ID of the not yet confirmed factor created by a forced enrollment. */
     public static final String PENDING_ENROLLMENT_FACTOR = "_MFA_PENDING_ENROLLMENT_FACTOR_";
+    /**
+     * Session attribute holding the time, in milliseconds, of the last successful factor check, for the
+     * re-authentication window.
+     */
     public static final String MFA_VERIFIED_AT = "_MFA_VERIFIED_AT_";
+    /** Session attribute holding the kind of operation stashed by {@link #stashPendingMfaReplay}. */
     public static final String PENDING_REPLAY_KIND = "_MFA_PENDING_REPLAY_KIND_";
+    /** Session attribute holding the request parameters stashed by {@link #stashPendingMfaReplay}. */
     public static final String PENDING_REPLAY_PARAMS = "_MFA_PENDING_REPLAY_PARAMS_";
+    /** Session attribute holding the time, in milliseconds, at which the pending replay was stashed. */
     public static final String PENDING_REPLAY_AT = "_MFA_PENDING_REPLAY_AT_";
     private static final String MODULE = MfaServices.class.getName();
     private static final String RESOURCE = "SecurityextUiLabels";
     private static final String TOTP = "ULAF_TOTP";
+    /** The {@code factorType} of single-use backup recovery codes. */
     public static final String BACKUP_CODE = "ULAF_BACKUP";
+    /** Number of backup codes generated when {@code security.login.authFactor.backupCodes.count} is not set. */
     public static final int DEFAULT_BACKUP_CODES_COUNT = 10;
     // Canonical Crockford Base32 symbol set (10 digits + 22 letters, excluding I, L, O, and U to prevent visual confusion and profanity)
     private static final String BACKUP_CODE_CHARS = "0123456789abcdefghjkmnpqrstvwxyz";
@@ -105,6 +123,9 @@ public final class MfaServices {
      * True when the user already has at least one active MFA factor enrolled. Used as a cheap pre-check
      * by callers that otherwise skip the MFA-aware code path entirely while the global switch is off, so
      * that an individually-enrolled factor is never silently bypassed.
+     * @param delegator the delegator used to read the factors
+     * @param userLoginId the account to check
+     * @return true when an active primary factor exists; false when {@code userLoginId} is empty or the lookup fails
      */
     public static boolean hasActiveFactor(Delegator delegator, String userLoginId) {
         if (UtilValidate.isEmpty(userLoginId)) {
@@ -122,6 +143,10 @@ public final class MfaServices {
      * Returns the {@code userLoginId} that owns the given active MFA factor, or {@code null} if no such
      * factor exists. Lets a caller tell a self-revoke apart from an administrator acting on someone
      * else's factor before deciding whether the caller's own recent-proof window applies.
+     * @param delegator the delegator used to read the factor
+     * @param factorId the {@code UserLoginAuthFactor} to look up
+     * @return the owning {@code userLoginId}, or null when {@code factorId} is empty, the factor is not active, or the
+     *     lookup fails
      */
     public static String factorOwner(Delegator delegator, String factorId) {
         if (UtilValidate.isEmpty(factorId)) {
@@ -172,17 +197,31 @@ public final class MfaServices {
      * re-authentication window, or when a fresh factor code accompanying this request satisfies it now.
      * Used as the single, reusable step-up gate for every sensitive action (password change, factor
      * management, backup-code generation) regardless of which caller invokes it.
+     * Same as {@link #hasRecentMfaProof(HttpServletRequest, GenericValue, LocalDispatcher, boolean)} accepting a
+     * code bundled in the request.
+     * @param request the current request, read for its session and the {@code mfaCode} or {@code code} parameter
+     * @param userLogin the logged-in user
+     * @param dispatcher the dispatcher used to run {@code isUserLoginMfaRequired}
+     * @return true when MFA is not required for the user, or a recent or bundled proof is present
      */
     public static boolean hasRecentMfaProof(HttpServletRequest request, GenericValue userLogin, LocalDispatcher dispatcher) {
         return hasRecentMfaProof(request, userLogin, dispatcher, true);
     }
 
     /**
+     * Checks for a recent MFA proof like {@link #hasRecentMfaProof(HttpServletRequest, GenericValue, LocalDispatcher)},
+     * optionally accepting a code bundled in the request. A wrong bundled code is recorded as a failed
+     * re-verification and counts toward locking the account.
+     * @param request the current request, read for its session and the {@code mfaCode} or {@code code} parameter
+     * @param userLogin the logged-in user
+     * @param dispatcher the dispatcher used to run {@code isUserLoginMfaRequired}
      * @param acceptBundledCode whether a {@code mfaCode}/{@code code} parameter on this same request may
      *        stand in for a fresh step-up proof. Callers whose own request already carries an unrelated
      *        {@code code} -- confirming a brand-new, not-yet-validated factor -- must pass {@code false},
      *        so that code is never misread as, and wrongly penalized as a wrong attempt against, a
      *        step-up code for an existing factor.
+     * @return true when MFA is not required for the user, or a recent or accepted bundled proof is present; false
+     *     otherwise or on any error
      */
     public static boolean hasRecentMfaProof(HttpServletRequest request, GenericValue userLogin, LocalDispatcher dispatcher,
             boolean acceptBundledCode) {
@@ -255,10 +294,16 @@ public final class MfaServices {
             this.params = params;
         }
 
+        /**
+         * {@return the caller-defined tag of the deferred operation}
+         */
         public String getKind() {
             return kind;
         }
 
+        /**
+         * {@return the stashed request fields, first value of each parameter}
+         */
         public Map<String, String> getParams() {
             return params;
         }
@@ -776,6 +821,10 @@ public final class MfaServices {
     /**
      * True when the account has at least one active factor of any kind, including backup codes (unlike
      * {@link #hasActiveFactor}, which only counts primary factors).
+     * @param delegator the delegator used to read the factors
+     * @param userLoginId the account to check
+     * @return true when at least one active factor exists
+     * @throws GenericEntityException if the factors cannot be read
      */
     public static boolean hasActiveFactors(Delegator delegator, String userLoginId) throws GenericEntityException {
         return !activeFactors(delegator, userLoginId).isEmpty();
@@ -842,6 +891,10 @@ public final class MfaServices {
      * The account's active factors excluding backup codes -- i.e. the factors that actually satisfy
      * "has MFA enrolled" for policy purposes (backup codes are a recovery mechanism, not a standalone
      * factor).
+     * @param delegator the delegator used to read the factors
+     * @param userLoginId the account to check; null gives an empty list
+     * @return the validated {@code UserLoginAuthFactor} rows in effect now, other than backup codes
+     * @throws GenericEntityException if the factors cannot be read
      */
     public static List<GenericValue> activePrimaryFactors(Delegator delegator, String userLoginId) throws GenericEntityException {
         return activeFactors(delegator, userLoginId).stream()
@@ -863,6 +916,8 @@ public final class MfaServices {
     /**
      * Normalizes a user-entered backup code for comparison: strips separators/whitespace, lower-cases it,
      * and maps visually-confusable Crockford Base32 characters (o/i/l) to their canonical digit.
+     * @param code the code as entered, may be null
+     * @return the normalized code, or an empty string for null
      */
     public static String normalizeBackupCode(String code) {
         if (code == null) {
@@ -987,6 +1042,11 @@ public final class MfaServices {
     /**
      * Tries a submitted code as a TOTP code first, then as a backup recovery code, consuming whichever
      * one matches. Returns the factor that was consumed, or null if the code matched neither.
+     * @param delegator the delegator used to read and update the factors
+     * @param userLoginId the account whose factors are tried
+     * @param code the submitted code, may be null
+     * @return the consumed {@code UserLoginAuthFactor}, or null
+     * @throws GenericEntityException if the factors cannot be read or updated
      */
     public static GenericValue consumeFactorCode(Delegator delegator, String userLoginId, String code)
             throws GenericEntityException {
@@ -1251,6 +1311,11 @@ public final class MfaServices {
      * Public entry point for callers outside this class to append a {@code UserAuthenticationEvent} audit
      * row (and trigger a security-alert notification) for events that don't involve an administrative
      * actor.
+     * @param delegator the delegator used to write the event
+     * @param userLoginId the account the event is about, also recorded as the acting user
+     * @param eventType the event type, for example {@code MFA_VERIFY_SUCCESS}
+     * @param factorType the factor type involved, or null
+     * @param challengeId the challenge involved, or null
      */
     public static void recordAuthenticationEvent(Delegator delegator, String userLoginId,
             String eventType, String factorType, String challengeId) {
@@ -1261,6 +1326,11 @@ public final class MfaServices {
      * Like {@link #recordAuthenticationEvent}, but for actions an administrator performed on another
      * user's account (e.g. an administrative password reset), recording the administrator as the acting
      * user along with the supplied reason.
+     * @param delegator the delegator used to write the event
+     * @param userLoginId the account the event is about
+     * @param actorUserLoginId the administrator who performed the action
+     * @param eventType the event type
+     * @param reason the reason given by the administrator, or null
      */
     public static void recordAdministrativeAuthenticationEvent(Delegator delegator, String userLoginId,
             String actorUserLoginId, String eventType, String reason) {
@@ -1296,6 +1366,14 @@ public final class MfaServices {
      * revocation, and -- only if the operator opted in -- a committed login), gated by the
      * notification-enable property. Deliberately does not touch Party/ContactMech entities itself: that
      * lookup belongs to the application layer, not the security framework.
+     * Failures are logged and never thrown.
+     * @param delegator the delegator, used to read the properties and find the dispatcher; nothing is sent when null
+     * @param userLoginId the account the event is about; nothing is sent when null
+     * @param actorUserLoginId the user who performed the action
+     * @param eventType the event type; only {@code MFA_ENROLL}, {@code MFA_FACTOR_REVOKED} and, when enabled,
+     *     {@code LOGIN_COMMITTED} with a factor type are notified
+     * @param factorType the factor type involved, or null
+     * @param reason the reason given for the action, or null
      */
     public static void sendSecurityAlertNotification(Delegator delegator, String userLoginId, String actorUserLoginId,
             String eventType, String factorType, String reason) {
@@ -1445,6 +1523,10 @@ public final class MfaServices {
      * Renders {@code text} (an {@code otpauth://} provisioning URI) as a QR code and returns it as a
      * base64-encoded PNG data URI, so the browser can display it with no external QR-rendering
      * dependency. Returns null if encoding fails.
+     * @param text the text to encode
+     * @param width the image width in pixels
+     * @param height the image height in pixels
+     * @return the {@code data:image/png;base64,} URI, or null
      */
     public static String generateQrCodeDataUri(String text, int width, int height) {
         try {

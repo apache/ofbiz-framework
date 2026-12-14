@@ -27,6 +27,11 @@ import org.apache.ofbiz.base.util.Debug;
 import org.apache.ofbiz.base.util.UtilProperties;
 import org.apache.ofbiz.webapp.control.RequestHandlerExceptionAllowExternalRequests;
 
+/**
+ * CSRF defense strategy that enforces tokens: it generates random 12-character tokens, exempts the {@code main}
+ * request, keeps tokens across GET requests so that browser back and forward buttons keep working, and limits
+ * {@code entity/} URIs to {@code csrf.entity.request.limit} path segments so that they share tokens.
+ */
 public class CsrfDefenseStrategy implements ICsrfDefenseStrategy {
 
     private static final String MODULE = CsrfDefenseStrategy.class.getName();

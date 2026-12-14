@@ -69,11 +69,29 @@ public class EntityDataServices {
     private static final String MODULE = EntityDataServices.class.getName();
     private static final String RESOURCE = "EntityExtUiLabels";
 
+    /**
+     * Placeholder for a delimited-file export to a directory; it is not implemented and no service definition
+     * points to it.
+     * @param dctx the dispatch context
+     * @param context the service context, read only for {@code locale}
+     * @return always an error result saying that the service is not yet implemented
+     */
     public static Map<String, Object> exportDelimitedToDirectory(DispatchContext dctx, Map<String, Object> context) {
         Locale locale = (Locale) context.get("locale");
         return ServiceUtil.returnError(UtilProperties.getMessage(RESOURCE, "EntityExtThisServiceIsNotYetImplemented", locale));
     }
 
+    /**
+     * Implements the {@code importEntityFileDirectory} service: imports every delimited entity file of a directory by
+     * calling {@code importDelimitedEntityFile} for each, in its own transaction, logging and skipping failures. The
+     * files are those listed in a {@code FILELIST.txt} in the directory, else its {@code .txt} files not starting
+     * with an underscore. Requires the {@code ENTITY_MAINT} permission.
+     * @param dctx the dispatch context
+     * @param context the service context: {@code rootDirectory}, resolved as a resource location, an optional
+     *     {@code delimiter} (tab by default), {@code userLogin} and {@code locale}
+     * @return a success result, or an error result when the permission is missing, the directory cannot be found or
+     *     read, or it holds no file to import
+     */
     public static Map<String, Object> importDelimitedFromDirectory(DispatchContext dctx, Map<String, Object> context) {
         LocalDispatcher dispatcher = dctx.getDispatcher();
         Security security = dctx.getSecurity();
@@ -129,6 +147,17 @@ public class EntityDataServices {
         return ServiceUtil.returnSuccess();
     }
 
+    /**
+     * Implements the {@code importDelimitedEntityFile} service: creates or updates one record per line of a delimited
+     * file, the entity being named by the file name without its extension. The field names come from the first line
+     * of a companion {@code _<fileName>} header file in the same directory, else from the file's own first line.
+     * Requires the {@code ENTITY_MAINT} permission.
+     * @param dctx the dispatch context
+     * @param context the service context: {@code file}, an optional {@code delimiter} (tab by default),
+     *     {@code userLogin} and {@code locale}
+     * @return a success result with the {@code records} count, or an error result when the permission is missing or
+     *     the file cannot be read or stored
+     */
     public static Map<String, Object> importDelimitedFile(DispatchContext dctx, Map<String, Object> context) {
         Delegator delegator = dctx.getDelegator();
         Security security = dctx.getSecurity();
@@ -329,6 +358,17 @@ public class EntityDataServices {
         return newValue;
     }
 
+    /**
+     * Implements the {@code rebuildEntityIndexesAndKeys} service: drops and recreates the primary keys, foreign keys,
+     * foreign key indices and declared indices of every entity in an entity group, optionally repairing column sizes
+     * in between, and then runs a database check that adds missing tables and columns. Requires the
+     * {@code ENTITY_MAINT} permission.
+     * @param dctx the dispatch context
+     * @param context the service context: {@code groupName}, an optional {@code fixColSizes} flag, {@code userLogin}
+     *     and {@code locale}
+     * @return a success result whose {@code messages} lists what each step did, or an error result when the permission
+     *     is missing or the group's entities cannot be read
+     */
     public static Map<String, Object> rebuildAllIndexesAndKeys(DispatchContext dctx, Map<String, Object> context) {
         Delegator delegator = dctx.getDelegator();
         Security security = dctx.getSecurity();
@@ -427,6 +467,14 @@ public class EntityDataServices {
         return result;
     }
 
+    /**
+     * Implements the {@code unwrapByteWrappers} service: rewrites a binary field of every record of an entity by reading
+     * its bytes and storing them back, which converts values saved as serialized {@code ByteWrapper} objects to plain
+     * bytes.
+     * @param dctx the dispatch context
+     * @param context the service context: {@code entityName}, {@code fieldName} and {@code locale}
+     * @return a success result, or an error result when the records cannot be read or stored
+     */
     public static Map<String, Object> unwrapByteWrappers(DispatchContext dctx, Map<String, Object> context) {
         Delegator delegator = dctx.getDelegator();
         String entityName = (String) context.get("entityName");
@@ -454,6 +502,17 @@ public class EntityDataServices {
         return ServiceUtil.returnSuccess();
     }
 
+    /**
+     * Implements the {@code reencryptPrivateKeys} service: re-encrypts every key in {@code EntityKeyStore}, decrypting
+     * it with {@code oldKey} and encrypting it with {@code newKey} (both Base64 AES keys), then clears all entity
+     * caches. A missing {@code oldKey} means the stored keys are not encrypted; a missing {@code newKey} stores them
+     * unencrypted. Requires the {@code ENTITY_MAINT} permission.
+     * @param dctx the dispatch context
+     * @param context the service context: optional {@code oldKey} and {@code newKey}, {@code userLogin} and
+     *     {@code locale}
+     * @return a success result, or an error result when the permission is missing, a key cannot be decrypted, or the
+     *     key store cannot be read or stored
+     */
     public static Map<String, Object> reencryptPrivateKeys(DispatchContext dctx, Map<String, Object> context) {
         Delegator delegator = dctx.getDelegator();
         Security security = dctx.getSecurity();
@@ -500,6 +559,14 @@ public class EntityDataServices {
         return ServiceUtil.returnSuccess();
     }
 
+    /**
+     * Implements the {@code reencryptFields} service: reads and stores back every encrypted field of every entity in a
+     * group, so that the values are encrypted again with the current entity key. View entities are skipped.
+     * Requires the {@code ENTITY_MAINT} permission.
+     * @param dctx the dispatch context
+     * @param context the service context: {@code groupName}, {@code userLogin} and {@code locale}
+     * @return a success result, or an error result when the permission is missing or a record cannot be read or stored
+     */
     public static Map<String, Object> reencryptFields(DispatchContext dctx, Map<String, Object> context) {
         Delegator delegator = dctx.getDelegator();
         Security security = dctx.getSecurity();

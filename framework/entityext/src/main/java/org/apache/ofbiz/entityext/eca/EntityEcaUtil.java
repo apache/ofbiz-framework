@@ -59,6 +59,13 @@ public final class EntityEcaUtil {
 
     private EntityEcaUtil() { }
 
+    /**
+     * Returns the entity ECA rules of an entity ECA reader, loading them on first use from the reader's resources in
+     * {@code entityengine.xml} and from the {@code eca} entity resources of every component that names the reader.
+     * When a rule is defined more than once, only the last definition is kept.
+     * @param entityEcaReaderName the name of the {@code entity-eca-reader}
+     * @return the rules, keyed by entity name and then by event name; empty when the reader is not configured
+     */
     public static Map<String, Map<String, List<EntityEcaRule>>> getEntityEcaCache(String entityEcaReaderName) {
         Map<String, Map<String, List<EntityEcaRule>>> ecaCache = ENTITY_ECA_READERS.get(entityEcaReaderName);
         if (ecaCache == null) {
@@ -75,6 +82,11 @@ public final class EntityEcaUtil {
         return ecaCache;
     }
 
+    /**
+     * Returns the name of the entity ECA reader that a delegator's configuration in {@code entityengine.xml} names.
+     * @param delegatorName the delegator name, without a tenant suffix
+     * @return the reader name, or {@code null} when the delegator is not configured
+     */
     public static String getEntityEcaReaderName(String delegatorName) {
         DelegatorElement delegatorInfo = null;
         try {
@@ -169,6 +181,13 @@ public final class EntityEcaUtil {
         return () -> getEcaDefinitions(handler);
     }
 
+    /**
+     * Returns the entity ECA rules registered for an entity and event, using the delegator's entity ECA reader.
+     * @param delegator the delegator whose configuration names the reader
+     * @param entityName the entity the rules apply to
+     * @param event the event, such as {@code validate} or {@code return}
+     * @return the rules, or {@code null} when there are none or {@code event} is {@code null}
+     */
     public static Collection<EntityEcaRule> getEntityEcaRules(Delegator delegator, String entityName, String event) {
         Map<String, Map<String, List<EntityEcaRule>>> ecaCache =
                 EntityEcaUtil.getEntityEcaCache(EntityEcaUtil.getEntityEcaReaderName(delegator.getDelegatorName()));

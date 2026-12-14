@@ -42,15 +42,27 @@ import org.w3c.dom.Element;
 public final class EntityEcaAction implements java.io.Serializable {
     private static final String MODULE = EntityEcaAction.class.getName();
 
+    /** Name of the service to run, from the {@code service} attribute. */
     private final String serviceName;
+    /** How to run the service, {@code sync} or {@code async}, from the {@code mode} attribute. */
     private final String serviceMode;
+    /** {@code userLoginId} of the user to run the service as, from the {@code run-as-user} attribute; empty for none. */
     private final String runAsUser;
+    /** Service parameter that receives the entity value, from the {@code value-attr} attribute; empty for none. */
     private final String valueAttr;
+    /** Whether a sync service's result is copied into the non-primary-key fields of the value; defaults to true. */
     private final boolean resultToValue;
+    /** Whether a failed service aborts the entity operation by throwing; defaults to false. */
     private final boolean abortOnError;
+    /** Whether a failed service marks the current transaction rollback-only; defaults to false. */
     private final boolean rollbackOnError;
+    /** Whether an async service is run as a persisted job; defaults to false. */
     private final boolean persist;
 
+    /**
+     * Creates an action from an {@code <action>} element of an entity ECA rule.
+     * @param action the {@code <action>} element
+     */
     public EntityEcaAction(Element action) {
         this.serviceName = action.getAttribute("service");
         this.serviceMode = action.getAttribute("mode");
@@ -64,10 +76,24 @@ public final class EntityEcaAction implements java.io.Serializable {
         this.valueAttr = action.getAttribute("value-attr");
     }
 
+    /**
+     * {@return the name of the service this action runs}
+     */
     public String getServiceName() {
         return this.serviceName;
     }
 
+    /**
+     * Runs the action's service when its rule fires. The service gets the IN parameters it accepts from the rule
+     * context, the entity value under {@code value-attr} when set, and the {@code run-as-user} login when that user
+     * exists. A sync service's result is copied into the value when {@code result-to-value} is true; an async service
+     * is only queued.
+     * @param dctx the dispatch context used to look up and run the service
+     * @param context the rule context: the value's fields plus those assigned by the rule's {@code <set>} elements
+     * @param newValue the entity value being operated on
+     * @throws GenericEntityException if the run-as user cannot be looked up, or an {@link EntityEcaException} when the
+     *     service fails and {@code abort-on-error} is true; otherwise failures are only logged
+     */
     public void runAction(DispatchContext dctx, Map<String, ? extends Object> context, GenericEntity newValue) throws GenericEntityException {
         try {
             // pull out context parameters needed for this service.

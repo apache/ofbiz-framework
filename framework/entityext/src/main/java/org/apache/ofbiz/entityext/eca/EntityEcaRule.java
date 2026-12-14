@@ -45,15 +45,28 @@ public final class EntityEcaRule implements java.io.Serializable {
 
     private static final String MODULE = EntityEcaRule.class.getName();
 
+    /** Entity the rule applies to, from the {@code entity} attribute. */
     private final String entityName;
+    /** Operations the rule fires on, from the {@code operation} attribute, such as {@code create-store} or {@code any}. */
     private final String operationName;
+    /** Point in the operation the rule fires at, from the {@code event} attribute, such as {@code validate} or {@code return}. */
     private final String eventName;
+    /** Whether the rule also fires when the operation failed, from the {@code run-on-error} attribute. */
     private final boolean runOnError;
+    /** The rule's conditions, all of which must be true for its actions to run. */
     private final List<EntityEcaCondition> conditions;
+    /** The rule's {@link EntityEcaAction} and {@link EntityEcaSetField} children, in document order. */
     private final List<Object> actionsAndSets;
+    /** Whether the rule runs at all, from the {@code enabled} attribute. */
     private boolean enabled = true;
+    /** Entity fields the conditions test, loaded from the database when the value does not hold them. */
     private final List<String> conditionFieldNames = new ArrayList<>();
 
+    /**
+     * Creates a rule from an {@code <eca>} element of an entity ECA file, with its {@code <condition>},
+     * {@code <condition-field>}, {@code <condition-service>}, {@code <action>} and {@code <set>} children.
+     * @param eca the {@code <eca>} element
+     */
     public EntityEcaRule(Element eca) {
         this.entityName = eca.getAttribute("entity");
         this.operationName = eca.getAttribute("operation");
@@ -92,30 +105,61 @@ public final class EntityEcaRule implements java.io.Serializable {
         }
     }
 
+    /**
+     * {@return the name of the entity the rule applies to}
+     */
     public String getEntityName() {
         return this.entityName;
     }
 
+    /**
+     * {@return the operations the rule fires on, as written in the {@code operation} attribute}
+     */
     public String getOperationName() {
         return this.operationName;
     }
 
+    /**
+     * {@return the event the rule fires at, as written in the {@code event} attribute}
+     */
     public String getEventName() {
         return this.eventName;
     }
 
+    /**
+     * {@return whether the rule also fires when the entity operation failed}
+     */
     public boolean getRunOnError() {
         return this.runOnError;
     }
 
+    /**
+     * {@return the rule's {@link EntityEcaAction} and {@link EntityEcaSetField} children, unmodifiable, in document order}
+     */
     public List<Object> getActionsAndSets() {
         return this.actionsAndSets;
     }
 
+    /**
+     * {@return the rule's conditions, unmodifiable}
+     */
     public List<EntityEcaCondition> getConditions() {
         return this.conditions;
     }
 
+    /**
+     * Evaluates the rule for an entity operation and, when it is enabled, matches the operation and all its conditions
+     * are true, runs its actions and sets in order. Condition fields missing from the value are first loaded from the
+     * database into it. Each service runs at most once per {@code actionsRun} set, so several matching rules give
+     * OR logic without repeated calls.
+     * @param currentOperation the operation being performed, such as {@code create}, {@code store} or {@code remove}
+     * @param dctx the dispatch context used to evaluate conditions and run services
+     * @param value the entity value being operated on
+     * @param isError whether the operation failed; the rule is skipped then unless {@code run-on-error} is true
+     * @param actionsRun the names of the services already run for this event, updated by this call
+     * @throws GenericEntityException if loading the missing fields, evaluating a condition or running an action
+     *     fails in a way that aborts the operation
+     */
     public void eval(String currentOperation, DispatchContext dctx, GenericEntity value, boolean isError, Set<String> actionsRun)
             throws GenericEntityException {
         if (!enabled) {
@@ -184,13 +228,16 @@ public final class EntityEcaRule implements java.io.Serializable {
 
     /**
      * @deprecated Not thread-safe, no replacement.
-     * @param enabled
+     * @param enabled whether the rule should run
      */
     @Deprecated
     public void setEnabled(boolean enabled) {
         this.enabled = enabled;
     }
 
+    /**
+     * {@return whether the rule runs at all}
+     */
     public boolean isEnabled() {
         return this.enabled;
     }

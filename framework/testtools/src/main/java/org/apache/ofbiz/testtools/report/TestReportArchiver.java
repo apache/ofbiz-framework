@@ -56,6 +56,10 @@ public final class TestReportArchiver {
     /**
      * Performs the archive: copies result/report directories into a new dated run folder and
      * writes manifest.json there. Returns the manifest that was written.
+     * @param request what to archive and where
+     * @return the manifest written to {@code manifest.json}
+     * @throws IOException if the run folder cannot be created, a directory cannot be copied or the
+     *     manifest cannot be written
      */
     public static TestRunManifest archive(ArchiveRequest request) throws IOException {
         Instant now = Instant.now();
@@ -149,11 +153,33 @@ public final class TestReportArchiver {
         private final String trigger;
         private final Map<String, String> paramsUsed;
 
+        /**
+         * Creates a request for a run triggered by gradle, with trigger {@code "gradle"} and no parameters.
+         * @param baseDir the history directory the dated run folder is created under
+         * @param projectDir the directory the git commit and branch are read from
+         * @param suiteName the suite name, used in the run folder name and the manifest
+         * @param sourceTask the gradle task that ran, recorded in the manifest
+         * @param outcome the run's outcome, {@code PASSED} or {@code FAILED}, or {@code UNKNOWN} when the build gives none
+         * @param resultsDir the directory holding the run's JUnit XML reports
+         * @param htmlReportDir a separate HTML report directory to copy, or {@code null} when there is none
+         */
         public ArchiveRequest(File baseDir, File projectDir, String suiteName, String sourceTask, String outcome,
                 File resultsDir, File htmlReportDir) {
             this(baseDir, projectDir, suiteName, sourceTask, outcome, resultsDir, htmlReportDir, "gradle", Map.of());
         }
 
+        /**
+         * Creates a request with every field given.
+         * @param baseDir the history directory the dated run folder is created under
+         * @param projectDir the directory the git commit and branch are read from
+         * @param suiteName the suite name, used in the run folder name and the manifest
+         * @param sourceTask the task that ran, recorded in the manifest
+         * @param outcome the run's outcome, {@code PASSED} or {@code FAILED}, or {@code UNKNOWN} when the build gives none
+         * @param resultsDir the directory holding the run's JUnit XML reports
+         * @param htmlReportDir a separate HTML report directory to copy, or {@code null} when there is none
+         * @param trigger what started the run, {@code "gradle"} or {@code "api"}
+         * @param paramsUsed the test parameters the run was given, recorded in the manifest
+         */
         public ArchiveRequest(File baseDir, File projectDir, String suiteName, String sourceTask, String outcome,
                 File resultsDir, File htmlReportDir, String trigger, Map<String, String> paramsUsed) {
             this.baseDir = baseDir;
@@ -167,38 +193,65 @@ public final class TestReportArchiver {
             this.paramsUsed = paramsUsed;
         }
 
+        /**
+         * {@return the history directory the dated run folder is created under}
+         */
         public File getBaseDir() {
             return baseDir;
         }
 
+        /**
+         * {@return the directory the git commit and branch are read from}
+         */
         public File getProjectDir() {
             return projectDir;
         }
 
+        /**
+         * {@return the suite name}
+         */
         public String getSuiteName() {
             return suiteName;
         }
 
+        /**
+         * {@return the task that ran}
+         */
         public String getSourceTask() {
             return sourceTask;
         }
 
+        /**
+         * {@return the run's outcome}
+         */
         public String getOutcome() {
             return outcome;
         }
 
+        /**
+         * {@return the directory holding the run's JUnit XML reports}
+         */
         public File getResultsDir() {
             return resultsDir;
         }
 
+        /**
+         * {@return the separate HTML report directory, or {@code null} when there is none}
+         */
         public File getHtmlReportDir() {
             return htmlReportDir;
         }
 
+        /**
+         * {@return what started the run, {@code "gradle"} or {@code "api"}}
+         */
         public String getTrigger() {
             return trigger;
         }
 
+        /**
+         * {@return the test parameters the run was given}
+         */
         public Map<String, String> getParamsUsed() {
             return paramsUsed;
         }

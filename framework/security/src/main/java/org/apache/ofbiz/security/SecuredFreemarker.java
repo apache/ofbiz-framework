@@ -34,16 +34,26 @@ import org.apache.ofbiz.base.util.UtilHttp;
 import org.apache.ofbiz.base.util.UtilProperties;
 import org.apache.ofbiz.base.util.UtilValidate;
 
+/**
+ * Detects FreeMarker interpolation and directive markers (<code>${</code>, <code>&lt;#</code>, <code>#{</code>,
+ * <code>[=</code>, <code>[#</code>, plain or URL-encoded) in request data and parameter maps, to block server-side
+ * template injection.
+ */
 public class SecuredFreemarker {
     private static final String MODULE = SecuredFreemarker.class.getName();
     private static final List<String> FTL_INTERPOLATION = List.of("%24%7B", "${", "%3C%23", "<#", "%23%7B", "#{", "%5B%3D", "[=", "%5B%23", "[#");
 
-    /*
-     * Prevents Freemarker exploits
-     * @param req
-     * @param resp
-     * @param uri
-     * @throws IOException
+    /**
+     * Prevents Freemarker exploits.
+     * Checks a request for FreeMarker markers, unless the last segment of {@code uri} is listed in the
+     * {@code allowedURIsForFreemarkerInterpolation} property. It checks the URI itself for SEO URIs (containing
+     * {@code ecomseo}), else the URI with the request parameters as query string, else the request attributes. When a
+     * marker is found a 403 error is sent on the response.
+     * @param req the HTTP request whose parameters or attributes are checked
+     * @param resp the HTTP response that receives the 403 error
+     * @param uri the request URI
+     * @return {@code true} when a marker was found and the 403 error was sent
+     * @throws IOException when sending the error fails
      */
     public static boolean containsFreemarkerInterpolation(HttpServletRequest req, HttpServletResponse resp, String uri)
             throws IOException {
@@ -81,9 +91,11 @@ public class SecuredFreemarker {
     }
 
     /**
-     * @param resp
-     * @param stringToCheck
-     * @throws IOException
+     * Checks a string for FreeMarker markers and, when one is found, logs it and sends a 403 error on the response.
+     * @param resp the HTTP response that receives the 403 error
+     * @param stringToCheck the string to check
+     * @return {@code true} when a marker was found and the 403 error was sent
+     * @throws IOException when sending the error fails
      */
     public static boolean containsFreemarkerInterpolation(HttpServletResponse resp, String stringToCheck) throws IOException {
         if (containsFreemarkerInterpolation(stringToCheck)) { // not used OOTB in OFBiz, but possible
@@ -97,7 +109,7 @@ public class SecuredFreemarker {
 
     /**
      * Analyze if stringToCheck contains a freemarker template
-     * @param stringToCheck
+     * @param stringToCheck the string to check, may be {@code null}
      * @return true if freemarker template is detected
      */
     public static boolean containsFreemarkerInterpolation(String stringToCheck) {
@@ -110,7 +122,7 @@ public class SecuredFreemarker {
      * server-side template injection. Handles both single-value (String) and multi-value (List&lt;String&gt;) parameters,
      * since submitting the same parameter name multiple times causes OFBiz to store it as a List, which would
      * otherwise bypass a String-only check.
-     * @param params
+     * @param params the parameter map to check; it is not modified
      * @return Map with all values sanitized
      */
     public static Map<String, Object> sanitizeParameterMap(Map<String, Object> params) {

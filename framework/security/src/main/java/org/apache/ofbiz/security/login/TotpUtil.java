@@ -38,10 +38,15 @@ import org.apache.ofbiz.base.util.GeneralRuntimeException;
  */
 public final class TotpUtil {
 
+    /** JCA name of HMAC-SHA1, the RFC 6238 default algorithm used by authenticator apps and by code verification. */
     public static final String HMAC_SHA1 = "HmacSHA1";
+    /** JCA name of HMAC-SHA256, accepted by {@link #generateTotp(byte[], long, int, String)}. */
     public static final String HMAC_SHA256 = "HmacSHA256";
+    /** JCA name of HMAC-SHA512, accepted by {@link #generateTotp(byte[], long, int, String)}. */
     public static final String HMAC_SHA512 = "HmacSHA512";
+    /** Length of a TOTP time step, in seconds. */
     public static final int DEFAULT_TIME_STEP_SECONDS = 30;
+    /** Number of digits of a TOTP code; submitted codes of another length are rejected. */
     public static final int DEFAULT_DIGITS = 6;
     private static final String BASE32_ALPHABET = "ABCDEFGHIJKLMNOPQRSTUVWXYZ234567";
     private static final SecureRandom SECURE_RANDOM = new SecureRandom();
