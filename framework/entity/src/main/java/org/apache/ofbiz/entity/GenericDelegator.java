@@ -2554,14 +2554,12 @@ public class GenericDelegator implements Delegator {
                                 continue;
                             }
                         }
-                        try {
+                        // Non-numeric seqIds (e.g. values inserted outside the standard process) are ignoreds
+                        if (UtilValidate.isInteger(currentSeqId)) {
                             int seqVal = Integer.parseInt(currentSeqId);
                             if (highestSeqVal == null || seqVal > highestSeqVal) {
                                 highestSeqVal = seqVal;
                             }
-                        } catch (NumberFormatException e) {
-                            Debug.logWarning("Error in make-next-seq-id converting SeqId [" + currentSeqId + "] in field: " + seqFieldName
-                                    + " from entity: " + value.getEntityName() + " to a number: " + e.toString(), MODULE);
                         }
                     }
                 }
