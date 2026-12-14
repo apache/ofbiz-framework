@@ -78,8 +78,8 @@ public final class DelegatorElement extends AbstractConfigElement {
         this.entityEcaHandlerClassName = config.getValue(this.xPath + "/@entity-eca-handler-class-name",
                 "org.apache.ofbiz.entityext.eca.DelegatorEcaHandler", String.class);
         this.distributedCacheClearEnabled = "true".equalsIgnoreCase(config.getValue(this.xPath + "/@distributed-cache-clear-enabled"));
-        this.distributedCacheClearClassName = config.getValue(
-                this.xPath + "/@distributed-cache-clear-class-name");
+        this.distributedCacheClearClassName = config.getValue(this.xPath + "/@distributed-cache-clear-class-name",
+                "org.apache.ofbiz.entity.cache.EntityCacheInvalidator", String.class);
         this.distributedCacheClearUserLoginId = config.getValue(this.xPath
                 + "/@distributed-cache-clear-user-login-id", "system", String.class);
         this.sequencedIdPrefix = config.getValue(this.xPath + "/@sequenced-id-prefix");
@@ -116,7 +116,7 @@ public final class DelegatorElement extends AbstractConfigElement {
                 "org.apache.ofbiz.entityext.eca.DelegatorEcaHandler", String.class);
         distributedCacheClearEnabled = "true".equalsIgnoreCase(config.getValue(configObject, "/@distributed-cache-clear-enabled"));
         distributedCacheClearClassName = config.getValue(configObject, "/@distributed-cache-clear-class-name",
-                "org.apache.ofbiz.entityext.cache.EntityCacheServices", String.class);
+                "org.apache.ofbiz.entity.cache.EntityCacheInvalidator", String.class);
         distributedCacheClearUserLoginId = config.getValue(configObject,
                 "/@distributed-cache-clear-user-login-id", "system", String.class);
         sequencedIdPrefix = config.getValue(configObject, "/@sequenced-id-prefix");

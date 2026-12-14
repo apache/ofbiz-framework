@@ -38,7 +38,29 @@ that were committed without a pull request.
 When a pull request changes or removes a public API, add its entry here (or in the applications or plugins file) in
 the same pull request.
 
-## Upgrading from 24.09 to the next major release (trunk)
+## Upgrading from 26.11 to the next major release (trunk)
+
+### Configuration
+
+* The JMS service engine, deprecated in 26.11, is removed
+  ([OFBIZ-13829](https://issues.apache.org/jira/browse/OFBIZ-13829)): the `jms` engine, the `<jms-service>` element of
+  `serviceengine.xml`, `enableJMS` in `service.properties`, the `OpenJMS` entry of `jndiservers.xml` and the JMS spec
+  dependency. Services defined with `engine="jms"` no longer load.
+* The JMS distributed entity cache clearing goes with it: the `distributedClear*` services are removed and
+  `EntityCacheServices` keeps only the `clearAllEntityCaches` and `clearCacheLine*` services.
+  `distributed-cache-clear-class-name` now defaults to `org.apache.ofbiz.entity.cache.EntityCacheInvalidator`, so a
+  delegator with `distributed-cache-clear-enabled="true"` clears the caches of the other servers through the cache
+  invalidation bus, which a provider plugin installs. Without a bus, caches are only cleared locally.
+
+### Custom code
+
+* Removed: the `org.apache.ofbiz.service.jms` package, `JmsService` and `Server` of the service config model,
+  `ServiceEngine.getJmsServiceByName` and `getJmsServices`, `LocalDispatcher.getJMSListenerFactory` and
+  `getJMSListeneFactory`, `ServiceDispatcher.getJMSListenerFactory` and `ServiceDispatcher.enableJMS`.
+  `EntityCacheServices` no longer implements `DistributedCacheClear`
+  ([OFBIZ-13829](https://issues.apache.org/jira/browse/OFBIZ-13829)).
+
+## Upgrading from 24.09 to 26.11
 
 ### Environment
 

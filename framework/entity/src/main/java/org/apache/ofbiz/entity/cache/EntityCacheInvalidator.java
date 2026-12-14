@@ -145,7 +145,7 @@ public final class EntityCacheInvalidator implements DistributedCacheClear {
 
     @Override
     public void clearAllCaches() {
-        // entity caches only, as the JMS path did; other caches publish their own clears
+        // entity caches only; other caches publish their own clears
         enqueue(new EntityClearAll(delegator.getDelegatorName()), CLEAR_ALL, () -> delegator.clearAllCaches(false));
     }
 
