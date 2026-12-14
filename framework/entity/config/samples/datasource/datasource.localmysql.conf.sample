@@ -37,11 +37,6 @@
             //            For more look at http://markmail.org/thread/5sivpykv7xkl66px and http://commons.apache.org/dbcp/configuration.html-->
             "time-between-eviction-runs-millis": "600000"
           }
-//          "jndi-jdbc": {
-//            "jndi-server-name": "localjndi",
-//            "jndi-name": "java:/MySqlDataSource",
-//            "isolation-level": "Serializable"
-//          }
         }
       }
     }

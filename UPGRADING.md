@@ -51,6 +51,13 @@ the same pull request.
   `distributed-cache-clear-class-name` now defaults to `org.apache.ofbiz.entity.cache.EntityCacheInvalidator`, so a
   delegator with `distributed-cache-clear-enabled="true"` clears the caches of the other servers through the cache
   invalidation bus, which a provider plugin installs. Without a bus, caches are only cleared locally.
+* The legacy JNDI datasource and transaction-manager support is removed
+  ([OFBIZ-13943](https://issues.apache.org/jira/browse/OFBIZ-13943)): the `<jndi-jdbc>` datasource type, the
+  `JNDITransactionFactory` transaction factory with its `<user-transaction-jndi>` and `<transaction-manager-jndi>`
+  elements, and the `jndiservers.xml` and `jndi.properties` files. A datasource configured with `<jndi-jdbc>`, or an
+  `entityengine.xml` that selects `JNDITransactionFactory`, no longer loads; use the default
+  `GeronimoTransactionFactory` with an `<inline-jdbc>` connection pool. LDAP authentication and Tomcat's own naming
+  context are unaffected.
 
 ### Custom code
 
@@ -59,6 +66,11 @@ the same pull request.
   `getJMSListeneFactory`, `ServiceDispatcher.getJMSListenerFactory` and `ServiceDispatcher.enableJMS`.
   `EntityCacheServices` no longer implements `DistributedCacheClear`
   ([OFBIZ-13829](https://issues.apache.org/jira/browse/OFBIZ-13829)).
+* Removed: `org.apache.ofbiz.entity.transaction.JNDITransactionFactory`, the `JndiJdbc`, `UserTransactionJndi` and
+  `TransactionManagerJndi` entity config-model classes along with `Datasource.getJndiJdbc()`,
+  `TransactionFactory.getUserTransactionJndi()` and `TransactionFactory.getTransactionManagerJndi()`, and the
+  base-layer `org.apache.ofbiz.base.util.JNDIContextFactory` and `org.apache.ofbiz.base.config.JNDIConfigUtil`
+  ([OFBIZ-13943](https://issues.apache.org/jira/browse/OFBIZ-13943)).
 
 ## Upgrading from 24.09 to 26.11
 

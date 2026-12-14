@@ -46,7 +46,6 @@ under the License.
     <cache name="base.metrics" policy="local"/>
     <cache name="default" policy="local"/>
     <cache name="specified" policy="local"/>
-    <cache name="entity.JNDIContexts" policy="local"/>
     <cache name-prefix="flexibleMapAccessor." policy="local"/>
     <cache name-prefix="flexibleStringExpander." policy="local"/>
     <cache name-prefix="nodeElResolver." policy="local"/>

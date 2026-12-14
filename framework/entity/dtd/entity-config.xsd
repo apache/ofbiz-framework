@@ -49,33 +49,11 @@ under the License.
     </xs:attributeGroup>
     <xs:element name="transaction-factory">
         <xs:complexType>
-            <xs:sequence>
-                <xs:element minOccurs="0" ref="user-transaction-jndi"/>
-                <xs:element minOccurs="0" ref="transaction-manager-jndi"/>
-            </xs:sequence>
             <xs:attributeGroup ref="attlist.transaction-factory"/>
         </xs:complexType>
     </xs:element>
     <xs:attributeGroup name="attlist.transaction-factory">
         <xs:attribute type="xs:string" name="class" use="required"/>
-    </xs:attributeGroup>
-    <xs:element name="user-transaction-jndi">
-        <xs:complexType>
-            <xs:attributeGroup ref="attlist.user-transaction-jndi"/>
-        </xs:complexType>
-    </xs:element>
-    <xs:attributeGroup name="attlist.user-transaction-jndi">
-        <xs:attribute type="xs:string" name="jndi-server-name" use="required"/>
-        <xs:attribute type="xs:string" name="jndi-name" use="required"/>
-    </xs:attributeGroup>
-    <xs:element name="transaction-manager-jndi">
-        <xs:complexType>
-            <xs:attributeGroup ref="attlist.transaction-manager-jndi"/>
-        </xs:complexType>
-    </xs:element>
-    <xs:attributeGroup name="attlist.transaction-manager-jndi">
-        <xs:attribute type="xs:string" name="jndi-server-name" use="required"/>
-        <xs:attribute type="xs:string" name="jndi-name" use="required"/>
     </xs:attributeGroup>
     <xs:element name="connection-factory">
         <xs:complexType>
@@ -199,7 +177,6 @@ under the License.
                 <xs:element minOccurs="0" maxOccurs="unbounded" ref="sql-load-path"/>
                 <xs:element minOccurs="0" maxOccurs="unbounded" ref="read-data"/>
                 <xs:choice minOccurs="1" maxOccurs="1">
-                    <xs:element minOccurs="0" maxOccurs="1" ref="jndi-jdbc"/>
                     <xs:element minOccurs="0" maxOccurs="1" ref="inline-jdbc"/>
                     <xs:element minOccurs="0" maxOccurs="1" ref="tyrex-dataSource"/>
                 </xs:choice>
@@ -208,7 +185,7 @@ under the License.
             <xs:attributeGroup ref="attlist.datasource"/>
         </xs:complexType>
     </xs:element>
-    <!-- main subelements of datasource are (sql-load-path*, (inline-jdbc | jndi-jdbc | tyrex-dataSource | ANY), but ANY must be used alone for certain XML parsers -->
+    <!-- main subelements of datasource are (sql-load-path*, (inline-jdbc | tyrex-dataSource | ANY), but ANY must be used alone for certain XML parsers -->
     <xs:attributeGroup name="attlist.datasource">
         <xs:attribute type="xs:string" name="name" use="required"/>
         <xs:attribute type="xs:string" name="helper-class" use="required"/>
@@ -412,26 +389,6 @@ under the License.
                     This parameter is currently not implemented
                 </xs:documentation>
             </xs:annotation>
-        </xs:attribute>
-    </xs:attributeGroup>
-    <xs:element name="jndi-jdbc">
-        <xs:complexType>
-            <xs:attributeGroup ref="attlist.jndi-jdbc"/>
-        </xs:complexType>
-    </xs:element>
-    <xs:attributeGroup name="attlist.jndi-jdbc">
-        <xs:attribute type="xs:string" name="jndi-server-name" use="required"/>
-        <xs:attribute type="xs:string" name="jndi-name" use="required"/>
-        <xs:attribute name="isolation-level">
-            <xs:simpleType>
-                <xs:restriction base="xs:token">
-                    <xs:enumeration value="None"/>
-                    <xs:enumeration value="ReadCommitted"/>
-                    <xs:enumeration value="ReadUncommitted"/>
-                    <xs:enumeration value="RepeatableRead"/>
-                    <xs:enumeration value="Serializable"/>
-                </xs:restriction>
-            </xs:simpleType>
         </xs:attribute>
     </xs:attributeGroup>
     <xs:element name="tyrex-dataSource">

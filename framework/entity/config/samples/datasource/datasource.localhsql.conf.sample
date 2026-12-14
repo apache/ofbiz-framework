@@ -32,22 +32,6 @@
             "pool-maxsize": "250",
             "time-between-eviction-runs-millis": "600000"
           }
-//          "jndi-jdbc": {
-//            "jndi-server-name": "localjndi",
-//            "jndi-name": "java:/HsqlDataSource",
-//            "isolation-level" = "ReadUncommitted"
-//          }
-//          Orion Style JNDI name
-//          "jndi-jdbc": {
-//            "jndi-server-name": "default",
-//            "jndi-name": "comp/env/jdbc/xa/localhsql"
-//            "isolation-level": "ReadUncommitted"
-//          }
-//          Weblogic Style JNDI name
-//          "jndi-jdbc": {
-//            "jndi-server-name": "localjndi",
-//            "jndi-name": "localhsqlDataSource"
-//          }
         }
       }
     }
