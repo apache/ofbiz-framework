@@ -52,6 +52,7 @@ public final class SecurityFactory {
      * default implementation is used. The default implementation is based on/backed by the OFBiz entity engine.
      * @param delegator The delegator
      * @return A <code>Security</code> instance
+     * @throws SecurityConfigurationException declared but not thrown by this implementation
      */
     public static Security getInstance(Delegator delegator) throws SecurityConfigurationException {
         Assert.notNull("delegator", delegator);

@@ -62,6 +62,16 @@ public final class TestReportPurgeService {
     private TestReportPurgeService() {
     }
 
+    /**
+     * Implements the {@code purgeOldTestReports} service: when {@code test.history} is {@code true} and
+     * {@code test.history.days} is set, deletes the run folders under the unit and integration history directories
+     * that are older than that many days, keeping the last 5 green runs of each suite. A folder that cannot be
+     * deleted is logged and not counted.
+     * @param dctx the dispatch context
+     * @param context the service context; no input is read from it
+     * @return a success result with a message and, when a purge ran, the {@code deletedCount} of run folders deleted,
+     *     or an error result when {@code test.history.days} is not an integer
+     */
     public static Map<String, Object> purgeOldTestReports(DispatchContext dctx, Map<String, ? extends Object> context) {
         Delegator delegator = dctx.getDelegator();
 

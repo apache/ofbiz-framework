@@ -49,6 +49,10 @@ public class DelegatorEcaHandler implements EntityEcaHandler<EntityEcaRule> {
     private String entityEcaReaderName = null;
     private AtomicReference<Future<DispatchContext>> dctx = new AtomicReference<>();
 
+    /**
+     * Creates an unconfigured handler; the delegator instantiates it by reflection from its
+     * {@code entity-eca-handler-class-name} and then calls {@link #setDelegator(Delegator)}.
+     */
     public DelegatorEcaHandler() { }
 
     @Override

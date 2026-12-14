@@ -32,6 +32,11 @@ import org.w3c.dom.Element;
 import junit.framework.AssertionFailedError;
 import junit.framework.TestResult;
 
+/**
+ * Test case for a testdef {@code service-test} element: runs the named service synchronously, passing itself and the
+ * JUnit result as {@code test} and {@code testResult}, and reports every error message the service returns as a
+ * test failure.
+ */
 public class ServiceTest extends OFBizTestCase {
 
     private String serviceName;

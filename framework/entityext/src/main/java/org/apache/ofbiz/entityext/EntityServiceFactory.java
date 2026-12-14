@@ -28,11 +28,22 @@ import org.apache.ofbiz.service.ServiceContainer;
  */
 public class EntityServiceFactory {
 
+    /**
+     * Returns the local dispatcher named {@code entity-<delegatorName>} for a delegator, creating it on first use. The
+     * entity engine uses it to run the services of entity ECA rules and of distributed cache clearing.
+     * @param delegator the delegator the dispatcher is for
+     * @return the local dispatcher
+     */
     public static LocalDispatcher getLocalDispatcher(Delegator delegator) {
         LocalDispatcher dispatcher = ServiceContainer.getLocalDispatcher("entity-" + delegator.getDelegatorName(), delegator);
         return dispatcher;
     }
 
+    /**
+     * Returns the dispatch context of the delegator's {@code entity-<delegatorName>} dispatcher.
+     * @param delegator the delegator the dispatcher is for
+     * @return the dispatch context, or {@code null} when no dispatcher could be obtained
+     */
     public static DispatchContext getDispatchContext(Delegator delegator) {
         LocalDispatcher dispatcher = getLocalDispatcher(delegator);
         if (dispatcher == null) return null;

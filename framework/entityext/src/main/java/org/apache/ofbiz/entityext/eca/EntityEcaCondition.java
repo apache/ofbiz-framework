@@ -44,15 +44,30 @@ public final class EntityEcaCondition implements java.io.Serializable {
 
     private static final String MODULE = EntityEcaCondition.class.getName();
 
+    /** Field compared on the left-hand side, from the {@code field-name} attribute. */
     private String lhsValueName = null;
+    /** Right-hand side: the constant from {@code value}, or the field named by {@code to-field-name}. */
     private String rhsValueName = null;
+    /** Comparison operator, from the {@code operator} attribute, such as {@code equals} or {@code less}. */
     private String operator = null;
+    /** Type both sides are converted to before comparing, from the {@code type} attribute. */
     private String compareType = null;
+    /** Format used to parse the values for the conversion, from the {@code format} attribute. */
     private String format = null;
+    /** Whether the right-hand side is a constant ({@code <condition>}) rather than a field ({@code <condition-field>}). */
     private boolean constant = false;
+    /** Whether this is a {@code <condition-service>}, decided by a service rather than a comparison. */
     private boolean isService = false;
+    /** Service of a {@code <condition-service>}, from the {@code service-name} attribute. */
     private String conditionService = null;
 
+    /**
+     * Creates a condition from a {@code <condition>}, {@code <condition-field>} or {@code <condition-service>} element
+     * of an entity ECA rule.
+     * @param condition the condition element
+     * @param constant true for a {@code <condition>}, which compares a field to a constant value
+     * @param isService true for a {@code <condition-service>}, which asks a service
+     */
     public EntityEcaCondition(Element condition, boolean constant, boolean isService) {
         if (isService) {
             this.isService = isService;
@@ -71,6 +86,18 @@ public final class EntityEcaCondition implements java.io.Serializable {
         }
     }
 
+    /**
+     * Evaluates the condition for the value an entity ECA rule is being checked against. A field condition compares
+     * the value's field to the constant or the other field; a service condition runs its service synchronously with
+     * the context as {@code serviceContext} and returns the service's {@code conditionReply}, or false when the
+     * service returns an error.
+     * @param dctx the dispatch context, which supplies the class loader and the dispatcher
+     * @param value the entity value whose fields are compared
+     * @param context the rule context, passed to a condition service
+     * @return whether the condition holds
+     * @throws GenericEntityException if {@code dctx}, its class loader or {@code value} is null, or the condition
+     *     service cannot be called
+     */
     public boolean eval(DispatchContext dctx, GenericEntity value, Map<String, Object> context) throws GenericEntityException {
         if (dctx == null || value == null || dctx.getClassLoader() == null) {
             throw new GenericEntityException("Cannot have null Value or DispatchContext!");
@@ -126,10 +153,16 @@ public final class EntityEcaCondition implements java.io.Serializable {
         return cond;
     }
 
+    /**
+     * {@return the name of the field on the left-hand side of the comparison}
+     */
     public String getLValue() {
         return this.lhsValueName;
     }
 
+    /**
+     * {@return the right-hand side of the comparison: a non-empty constant in double quotes, otherwise the field name}
+     */
     public String getRValue() {
         if (constant && !rhsValueName.isEmpty()) {
             return "\"".concat(this.rhsValueName).concat("\"");
@@ -137,6 +170,9 @@ public final class EntityEcaCondition implements java.io.Serializable {
         return this.rhsValueName;
     }
 
+    /**
+     * {@return the comparison operator}
+     */
     public String getOperator() {
         return this.operator;
     }
@@ -186,6 +222,9 @@ public final class EntityEcaCondition implements java.io.Serializable {
         }
     }
 
+    /**
+     * {@return the names of the entity fields this condition reads, so that the rule can load any the value lacks}
+     */
     protected List<String> getFieldNames() {
         List<String> fieldNameList = new ArrayList<>();
         if (UtilValidate.isNotEmpty(lhsValueName)) {

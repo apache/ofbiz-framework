@@ -44,6 +44,7 @@ import junit.framework.TestResult;
 public class TestRunContainer implements Container {
 
     private static final String MODULE = TestRunContainer.class.getName();
+    /** Directory, relative to the working directory, where the container writes each suite's JUnit XML report. */
     public static final String LOG_DIR = "runtime/logs/test-results/";
 
     private String name;

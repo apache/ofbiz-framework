@@ -26,14 +26,26 @@ import org.apache.ofbiz.base.util.GeneralException;
 @SuppressWarnings("serial")
 public class SecurityConfigurationException extends GeneralException {
 
+    /**
+     * Creates the exception with a message and its cause.
+     * @param str the detail message
+     * @param t the cause
+     */
     public SecurityConfigurationException(String str, Throwable t) {
         super(str, t);
     }
 
+    /**
+     * Creates the exception with a message.
+     * @param str the detail message
+     */
     public SecurityConfigurationException(String str) {
         super(str);
     }
 
+    /**
+     * Creates the exception without a message.
+     */
     public SecurityConfigurationException() {
         super();
     }

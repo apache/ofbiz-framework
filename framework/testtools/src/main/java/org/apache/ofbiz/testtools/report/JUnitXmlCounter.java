@@ -58,7 +58,13 @@ public final class JUnitXmlCounter {
     private JUnitXmlCounter() {
     }
 
-    /** Recursively walks {@code resultsDir} for {@code *.xml} files and sums their testsuite counts. */
+    /**
+     * Recursively walks {@code resultsDir} for {@code *.xml} files and sums their testsuite counts.
+     * Errors count as failures, files that cannot be parsed are skipped, and the {@code api-runs} directory is not
+     * entered.
+     * @param resultsDir the directory holding the JUnit XML reports; may be {@code null} or missing
+     * @return the summed counts, all zero when {@code resultsDir} is not a directory
+     */
     public static TestRunManifest.Counts count(File resultsDir) {
         int total = 0;
         int failed = 0;

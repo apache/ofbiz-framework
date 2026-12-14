@@ -64,8 +64,8 @@ public class UpgradeServices {
      * <li>sql fiel will be created at following location</li>
      * <li>${ofbiz.home}/runtime/tempfiles/[groupName].sql</li>
      * </ul>
-     * @param dctx
-     * @param context
+     * @param dctx the dispatch context
+     * @param context the service context: {@code groupName}, {@code userLogin} and {@code locale}
      * @return Map with the success result of the service,
      */
     public static Map<String, Object> generateMySqlFileWithAlterTableForTimestamps(DispatchContext dctx, Map<String, Object> context) {

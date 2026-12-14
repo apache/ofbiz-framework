@@ -27,6 +27,10 @@ import org.apache.ofbiz.entity.GenericValue;
 import org.apache.ofbiz.service.DispatchContext;
 import org.apache.ofbiz.service.ServiceUtil;
 
+/**
+ * Implements the {@code watchEntity} service, a debugging aid that logs changes to an entity value, with a stack trace,
+ * when an entity ECA rule calls it.
+ */
 public class EntityWatchServices {
 
     private static final String MODULE = EntityWatchServices.class.getName();
