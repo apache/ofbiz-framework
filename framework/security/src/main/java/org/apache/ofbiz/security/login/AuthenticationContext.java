@@ -37,26 +37,53 @@ import org.apache.ofbiz.entity.util.EntityUtilProperties;
 public final class AuthenticationContext implements Serializable {
     private static final long serialVersionUID = 1L;
 
+    /** Authentication by user name and password; it never satisfies MFA on its own. */
     public static final String METHOD_PASSWORD = "PASSWORD";
+    /** Authentication by JWT; MFA is satisfied by trusted {@code amr} or {@code acr} claims from a trusted issuer. */
     public static final String METHOD_JWT = "JWT";
+    /** Authentication by a trusted HTTP header; MFA is satisfied when {@code security.login.http.header.mfaTrusted} is true. */
     public static final String METHOD_HTTP_HEADER = "HTTP_HEADER";
+    /** Authentication by the servlet remote user; MFA is satisfied when {@code security.login.tomcat.sso.mfaTrusted} is true. */
     public static final String METHOD_REMOTE_USER = "REMOTE_USER";
+    /** Authentication by Tomcat single sign-on; MFA is satisfied when {@code security.login.tomcat.sso.mfaTrusted} is true. */
     public static final String METHOD_TOMCAT_SSO = "TOMCAT_SSO";
+    /** Authentication by X.509 client certificate; MFA is satisfied when {@code security.login.cert.mfaTrusted} is true. */
     public static final String METHOD_X509 = "X509";
+    /** Authentication by external login key; MFA is satisfied when the context is marked as upstream trusted. */
     public static final String METHOD_EXTERNAL_LOGIN_KEY = "EXTERNAL_LOGIN_KEY";
 
+    /** The authentication method, one of the {@code METHOD_} constants. */
     private final String authMethod;
+    /** Whether the user took part in the authentication. */
     private final boolean interactive;
+    /** Whether the system that authenticated the user is trusted to have done MFA. */
     private final boolean upstreamTrusted;
+    /** The issuer of the token ({@code iss} claim), or {@code null}. */
     private final String issuer;
+    /** The authentication methods references ({@code amr} claim, RFC 8176), never {@code null}. */
     private final List<String> amr;
+    /** The authentication context class reference ({@code acr} claim), or {@code null}. */
     private final String acr;
+    /** The token claims, read-only and never {@code null}. */
     private final Map<String, Object> claims;
 
+    /**
+     * Creates an interactive, not upstream-trusted context without claims.
+     * @param authMethod the authentication method, one of the {@code METHOD_} constants; {@code null} means
+     *     {@link #METHOD_PASSWORD}
+     */
     public AuthenticationContext(String authMethod) {
         this(authMethod, null, true, false, null, null, null);
     }
 
+    /**
+     * Creates an interactive, upstream-trusted context from token claims, taking the issuer from {@code iss}, the
+     * {@code acr} value from {@code acr}, and the {@code amr} values from {@code amr} (a list, an array or a
+     * comma-separated string) or else from {@code amrString}.
+     * @param authMethod the authentication method, one of the {@code METHOD_} constants; {@code null} means
+     *     {@link #METHOD_PASSWORD}
+     * @param claims the token claims, may be {@code null}
+     */
     public AuthenticationContext(String authMethod, Map<String, Object> claims) {
         this(authMethod,
                 claims != null && claims.get("iss") != null ? String.valueOf(claims.get("iss")) : null,
@@ -67,6 +94,17 @@ public final class AuthenticationContext implements Serializable {
                 claims);
     }
 
+    /**
+     * Creates a context from explicit values; the lists and maps are copied or wrapped read-only.
+     * @param authMethod the authentication method, one of the {@code METHOD_} constants; {@code null} means
+     *     {@link #METHOD_PASSWORD}
+     * @param issuer the token issuer, may be {@code null}
+     * @param interactive whether the user took part in the authentication
+     * @param upstreamTrusted whether the system that authenticated the user is trusted to have done MFA
+     * @param amr the authentication methods references, may be {@code null}
+     * @param acr the authentication context class reference, may be {@code null}
+     * @param claims the token claims, may be {@code null}
+     */
     public AuthenticationContext(String authMethod, String issuer, boolean interactive, boolean upstreamTrusted,
                                  List<String> amr, String acr, Map<String, Object> claims) {
         this.authMethod = authMethod != null ? authMethod : METHOD_PASSWORD;
@@ -107,30 +145,51 @@ public final class AuthenticationContext implements Serializable {
         return Collections.emptyList();
     }
 
+    /**
+     * {@return the authentication method, one of the {@code METHOD_} constants}
+     */
     public String getAuthMethod() {
         return authMethod;
     }
 
+    /**
+     * {@return whether the user took part in the authentication}
+     */
     public boolean isInteractive() {
         return interactive;
     }
 
+    /**
+     * {@return whether the system that authenticated the user is trusted to have done MFA}
+     */
     public boolean isUpstreamTrusted() {
         return upstreamTrusted;
     }
 
+    /**
+     * {@return the token issuer, or {@code null}}
+     */
     public String getIssuer() {
         return issuer;
     }
 
+    /**
+     * {@return the read-only authentication methods references, possibly empty}
+     */
     public List<String> getAmr() {
         return amr;
     }
 
+    /**
+     * {@return the authentication context class reference, or {@code null}}
+     */
     public String getAcr() {
         return acr;
     }
 
+    /**
+     * {@return the read-only token claims, possibly empty}
+     */
     public Map<String, Object> getClaims() {
         return claims;
     }
@@ -138,6 +197,9 @@ public final class AuthenticationContext implements Serializable {
     /**
      * Evaluates whether this authentication context provides verified proof of multi-factor authentication
      * satisfying policy without requiring a local interactive step-up factor.
+     * @param delegator the delegator used to read the MFA trust properties from {@code security.properties} or the
+     *     database; when {@code null} only the properties file is read
+     * @return {@code true} when the method and its claims or settings count as MFA; always {@code false} for a password
      */
     public boolean isMfaSatisfied(Delegator delegator) {
         if (METHOD_JWT.equalsIgnoreCase(authMethod)) {

@@ -42,6 +42,15 @@ public class JunitSuiteWrapper {
     // that dispatcher leaks with no other path ever reaching it.
     private List<ModelTestSuite> discardedModelTestSuiteList = new LinkedList<>();
 
+    /**
+     * Reads the testdef files of the matching components and builds a {@link ModelTestSuite} for each, keeping
+     * those that contain tests and setting the empty ones aside (see {@link #getDiscardedModelTestSuites()}). A
+     * testdef file that cannot be read is logged and skipped.
+     * @param componentName the component whose testdef files are read, or {@code null} for every component
+     * @param suiteName the {@code suite-name} to keep, or {@code null} for every suite
+     * @param testCase the case name passed on to {@link ModelTestSuite} to select test cases, or {@code null} for
+     *     all of them
+     */
     public JunitSuiteWrapper(String componentName, String suiteName, String testCase) {
         for (ComponentConfig.TestSuiteInfo testSuiteInfo: ComponentConfig.getAllTestSuiteInfos(componentName)) {
             ResourceHandler testSuiteResource = testSuiteInfo.createResourceHandler();

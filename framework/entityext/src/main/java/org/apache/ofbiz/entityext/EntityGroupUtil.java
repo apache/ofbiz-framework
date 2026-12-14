@@ -38,6 +38,15 @@ public final class EntityGroupUtil {
 
     private EntityGroupUtil() { }
 
+    /**
+     * Returns the names of the entities selected by the {@code EntityGroupEntry} records of an entity group. A group
+     * with no entries selects every entity; view entities are never returned.
+     * @param entityGroupId the {@code EntityGroup} whose entries select the entities
+     * @param delegator the delegator
+     * @param requireStampFields whether to leave out entities that lack either of the two update stamp fields
+     * @return the entity names
+     * @throws GenericEntityException if the group entries or the entity model cannot be read
+     */
     public static Set<String> getEntityNamesByGroup(String entityGroupId, Delegator delegator, boolean requireStampFields)
             throws GenericEntityException {
         Set<String> entityNames = new HashSet<>();
@@ -74,6 +83,18 @@ public final class EntityGroupUtil {
         return entityNames;
     }
 
+    /**
+     * Returns the model entities, other than view entities, that a list of include rules selects. Each rule matches
+     * an entity by name or by package prefix in its {@code entityOrPackage} field; an entity is selected when an
+     * {@code ESIA_ALWAYS} rule matches it, or when an {@code ESIA_INCLUDE} rule matches it and no {@code ESIA_EXCLUDE}
+     * rule does. An empty rule list selects every entity.
+     * @param entityGroupEntryValues the include rules, such as {@code EntityGroupEntry} or {@code EntitySyncInclude}
+     *     records, each with {@code entityOrPackage} and {@code applEnumId} fields
+     * @param delegator the delegator whose entity model is searched
+     * @param requireStampFields whether to leave out entities that lack either of the two update stamp fields
+     * @return the selected model entities
+     * @throws GenericEntityException if the entity model cannot be read
+     */
     public static List<ModelEntity> getModelEntitiesFromRecords(List<GenericValue> entityGroupEntryValues, Delegator delegator,
                                                                 boolean requireStampFields) throws GenericEntityException {
         List<ModelEntity> entityModelToUseList = new LinkedList<>();

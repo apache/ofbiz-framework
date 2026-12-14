@@ -36,10 +36,22 @@ public final class GitInfo {
     private GitInfo() {
     }
 
+    /**
+     * Looks up the abbreviated hash of the {@code HEAD} commit by running {@code git}.
+     * @param workingDir the directory to run {@code git} in, inside the repository
+     * @return the short commit hash, or {@code "unknown"} when {@code git} fails, prints nothing or takes longer than
+     *     5 seconds
+     */
     public static String currentCommit(File workingDir) {
         return run(workingDir, "rev-parse", "--short", "HEAD");
     }
 
+    /**
+     * Looks up the name of the checked-out branch by running {@code git}.
+     * @param workingDir the directory to run {@code git} in, inside the repository
+     * @return the branch name ({@code "HEAD"} on a detached head), or {@code "unknown"} when {@code git} fails,
+     *     prints nothing or takes longer than 5 seconds
+     */
     public static String currentBranch(File workingDir) {
         return run(workingDir, "rev-parse", "--abbrev-ref", "HEAD");
     }

@@ -39,6 +39,11 @@ public final class EntityEcaSetField {
     private final String value;
     private final String format;
 
+    /**
+     * Creates a field assignment from a {@code <set>} element of an entity ECA rule.
+     * @param set the {@code <set>} element, with its {@code field-name}, {@code value}, {@code env-name} and
+     *     {@code format} attributes
+     */
     public EntityEcaSetField(Element set) {
         this.fieldName = set.getAttribute("field-name");
         this.envName = set.getAttribute("env-name");
@@ -46,6 +51,12 @@ public final class EntityEcaSetField {
         this.format = set.getAttribute("format");
     }
 
+    /**
+     * Assigns the field in the rule context, so that later actions of the rule see it. The value is the expanded
+     * {@code value} attribute or, when that expands to an empty string, the context entry named by {@code env-name};
+     * the optional {@code format} is applied to it. Nothing is set without a {@code field-name} or a non-empty value.
+     * @param context the rule context to update
+     */
     public void eval(Map<String, Object> context) {
         if (!fieldName.isEmpty()) {
             String valueExpanded = FlexibleStringExpander.expandString(value, context);
@@ -105,10 +116,17 @@ public final class EntityEcaSetField {
         return s;
     }
 
+    /**
+     * {@return the name of the context field this element sets}
+     */
     public String getFieldName() {
         return this.fieldName;
     }
 
+    /**
+     * {@return the source of the assigned value: a non-empty {@code value} in double quotes, otherwise the
+     * {@code env-name}}
+     */
     public String getRValue() {
         if (!this.value.isEmpty()) {
             return "\"".concat(this.value).concat("\"");

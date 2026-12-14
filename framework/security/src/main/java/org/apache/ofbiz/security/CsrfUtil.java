@@ -43,6 +43,11 @@ import org.apache.ofbiz.webapp.control.RequestHandlerException;
 import org.apache.ofbiz.webapp.control.RequestHandlerExceptionAllowExternalRequests;
 import org.apache.ofbiz.webapp.control.WebAppConfigurationException;
 
+/**
+ * Generates, stores and checks the CSRF tokens of the web applications, using the {@link ICsrfDefenseStrategy}
+ * set by the {@code csrf.defense.strategy} property. Non-AJAX requests carry a per-URI token in the parameter named
+ * by {@code csrf.tokenName.nonAjax}; AJAX requests carry one per-session token in the {@code X-CSRF-Token} header.
+ */
 public final class CsrfUtil {
 
     private static final String MODULE = CsrfUtil.class.getName();
@@ -77,6 +82,15 @@ public final class CsrfUtil {
         }
     }
 
+    /**
+     * Returns the map of request URIs to CSRF tokens for the current visitor. Anonymous visitors get a map kept in
+     * the {@code CSRF-Token} session attribute; logged-in users get a map per target web application, kept in a
+     * static cache by {@code userLoginId} so that it is shared by all the user's sessions.
+     * @param request the HTTP request whose session and {@code userLogin} are used
+     * @param targetContextPath the context path of the web application the tokens are for, used only for logged-in
+     *     users
+     * @return the token map, created when missing
+     */
     public static Map<String, String> getTokenMap(HttpServletRequest request, String targetContextPath) {
 
         HttpSession session = request.getSession();
@@ -155,9 +169,10 @@ public final class CsrfUtil {
      * size limit is reached, the eldest entry will be deleted each time a new entry is added. Token only generated for
      * up to 3 subfolders in the path so 'entity/find/Budget/0001' and 'entity/find/Budget/0002' should share the same
      * CSRF token.
-     * @param request
-     * @param pathOrRequestUri
-     * @return csrf token
+     * @param request the HTTP request, used for the session token map and, for paths without {@code /control/}, the
+     *     {@code requestMapMap} attribute
+     * @param pathOrRequestUri the link path or request URI, possibly with a query string
+     * @return csrf token, or an empty string when the request map needs no token or cannot be found
      */
     public static String generateTokenForNonAjax(HttpServletRequest request, String pathOrRequestUri) {
         if (UtilValidate.isEmpty(pathOrRequestUri) || pathOrRequestUri.startsWith("javascript")
@@ -253,7 +268,7 @@ public final class CsrfUtil {
 
     /**
      * generate csrf token for AJAX and add it as value to token cache
-     * @param request
+     * @param request the HTTP request whose session holds the token in its {@code X-CSRF-Token} attribute
      * @return csrf token
      */
     public static String generateTokenForAjax(HttpServletRequest request) {
@@ -268,13 +283,20 @@ public final class CsrfUtil {
 
     /**
      * get csrf token for AJAX
-     * @param session
+     * @param session the HTTP session
      * @return csrf token
      */
     public static String getTokenForAjax(HttpSession session) {
         return (String) session.getAttribute("X-CSRF-Token");
     }
 
+    /**
+     * Sets the CSRF token parameter of a URL: an existing token parameter gets the new value, otherwise the parameter
+     * is appended unless the token is empty.
+     * @param link the URL, with or without a query string
+     * @param csrfToken the token value
+     * @return the URL with the token parameter
+     */
     public static String addOrUpdateTokenInUrl(String link, String csrfToken) {
         if (link.contains(CsrfUtil.getTokenNameNonAjax())) {
             return link.replaceFirst("\\b" + CsrfUtil.getTokenNameNonAjax() + "=.*?(&|$)",
@@ -289,6 +311,13 @@ public final class CsrfUtil {
         return link;
     }
 
+    /**
+     * Sets the CSRF token parameter of a query string: an existing token parameter gets the new value, otherwise the
+     * parameter is appended unless the token is empty. An empty query string becomes the token parameter alone.
+     * @param link the query string, without the leading {@code ?}
+     * @param csrfToken the token value
+     * @return the query string with the token parameter
+     */
     public static String addOrUpdateTokenInQueryString(String link, String csrfToken) {
         if (UtilValidate.isNotEmpty(link)) {
             if (link.contains(CsrfUtil.getTokenNameNonAjax())) {
@@ -306,6 +335,17 @@ public final class CsrfUtil {
         }
     }
 
+    /**
+     * Checks the CSRF token of a request. A non-GET AJAX request must send the session's AJAX token in the
+     * {@code X-CSRF-Token} header, except for {@code /SetTimeZoneFromBrowser}. Any other request must send the token
+     * of its URI in the non-AJAX token parameter; a matching token is removed from the token map unless the
+     * strategy keeps it, and a missing or wrong one is passed to the strategy's
+     * {@link ICsrfDefenseStrategy#invalidTokenResponse(String, HttpServletRequest)}.
+     * @param request the HTTP request
+     * @param path the request path, with or without a leading slash
+     * @throws RequestHandlerException when the AJAX token is missing or wrong
+     * @throws RequestHandlerExceptionAllowExternalRequests when the strategy rejects a missing or wrong non-AJAX token
+     */
     public static void checkToken(HttpServletRequest request, String path)
             throws RequestHandlerException, RequestHandlerExceptionAllowExternalRequests {
         String csrfUtilPath = path;
@@ -335,6 +375,11 @@ public final class CsrfUtil {
         }
     }
 
+    /**
+     * Removes the logged-in user's token map for the session's web application from the token cache, and the user's
+     * cache entry when no map is left. Called when a session is destroyed.
+     * @param session the HTTP session, read for its {@code userLogin}
+     */
     public static void cleanupTokenMap(HttpSession session) {
         GenericValue userLogin = (GenericValue) session.getAttribute("userLogin");
         String userLoginId = userLogin == null ? null : userLogin.getString("userLoginId");
@@ -355,13 +400,14 @@ public final class CsrfUtil {
     }
 
     /**
-     * @return the tokenNameNonAjax
+     * {@return the name of the request parameter that carries the non-AJAX CSRF token}
      */
     public static String getTokenNameNonAjax() {
         return tokenNameNonAjax;
     }
 
     /**
+     * Sets the name of the request parameter that carries the non-AJAX CSRF token.
      * @param tokenNameNonAjax the tokenNameNonAjax to set
      */
     public static void setTokenNameNonAjax(String tokenNameNonAjax) {
@@ -369,13 +415,14 @@ public final class CsrfUtil {
     }
 
     /**
-     * @return the strategy
+     * {@return the CSRF defense strategy in use}
      */
     public static ICsrfDefenseStrategy getStrategy() {
         return strategy;
     }
 
     /**
+     * Sets the CSRF defense strategy to use.
      * @param strategy the strategy to set
      */
     public static void setStrategy(ICsrfDefenseStrategy strategy) {

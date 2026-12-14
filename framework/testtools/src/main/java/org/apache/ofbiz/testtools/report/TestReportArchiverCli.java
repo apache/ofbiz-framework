@@ -43,6 +43,11 @@ public final class TestReportArchiverCli {
     private TestReportArchiverCli() {
     }
 
+    /**
+     * Archives one run from the {@code test.report.*} system properties listed in the class comment. Any failure,
+     * including a missing required property, is printed to stderr and does not end the build.
+     * @param args not used
+     */
     public static void main(String[] args) {
         try {
             String baseDir = require("test.report.base.dir");

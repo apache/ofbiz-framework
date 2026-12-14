@@ -55,6 +55,13 @@ public final class TestReportPurgePlanner {
         private final String suiteName;
         private final boolean green;
 
+        /**
+         * Creates a run folder entry.
+         * @param dir the run folder
+         * @param date the date of the date folder it sits in
+         * @param suiteName the suite name from its manifest
+         * @param green whether the run tested something and passed
+         */
         public RunFolder(File dir, LocalDate date, String suiteName, boolean green) {
             this.dir = dir;
             this.date = date;
@@ -62,24 +69,41 @@ public final class TestReportPurgePlanner {
             this.green = green;
         }
 
+        /**
+         * {@return the run folder}
+         */
         public File getDir() {
             return dir;
         }
 
+        /**
+         * {@return the date of the date folder the run sits in}
+         */
         public LocalDate getDate() {
             return date;
         }
 
+        /**
+         * {@return the suite name from the run's manifest}
+         */
         public String getSuiteName() {
             return suiteName;
         }
 
+        /**
+         * {@return whether the run tested something and passed, which makes it a candidate to be kept}
+         */
         public boolean isGreen() {
             return green;
         }
     }
 
-    /** Walks {@code baseDir/<yyyy-MM-dd>/<run>/manifest.json} and builds the RunFolder list. */
+    /**
+     * Walks {@code baseDir/<yyyy-MM-dd>/<run>/manifest.json} and builds the RunFolder list.
+     * Folders whose name is not a date, run folders without a manifest and unreadable manifests are skipped.
+     * @param baseDir the history directory holding the date folders
+     * @return one entry per readable run folder, empty when {@code baseDir} cannot be listed
+     */
     public static List<RunFolder> discoverRunFolders(File baseDir) {
         List<RunFolder> runFolders = new ArrayList<>();
         File[] dateDirs = baseDir.listFiles(File::isDirectory);
@@ -124,6 +148,11 @@ public final class TestReportPurgePlanner {
      * Returns the subset of {@code runFolders} that should be deleted: older than {@code
      * retentionDays} relative to {@code today}, excluding each suite's last {@code
      * keepLastGreenPerSuite} green runs.
+     * @param runFolders the run folders found by {@link #discoverRunFolders(File)}
+     * @param retentionDays how many days back from {@code today} run folders are kept
+     * @param keepLastGreenPerSuite how many of the most recent green runs of each suite are kept whatever their age
+     * @param today the date the retention period is counted back from
+     * @return the run folders to delete
      */
     public static List<File> planDeletions(List<RunFolder> runFolders, int retentionDays,
             int keepLastGreenPerSuite, LocalDate today) {
