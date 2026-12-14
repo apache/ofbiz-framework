@@ -26,14 +26,26 @@ import org.apache.ofbiz.entity.GenericEntityException;
 @SuppressWarnings("serial")
 public class EntityEcaException extends GenericEntityException {
 
+    /**
+     * Creates an exception with no message.
+     */
     public EntityEcaException() {
         super();
     }
 
+    /**
+     * Creates an exception with a message.
+     * @param str the detail message
+     */
     public EntityEcaException(String str) {
         super(str);
     }
 
+    /**
+     * Creates an exception with a message and the exception that caused it.
+     * @param str the detail message
+     * @param nested the cause
+     */
     public EntityEcaException(String str, Throwable nested) {
         super(str, nested);
     }

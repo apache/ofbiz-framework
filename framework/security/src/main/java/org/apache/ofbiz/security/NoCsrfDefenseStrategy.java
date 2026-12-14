@@ -20,6 +20,10 @@ package org.apache.ofbiz.security;
 
 import jakarta.servlet.http.HttpServletRequest;
 
+/**
+ * CSRF defense strategy that turns the protection off: it generates no tokens, treats every request map as not
+ * needing a token and ignores invalid tokens. It is the default when {@code csrf.defense.strategy} is not set.
+ */
 public class NoCsrfDefenseStrategy implements ICsrfDefenseStrategy {
 
     @Override

@@ -32,22 +32,44 @@ public class GroovyScriptAssert extends GroovyTestCase {
     private LocalDispatcher dispatcher;
     private Security security;
 
+    /**
+     * Sets the delegator the test script uses; {@link ModelTestSuite} sets it to the suite's test delegator.
+     * @param delegator the test delegator
+     */
     public final void setDelegator(Delegator delegator) {
         this.delegator = delegator;
     }
+    /**
+     * {@return the test delegator set by the suite}
+     */
     public final Delegator getDelegator() {
         return delegator;
     }
 
+    /**
+     * {@return the test dispatcher set by the suite}
+     */
     public final LocalDispatcher getDispatcher() {
         return dispatcher;
     }
+    /**
+     * Sets the dispatcher the test script uses; {@link ModelTestSuite} sets it to the suite's test dispatcher.
+     * @param dispatcher the test dispatcher
+     */
     public final void setDispatcher(LocalDispatcher dispatcher) {
         this.dispatcher = dispatcher;
     }
+    /**
+     * Sets the security object the test script uses for permission checks; {@link ModelTestSuite} sets it to the
+     * test dispatcher's.
+     * @param security the security object
+     */
     public final void setSecurity(Security security) {
         this.security = security;
     }
+    /**
+     * {@return the security object set by the suite}
+     */
     public final Security getSecurity() {
         return security;
     }

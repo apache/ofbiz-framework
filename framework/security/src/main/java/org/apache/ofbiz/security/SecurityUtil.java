@@ -64,8 +64,8 @@ public final class SecurityUtil {
 
     /**
      * Return true if given userLogin possess at least one of the adminPermission
-     * @param delegator
-     * @param userLoginId
+     * @param delegator the delegator used to read the user's permissions
+     * @param userLoginId the user login to check; {@code false} is returned when it is empty or the lookup fails
      * @return boolean
      */
     public static boolean hasUserLoginAdminPermission(Delegator delegator, String userLoginId) {
@@ -86,9 +86,9 @@ public final class SecurityUtil {
 
     /**
      * Return the list of missing permission, if toUserLoginId has more permission thant userLoginId, emptyList either.
-     * @param delegator
-     * @param userLoginId
-     * @param toUserLoginId
+     * @param delegator the delegator used to read the users' permissions
+     * @param userLoginId the user login whose permissions are the reference, for example the one impersonating
+     * @param toUserLoginId the user login whose permissions are compared, for example the one being impersonated
      * @return List
      */
     public static List<String> hasUserLoginMorePermissionThan(Delegator delegator, String userLoginId, String toUserLoginId) {
@@ -149,6 +149,8 @@ public final class SecurityUtil {
      * Checks that the given file is within one of the directories listed in
      * {@code content.data.local.file.allowed.paths} (security.properties).
      * Use {@code ${ofbiz.home}} as a portable placeholder for the OFBiz home directory.
+     * @param file the file to check
+     * @throws GeneralException when the file is not within an allowed directory or its path cannot be resolved
      */
     public static void checkLocalFileAllowList(File file) throws GeneralException {
         try {
@@ -220,6 +222,10 @@ public final class SecurityUtil {
     /**
      * Return a JWToken for authenticate a userLogin with salt the token by userLoginId and currentPassword.
      * The token is scoped to {@link #JWT_PURPOSE_LOGIN}, so it may be used to establish a full login session.
+     * @param delegator the delegator used to read the user login and the JWT settings
+     * @param userLoginId the user login the token is for; it must exist
+     * @return the signed token, valid for the {@code security.jwt.token.expireTime} default lifetime
+     * @throws GenericEntityException when the user login cannot be read
      */
     public static String generateJwtToAuthenticateUserLogin(Delegator delegator, String userLoginId)
             throws GenericEntityException {
@@ -230,6 +236,11 @@ public final class SecurityUtil {
      * Return a JWToken for authenticate a userLogin with salt the token by userLoginId and currentPassword,
      * scoped to the given purpose (e.g. {@link #JWT_PURPOSE_LOGIN} or {@link #JWT_PURPOSE_PASSWORD_RESET}) so
      * it is only accepted where that purpose is expected.
+     * @param delegator the delegator used to read the user login and the JWT settings
+     * @param userLoginId the user login the token is for; it must exist
+     * @param purpose the value of the token's {@code purpose} claim
+     * @return the signed token, valid for the {@code security.jwt.token.expireTime} default lifetime
+     * @throws GenericEntityException when the user login cannot be read
      */
     public static String generateJwtToAuthenticateUserLogin(Delegator delegator, String userLoginId, String purpose)
             throws GenericEntityException {
@@ -241,6 +252,11 @@ public final class SecurityUtil {
 
     /**
      * For a jwtToken and userLoginId check the coherence between them, for a token scoped to {@link #JWT_PURPOSE_LOGIN}.
+     * @param delegator the delegator used to read the user login and the JWT settings
+     * @param userLoginId the user login the token must belong to
+     * @param jwtToken the token to check
+     * @return {@code true} when the token is valid, was issued for this user login and its current password, and has
+     *     the login purpose
      */
     public static boolean authenticateUserLoginByJWT(Delegator delegator, String userLoginId, String jwtToken) {
         return authenticateUserLoginByJWT(delegator, userLoginId, jwtToken, JWT_PURPOSE_LOGIN);
@@ -250,6 +266,12 @@ public final class SecurityUtil {
      * For a jwtToken and userLoginId check the coherence between them, and that the token was issued for the
      * given purpose. A token issued for one purpose (e.g. resetting a forgotten password) must never be accepted
      * for another (e.g. establishing a full login session).
+     * @param delegator the delegator used to read the user login and the JWT settings
+     * @param userLoginId the user login the token must belong to
+     * @param jwtToken the token to check
+     * @param purpose the purpose the token's {@code purpose} claim must have
+     * @return {@code true} when the token is valid, was issued for this user login and its current password, and has
+     *     the given purpose; {@code false} otherwise or when the user login cannot be read
      */
     public static boolean authenticateUserLoginByJWT(Delegator delegator, String userLoginId, String jwtToken, String purpose) {
         if (UtilValidate.isNotEmpty(jwtToken)) {

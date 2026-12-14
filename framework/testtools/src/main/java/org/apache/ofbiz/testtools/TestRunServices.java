@@ -136,6 +136,18 @@ public final class TestRunServices {
     private TestRunServices() {
     }
 
+    /**
+     * Implements the {@code runTestSuite} service: resolves the requested testdef suite of one component and
+     * queues it on a single background worker thread, returning at once with a run ID to poll through
+     * {@code getTestRunStatus}. Requests are checked before anything is queued: the {@code TESTEXEC_ADMIN}
+     * permission, the global and per-component {@code test.api.enabled} flags, a non-empty {@code componentName},
+     * and that a {@code testMethodName} comes with a {@code testCaseName} naming a Jupiter suite.
+     * @param dctx the dispatch context
+     * @param context the service context: {@code userLogin}, {@code componentName}, {@code suiteName}, and the
+     *     optional {@code testCaseName}, {@code testMethodName} and {@code testParams}
+     * @return a success result holding the {@code runId}, or an error result when a check fails, no test matches,
+     *     or the suite cannot be resolved
+     */
     public static Map<String, Object> runTestSuite(DispatchContext dctx, Map<String, ?> context) {
         GenericValue userLogin = (GenericValue) context.get("userLogin");
         String userLoginId = userLogin == null ? "unknown" : userLogin.getString("userLoginId");
@@ -455,6 +467,14 @@ public final class TestRunServices {
         }
     }
 
+    /**
+     * Implements the {@code getTestRunStatus} service: reports the current status and result summary of a run
+     * started by {@code runTestSuite}, read from the in-memory run tracker.
+     * @param dctx the dispatch context
+     * @param context the service context: {@code userLogin}, which needs {@code TESTEXEC_ADMIN}, and {@code runId}
+     * @return a success result holding {@code runId}, {@code componentName}, {@code status} and
+     *     {@code resultSummary}, or an error result when the permission is missing or the run ID is unknown
+     */
     public static Map<String, Object> getTestRunStatus(DispatchContext dctx, Map<String, ?> context) {
         GenericValue userLogin = (GenericValue) context.get("userLogin");
         String userLoginId = userLogin == null ? "unknown" : userLogin.getString("userLoginId");
