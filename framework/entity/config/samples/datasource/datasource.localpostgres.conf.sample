@@ -36,28 +36,6 @@
             "pool-maxsize": "250",
             "time-between-eviction-runs-millis": "600000"
           }
-//          "jndi-jdbc": {
-//            "jndi-server-name": "default",
-//            "jndi-name": "java:comp/env/jdbc/localpostgres",
-//            "isolation-level": "ReadCommitted"
-//          },
-//          Orion Style JNDI name
-//          "jndi-jdbc": {
-//            "jndi-server-name": "default",
-//            "jndi-name": "comp/env/jdbc/xa/localpostgres",
-//            "isolation-level": "ReadCommitted"
-//          },
-//          Weblogic Style JNDI name
-//          "jndi-jdbc": {
-//            "jndi-server-name": "localweblogic",
-//            "jndi-name": "PostgresDataSource"
-//          },
-//          JRun4 Style JNDI name
-//          "jndi-jdbc": {
-//            "jndi-server-name": "default",
-//            "jndi-name": "jdbc/localpostgres",
-//            "isolation-level": "ReadCommitted"
-//          },
 //          "tyrex-dataSource": {
 //            "dataSource-name": "localpostgres",
 //            "isolation-level": "ReadCommitted"

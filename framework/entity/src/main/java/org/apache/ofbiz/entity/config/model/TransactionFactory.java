@@ -38,8 +38,6 @@ public final class TransactionFactory extends AbstractConfigElement {
     private final String xPath;
 
     private final String className;
-    private final UserTransactionJndi userTransactionJndi;
-    private final TransactionManagerJndi transactionManagerJndi;
 
     TransactionFactory(Element element, String xPathParent) throws GenericEntityConfException {
         String lineNumberText = EntityConfig.createConfigFileLineNumberText(element);
@@ -49,10 +47,6 @@ public final class TransactionFactory extends AbstractConfigElement {
             throw new GenericEntityConfException("<transaction-factory> element class attribute is empty" + lineNumberText);
         }
         this.className = className;
-        this.userTransactionJndi = config.getObjectSubElement(xPath.concat("/user-transaction-jndi"),
-                element, UserTransactionJndi.class);
-        this.transactionManagerJndi = config.getObjectSubElement(xPath.concat("/transaction-manager-jndi"),
-                element, TransactionManagerJndi.class);
     }
 
     public static TransactionFactory loadFromXml(Element element, String xPathParent)
@@ -68,15 +62,6 @@ public final class TransactionFactory extends AbstractConfigElement {
     public String getClassName() {
         return className;
     }
-
-    public UserTransactionJndi getUserTransactionJndi() {
-        return userTransactionJndi;
-    }
-
-    public TransactionManagerJndi getTransactionManagerJndi() {
-        return transactionManagerJndi;
-    }
-
 
     @Override
     public String getName() {
