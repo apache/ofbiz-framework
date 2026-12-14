@@ -41,8 +41,6 @@ public final class ServiceEngine extends AbstractConfigElement {
     private final List<Engine> engines;
     private final Map<String, Engine> engineMap;
     private final List<GlobalServices> globalServices;
-    @SuppressWarnings("removal") // JMS, deprecated, removed by OFBIZ-13829
-    private final List<JmsService> jmsServices;
     private final String name;
     private final List<NotificationGroup> notificationGroups;
     private final List<ResourceLoader> resourceLoaders;
@@ -52,7 +50,6 @@ public final class ServiceEngine extends AbstractConfigElement {
     private final List<StartupService> startupServices;
     private final ThreadPool threadPool;
 
-    @SuppressWarnings("removal") // JMS, deprecated, removed by OFBIZ-13829
     ServiceEngine(Element engineElement, String xPathParent) throws ServiceConfigException {
         boolean checkStructure = ConfigHelper.checkStrictXmlStructure();
         String name = engineElement.getAttribute("name").intern();
@@ -87,11 +84,8 @@ public final class ServiceEngine extends AbstractConfigElement {
                 engineElement, ServiceGroups.class);
         serviceEcas = config.getSubElementsAsListEntries(xPath,
                 engineElement, ServiceEcas.class);
-        jmsServices = config.getSubElementsAsListEntries(xPath,
-                engineElement, JmsService.class);
     }
 
-    @SuppressWarnings("removal") // JMS, deprecated, removed by OFBIZ-13829
     ServiceEngine(Map<String, Object> configObject, String xPath) throws ServiceConfigException {
         this.xPath = xPath;
         String name = getNameFromXPath(xPath);
@@ -125,8 +119,6 @@ public final class ServiceEngine extends AbstractConfigElement {
                 null, ServiceGroups.class);
         serviceEcas = config.getSubElementsAsListEntries(xPath,
                 null, ServiceEcas.class);
-        jmsServices = config.getSubElementsAsListEntries(xPath,
-                null, JmsService.class);
     }
 
     public static ServiceEngine loadFromXml(Element element, String xPathParent)
@@ -153,25 +145,6 @@ public final class ServiceEngine extends AbstractConfigElement {
 
     public List<GlobalServices> getGlobalServices() {
         return globalServices;
-    }
-
-    /** @deprecated since 26.11, removed with the JMS service engine (OFBIZ-13829) */
-    @Deprecated(since = "26.11", forRemoval = true)
-    @SuppressWarnings("removal") // JMS, deprecated, removed by OFBIZ-13829
-    public JmsService getJmsServiceByName(String name) {
-        for (JmsService jmsService : jmsServices) {
-            if (name.equals(jmsService.getName())) {
-                return jmsService;
-            }
-        }
-        return null;
-    }
-
-    /** @deprecated since 26.11, removed with the JMS service engine (OFBIZ-13829) */
-    @Deprecated(since = "26.11", forRemoval = true)
-    @SuppressWarnings("removal") // JMS, deprecated, removed by OFBIZ-13829
-    public List<JmsService> getJmsServices() {
-        return this.jmsServices;
     }
 
     public String getName() {

@@ -22,7 +22,6 @@ import java.util.Map;
 
 import org.apache.ofbiz.entity.util.DelegatorProvider;
 import org.apache.ofbiz.security.Security;
-import org.apache.ofbiz.service.jms.JmsListenerFactory;
 import org.apache.ofbiz.service.job.JobManager;
 
 /**
@@ -347,27 +346,6 @@ public interface LocalDispatcher extends DelegatorProvider {
      * @return JobManager that is associated with this dispatcher
      */
     JobManager getJobManager();
-
-    /**
-     * Gets the JmsListenerFactory which holds the message listeners.
-     * @return JmsListenerFactory
-     * @deprecated since 26.11, removed with the JMS service engine (OFBIZ-13829)
-     */
-    @Deprecated(since = "26.11", forRemoval = true)
-    @SuppressWarnings("removal") // JMS, deprecated, removed by OFBIZ-13829
-    JmsListenerFactory getJMSListenerFactory();
-
-    /**
-     * Gets the JmsListenerFactory which holds the message listeners.
-     * @return JmsListenerFactory
-     * @deprecated misspelled; removed with the JMS service engine (OFBIZ-13829)
-     */
-    @Deprecated(since = "26.11", forRemoval = true)
-    @SuppressWarnings("removal") // JMS, deprecated, removed by OFBIZ-13829
-    default JmsListenerFactory getJMSListeneFactory() {
-        return getJMSListenerFactory();
-    }
-
 
     /**
      * Gets the Security object associated with this dispatcher

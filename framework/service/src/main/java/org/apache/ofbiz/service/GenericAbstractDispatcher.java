@@ -29,7 +29,6 @@ import org.apache.ofbiz.entity.transaction.GenericTransactionException;
 import org.apache.ofbiz.entity.transaction.TransactionUtil;
 import org.apache.ofbiz.security.Security;
 import org.apache.ofbiz.service.calendar.RecurrenceRule;
-import org.apache.ofbiz.service.jms.JmsListenerFactory;
 import org.apache.ofbiz.service.job.JobManager;
 import org.apache.ofbiz.service.job.JobManagerException;
 
@@ -247,13 +246,6 @@ public abstract class GenericAbstractDispatcher implements LocalDispatcher {
     @Override
     public JobManager getJobManager() {
         return dispatcher.getJobManager();
-    }
-
-    @Override
-    @Deprecated(since = "26.11", forRemoval = true)
-    @SuppressWarnings("removal") // JMS, deprecated, removed by OFBIZ-13829
-    public JmsListenerFactory getJMSListenerFactory() {
-        return dispatcher.getJMSListenerFactory();
     }
 
     @Override
