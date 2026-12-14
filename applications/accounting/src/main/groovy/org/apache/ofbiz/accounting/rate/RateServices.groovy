@@ -89,19 +89,19 @@ Map updatePartyRate() {
         partyRate.thruDate = UtilDateTime.nowTimestamp()
         partyRate.store()
     }
-    Map partyRateFields = [*: parameters]
-    partyRateFields.fromDate = partyRateFields.fromDate ?: UtilDateTime.nowTimestamp()
-    GenericValue newEntity = create('PartyRate', partyRateFields)
-
-    //check other default rate to desactive them
-    if (newEntity.defaultRate == 'Y') {
-        partyRates = from('PartyRate').where([partyId: partyId, defaultRate: 'Y']).queryList()
+    //check other default rate to desactive them, before the new rate exists so that the reset cannot reach it
+    if (parameters.defaultRate == 'Y') {
+        partyRates = from('PartyRate').where([partyId: partyId, defaultRate: 'Y']).filterByDate().queryList()
         partyRates.each { partyDefaultRate ->
             partyDefaultRate.defaultRate = 'N'
             partyDefaultRate.store()
         }
     }
-    if (parameters.rateAmount) {
+    Map partyRateFields = [*: parameters]
+    partyRateFields.fromDate = partyRateFields.fromDate ?: UtilDateTime.nowTimestamp()
+    create('PartyRate', partyRateFields)
+
+    if (parameters.rateAmount != null) {
         result = run service: 'updateRateAmount', with: parameters
         if (ServiceUtil.isError(result)) {
             return result
@@ -149,6 +149,7 @@ Map getRateAmount() {
     For a easier debugging time, there is a log triggered when no records are found for the input. This log
     shows up when there are rateAmounts corresponding to the input parameters without the rateCurrencyUomId and
     the periodTypeId.*/
+    List ratesList = null
     String serviceName = null
     String level = 'rateTypeId'
     if (parameters.workEffortId && parameters.workEffortId != '_NA_') {
@@ -183,7 +184,7 @@ Map getRateAmount() {
     }
 
     if (!ratesList) {
-        rateType = from('RateAmount').where(parameters).queryOne()
+        GenericValue rateType = from('RateType').where('rateTypeId', parameters.rateTypeId).queryOne()
         logError('A valid rate amount could not be found for rateType: ' + rateType?.description)
     }
 
