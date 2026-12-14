@@ -368,20 +368,25 @@ public final class LoginWorker {
                 // return an error
                 request.removeAttribute("_LOGIN_PASSED_");
 
-                // keep the previous request name in the session
-                session.setAttribute("_PREVIOUS_REQUEST_", request.getPathInfo());
+                // keep the previous request name and parameters in the session only when the matched
+                // request renders a view without invoking an event, so the post-login redirect does not
+                // run an event request with the parameters sent before login
+                boolean previousRequestHasEvent = RequestHandler
+                        .resolveURI(RequestHandler.from(request).getControllerConfig(), request).stream()
+                        .anyMatch(requestMap -> requestMap.getEvent() != null);
+                if (!previousRequestHasEvent) {
+                    session.setAttribute("_PREVIOUS_REQUEST_", request.getPathInfo());
 
-                // NOTE: not using the old _PREVIOUS_PARAMS_ attribute at all because it was a security hole as it was used to put data in
-                // the URL (never encrypted) that was originally in a form field that may have been encrypted
-                // keep 2 maps: one for URL parameters and one for form parameters
-                Map<String, Object> urlParams = UtilHttp.getUrlOnlyParameterMap(request);
-                if (UtilValidate.isNotEmpty(urlParams)) {
-                    session.setAttribute("_PREVIOUS_PARAM_MAP_URL_", urlParams);
-                }
-                Predicate<String> isUrlParam = urlParams.keySet()::contains;
-                Map<String, Object> formParams = UtilHttp.getParameterMap(request, isUrlParam.negate());
-                if (UtilValidate.isNotEmpty(formParams)) {
-                    session.setAttribute("_PREVIOUS_PARAM_MAP_FORM_", formParams);
+                    // keep two maps, one for the URL parameters and one for the form parameters
+                    Map<String, Object> urlParams = UtilHttp.getUrlOnlyParameterMap(request);
+                    if (UtilValidate.isNotEmpty(urlParams)) {
+                        session.setAttribute("_PREVIOUS_PARAM_MAP_URL_", urlParams);
+                    }
+                    Predicate<String> isUrlParam = urlParams.keySet()::contains;
+                    Map<String, Object> formParams = UtilHttp.getParameterMap(request, isUrlParam.negate());
+                    if (UtilValidate.isNotEmpty(formParams)) {
+                        session.setAttribute("_PREVIOUS_PARAM_MAP_FORM_", formParams);
+                    }
                 }
                 response.setStatus(HttpStatus.SC_UNAUTHORIZED);
                 return "error";
