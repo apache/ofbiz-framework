@@ -38,6 +38,19 @@ Map commonGenericPermission() {
 }
 
 /**
+ * Map a rounding mode name, as stored on UomConversion or passed by a caller (for example HalfUp or ROUND_HALF_UP),
+ * to a RoundingMode, falling back to HALF_EVEN as the minilang calculate did.
+ */
+RoundingMode toRoundingMode(String name) {
+    String modeName = name.replace('ROUND_', '').replaceAll('([a-z])([A-Z])', '$1_$2').toUpperCase()
+    try {
+        return RoundingMode.valueOf(modeName)
+    } catch (IllegalArgumentException e) {
+        return RoundingMode.HALF_EVEN
+    }
+}
+
+/**
  * Convert UOM values
  */
 Map convertUom() {
@@ -45,13 +58,7 @@ Map convertUom() {
     Map result = success()
     Timestamp asOfDate
     GenericValue uomConversion
-    RoundingMode roundingMode
-    int decimalScale
     BigDecimal convertedValue
-
-    // setting up default parameters if not specified
-    parameters.defaultRoundingMode = parameters.defaultRoundingMode ?: RoundingMode.HALF_EVEN
-    parameters.defaultDecimalScale = parameters.defaultDecimalScale ?: 2
 
     if (parameters.uomId == parameters.uomIdTo) {
         result.convertedValue = parameters.originalValue
@@ -116,21 +123,14 @@ Map convertUom() {
         }
     } //custom conversion?
 
-    // round result, if UomConversion[Dated] so specifies
-    decimalScale = uomConversion.decimalScale ?: parameters.defaultDecimalScale
-    roundingMode = uomConversion.roundingMode ?: parameters.defaultRoundingMode
-    if (convertedValue != null && roundingMode) {
-        if (roundingMode instanceof String) {
-            String modeStr = roundingMode.replace('ROUND_', '').replaceAll('([a-z])([A-Z])', '$1_$2').toUpperCase()
-            try {
-                roundingMode = RoundingMode.valueOf(modeStr)
-            } catch (IllegalArgumentException e) {
-                roundingMode = RoundingMode.HALF_EVEN
-            }
-        }
-        convertedValue = convertedValue.setScale(decimalScale as int, roundingMode)
+    // round result, if UomConversion[Dated] or the caller so specifies
+    String roundingModeName = uomConversion.roundingMode ?: parameters.defaultRoundingMode
+    if (convertedValue != null && roundingModeName) {
+        // a stored scale of 0 is a real value, so only fall back when the scale is null
+        Long decimalScale = uomConversion.decimalScale != null ? uomConversion.decimalScale : parameters.defaultDecimalScale
+        int scale = decimalScale != null ? decimalScale as int : 2
+        convertedValue = convertedValue.setScale(scale, toRoundingMode(roundingModeName))
     }
-    // no UomConversion or UomConversionDated found
 
     // all done
     result.convertedValue = convertedValue
