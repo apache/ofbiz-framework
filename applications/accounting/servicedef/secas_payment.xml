@@ -44,6 +44,7 @@ under the License.
      <!-- Create finAccountTrans record for payment. -->
      <eca service="createPaymentAndApplicationForParty" event="commit">
         <condition field-name="finAccountId" operator="is-not-empty"/>
+        <condition field-name="paymentId" operator="is-not-empty"/>
         <action service="createFinAccoutnTransFromPayment" mode="sync"/>
      </eca>
      
