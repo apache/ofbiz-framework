@@ -113,7 +113,9 @@ Map receiveInventoryProduct () {
                 break
             default:
                 // Any other status should be just set to null, if it is not a valid status for Non Serialized inventory
-                parameters.statusId = null
+                if (!(parameters.statusId in ['INV_NS_DEFECTIVE', 'INV_NS_ON_HOLD', 'INV_NS_RETURNED'])) {
+                    parameters.statusId = null
+                }
                 break
         }
     }

@@ -74,7 +74,9 @@ Map updateProductStore() {
     store.setNonPKFields(parameters)
 
     // visualThemeId must be replaced by ecomThemeId because of Entity.field names conflict. See OFBIZ-10567
-    store.visualThemeId = parameters.ecomThemeId
+    if (parameters.ecomThemeId != null) {
+        store.visualThemeId = parameters.ecomThemeId
+    }
     if (store.showPricesWithVatTax == 'Y') {
         require(store.vatTaxAuthGeoId as boolean, 'ProductUiLabels', 'ProductVatTaxAuthGeoNotSet')
         require(store.vatTaxAuthPartyId as boolean, 'ProductUiLabels', 'ProductVatTaxAuthPartyNotSet')

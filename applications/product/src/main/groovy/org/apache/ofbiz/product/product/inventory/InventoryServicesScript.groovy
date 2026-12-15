@@ -164,7 +164,7 @@ Map createInventoryItem() {
 
     // if inventoryItem's unitCost is empty, get the product's standard
     // cost by calling the getProductCost service
-    if (!inventoryItem.unitCost) {
+    if (inventoryItem.unitCost == null) {
         // TODO: create a new service getProductStdCost that calls getProductCost
         Map inputMap = [productId: inventoryItem.productId, currencyUomId: inventoryItem.currencyUomId, costComponentTypePrefix: 'EST_STD']
         Map productCostResult = run service: 'getProductCost', with: inputMap
