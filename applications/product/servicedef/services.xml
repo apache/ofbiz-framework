@@ -454,6 +454,7 @@ under the License.
     <service name="addAdditionalViewForProduct" default-entity-name="ProductContent" engine="java"
         location="org.apache.ofbiz.product.product.ProductServices" invoke="addAdditionalViewForProduct" auth="true">
         <implements service="uploadFileInterface"/>
+        <permission-service service-name="checkProductRelatedPermission" main-action="UPDATE"/>
         <auto-attributes include="pk" mode="IN" optional="true"/>
         <auto-attributes include="nonpk" mode="IN" optional="true"/>
         <attribute mode="IN" name="contentId" optional="true" type="String"/>
@@ -1383,6 +1384,7 @@ under the License.
     <service name="addImageForProductPromo" default-entity-name="ProductPromoContent" engine="java"
             location="org.apache.ofbiz.product.product.ProductServices" invoke="addImageForProductPromo" auth="true">
         <implements service="uploadFileInterface"/>
+        <permission-service service-name="checkProductRelatedPermission" main-action="UPDATE"/>
         <auto-attributes include="pk" mode="IN" optional="true"/>
         <auto-attributes include="nonpk" mode="IN" optional="true"/>
         <attribute name="contentId" mode="IN" optional="true" type="String"/>
