@@ -265,7 +265,7 @@ public class DataServices {
             }
             file = new File(prefix + sep + objectInfo);
             try {
-                SecurityUtil.checkOfbizFileAllowList(file);
+                SecurityUtil.checkOfbizFileAllowList(file, DataResourceWorker.getOfbizFileAllowedPaths());
             } catch (GeneralException e) {
                 return ServiceUtil.returnError(e.getMessage());
             }
@@ -505,7 +505,7 @@ public class DataServices {
                 }
                 file = new File(prefix + sep + objectInfo);
                 try {
-                    SecurityUtil.checkOfbizFileAllowList(file);
+                    SecurityUtil.checkOfbizFileAllowList(file, DataResourceWorker.getOfbizFileAllowedPaths());
                 } catch (GeneralException e) {
                     return ServiceUtil.returnError(e.getMessage());
                 }

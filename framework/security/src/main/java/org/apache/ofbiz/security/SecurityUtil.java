@@ -195,12 +195,26 @@ public final class SecurityUtil {
      * @throws GeneralException when the file is not within an allowed directory
      */
     public static File checkOfbizFileAllowList(File file) throws GeneralException {
+        return checkOfbizFileAllowList(file, UtilProperties.getPropertyValue("security",
+                "content.data.ofbiz.file.allowed.paths", "applications/,themes/,plugins/,runtime/"));
+    }
+
+    /**
+     * Checks that the given file is within one of the comma-separated subdirectories in {@code allowedPaths},
+     * each relative to the OFBiz home directory. The check uses canonical paths (resolving symlinks on both
+     * sides), so EFS/Docker volume mounts on allowed subdirectories are handled correctly. Path traversal via
+     * {@code ../} is blocked.
+     *
+     * @param file  the file to check
+     * @param allowedPaths  comma-separated subdirectories relative to ofbiz.home, no leading slashes
+     * @return the canonical file, which callers should use for the actual file access
+     * @throws GeneralException when the file is not within an allowed directory
+     */
+    public static File checkOfbizFileAllowList(File file, String allowedPaths) throws GeneralException {
         try {
             String canonicalHome = new File(System.getProperty("ofbiz.home")).getCanonicalPath();
             String canonicalFilePath = file.getCanonicalPath();
-            String allowedPathsStr = UtilProperties.getPropertyValue("security",
-                    "content.data.ofbiz.file.allowed.paths", "applications/,themes/,plugins/,runtime/");
-            for (String relPath : allowedPathsStr.split(",")) {
+            for (String relPath : allowedPaths.split(",")) {
                 relPath = relPath.trim().replaceAll("^/+", "");
                 if (UtilValidate.isEmpty(relPath)) {
                     continue;
