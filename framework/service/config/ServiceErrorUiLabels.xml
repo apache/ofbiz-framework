@@ -26,6 +26,7 @@
         <value xml:lang="fr">Le paramètre requis suivant manque :</value>
         <value xml:lang="it">Parametro richiesto mancante:</value>
         <value xml:lang="ja">次の必須パラメータが正しくありません:</value>
+        <value xml:lang="ko">다음 필수 파라미터가 누락되었습니다:</value>
         <value xml:lang="nl">De volgende vereiste parameters werden niet gevonden:</value>
         <value xml:lang="ro">Parametrul Cerut lipseste:</value>
         <value xml:lang="th">กรุณากรอกข้อมูลให้ครบถ้วน</value>
@@ -39,6 +40,7 @@
         <value xml:lang="fr">Vous n'avez pas l'autorisation pour effectuer cette opération</value>
         <value xml:lang="it">Non hai il permesso per eseguire questa operazione per questo soggetto</value>
         <value xml:lang="ja">この取引先に対してこの操作を実行する権限がありません</value>
+        <value xml:lang="ko">이 관계자에 대해 이 작업을 수행할 권한이 없습니다.</value>
         <value xml:lang="nl">U bezit niet de benodigde persmissie om deze opdracht uit te voeren</value>
         <value xml:lang="ro">Tu nu ai dreptul sa executi aceasta operatie pentru acest Subiect.</value>
         <value xml:lang="th">ไม่ได้รับการอนุญาติให้จัดการข้อมูลในส่วนของกลุ่มผู้ใช้นี้</value>
@@ -52,6 +54,7 @@
         <value xml:lang="fr">Vous n'avez pas l'autorisation pour effectuer ce service</value>
         <value xml:lang="it">Non hai il permesso di eseguire questo servizio</value>
         <value xml:lang="ja">このサービスを実行する権限がありません</value>
+        <value xml:lang="ko">이 서비스를 실행할 권한이 없습니다.</value>
         <value xml:lang="nl">U bezit niet de benodigde permissies om deze service uit te voeren</value>
         <value xml:lang="ro">Nu ai dreptul sa folosesti acest serviciu.</value>
         <value xml:lang="th">ไม่ได้รับอนุญาติให้ดำเนินการในส่วนของ service นี้</value>
@@ -65,6 +68,7 @@
         <value xml:lang="fr">Il manque la Party ID</value>
         <value xml:lang="it">Party ID mancante</value>
         <value xml:lang="ja">取引先IDが正しくありません</value>
+        <value xml:lang="ko">관계자 ID가 누락되었습니다.</value>
         <value xml:lang="nl">Relatie nummer van deze partij is niet gevonden</value>
         <value xml:lang="ro">Cod Subiect Lipseste</value>
         <value xml:lang="th">aไม่ได้ใส่รหัสกลุ่มผู้ใช้</value>
@@ -78,6 +82,7 @@
         <value xml:lang="fr">Impossible d'annuler ce job</value>
         <value xml:lang="it">Impossibile annullare il lavoro</value>
         <value xml:lang="ja">ジョブをキャンセルすることができません</value>
+        <value xml:lang="ko">작업을 취소할 수 없습니다.</value>
         <value xml:lang="nl">Niet mogelijk om deze Job te stoppen</value>
         <value xml:lang="ro">Nu este posibila stergerea Lucrului</value>
         <value xml:lang="th">ไม่สามารถยกเลิกงานได้</value>
@@ -91,6 +96,7 @@
         <value xml:lang="fr">Impossible d'annuler les nouvelles tentatives de traitement par lot</value>
         <value xml:lang="it">Impossibile annullare il nuovo tentativo di lavoro</value>
         <value xml:lang="ja">ジョブ再実行をキャンセルすることができません</value>
+        <value xml:lang="ko">작업 재시도를 취소할 수 없습니다.</value>
         <value xml:lang="nl">Niet mogelijk om deze Job regels te verwijderen.</value>
         <value xml:lang="ro">Nu este posibila stergerea noilor tentative de lucru</value>
         <value xml:lang="th">ไม่สามารถยกเลิกงานได้ กรุณาลองอีกครั้ง</value>
@@ -101,43 +107,52 @@
         <value xml:lang="en">Error doing entity-auto operation for entity ${entityName} in service ${serviceName}: ${errorString}</value>
         <value xml:lang="it">Errore mentre faceva l'operazione entity-auto per l'entità ${entityName} nel servizio ${serviceName}: ${errorString}</value>
         <value xml:lang="ja">サービス ${serviceName} で、エンティティ ${entityName} にエンティティ自動操作実行中にエラー: ${errorString}</value>
+        <value xml:lang="ko">서비스 ${serviceName}에서 엔티티 ${entityName}의 엔티티 자동 작업 수행 중 오류가 발생했습니다: ${errorString}</value>
         <value xml:lang="zh">进行实体自动操作时出错，实体 ${entityName}、服务 ${serviceName}：${errorString}</value>
         <value xml:lang="zh-TW">進行資料實體自動操作時出錯,資料實體 ${entityName}、服務 ${serviceName}:${errorString}</value>
     </property>
     <property key="ServiceExceptionThrownWhileGettingServiceConfiguration">
         <value xml:lang="en">Exception thrown while getting service configuration: ${errorString}</value>
+        <value xml:lang="ko">서비스 구성 조회 중 예외가 발생했습니다: ${errorString}</value>
     </property>
     <property key="ServiceParameterValueNotValid">
         <value xml:lang="en">The ID value in the parameter ${parameterName} was not valid: ${errorDetails}</value>
         <value xml:lang="it">Il valore ID nel parametro ${parameterName} non è valido: ${errorDetails}</value>
         <value xml:lang="ja">パラメータ ${parameterName} の中のIDが正しくありません: ${errorDetails}</value>
+        <value xml:lang="ko">파라미터 ${parameterName}의 ID 값이 올바르지 않습니다: ${errorDetails}</value>
         <value xml:lang="zh">参数 ${parameterName} 中的标识（ID）值无效：${errorDetails}</value>
         <value xml:lang="zh-TW">參數 ${parameterName} 中的識別(識別)值無效:${errorDetails}</value>
     </property>
     <property key="ServicePermissionError">
         <value xml:lang="en">You haven't the permission for the service ${serviceName}, reason : ${failMessage}</value>
         <value xml:lang="fr">Vous n'avez pas la permission sur le service ${serviceName}, raison : ${failMessage}</value>
+        <value xml:lang="ko">서비스 ${serviceName}에 대한 권한이 없습니다. 사유 : ${failMessage}</value>
     </property>
     <property key="ServicePermissionErrorDefinitionProblem">
         <value xml:lang="en">Problem on permission service definition, please see with your integrator</value>
         <value xml:lang="fr">Problème dans la définition d'un service de validation de permission, merci d'en informer votre intégrateur</value>
+        <value xml:lang="ko">권한 서비스 정의에 문제가 있습니다. 통합 담당자에게 문의하십시오.</value>
     </property>
     <property key="ServicePermissionErrorInvalidPermissionType">
         <value xml:lang="en">The permission type call by the service isn't valid. Please see with your integrator</value>
         <value xml:lang="fr">Le type de permission défini sur le service appelé n'est pas conforme, veuiller prendre contact avec votre intégrateur !</value>
+        <value xml:lang="ko">서비스에서 호출한 권한 유형이 올바르지 않습니다. 통합 담당자에게 문의하십시오.</value>
     </property>
     <property key="ServicePermissionErrorRefused">
         <value xml:lang="en">Access refused</value>
         <value xml:lang="fr">Accés refusé</value>
+        <value xml:lang="ko">접근이 거부되었습니다.</value>
     </property>
     <property key="ServicePermissionErrorUserLoginMissing">
         <value xml:lang="en">User login is missing</value>
         <value xml:lang="fr">Absence d'utilisateur identifié</value>
+        <value xml:lang="ko">사용자 계정이 누락되었습니다.</value>
     </property>
     <property key="ServiceTestDeadLockError">
         <value xml:lang="en">Error running deadlock test services: ${errorString}</value>
         <value xml:lang="it">Errore durante il test del servizio deadlock: ${errorString}</value>
         <value xml:lang="ja">デッドロックテストサービス実行中にエラー: ${errorString}</value>
+        <value xml:lang="ko">데드록 테스트 서비스 실행 중 오류가 발생했습니다: ${errorString}</value>
         <value xml:lang="zh">运行死锁测试服务时出错：${errorString}</value>
         <value xml:lang="zh-TW">執行鎖死測試服務時出錯:${errorString}</value>
     </property>
@@ -145,6 +160,7 @@
         <value xml:lang="en">Error(s) running sub-services in testServiceDeadLockRetry</value>
         <value xml:lang="it">Errore(i) durante l'esecuzione dei sotto-servizi in testServiceDeadLockRetry</value>
         <value xml:lang="ja">testServiceDeadLockRetryの中のサブサービス実行中にエラー</value>
+        <value xml:lang="ko">testServiceDeadLockRetry에서 하위 서비스 실행 중 오류가 발생했습니다.</value>
         <value xml:lang="zh">运行测试服务死锁重试（testServiceDeadLockRetry）中的子服务时出错</value>
         <value xml:lang="zh-TW">執行鎖死測試服務時重試(testServiceDeadLockRetry)中的子服務時出錯</value>
     </property>
@@ -152,6 +168,7 @@
         <value xml:lang="en">Error running testServiceDeadLockRetryThreadA: ${errorString}</value>
         <value xml:lang="it">Errore durante l'esecuzione di testServiceDeadLockRetryThreadA: ${errorString}</value>
         <value xml:lang="ja">testServiceDeadLockRetryThreadAの実行中にエラー: ${errorString}</value>
+        <value xml:lang="ko">testServiceDeadLockRetryThreadA 실행 중 오류가 발생했습니다: ${errorString}</value>
         <value xml:lang="zh">运行测试服务死锁重试线程A（testServiceDeadLockRetryThreadA）时出错：${errorString}</value>
         <value xml:lang="zh-TW">執行鎖死測試服務時重試執行緒A(testServiceDeadLockRetryThreadA)時出錯:${errorString}</value>
     </property>
@@ -159,6 +176,7 @@
         <value xml:lang="en">Error running testServiceDeadLockRetryThreadB: ${errorString}</value>
         <value xml:lang="it">Errore durante l'esecuzione di testServiceDeadLockRetryThreadB: ${errorString}</value>
         <value xml:lang="ja">testServiceDeadLockRetryThreadBの実行中にエラー: ${errorString}</value>
+        <value xml:lang="ko">testServiceDeadLockRetryThreadB 실행 중 오류가 발생했습니다: ${errorString}</value>
         <value xml:lang="zh">运行测试服务死锁重试线程B（testServiceDeadLockRetryThreadB）时出错：${errorString}</value>
         <value xml:lang="zh-TW">執行鎖死測試服務時重試執行緒B(testServiceDeadLockRetryThreadB)時出錯:${errorString}</value>
     </property>
@@ -166,6 +184,7 @@
         <value xml:lang="en">Entity Engine Exception: ${errorString}</value>
         <value xml:lang="it">Eccezione Entity Engine: ${errorString}</value>
         <value xml:lang="ja">エンティティエンジン例外: ${errorString}</value>
+        <value xml:lang="ko">엔티티 엔진 예외: ${errorString}</value>
         <value xml:lang="zh">实体引擎出现异常：${errorString}</value>
         <value xml:lang="zh-TW">資料實體引擎出現異常:${errorString}</value>
     </property>
@@ -173,6 +192,7 @@
         <value xml:lang="en">Entity Engine Exception running dead lock test thread A: ${errorString}</value>
         <value xml:lang="it">Eccezione Entity Engine durante l'esecuzione del test dead lock thread A: ${errorString}</value>
         <value xml:lang="ja">デッドロックテストスレッドA実行中にエンティティエンジン例外: ${errorString}</value>
+        <value xml:lang="ko">데드록 테스트 스레드 A 실행 중 엔티티 엔진 예외가 발생했습니다: ${errorString}</value>
         <value xml:lang="zh">运行死锁测试线程A时发生实体引擎异常：${errorString}</value>
         <value xml:lang="zh-TW">執行鎖死測試服務時執行緒A時發生資料實體引擎異常:${errorString}</value>
     </property>
@@ -180,6 +200,7 @@
         <value xml:lang="en">Entity Engine Exception running dead lock test thread B: ${errorString}</value>
         <value xml:lang="it">Eccezione Entity Engine durante l'esecuzione del test dead lock thread B: ${errorString}</value>
         <value xml:lang="ja">デッドロックテストスレッドB実行中にエンティティエンジン例外: ${errorString}</value>
+        <value xml:lang="ko">데드록 테스트 스레드 B 실행 중 엔티티 엔진 예외가 발생했습니다: ${errorString}</value>
         <value xml:lang="zh">运行死锁测试线程B时发生实体引擎异常：${errorString}</value>
         <value xml:lang="zh-TW">執行鎖死測試服務時執行緒B時發生資料實體引擎異常:${errorString}</value>
     </property>
@@ -187,6 +208,7 @@
         <value xml:lang="en">Entity Engine Exception running dead lock test thread A: ${errorString}</value>
         <value xml:lang="it">Eccezione Entity Engine durante l'esecuzione del test dead lock thread A: ${errorString}</value>
         <value xml:lang="ja">デッドロックテストスレッドA実行中にエンティティエンジン例外: ${errorString}</value>
+        <value xml:lang="ko">데드록 테스트 스레드 A 실행 중 엔티티 엔진 예외가 발생했습니다: ${errorString}</value>
         <value xml:lang="zh">运行死锁测试线程A时发生实体引擎异常：${errorString}</value>
         <value xml:lang="zh-TW">執行鎖死測試服務時執行緒A時發生資料實體引擎異常:${errorString}</value>
     </property>
@@ -194,6 +216,7 @@
         <value xml:lang="en">Entity Engine Exception running dead lock test thread B: ${errorString}</value>
         <value xml:lang="it">Eccezione Entity Engine durante l'esecuzione del test dead lock thread B: ${errorString}</value>
         <value xml:lang="ja">デッドロックテストスレッドB実行中にエンティティエンジン例外: ${errorString}</value>
+        <value xml:lang="ko">데드록 테스트 스레드 B 실행 중 엔티티 엔진 예외가 발생했습니다: ${errorString}</value>
         <value xml:lang="zh">运行死锁测试线程B时发生实体引擎异常：${errorString}</value>
         <value xml:lang="zh-TW">執行鎖死測試服務時執行緒B時發生資料實體引擎異常:${errorString}</value>
     </property>
@@ -201,6 +224,7 @@
         <value xml:lang="en">Error(s) running sub-services in testServiceLockWaitTimeoutRetry</value>
         <value xml:lang="it">Errore(i) durante l'esecuzione dei sotto-servizi in testServiceLockWaitTimeoutRetry</value>
         <value xml:lang="ja">testServiceLockWaitTimeoutRetryの中のサブサービス実行中にエラー</value>
+        <value xml:lang="ko">testServiceLockWaitTimeoutRetry에서 하위 서비스 실행 중 오류가 발생했습니다.</value>
         <value xml:lang="zh">运行测试服务锁等待超时重试（testServiceLockWaitTimeoutRetry）服务时出错</value>
         <value xml:lang="zh-TW">執行鎖等待超時重試(testServiceLockWaitTimeoutRetry)服務時出錯</value>
     </property>
@@ -208,6 +232,7 @@
         <value xml:lang="en">Entity Engine Exception running lock wait timeout test Grabber thread: ${errorString}</value>
         <value xml:lang="it">Eccezione Entity Engine durante l'esecuzione del lock wait timeout test Grabber thread: ${errorString}</value>
         <value xml:lang="ja">ロック待タイムアウトテスト獲得スレッド実行中にエンティティエンジン例外: ${errorString}</value>
+        <value xml:lang="ko">잠금 대기 시간초과 테스트 Grabber 스레드 실행 중 엔티티 엔진 예외가 발생했습니다: ${errorString}</value>
         <value xml:lang="zh">运行锁等待超时测试采集程序线程时发生实体引擎意外：${errorString}</value>
         <value xml:lang="zh-TW">執行鎖等待超時測試採集程式綫程時發生資料實體引擎異常:${errorString}</value>
     </property>
@@ -215,6 +240,7 @@
         <value xml:lang="en">Entity Engine Exception running lock wait timeout test Grabber thread: ${errorString}</value>
         <value xml:lang="it">Eccezione Entity Engine durante l'esecuzione del lock wait timeout test Grabber thread: ${errorString}</value>
         <value xml:lang="ja">ロック待タイムアウトテスト待機スレッド実行中にエンティティエンジン例外: ${errorString}</value>
+        <value xml:lang="ko">잠금 대기 시간초과 테스트 Grabber 스레드 실행 중 엔티티 엔진 예외가 발생했습니다: ${errorString}</value>
         <value xml:lang="zh">运行锁等待超时测试采集程序线程时发生实体引擎意外：${errorString}</value>
         <value xml:lang="zh-TW">執行鎖等待超時測試採集程式綫程時發生資料實體引擎異常:${errorString}</value>
     </property>
@@ -222,6 +248,7 @@
         <value xml:lang="en">Wait Interrupted Exception running lock wait timeout test Grabber thread: ${errorString}</value>
         <value xml:lang="it">Eccezione Wait Interrupted Exception durante l'esecuzione del lock wait timeout test Grabber thread: ${errorString}</value>
         <value xml:lang="ja">ロック待タイムアウトテスト獲得スレッド実行中にウェイト割込例外: ${errorString}</value>
+        <value xml:lang="ko">잠금 대기 시간초과 테스트 Grabber 스레드 실행 중 대기 중단 예외가 발생했습니다: ${errorString}</value>
         <value xml:lang="zh">运行锁等待超时测试采集程序线程时发生等待中断意外：${errorString}</value>
         <value xml:lang="zh-TW">執行鎖等待超時測試採集程式綫程時發生等待中斷異常:${errorString}</value>
     </property>
@@ -229,6 +256,7 @@
         <value xml:lang="en">Wait Interrupted Exception running lock wait timeout test Waiter thread: ${errorString}</value>
         <value xml:lang="it">Eccezione Wait Interrupted Exception durante l'esecuzione del lock wait timeout test Waiter thread: ${errorString}</value>
         <value xml:lang="ja">ロック待タイムアウトテスト待機スレッド実行中にウェイト割込例外: ${errorString}</value>
+        <value xml:lang="ko">잠금 대기 시간초과 테스트 Waiter 스레드 실행 중 대기 중단 예외가 발생했습니다: ${errorString}</value>
         <value xml:lang="zh">运行锁等待超时测试等待程序线程时发生等待中断意外：${errorString}</value>
         <value xml:lang="zh-TW">執行鎖等待超時測試等待程式綫程時發生等待中斷異常:${errorString}</value>
     </property>
@@ -236,6 +264,7 @@
         <value xml:lang="en">Error running testServiceLockWaitTimeoutRetryCantRecoverWaiter</value>
         <value xml:lang="it">Errore durante l'esecuzione di testServiceLockWaitTimeoutRetryCantRecoverWaiter</value>
         <value xml:lang="ja">testServiceLockWaitTimeoutRetryCantRecoverWaiter実行中にエラー</value>
+        <value xml:lang="ko">testServiceLockWaitTimeoutRetryCantRecoverWaiter 실행 중 오류가 발생했습니다.</value>
         <value xml:lang="zh">运行测试服务锁等待程序超时重试不能恢复等待（testServiceLockWaitTimeoutRetryCantRecoverWaiter）时出错</value>
         <value xml:lang="zh-TW">執行測試服務鎖等待程式超時重試不能恢復等待(testServiceLockWaitTimeoutRetryCantRecoverWaiter)時出錯</value>
     </property>
@@ -243,6 +272,7 @@
         <value xml:lang="en">Error running sub-service with own tx: ${errorString}</value>
         <value xml:lang="it">Errore durante l'esecuzione del sotto-servizio con proprie transazione: ${errorString}</value>
         <value xml:lang="ja">自Txでサブサービス実行中にエラー: ${errorString}</value>
+        <value xml:lang="ko">자체 tx로 하위 서비스 실행 중 오류가 발생했습니다: ${errorString}</value>
         <value xml:lang="zh">运行带有事务处理的子服务时出错：${errorString}</value>
         <value xml:lang="zh-TW">執行帶有事務處理的子服務時出錯:${errorString}</value>
     </property>
@@ -250,6 +280,7 @@
         <value xml:lang="en">Error running ServiceTestOwnTxSubServiceAfterSetRollbackOnlyInParentErrorCatchWrapper</value>
         <value xml:lang="it">Errore durante l'esecuzione di ServiceTestOwnTxSubServiceAfterSetRollbackOnlyInParentErrorCatchWrapper</value>
         <value xml:lang="ja">ServiceTestOwnTxSubServiceAfterSetRollbackOnlyInParentErrorCatchWrapper実行中にエラー</value>
+        <value xml:lang="ko">ServiceTestOwnTxSubServiceAfterSetRollbackOnlyInParentErrorCatchWrapper 실행 중 오류가 발생했습니다.</value>
         <value xml:lang="zh">运行在上级错误捕获程序中在设置了仅回滚后的带有事务处理子服务的服务测试（ServiceTestOwnTxSubServiceAfterSetRollbackOnlyInParentErrorCatchWrapper）时出错</value>
         <value xml:lang="zh-TW">執行在上級錯誤捕捉序中在設置了僅回轉後的帶有事務處理子服務的服務測試(ServiceTestOwnTxSubServiceAfterSetRollbackOnlyInParentErrorCatchWrapper)時出錯</value>
     </property>
@@ -257,6 +288,7 @@
         <value xml:lang="en">Error running sub-service in testServiceOwnTxSubServiceAfterSetRollbackOnlyInParent</value>
         <value xml:lang="it">Errore durante l'esecuzione di testServiceOwnTxSubServiceAfterSetRollbackOnlyInParent</value>
         <value xml:lang="ja">testServiceOwnTxSubServiceAfterSetRollbackOnlyInParentの中のサブサービス実行中にエラー</value>
+        <value xml:lang="ko">testServiceOwnTxSubServiceAfterSetRollbackOnlyInParent에서 하위 서비스 실행 중 오류가 발생했습니다.</value>
         <value xml:lang="zh">运行在上级服务中设置了仅回滚后的带有事务处理子服务的测试服务（testServiceOwnTxSubServiceAfterSetRollbackOnlyInParent）中的子服务时出错</value>
         <value xml:lang="zh-TW">執行在上級服務中設置了僅回轉後的帶有事務處理子服務的服務測試(testServiceOwnTxSubServiceAfterSetRollbackOnlyInParent)中的子服務時出錯</value>
     </property>
@@ -264,6 +296,7 @@
         <value xml:lang="en">Intentional rollback to test global-rollback</value>
         <value xml:lang="it">Rollback intenzionale per testare il global-rollback</value>
         <value xml:lang="ja">グローバル・ロールバックのテストのため意図的なロールバック</value>
+        <value xml:lang="ko">global-rollback 테스트를 위해 의도적으로 롤백합니다.</value>
         <value xml:lang="zh">故意回滚以测试全局回滚</value>
         <value xml:lang="zh-TW">故意回轉以測試全域回轉</value>
     </property>
@@ -271,6 +304,7 @@
         <value xml:lang="en">Error calling sub-service, it should return an error but not throw an exception, so something went wrong: ${errorString}</value>
         <value xml:lang="it">Errore durante l'esecuzione del sotto-servizio, dovrebbe restituire un'errore ma non generare un'eccezione, così qualcosa è andato male: ${errorString}</value>
         <value xml:lang="ja">サブサービス呼び出し中にエラー。エラーを戻しましたが例外がスローされませんでした。なにか誤りがあります: ${errorString}</value>
+        <value xml:lang="ko">하위 서비스 호출 중 오류가 발생했습니다. 오류를 반환해야 하며 예외를 발생시키면 안 되므로, 문제가 발생했습니다: ${errorString}</value>
         <value xml:lang="zh">调用子服务时出错，它应该返回一个错误，而不是抛出一个意外，因此发生了错误：${errorString}</value>
         <value xml:lang="zh-TW">呼叫子服務時出錯,它應該回傳一個錯誤,而不是拋出一個異常外,因此發生了錯誤:${errorString}</value>
     </property>
@@ -278,6 +312,7 @@
         <value xml:lang="en">Value found (with ids ${pkFields}), cannot create a new one</value>
         <value xml:lang="fr">La valeur a été trouvée (avec les réfs. ${pkFields}), une nouvelle ne peut donc pas être créée</value>
         <value xml:lang="it">Valore troavato, non è possibile creare</value>
+        <value xml:lang="ko">값을 찾았습니다(ID: ${pkFields}). 새로 생성할 수 없습니다.</value>
         <value xml:lang="zh">发现了数值(标识为${pkFields})，不能新建</value>
     </property>
     <property key="ServiceValueNotFound">
@@ -285,6 +320,7 @@
         <value xml:lang="fr">La valeur n'a pas été trouvée, elle ne peut donc pas être mise à jour</value>
         <value xml:lang="it">Valore non troavato, non è possibile aggiornare</value>
         <value xml:lang="ja">値が見つかりません。更新できません</value>
+        <value xml:lang="ko">값을 찾을 수 없어 수정할 수 없습니다.</value>
         <value xml:lang="zh">没有找到值，无法更新</value>
         <value xml:lang="zh-TW">沒有找到值,無法更新</value>
     </property>
@@ -292,6 +328,7 @@
         <value xml:lang="en">Value not found, cannot remove</value>
         <value xml:lang="fr">La valeur n'a pas été trouvée, suppression impossible</value>
         <value xml:lang="it">Valore non troavato, non è possibile sopprimere</value>
+        <value xml:lang="ko">값을 찾을 수 없어 제거할 수 없습니다.</value>
         <value xml:lang="zh">没有找到数值，不能删除</value>
     </property>
 </resource>
