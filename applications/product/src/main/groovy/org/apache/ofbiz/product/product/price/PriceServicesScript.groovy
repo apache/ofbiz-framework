@@ -27,6 +27,7 @@ import org.apache.ofbiz.entity.GenericValue
 import org.apache.ofbiz.entity.condition.EntityCondition
 import org.apache.ofbiz.entity.condition.EntityOperator
 import org.apache.ofbiz.party.party.PartyHelper
+import org.apache.ofbiz.service.ServiceUtil
 
 /**
  * Create a Product Price
@@ -36,7 +37,10 @@ Map createProductPrice() {
     if (!security.hasPermission('CATALOG_PRICE_MAINT', userLogin)) {
         return error(UtilProperties.getMessage('ProductUiLabels', 'ProductPriceMaintPermissionError', locale))
     }
-    inlineHandlePriceWithTaxIncluded()
+    Map taxResult = inlineHandlePriceWithTaxIncluded()
+    if (ServiceUtil.isError(taxResult)) {
+        return taxResult
+    }
 
     GenericValue newEntity = makeValue('ProductPrice', parameters)
 
@@ -60,7 +64,10 @@ Map updateProductPrice() {
     if (!security.hasPermission('CATALOG_PRICE_MAINT', userLogin)) {
         return error(UtilProperties.getMessage('ProductUiLabels', 'ProductPriceMaintPermissionError', locale))
     }
-    inlineHandlePriceWithTaxIncluded()
+    Map taxResult = inlineHandlePriceWithTaxIncluded()
+    if (ServiceUtil.isError(taxResult)) {
+        return taxResult
+    }
 
     GenericValue lookedUpValue = from('ProductPrice').where(parameters).queryOne()
     // grab the old price value before setting nonpk parameter fields
