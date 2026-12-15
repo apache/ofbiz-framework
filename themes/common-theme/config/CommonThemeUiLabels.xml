@@ -21,5 +21,6 @@
     <property key="CommonThemeVisualThemeDescription">
         <value xml:lang="en">Common theme on techno html5/css/jquery</value>
         <value xml:lang="fr">Theme principal sur la techno html5/css/jquery</value>
+        <value xml:lang="ko">techno html5/css/jquery 기반 공통 테마</value>
     </property>
 </resource>
