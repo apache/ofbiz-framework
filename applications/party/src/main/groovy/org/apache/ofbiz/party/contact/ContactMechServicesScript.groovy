@@ -21,10 +21,19 @@ package org.apache.ofbiz.party.contact
 import java.nio.charset.StandardCharsets
 import java.security.SecureRandom
 
+import jakarta.transaction.Transaction
+
 import org.apache.ofbiz.base.crypto.HashCrypt
 import org.apache.ofbiz.base.util.UtilDateTime
 import org.apache.ofbiz.base.util.UtilValidate
+import org.apache.ofbiz.entity.GenericEntityException
 import org.apache.ofbiz.entity.GenericValue
+import org.apache.ofbiz.entity.condition.EntityCondition
+import org.apache.ofbiz.entity.condition.EntityOperator
+import org.apache.ofbiz.entity.jdbc.DatabaseUtil
+import org.apache.ofbiz.entity.model.ModelEntity
+import org.apache.ofbiz.entity.transaction.TransactionUtil
+import org.apache.ofbiz.entity.util.EntityListIterator
 import org.apache.ofbiz.entity.util.EntityUtilProperties
 import org.apache.ofbiz.party.party.PartyHelper
 import org.apache.ofbiz.service.ModelService
@@ -338,15 +347,15 @@ Map createEmailAddressVerification() {
 }
 
 /**
- * Whether a verification for this email address was issued less than email_verification.resend.minutes ago
+ * Whether a verification for this email address of the party was issued less than email_verification.resend.minutes ago
  */
-boolean emailAddressVerificationRecentlySent(String emailAddress) {
+boolean emailAddressVerificationRecentlySent(String partyId, String contactMechId) {
     int resendMinutes = EntityUtilProperties.getPropertyValue('security',
             'email_verification.resend.minutes', '5', delegator) as int
     if (resendMinutes <= 0) {
         return false
     }
-    GenericValue pending = from('EmailAddressVerification').where(emailAddress: emailAddress).queryOne()
+    GenericValue pending = from('EmailAddressVerification').where(partyId: partyId, contactMechId: contactMechId).queryOne()
     return pending?.lastUpdatedStamp?.after(
             UtilDateTime.adjustTimestamp(UtilDateTime.nowTimestamp(), Calendar.MINUTE, -resendMinutes)) as boolean
 }
@@ -367,7 +376,7 @@ Map sendEmailAddressVerification() {
         return success()
     }
     GenericValue contactMech = from('ContactMech').where(contactMechId: parameters.contactMechId).queryOne()
-    if (contactMech?.infoString && emailAddressVerificationRecentlySent(contactMech.infoString)) {
+    if (contactMech?.infoString && emailAddressVerificationRecentlySent(partyId, parameters.contactMechId)) {
         logInfo("A verification was sent to contact mech ${parameters.contactMechId} less than "
                 + 'email_verification.resend.minutes ago; not sending another one')
         return success()
@@ -442,4 +451,67 @@ Map verifyEmailAddress() {
     }
     verification.remove()
     return success(label('PartyUiLabels', 'PartyEmailAddressVerified'))
+}
+
+/**
+ * One-time migration (OFBIZ-13948): rebuild the EmailAddressVerification table with its primary key on partyId and
+ * contactMechId instead of emailAddress, keeping the pending verifications that were issued for a party contact mech
+ */
+Map migrateEmailAddressVerification() {
+    // The rows are read and committed before the table is dropped, and each write gets its own transaction, so no
+    // transaction spans the whole table; transaction-timeout of the service applies to the read
+    int timeout = dispatcher.dispatchContext.getModelService('migrateEmailAddressVerification').transactionTimeout
+    Transaction parentTransaction = TransactionUtil.isTransactionInPlace() ? TransactionUtil.suspend() : null
+    try {
+        // only the verifications that can still be used: issued for a party contact mech and not expired
+        Map<List, Map> pending = TransactionUtil.doTransaction({
+            Map<List, Map> rows = [:]
+            EntityCondition usable = EntityCondition.makeCondition([
+                    EntityCondition.makeCondition('partyId', EntityOperator.NOT_EQUAL, null),
+                    EntityCondition.makeCondition('contactMechId', EntityOperator.NOT_EQUAL, null),
+                    EntityCondition.makeCondition('verifyHash', EntityOperator.NOT_EQUAL, null),
+                    EntityCondition.makeCondition('expireDate', EntityOperator.GREATER_THAN, UtilDateTime.nowTimestamp())])
+            try (EntityListIterator iterator = from('EmailAddressVerification').where(usable).orderBy('lastUpdatedStamp')
+                    .queryIterator()) {
+                GenericValue verification
+                while ((verification = iterator.next()) != null) {
+                    // the latest one of a party contact mech wins, as only one can be kept
+                    rows[[verification.partyId, verification.contactMechId]] = verification.getAllFields()
+                }
+            }
+            return rows
+        }, 'Could not read the pending email address verifications', timeout, true)
+
+        ModelEntity model = delegator.getModelEntity('EmailAddressVerification')
+        DatabaseUtil dbUtil = new DatabaseUtil(delegator.getGroupHelperInfo(delegator.getEntityGroupName(model.entityName)))
+        List<String> messages = []
+        dbUtil.deleteTable(model, messages)
+        if (messages.any { it.startsWith('SQL Exception') }) {
+            // DatabaseUtil logs and returns SQL errors instead of throwing them; the table is unchanged
+            return error("Could not drop the EmailAddressVerification table: ${messages.join('; ')}")
+        }
+        // the related entities are needed to add the foreign keys; their tables exist, so only this one is created
+        Map<String, ModelEntity> models = [(model.entityName): model]
+        model.relationsOneList.each { models[it.relEntityName] = delegator.getModelEntity(it.relEntityName) }
+        dbUtil.checkDb(models, messages, true)
+        messages.each { logInfo(it) }
+
+        int kept = 0
+        pending.values().each { Map verification ->
+            try {
+                TransactionUtil.doTransaction({
+                    delegator.create(model.entityName, verification)
+                }, 'Could not keep a pending email address verification', 0, false)
+                kept++
+            } catch (GenericEntityException e) {
+                // e.g. a party or contact mech that no longer exists; that verification has to be requested again
+                logWarning("Dropping the pending verification of contact mech ${verification.contactMechId} of party "
+                        + "${verification.partyId}: ${e.message}")
+            }
+        }
+        logInfo("Rebuilt EmailAddressVerification, keeping ${kept} of ${pending.size()} pending verifications")
+        return success()
+    } finally {
+        TransactionUtil.resume(parentTransaction)
+    }
 }

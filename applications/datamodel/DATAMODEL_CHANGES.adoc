@@ -59,6 +59,9 @@ The tables of removed entities are not dropped; drop them once their data is no 
 | Person | maritalStatusTypeId | Added | No | 109c496e
 | PayPalPaymentMethod | expressCheckoutToken | Removed | No | d278d49b
 | FinAccount | finAccountCode | Modified (no longer encrypted) | No | cae2bb65
+| EmailAddressVerification | partyId | Added | Yes | OFBIZ-13948
+| EmailAddressVerification | contactMechId | Added | Yes | OFBIZ-13948
+| EmailAddressVerification | emailAddress | Modified (no longer the primary key) | No | OFBIZ-13948
 
 |=======================================================
 
@@ -69,6 +72,10 @@ The tables of removed entities are not dropped; drop them once their data is no 
 2.  Migration service *decryptFinAccountCodes* is implemented to turn the encrypted
     *finAccountCode* values of entity *FinAccount* back into plain text. +
     (More detail at https://issues.apache.org/jira/browse/OFBIZ-13599[OFBIZ-13599])
+3.  Migration service *migrateEmailAddressVerification* is implemented to rebuild the table of entity
+    *EmailAddressVerification* with its new primary key, *partyId* and *contactMechId*, keeping the pending
+    verifications issued for a party contact mech that have not expired. +
+    (More detail at https://issues.apache.org/jira/browse/OFBIZ-13948[OFBIZ-13948])
 
 
 == Changes with OFBiz 24

@@ -1095,13 +1095,20 @@ under the License.
     <entity entity-name="EmailAddressVerification"
             package-name="org.apache.ofbiz.party.contact"
             title="Email Address Verification">
-        <description>Holds hashes for email address verification</description>
-        <field name="emailAddress" type="id-vlong"></field>
-        <field name="verifyHash" type="value"></field>
-        <field name="expireDate" type="date-time"></field>
+        <description>Holds the hashed token of the pending verification of an email address of a party</description>
         <field name="partyId" type="id"></field>
         <field name="contactMechId" type="id"></field>
-        <prim-key field="emailAddress"/>
+        <field name="emailAddress" type="id-vlong"><description>The address the token was issued for, so that a changed address is not verified</description></field>
+        <field name="verifyHash" type="value"></field>
+        <field name="expireDate" type="date-time"></field>
+        <prim-key field="partyId"/>
+        <prim-key field="contactMechId"/>
+        <relation type="one" fk-name="EMAIL_VERIF_PARTY" rel-entity-name="Party">
+            <key-map field-name="partyId"/>
+        </relation>
+        <relation type="one" fk-name="EMAIL_VERIF_CMECH" rel-entity-name="ContactMech">
+            <key-map field-name="contactMechId"/>
+        </relation>
         <index name="EMAIL_VERIFY_HASH" unique="true">
             <index-field name="verifyHash"/>
         </index>
