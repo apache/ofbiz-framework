@@ -38,10 +38,24 @@ import org.apache.ofbiz.service.GenericServiceException;
 import org.apache.ofbiz.service.LocalDispatcher;
 import org.apache.ofbiz.service.ServiceUtil;
 
+/**
+ * Controller events of the production run screens.
+ */
 public class ProductionRunEvents {
 
     private static final String MODULE = ProductionRunEvents.class.getName();
 
+    /**
+     * Declares the produced quantity of a production run by running the {@code productionRunDeclareAndProduce} service. The
+     * multi-form rows give, per {@code PRUNT_PROD_NEEDED} component of a task, the location to issue it from and whether to fail
+     * when its inventory is not available; they are passed as the service's {@code componentsLocationMap}.
+     * @param request the HTTP request, read for {@code workEffortId}, {@code quantity}, {@code inventoryItemTypeId}, {@code lotId}
+     *     and the component rows ({@code productionRunTaskId}, {@code productId}, {@code fromDate} in {@link Timestamp} string format,
+     *     {@code locationSeqId}, {@code secondaryLocationSeqId}, {@code failIfItemsAreNotAvailable})
+     * @param response the HTTP response
+     * @return {@code "error"} with {@code _ERROR_MESSAGE_} set when the quantity or a date cannot be parsed or the service fails,
+     *     otherwise {@code "success"}
+     */
     public static String productionRunDeclareAndProduce(HttpServletRequest request, HttpServletResponse response) {
         HttpSession session = request.getSession();
         Delegator delegator = (Delegator) request.getAttribute("delegator");

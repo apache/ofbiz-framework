@@ -60,6 +60,15 @@ public final class PartyWorker {
 
     private PartyWorker() { }
 
+    /**
+     * Returns the {@code Party}, {@code Person} and {@code PartyGroup} records of a party, each under a caller-chosen key.
+     * @param request the HTTP request, read for its {@code delegator} attribute
+     * @param partyId the party to read
+     * @param partyAttr the key for the {@code Party} value
+     * @param personAttr the key for the {@code Person} value
+     * @param partyGroupAttr the key for the {@code PartyGroup} value
+     * @return the values found; a record that does not exist or cannot be read is left out
+     */
     public static Map<String, GenericValue> getPartyOtherValues(ServletRequest request, String partyId, String partyAttr,
                                                                 String personAttr, String partyGroupAttr) {
         Delegator delegator = (Delegator) request.getAttribute("delegator");
@@ -118,6 +127,13 @@ public final class PartyWorker {
         return clubId;
     }
 
+    /**
+     * Returns the most recently assigned current contact mechanism of a party with the given type.
+     * @param partyId the party
+     * @param contactMechTypeId the {@code ContactMechType}, such as {@code POSTAL_ADDRESS}
+     * @param delegator the delegator used to read {@code PartyAndContactMech}
+     * @return the {@code PartyAndContactMech} value, or {@code null} when there is none or it cannot be read
+     */
     public static GenericValue findPartyLatestContactMech(String partyId, String contactMechTypeId, Delegator delegator) {
         try {
             return EntityQuery.use(delegator).from("PartyAndContactMech")
@@ -132,6 +148,12 @@ public final class PartyWorker {
         }
     }
 
+    /**
+     * Returns the most recently assigned current postal address of a party.
+     * @param partyId the party
+     * @param delegator the delegator used to read the address
+     * @return the {@code PostalAddress} value, or {@code null} when there is none or it cannot be read
+     */
     public static GenericValue findPartyLatestPostalAddress(String partyId, Delegator delegator) {
         GenericValue pcm = findPartyLatestContactMech(partyId, "POSTAL_ADDRESS", delegator);
         if (pcm != null) {
@@ -144,6 +166,13 @@ public final class PartyWorker {
         return null;
     }
 
+    /**
+     * Returns the geographic point of the most recently assigned current postal address of a party.
+     * @param partyId the party
+     * @param delegator the delegator used to read the address and its point
+     * @return the {@code GeoPoint} value, or {@code null} when the party has no address, the address has no point, or
+     *     it cannot be read
+     */
     public static GenericValue findPartyLatestPostalAddressGeoPoint(String partyId, Delegator delegator) {
         GenericValue latestPostalAddress = findPartyLatestPostalAddress(partyId, delegator);
         if (latestPostalAddress != null) {
@@ -160,6 +189,12 @@ public final class PartyWorker {
         return null;
     }
 
+    /**
+     * Returns the most recently assigned current phone number of a party.
+     * @param partyId the party
+     * @param delegator the delegator used to read the number
+     * @return the {@code TelecomNumber} value, or {@code null} when there is none or it cannot be read
+     */
     public static GenericValue findPartyLatestTelecomNumber(String partyId, Delegator delegator) {
         GenericValue pcm = findPartyLatestContactMech(partyId, "TELECOM_NUMBER", delegator);
         if (pcm != null) {
@@ -172,6 +207,12 @@ public final class PartyWorker {
         return null;
     }
 
+    /**
+     * Returns the most recently updated user login of a party, enabled or not.
+     * @param partyId the party
+     * @param delegator the delegator used to read {@code UserLogin}
+     * @return the {@code UserLogin} value, or {@code null} when there is none or it cannot be read
+     */
     public static GenericValue findPartyLatestUserLogin(String partyId, Delegator delegator) {
         try {
             return EntityQuery.use(delegator).from("UserLogin").where("partyId", partyId).orderBy("-" + ModelEntity.STAMP_FIELD).queryFirst();
@@ -181,6 +222,12 @@ public final class PartyWorker {
         }
     }
 
+    /**
+     * Returns when a party last logged in, from its {@code UserLoginHistory}.
+     * @param partyId the party
+     * @param delegator the delegator used to read {@code UserLoginHistory}
+     * @return the start of the latest login, or {@code null} when there is none or it cannot be read
+     */
     public static Timestamp findPartyLastLoginTime(String partyId, Delegator delegator) {
         try {
             GenericValue v = EntityQuery.use(delegator).from("UserLoginHistory").where("partyId", partyId).orderBy("-fromDate").queryFirst();
@@ -196,6 +243,12 @@ public final class PartyWorker {
 
     }
 
+    /**
+     * Returns the locale last used by a party, from the {@code lastLocale} of its most recently updated user login.
+     * @param partyId the party
+     * @param delegator the delegator used to read {@code UserLogin}
+     * @return the locale, or {@code null} when the party has no user login or it has no last locale
+     */
     public static Locale findPartyLastLocale(String partyId, Delegator delegator) {
         // just get the most recent UserLogin for this party, if there is one...
         GenericValue userLogin = findPartyLatestUserLogin(partyId, delegator);
@@ -210,6 +263,24 @@ public final class PartyWorker {
         }
     }
 
+    /**
+     * Returns the first enabled person whose current postal address and name match the given values; see
+     * {@link #findMatchingPersonPostalAddresses(Delegator, String, String, String, String, String, String, String, String, String, String)}.
+     * @param delegator the delegator used to read the parties and addresses
+     * @param address1 the first address line to match, not null
+     * @param address2 the second address line to match; null to match only addresses without one
+     * @param city the city to match, case-insensitively, not null
+     * @param stateProvinceGeoId the state to match; null or {@code **} to ignore it, {@code NA} for {@code _NA_}
+     * @param postalCode the postal code to match, not null; a value starting with {@code *} is ignored, and a
+     *     ten-character value with a {@code -} is split into postal code and extension
+     * @param postalCodeExt the postal code extension to match; null to ignore it
+     * @param countryGeoId the country to match; null to ignore it
+     * @param firstName the person's first name to match, case-insensitively, not null
+     * @param middleName the person's middle name to match; null to ignore it
+     * @param lastName the person's last name to match, case-insensitively, not null
+     * @return the {@code partyId} of the most recently assigned match, or {@code null} when none matches
+     * @throws GeneralException if the addresses or persons cannot be read
+     */
     public static String findFirstMatchingPartyId(Delegator delegator, String address1, String address2, String city,
             String stateProvinceGeoId, String postalCode, String postalCodeExt, String countryGeoId,
             String firstName, String middleName, String lastName) throws GeneralException {
@@ -222,6 +293,25 @@ public final class PartyWorker {
         return null;
     }
 
+    /**
+     * Returns the first enabled person whose current postal address and name match the given values, with that address;
+     * see {@link #findMatchingPersonPostalAddresses(Delegator, String, String, String, String, String, String, String, String, String, String)}.
+     * @param delegator the delegator used to read the parties and addresses
+     * @param address1 the first address line to match, not null
+     * @param address2 the second address line to match; null to match only addresses without one
+     * @param city the city to match, case-insensitively, not null
+     * @param stateProvinceGeoId the state to match; null or {@code **} to ignore it, {@code NA} for {@code _NA_}
+     * @param postalCode the postal code to match, not null; a value starting with {@code *} is ignored, and a
+     *     ten-character value with a {@code -} is split into postal code and extension
+     * @param postalCodeExt the postal code extension to match; null to ignore it
+     * @param countryGeoId the country to match; null to ignore it
+     * @param firstName the person's first name to match, case-insensitively, not null
+     * @param middleName the person's middle name to match; null to ignore it
+     * @param lastName the person's last name to match, case-insensitively, not null
+     * @return the {@code partyId} and {@code contactMechId} of the most recently assigned match, or {@code null} when none
+     *     matches
+     * @throws GeneralException if the addresses or persons cannot be read
+     */
     public static String[] findFirstMatchingPartyAndContactMechId(Delegator delegator, String address1, String address2, String city,
             String stateProvinceGeoId, String postalCode, String postalCodeExt, String countryGeoId,
             String firstName, String middleName, String lastName) throws GeneralException {
@@ -258,7 +348,7 @@ public final class PartyWorker {
      * @param middleName            Optional Person.middleName to match against.
      * @param lastName              Person.lastName to match against (Required).
      * @return List of PartyAndPostalAddress GenericValue objects that match the supplied criteria.
-     * @throws GeneralException
+     * @throws GeneralException if the addresses or persons cannot be read
      */
     public static List<GenericValue> findMatchingPersonPostalAddresses(Delegator delegator, String address1, String address2, String city,
             String stateProvinceGeoId, String postalCode, String postalCodeExt, String countryGeoId,
@@ -303,6 +393,21 @@ public final class PartyWorker {
     }
 
     /**
+     * Finds the enabled persons whose current postal address and name match the given values.
+     * @param delegator the delegator used to read the parties and addresses
+     * @param address1 the first address line to match, not null
+     * @param address2 the second address line to match; null to match only addresses without one
+     * @param city the city to match, case-insensitively, not null
+     * @param stateProvinceGeoId the state to match; null or {@code **} to ignore it, {@code NA} for {@code _NA_}
+     * @param postalCode the postal code to match, not null; a value starting with {@code *} is ignored, and a
+     *     ten-character value with a {@code -} is split into postal code and extension
+     * @param postalCodeExt the postal code extension to match; null to ignore it
+     * @param countryGeoId the country to match; null to ignore it
+     * @param firstName the person's first name to match, case-insensitively, not null
+     * @param middleName the person's middle name to match; null to ignore it
+     * @param lastName the person's last name to match, case-insensitively, not null
+     * @return the matching {@code PartyAndPostalAddress} values, most recently assigned first
+     * @throws GeneralException if the addresses or persons cannot be read
      * @deprecated Renamed to {@link #findMatchingPersonPostalAddresses(Delegator, String, String, String, String, String, String,
      * String, String, String, String)}
      */
@@ -335,7 +440,7 @@ public final class PartyWorker {
      * @param countryGeoId          Optional PostalAddress.countryGeoId value to match against.
      * @param partyTypeId           Optional Party.partyTypeId to match against.
      * @return List of PartyAndPostalAddress GenericValue objects that match the supplied criteria.
-     * @throws GenericEntityException
+     * @throws GenericEntityException if the addresses cannot be read
      */
     public static List<GenericValue> findMatchingPartyPostalAddress(Delegator delegator, String address1, String address2, String city,
                             String stateProvinceGeoId, String postalCode, String postalCodeExt, String countryGeoId, String partyTypeId)
@@ -468,6 +573,15 @@ public final class PartyWorker {
         return str.replaceAll("\\W", "");
     }
 
+    /**
+     * Returns the parties reached from a party through relationships of one type, followed transitively, for example
+     * all the organization units below an organization through {@code GROUP_ROLLUP}. Relationships are read through
+     * the entity cache, whatever their date range.
+     * @param delegator the delegator used to read {@code PartyRelationship}
+     * @param partyIdFrom the party the relationships start from, not itself included
+     * @param partyRelationshipTypeId the {@code PartyRelationshipType} to follow
+     * @return the distinct {@code partyIdTo} values, or {@code null} when the relationships cannot be read
+     */
     public static List<String> getAssociatedPartyIdsByRelationshipType(Delegator delegator, String partyIdFrom, String partyRelationshipTypeId) {
         List<GenericValue> partyList = new LinkedList<>();
         List<String> partyIds = null;
@@ -510,7 +624,7 @@ public final class PartyWorker {
      * @param searchPartyFirst search first with party id
      * @param searchAllId search all the party ids
      * @return returns the parties founds
-     * @throws GenericEntityException
+     * @throws GenericEntityException if the {@code Party} or {@code PartyIdentificationAndParty} records cannot be read
      */
     public static List<GenericValue> findPartiesById(Delegator delegator,
             String idToFind, String partyIdentificationTypeId,
@@ -556,11 +670,30 @@ public final class PartyWorker {
         return partiesFound;
     }
 
+    /**
+     * Finds the parties with a given id, looking first for a {@code Party} with that {@code partyId} and, when there is
+     * none, for {@code PartyIdentification} records with that {@code idValue}.
+     * @param delegator the delegator used to read the parties
+     * @param idToFind the {@code partyId} or identification value
+     * @param partyIdentificationTypeId the {@code PartyIdentificationType} to restrict the identification search to;
+     *     null for any type
+     * @return the {@code Party} or {@code PartyIdentificationAndParty} values found, or {@code null} when none is found
+     * @throws GenericEntityException if the records cannot be read
+     */
     public static List<GenericValue> findPartiesById(Delegator delegator, String idToFind, String partyIdentificationTypeId)
         throws GenericEntityException {
         return findPartiesById(delegator, idToFind, partyIdentificationTypeId, true, false);
     }
 
+    /**
+     * Returns the id of the first party found for a given id; see {@link #findPartiesById(Delegator, String, String)}.
+     * @param delegator the delegator used to read the parties
+     * @param idToFind the {@code partyId} or identification value
+     * @param partyIdentificationTypeId the {@code PartyIdentificationType} to restrict the identification search to;
+     *     null for any type
+     * @return the {@code partyId}, or {@code null} when none is found
+     * @throws GenericEntityException if the records cannot be read
+     */
     public static String findPartyId(Delegator delegator, String idToFind, String partyIdentificationTypeId) throws GenericEntityException {
         GenericValue party = findParty(delegator, idToFind, partyIdentificationTypeId);
         if (party != null) {
@@ -570,16 +703,43 @@ public final class PartyWorker {
         }
     }
 
+    /**
+     * Returns the id of the first party found for a given {@code partyId} or identification value of any type; see
+     * {@link #findPartiesById(Delegator, String, String)}.
+     * @param delegator the delegator used to read the parties
+     * @param idToFind the {@code partyId} or identification value
+     * @return the {@code partyId}, or {@code null} when none is found
+     * @throws GenericEntityException if the records cannot be read
+     */
     public static String findPartyId(Delegator delegator, String idToFind) throws GenericEntityException {
         return findPartyId(delegator, idToFind, null);
     }
 
+    /**
+     * Returns the first party found for a given id; see {@link #findPartiesById(Delegator, String, String)}.
+     * @param delegator the delegator used to read the parties
+     * @param idToFind the {@code partyId} or identification value
+     * @param partyIdentificationTypeId the {@code PartyIdentificationType} to restrict the identification search to;
+     *     null for any type
+     * @return the {@code Party} value or, when found by identification, the {@code PartyIdentificationAndParty} value;
+     *     {@code null} when none is found
+     * @throws GenericEntityException if the records cannot be read
+     */
     public static GenericValue findParty(Delegator delegator, String idToFind, String partyIdentificationTypeId) throws GenericEntityException {
         List<GenericValue> parties = findPartiesById(delegator, idToFind, partyIdentificationTypeId);
         GenericValue party = EntityUtil.getFirst(parties);
         return party;
     }
 
+    /**
+     * Finds the parties with a given id as {@code Party} values; see {@link #findPartiesById(Delegator, String, String)}.
+     * @param delegator the delegator used to read the parties
+     * @param idToFind the {@code partyId} or identification value
+     * @param partyIdentificationTypeId the {@code PartyIdentificationType} to restrict the identification search to;
+     *     null for any type
+     * @return the {@code Party} values, or {@code null} when none is found
+     * @throws GenericEntityException if the records cannot be read
+     */
     public static List<GenericValue> findParties(Delegator delegator, String idToFind, String partyIdentificationTypeId)
             throws GenericEntityException {
         List<GenericValue> partiesByIds = findPartiesById(delegator, idToFind, partyIdentificationTypeId);
@@ -602,20 +762,57 @@ public final class PartyWorker {
         return parties;
     }
 
+    /**
+     * Finds the parties with a given {@code partyId} or identification value of any type, as {@code Party} values.
+     * @param delegator the delegator used to read the parties
+     * @param idToFind the {@code partyId} or identification value
+     * @return the {@code Party} values, or {@code null} when none is found
+     * @throws GenericEntityException if the records cannot be read
+     */
     public static List<GenericValue> findParties(Delegator delegator, String idToFind) throws GenericEntityException {
         return findParties(delegator, idToFind, null);
     }
 
+    /**
+     * Returns the first party found for a given {@code partyId} or identification value of any type.
+     * @param delegator the delegator used to read the parties
+     * @param idToFind the {@code partyId} or identification value
+     * @return the {@code Party} or {@code PartyIdentificationAndParty} value, or {@code null} when none is found
+     * @throws GenericEntityException if the records cannot be read
+     */
     public static GenericValue findParty(Delegator delegator, String idToFind) throws GenericEntityException {
         return findParty(delegator, idToFind, null);
     }
     /** A small routine used all over to improve code efficiency, get the partyId and does a security check
      *<b>security check</b>: userLogin partyId must equal partyId, or must have [secEntity][secOperation] permission
+     * @param userLogin the logged-in user, not null
+     * @param security the security object used to check the permissions
+     * @param context the service context, read for {@code partyId} and {@code locale}
+     * @param result the service result map; on failure, receives the error response and message
+     * @param secEntity the permission entity, such as {@code PAY_INFO}
+     * @param secOperation the permission operation, such as {@code _CREATE}
+     * @return the {@code partyId} of the context, else that of {@code userLogin}; returned even when the check fails, so
+     *     callers test {@code result} for an error
      */
     public static String getPartyIdCheckSecurity(GenericValue userLogin, Security security, Map<String, ? extends Object> context,
                                                  Map<String, Object> result, String secEntity, String secOperation) {
         return getPartyIdCheckSecurity(userLogin, security, context, result, secEntity, secOperation, null, null);
     }
+    /**
+     * Returns the party a service acts on and checks that the user may act on it: the user's own party is always
+     * allowed, any other party needs the {@code secEntity}/{@code secOperation} or the admin permission. On failure, or
+     * when no party is given and the user has none, the error is put in {@code result}.
+     * @param userLogin the logged-in user, not null
+     * @param security the security object used to check the permissions
+     * @param context the service context, read for {@code partyId} and {@code locale}
+     * @param result the service result map; on failure, receives the error response and message
+     * @param secEntity the permission entity, such as {@code PAY_INFO}
+     * @param secOperation the permission operation, such as {@code _CREATE}
+     * @param adminSecEntity the permission entity that also allows the operation; null for none
+     * @param adminSecOperation the permission operation that also allows the operation; null for none
+     * @return the {@code partyId} of the context, else that of {@code userLogin}; returned even when the check fails, so
+     *     callers test {@code result} for an error
+     */
     public static String getPartyIdCheckSecurity(GenericValue userLogin, Security security, Map<String, ? extends Object> context,
                                                  Map<String, Object> result, String secEntity, String secOperation, String adminSecEntity,
                                                  String adminSecOperation) {

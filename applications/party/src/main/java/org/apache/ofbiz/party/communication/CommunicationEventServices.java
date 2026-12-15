@@ -68,11 +68,27 @@ import org.apache.ofbiz.service.LocalDispatcher;
 import org.apache.ofbiz.service.ServiceUtil;
 import org.apache.ofbiz.service.mail.MimeMessageWrapper;
 
+/**
+ * Services and events that send communication events as emails or FTP transfers, record outgoing and incoming
+ * emails as {@code CommunicationEvent} records, and track their bounces and reads.
+ */
 public class CommunicationEventServices {
 
     private static final String MODULE = CommunicationEventServices.class.getName();
     private static final String RESOURCE = "PartyErrorUiLabels";
 
+    /**
+     * Implements the {@code sendCommEventAsEmail} service: sends an {@code EMAIL_COMMUNICATION} or
+     * {@code AUTO_EMAIL_COMM} communication event from its email {@code FromContactMech}. With a contact list, hands
+     * the sending to an asynchronous {@code sendEmailToContactList}; otherwise sends it to its {@code toString} or
+     * email {@code ToContactMech}, plus the email addresses of its {@code ADDRESSEE}, {@code CC} and {@code BCC} roles,
+     * through {@code sendMail}, or {@code sendMailMultiPart} when it has current content attachments, in a new
+     * transaction. On success, stores the message id and marks the event complete.
+     * @param ctx the dispatch context
+     * @param context the service context: {@code communicationEventId}, {@code userLogin} and {@code locale}
+     * @return a success result, or an error result when the event is not found, is not an email, has no email sender or
+     *     recipient, or sending fails
+     */
     public static Map<String, Object> sendCommEventAsEmail(DispatchContext ctx, Map<String, ? extends Object> context) {
         Delegator delegator = ctx.getDelegator();
         LocalDispatcher dispatcher = ctx.getDispatcher();
@@ -271,10 +287,16 @@ public class CommunicationEventServices {
 
     /**
      * Service to send all content associated to a FILE_TRANSFER_COMM CommunicationEvent,
-     * with contactMechIdTo as a FtpAdress contactMech
-     * @param ctx
-     * @param context
-     * @return
+     * with contactMechIdTo as a FtpAdress contactMech.
+     * Does nothing for an event already {@code COM_COMPLETE}. Each content is sent with {@code sendContentToFtp}; when
+     * there are several, each goes in a child communication event and contents whose child event is complete are
+     * skipped. When everything is sent, the contents are set to {@code CTNT_PUBLISHED} and the event to complete;
+     * otherwise the event is set to {@code COM_BOUNCED} with the errors in its {@code note}.
+     * @param ctx the dispatch context
+     * @param context the service context: {@code communicationEventId}, {@code userLogin} and {@code locale}
+     * @return a success result; a failure result listing the errors when the event has no content or a transfer or
+     *     update fails; or an error result when the event is not found, is not a {@code FILE_TRANSFER_COMM}, its
+     *     {@code contactMechIdTo} is not an FTP address, or the records cannot be read or stored
      */
     public static Map<String, Object> sendCommEventAsFtp(DispatchContext ctx, Map<String, ?> context) {
         Delegator delegator = ctx.getDelegator();
@@ -410,6 +432,20 @@ public class CommunicationEventServices {
         return ServiceUtil.returnSuccess();
     }
 
+    /**
+     * Implements the {@code sendEmailToContactList} service: sends a communication event by email to each distinct
+     * current email address of the accepted, current members of a contact list. Each attempt is tracked in a
+     * {@code ContactListCommStatus} record, so addresses already sent to are skipped when the service runs again. The
+     * mail is rendered from the {@code CONT_EMAIL_TEMPLATE} screen of the product store of the list's
+     * {@code verifyEmailWebSiteId} when there is one, otherwise sent as the event's content. Each sent mail's own
+     * communication event is linked to the list and the parent event; members of a single-use list are expired once
+     * sent to. Invalid addresses and per-address failures are logged and collected.
+     * @param ctx the dispatch context
+     * @param context the service context: {@code contactListId}, {@code communicationEventId}, {@code userLogin} and
+     *     {@code locale}
+     * @return a success result, or an error result listing the collected errors, or the error of the first failing
+     *     mail service call or of the list query
+     */
     public static Map<String, Object> sendEmailToContactList(DispatchContext ctx, Map<String, ? extends Object> context) {
         Delegator delegator = ctx.getDelegator();
         LocalDispatcher dispatcher = ctx.getDispatcher();
@@ -655,6 +691,14 @@ public class CommunicationEventServices {
         return errorMessages.isEmpty() ? ServiceUtil.returnSuccess() : ServiceUtil.returnError(errorMessages);
     }
 
+    /**
+     * Implements the {@code setCommEventComplete} service: sets a communication event to {@code COM_COMPLETE} through
+     * {@code updateCommunicationEvent}, with its {@code datetimeEnded} set to now unless already set.
+     * @param dctx the dispatch context
+     * @param context the service context: {@code communicationEventId}, an optional {@code partyIdFrom} stored on the
+     *     event, {@code userLogin} and {@code locale}
+     * @return a success result, or an error result when the event is not found or cannot be updated
+     */
     public static Map<String, Object> setCommEventComplete(DispatchContext dctx, Map<String, ? extends Object> context) {
         LocalDispatcher dispatcher = dctx.getDispatcher();
         Delegator delegator = dctx.getDelegator();
@@ -685,10 +729,15 @@ public class CommunicationEventServices {
         return ServiceUtil.returnSuccess();
     }
 
-    /*
-     * Store an outgoing file transfer as a communication event;
-     * runs as a pre-invoke ECA on sendContentToFtp service
-     * - service should run as the 'system' user
+    /**
+     * Stores an outgoing file transfer as a communication event.
+     * Implements the {@code createCommEventFromFtpTransfer} service, run as the {@code system} user by an
+     * {@code in-validate} ECA on {@code sendContentToFtp} when no communication event is given: creates a pending
+     * {@code FILE_TRANSFER_COMM} event to the FTP address and associates the content to it.
+     * @param dctx the dispatch context
+     * @param context the service context: {@code contentId}, {@code contactMechId}, an optional {@code partyId} stored
+     *     as {@code partyIdTo}, and {@code userLogin}
+     * @return a success result with the new {@code communicationEventId}, or the error result of the failing call
      */
     public static Map<String, Object> createCommEventFromFtpTransfer(DispatchContext dctx, Map<String, ? extends Object> context) {
         LocalDispatcher dispatcher = dctx.getDispatcher();
@@ -739,10 +788,18 @@ public class CommunicationEventServices {
         return result;
     }
 
-    /*
-     * Store an outgoing email as a communication event;
-     * runs as a pre-invoke ECA on sendMail and sendMultipartMail services
-     * - service should run as the 'system' user
+    /**
+     * Stores an outgoing email as a communication event.
+     * Implements the {@code createCommEventFromEmail} service, run as the {@code system} user by an {@code in-validate}
+     * ECA on {@code sendMail} and {@code sendMailMultiPart} when a party is given and no communication event: creates
+     * an {@code EMAIL_COMMUNICATION} event whose sender and recipient contact mechanisms are the current ones whose
+     * {@code infoString} matches the from and to addresses.
+     * @param dctx the dispatch context
+     * @param context the service context: {@code subject}, {@code sendFrom}, {@code sendTo}, an optional
+     *     {@code partyId} (the recipient), {@code contentType}, {@code statusId} ({@code COM_PENDING} by default),
+     *     {@code orderId} and {@code returnId}, and {@code userLogin}
+     * @return a success result with the new {@code communicationEventId}, or an error result when the contact
+     *     mechanisms cannot be read or the event cannot be created
      */
     public static Map<String, Object> createCommEventFromEmail(DispatchContext dctx, Map<String, ? extends Object> context) {
         LocalDispatcher dispatcher = dctx.getDispatcher();
@@ -835,10 +892,15 @@ public class CommunicationEventServices {
         return result;
     }
 
-    /*
-     * Update the communication event with information from the email;
-     * runs as a post-commit ECA on sendMail and sendMultiPartMail services
-     * - service should run as the 'system' user
+    /**
+     * Updates the communication event with information from the email.
+     * Implements the {@code updateCommEventAfterEmail} service, run as the {@code system} user by a {@code commit} ECA
+     * on {@code sendMail} and {@code sendMailMultiPart}: stores the sent message's subject, body, sent date, message id
+     * and addresses on the event, sets it to {@code COM_COMPLETE}, and attaches the message's attachments as content.
+     * @param dctx the dispatch context
+     * @param context the service context: {@code communicationEventId}, {@code messageWrapper}, the sent message, and
+     *     {@code userLogin}
+     * @return a success result, or an error result when the event or its attachments cannot be stored
      */
     public static Map<String, Object> updateCommEventAfterEmail(DispatchContext dctx, Map<String, ? extends Object> context) {
         LocalDispatcher dispatcher = dctx.getDispatcher();
@@ -1434,9 +1496,17 @@ public class CommunicationEventServices {
         return tempResults;
     }
 
-    /*
-     * Service to process incoming email and look for a bounce message. If the email is indeed a bounce message
+    /**
+     * Processes an incoming email and looks for a bounce message. If the email is indeed a bounce message
      * the CommunicationEvent will be updated with the proper COM_BOUNCED status.
+     * Implements the {@code processBouncedMessage} mail service: a message of at least three parts whose second part is a
+     * {@code message/delivery-status} report with a {@code failed} action is a bounce. The {@code Message-Id} of its
+     * third part, the original message, selects the {@code CommunicationEvent} to update or, when there is none, the
+     * {@code ContactListCommStatus} record of a contact list mailing.
+     * @param dctx the dispatch context
+     * @param context the service context: {@code messageWrapper}, the incoming message, and {@code userLogin}
+     * @return a success result, also when the message is not a bounce or nothing matches it, or an error result when
+     *     the records cannot be read or updated
      */
     public static Map<String, Object> processBouncedMessage(DispatchContext dctx, Map<String, ? extends Object> context) {
         Debug.logInfo("Running process bounced message check...", MODULE);
@@ -1570,6 +1640,13 @@ public class CommunicationEventServices {
         return ServiceUtil.returnSuccess();
     }
 
+    /**
+     * Implements the {@code logIncomingMessage} mail service: logs the subject, content type, part and attachment
+     * counts, message id, body and attachment names of an incoming message at info level.
+     * @param dctx the dispatch context
+     * @param context the service context: {@code messageWrapper}, the incoming message
+     * @return always a success result
+     */
     public static Map<String, Object> logIncomingMessage(DispatchContext dctx, Map<String, ? extends Object> context) {
         MimeMessageWrapper wrapper = (MimeMessageWrapper) context.get("messageWrapper");
         Debug.logInfo("Message recevied         : " + wrapper.getSubject(), MODULE);
@@ -1593,10 +1670,15 @@ public class CommunicationEventServices {
 
     }
 
-    /*
-     * Event which marks a communication event as read, and returns a 1px image to the browser/mail client
-     * Is updated because the read status is now stored in the communicationEventRole
-     * This services is updated but could not be tested. assumed is "read" for partyIdTo on the commevent
+    /**
+     * Marks a communication event as read and returns a 1px image to the browser or mail client.
+     * The read status is stored in the {@code CommunicationEventRole} of the event's {@code partyIdTo}; this has not
+     * been tested. The event id is the path segment after the request name, as in {@code ceimages/<communicationEventId>/<anything>};
+     * the {@code setCommEventRoleToRead} service is run asynchronously for the event's {@code partyIdTo}.
+     * @param request the HTTP request, read for its path info and its {@code delegator} and {@code dispatcher}
+     *     attributes
+     * @param response the HTTP response the spacer image is streamed to
+     * @return always {@code null}, as the response is already written
      */
     public static String markCommunicationAsRead(HttpServletRequest request, HttpServletResponse response) {
         String communicationEventId = null;

@@ -97,6 +97,8 @@ public final class BOMHelper {
      * @param bomType      The bill of materials type (e.g. manufacturing, engineering).
      * @param inDate       Validity date (if null, today is used).
      * @param delegator    The delegator used
+     * @param dispatcher   The dispatcher passed to the {@link BOMTree} built for {@code productIdKey}.
+     * @param userLogin    The user login passed to the {@link BOMTree} built for {@code productIdKey}.
      * @return the ProductAssoc generic value for a duplicate productIdKey
      * ancestor if present, null otherwise.
      * @throws GenericEntityException If a db problem occurs
@@ -136,6 +138,13 @@ public final class BOMHelper {
         return duplicatedNode;
     }
 
+    /**
+     * Creates the production runs for every {@code OrderShipment} of a shipment by running the {@code createProductionRunsForOrder}
+     * service for each order item, skipping order items that already have a {@code WorkOrderItemFulfillment}.
+     * @param request the HTTP request, read for the {@code shipmentId} parameter
+     * @param response the HTTP response
+     * @return {@code "error"} with {@code _ERROR_MESSAGE_} set when a production run cannot be created, otherwise {@code "success"}
+     */
     public static String createProductionRunsForShipment(jakarta.servlet.http.HttpServletRequest request,
                                                          jakarta.servlet.http.HttpServletResponse response) {
         Delegator delegator = (Delegator) request.getAttribute("delegator");

@@ -67,6 +67,12 @@ public class BOMNode {
     private BigDecimal quantity; // the quantity of this node in the current tree
     private String bomTypeId; // the type of the current tree
 
+    /**
+     * Creates a node, without parent or children, for a product, with a quantity multiplier and scrap factor of 1 and a quantity of 0.
+     * @param product the {@code Product} of the node, whose delegator is used for all reads
+     * @param dispatcher the dispatcher used to run the {@code getProductVariant}, quantity formula and {@code createProductionRun} services
+     * @param userLogin the user login passed to those services
+     */
     public BOMNode(GenericValue product, LocalDispatcher dispatcher, GenericValue userLogin) {
         this.product = product;
         this.delegator = product.getDelegator();
@@ -84,6 +90,14 @@ public class BOMNode {
         quantity = BigDecimal.ZERO;
     }
 
+    /**
+     * Creates a node for the {@code Product} with the given id, read without the cache.
+     * @param productId the id of an existing product
+     * @param delegator the delegator used to read the product
+     * @param dispatcher the dispatcher used to run the {@code getProductVariant}, quantity formula and {@code createProductionRun} services
+     * @param userLogin the user login passed to those services
+     * @throws GenericEntityException if the product cannot be read
+     */
     public BOMNode(String productId, Delegator delegator, LocalDispatcher dispatcher, GenericValue userLogin) throws GenericEntityException {
         this(EntityQuery.use(delegator).from("Product").where("productId", productId).queryOne(), dispatcher, userLogin);
     }
@@ -386,7 +400,11 @@ public class BOMNode {
         this.parentNode = parentNode;
     }
     // ------------------------------------
-    /** Method used for TEST and DEBUG purposes */
+    /** Method used for TEST and DEBUG purposes: appends this node and its children to an HTML outline, one product per line.
+     * @param sb the buffer the product ids and quantities are appended to, with {@code <br/>} between lines
+     * @param quantity the quantity of this node, multiplied by each child's {@code ProductAssoc} quantity for the children
+     * @param depth the indentation level of this node, 0 for the root
+     */
     public void print(StringBuffer sb, BigDecimal quantity, int depth) {
         for (int i = 0; i < depth; i++) {
             sb.append("<b>&nbsp;*&nbsp;</b>");
@@ -670,6 +688,10 @@ public class BOMNode {
     /**
      * Returns false if the product of this BOM Node is of type "WIP" or if it has no ProductFacility records defined for it,
      * meaning that no active stock targets are set for this product.
+     * Only records with both {@code minimumStock} and {@code reorderQuantity} count; when the product has none, the records of the
+     * substituted virtual node's product are used instead. A failure reading the records is logged and gives false.
+     * @param facilityId the facility whose {@code ProductFacility} records are read; when empty, the records of every facility are read
+     * @return true if the product has stock targets in the facility
      */
     public boolean isWarehouseManaged(String facilityId) {
         boolean isWarehouseManaged = false;
@@ -710,7 +732,7 @@ public class BOMNode {
     /**
      * A part is considered manufactured if it has child nodes AND unless ignoreSupplierProducts is set, if it also has no unexpired
      * SupplierProducts defined
-     * @param ignoreSupplierProducts
+     * @param ignoreSupplierProducts when true, the main supplier's {@code SupplierProduct} records are not checked
      * @return return if a part is considered manufactured
      */
     public boolean isManufactured(boolean ignoreSupplierProducts) {

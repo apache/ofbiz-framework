@@ -390,7 +390,7 @@ public class TechDataServices {
 
     /** Used to find the last day in the TechDataCalendarWeek where capacity != 0, ending at dayEnd, dayEnd included.
      * @param techDataCalendarWeek        The TechDataCalendarWeek cover
-     * @param dayEnd
+     * @param dayEnd                      the {@link Calendar} day of week to start from, searching backward
      * @return a map with the  capacity (Double) available, the startTime and  moveDay (int): the number of day it's
      * necessary to move to have capacity available
      */

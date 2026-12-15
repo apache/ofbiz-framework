@@ -76,6 +76,14 @@ public final class ProductionRunHelper {
         return result;
     }
 
+    /**
+     * Returns whether a production run has a {@code PROD_ORDER_TASK} task with the given name.
+     * @param delegator the delegator used to read the tasks
+     * @param taskName the {@code workEffortName} of the task
+     * @param workEffortId the id of the production run
+     * @return true if at least one such task exists
+     * @throws GenericEntityException if the tasks cannot be read
+     */
     public static boolean hasTask(Delegator delegator, String taskName, String workEffortId) throws GenericEntityException {
         List<GenericValue> tasks = EntityQuery.use(delegator).from("WorkEffort")
                 .where("workEffortParentId", workEffortId,
@@ -85,6 +93,15 @@ public final class ProductionRunHelper {
         return (UtilValidate.isNotEmpty(tasks));
     }
 
+    /**
+     * Adds a production run to a list, followed, depth first, by the production runs that must precede it: those linked to it by
+     * a currently active {@code WORK_EFF_PRECEDENCY} {@code WorkEffortAssoc} whose {@code workEffortIdTo} is the run.
+     * @param delegator the delegator used to read the production runs and their associations
+     * @param dispatcher the dispatcher passed to each {@link ProductionRun}
+     * @param productionRunId the id of the production run to start from
+     * @param productionRuns the list the production runs are appended to
+     * @throws GenericEntityException if an association cannot be read
+     */
     public static void getLinkedProductionRuns(Delegator delegator, LocalDispatcher dispatcher, String productionRunId,
                                                List<ProductionRun> productionRuns) throws GenericEntityException {
         productionRuns.add(new ProductionRun(productionRunId, delegator, dispatcher));
@@ -97,6 +114,14 @@ public final class ProductionRunHelper {
         }
     }
 
+    /**
+     * Returns the production run at the top of a chain of production runs, by following the {@code WORK_EFF_PRECEDENCY}
+     * {@code WorkEffortAssoc} records from their {@code workEffortIdFrom} to their {@code workEffortIdTo}, whatever their dates.
+     * @param delegator the delegator used to read the associations
+     * @param productionRunId the id of the production run to start from
+     * @return the id of the root production run, or {@code productionRunId} when no run follows it
+     * @throws GenericEntityException if an association cannot be read
+     */
     public static String getRootProductionRun(Delegator delegator, String productionRunId) throws GenericEntityException {
         GenericValue linkedWorkEffort = EntityQuery.use(delegator).from("WorkEffortAssoc")
                 .where("workEffortIdFrom", productionRunId, "workEffortAssocTypeId", "WORK_EFF_PRECEDENCY")

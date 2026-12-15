@@ -73,6 +73,17 @@ public class MrpServices {
         return !isBuilt && "SALES_ORDER_SHIP".equals(mrpEventTypeId);
     }
 
+    /**
+     * Implements the {@code initMrpEvents} service: deletes every {@code MrpEvent} record, and the facility's proposed
+     * {@code PRODUCT_REQUIREMENT} and {@code INTERNAL_REQUIREMENT} requirements with their roles and statuses, then creates the
+     * {@code MrpEvent} records of the run from the approved sales and purchase orders, approved requirements, open production
+     * runs, sales forecasts and, as {@code REQUIRED_MRP} events, the facility's products without events that are under their
+     * {@code ProductFacility} minimum stock.
+     * @param ctx the dispatch context
+     * @param context the service context: {@code mrpId}, {@code facilityId}, an optional {@code defaultYearsOffset} (the number of
+     *     years after now used as the date of orders without one; now when missing) and {@code locale}
+     * @return a success result, or an error result when a record cannot be read, removed or created
+     */
     public static Map<String, Object> initMrpEvents(DispatchContext ctx, Map<String, ? extends Object> context) {
         Delegator delegator = ctx.getDelegator();
         LocalDispatcher dispatcher = ctx.getDispatcher();
@@ -534,7 +545,11 @@ public class MrpServices {
      * <li>PreConditions : none</li>
      * <li>Result : We get the quantity of product available in the stocks.</li>
      * </ul>
+     * @param mrpId the id of the MRP run, used to log an error event when the inventory cannot be counted
      * @param product the product for which the Quantity Available is required
+     * @param facilityId the facility whose inventory is counted; when null, the inventory of every facility is counted
+     * @param dispatcher the dispatcher used to run the inventory service
+     * @param delegator the delegator used to write the error event
      * @return the sum of all the totalAvailableToPromise of the inventoryItem related to the product, if the related facility is Mrp available
      * (not yet implemented!!)
      */
@@ -543,6 +558,17 @@ public class MrpServices {
         return findProductMrpQoh(mrpId, product.getString("productId"), facilityId, dispatcher, delegator);
     }
 
+    /**
+     * Returns the quantity on hand of a product, read with the {@code getInventoryAvailableByFacility} service, or with the
+     * {@code getProductInventoryAvailable} service when no facility is given.
+     * @param mrpId the id of the MRP run, used to log an error event when the inventory service cannot be run
+     * @param productId the id of the product
+     * @param facilityId the facility whose inventory is counted; when null, the inventory of every facility is counted
+     * @param dispatcher the dispatcher used to run the inventory service
+     * @param delegator the delegator used to write the error event
+     * @return the {@code quantityOnHandTotal} returned by the service, null when the service returns an error, or 0 when the
+     *     service cannot be run
+     */
     public static BigDecimal findProductMrpQoh(String mrpId, String productId, String facilityId, LocalDispatcher dispatcher, Delegator delegator) {
         Map<String, Object> resultMap = null;
         try {
@@ -598,18 +624,51 @@ public class MrpServices {
                 : 0;
     }
 
+    /**
+     * Records an error of an MRP run as an {@code ERROR} {@code MrpEvent} dated now, without facility.
+     * @param mrpId the id of the MRP run
+     * @param productId the id of the product the error is about; nothing is recorded when empty
+     * @param errorMessage the message, stored as the event name; nothing is recorded when empty
+     * @param delegator the delegator used to write the event
+     */
     public static void logMrpError(String mrpId, String productId, String errorMessage, Delegator delegator) {
         logMrpError(mrpId, productId, null, UtilDateTime.nowTimestamp(), errorMessage, delegator);
     }
 
+    /**
+     * Records an error of an MRP run as an {@code ERROR} {@code MrpEvent} dated now.
+     * @param mrpId the id of the MRP run
+     * @param productId the id of the product the error is about; nothing is recorded when empty
+     * @param facilityId the facility of the event; may be null
+     * @param errorMessage the message, stored as the event name; nothing is recorded when empty
+     * @param delegator the delegator used to write the event
+     */
     public static void logMrpError(String mrpId, String productId, String facilityId, String errorMessage, Delegator delegator) {
         logMrpError(mrpId, productId, facilityId, UtilDateTime.nowTimestamp(), errorMessage, delegator);
     }
 
+    /**
+     * Records an error of an MRP run as an {@code ERROR} {@code MrpEvent} without facility.
+     * @param mrpId the id of the MRP run
+     * @param productId the id of the product the error is about; nothing is recorded when empty
+     * @param eventDate the date of the event, part of its primary key
+     * @param errorMessage the message, stored as the event name; nothing is recorded when empty
+     * @param delegator the delegator used to write the event
+     */
     public static void logMrpError(String mrpId, String productId, Timestamp eventDate, String errorMessage, Delegator delegator) {
         logMrpError(mrpId, productId, null, eventDate, errorMessage, delegator);
     }
 
+    /**
+     * Records an error of an MRP run as an {@code ERROR} {@code MrpEvent}, replacing any error event of the product at the same
+     * date. A failure writing the event is logged, not thrown.
+     * @param mrpId the id of the MRP run
+     * @param productId the id of the product the error is about; nothing is recorded when empty
+     * @param facilityId the facility of the event; may be null
+     * @param eventDate the date of the event, part of its primary key
+     * @param errorMessage the message, stored as the event name; nothing is recorded when empty
+     * @param delegator the delegator used to write the event
+     */
     public static void logMrpError(String mrpId, String productId, String facilityId, Timestamp eventDate, String errorMessage,
             Delegator delegator) {
         try {
@@ -629,6 +688,11 @@ public class MrpServices {
 
     /**
      * Returns whether a proposed supply order should be classified as late for the current MRP run.
+     * An order raised by a {@code REQUIRED_MRP} event (stock under its minimum) is never late.
+     * @param requirementStartDate the date the proposed order has to start to cover the requirement; must not be null
+     * @param runStartedAt the start time of the MRP run
+     * @param sourceEvent the {@code MrpEvent} that raised the requirement; may be null
+     * @return true if the order would have to start before the run started
      */
     public static boolean isProposedOrderLate(Timestamp requirementStartDate, Timestamp runStartedAt, GenericValue sourceEvent) {
         if (sourceEvent != null && "REQUIRED_MRP".equals(sourceEvent.getString("mrpEventTypeId"))) {
@@ -646,6 +710,7 @@ public class MrpServices {
      * @param startDate            the startDate of the productionRun which will used to produce the product
      * @param routingTaskStartDate Map with all the routingTask as keys and startDate of each of them
      * @param listComponent        a List with all the components
+     * @param facilityId           the facility of the created events; may be null
      */
 
     public static void processBomComponent(String mrpId, GenericValue product, BigDecimal eventQuantity, Timestamp startDate,
@@ -691,6 +756,15 @@ public class MrpServices {
 
     /**
      * Create queue-time run log and tracker metadata before queueing MRP through executeMrp.
+     * Implements the {@code createMrpRunLogAndTrackerBeforeQueueingMrp} service, which runs in a new transaction. The
+     * {@code RuntimeData} and {@code JobTracker} records are created only when {@code jobTrackerId} equals the run log id and
+     * no such tracker exists yet.
+     * @param ctx the dispatch context
+     * @param context the service context: optional {@code mrpRunLogId} (else {@code jobTrackerId}, else a new sequence id),
+     *     {@code jobTrackerId}, {@code mrpName} (else the {@code ManufacturingMrpRunDefaultName} label), {@code facilityId},
+     *     {@code facilityGroupId}, {@code defaultYearsOffset}, {@code runStatusId} ({@code SERVICE_PENDING} by default),
+     *     {@code startedAt} (now by default), {@code userLogin} and {@code locale}
+     * @return a success result with the {@code mrpRunLogId}, or an error result when a record cannot be created
      */
     public static Map<String, Object> createMrpRunLogAndTrackerBeforeQueueingMrp(DispatchContext ctx, Map<String, ? extends Object> context) {
         Delegator delegator = ctx.getDelegator();
@@ -790,6 +864,12 @@ public class MrpServices {
      * 4. When executeMrp ends, finishMrpRunLog marks MrpRunLog as SERVICE_FINISHED or SERVICE_FAILED.
      * 5. If queueing fails and executeMrp never runs, mark MrpRunLog as SERVICE_FAILED.
      * 6. If queueing succeeds, attach JobSandbox.jobId to MrpRunLog so the run history identifies the job.
+     * @param ctx the dispatch context
+     * @param context the service context: {@code facilityId} or {@code facilityGroupId} (one is required), optional
+     *     {@code mrpName} and {@code defaultYearsOffset}, the other {@code executeMrp} inputs, {@code userLogin} and {@code locale}
+     * @return a success result with the queued run's state read back from {@code MrpRunLog}: {@code runId} and {@code mrpRunLogId}
+     *     (the same id), {@code jobId}, {@code statusId}, {@code runTime} (an ISO-8601 duration) and {@code durationMillis}
+     *     (in milliseconds) among others; or an error result when no facility is given or the run cannot be logged or queued
      */
     public static Map<String, Object> launchMrpRun(DispatchContext ctx, Map<String, ? extends Object> context) {
         Delegator delegator = ctx.getDelegator();

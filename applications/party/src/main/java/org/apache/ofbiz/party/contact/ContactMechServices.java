@@ -903,6 +903,12 @@ public class ContactMechServices {
 
     /**
      * Copies all contact mechs from one party to another. Does not delete or overwrite any contact mechs.
+     * Implements the {@code copyPartyContactMechs} service: for each current contact mech of the source party, runs
+     * {@code createPartyContactMech} for the target party, keeping its solicitation flag and extension, then
+     * {@code createPartyContactMechPurpose} for each of its current purposes. The first failing call ends the copy.
+     * @param dctx the dispatch context
+     * @param context the service context: {@code partyIdFrom}, {@code partyIdTo}, {@code userLogin} and {@code locale}
+     * @return a success result, or an error result when one of the called services fails
      */
     public static Map<String, Object> copyPartyContactMechs(DispatchContext dctx, Map<String, ? extends Object> context) {
         Delegator delegator = dctx.getDelegator();

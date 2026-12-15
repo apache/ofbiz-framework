@@ -38,18 +38,53 @@ public final class ContactHelper {
 
     private ContactHelper() { }
 
+    /**
+     * Returns all contact mechanisms of a party, whatever their purpose or type.
+     * @param party the {@code Party} value (or any value with a {@code PartyContactMech} relation), may be null
+     * @param includeOld whether expired {@code PartyContactMech} records are included
+     * @return the {@code ContactMech} values, most recently assigned first; {@code null} when {@code party} is null
+     *     and an empty collection when the records cannot be read
+     */
     public static Collection<GenericValue> getContactMech(GenericValue party, boolean includeOld) {
         return getContactMech(party, null, null, includeOld);
     }
 
+    /**
+     * Returns the contact mechanisms of a party that have the given type.
+     * @param party the {@code Party} value (or any value with a {@code PartyContactMech} relation), may be null
+     * @param contactMechTypeId the {@code ContactMechType} to keep, such as {@code EMAIL_ADDRESS}; null for any type
+     * @param includeOld whether expired {@code PartyContactMech} records are included
+     * @return the {@code ContactMech} values, most recently assigned first; {@code null} when {@code party} is null
+     *     and an empty collection when the records cannot be read
+     */
     public static Collection<GenericValue> getContactMechByType(GenericValue party, String contactMechTypeId, boolean includeOld) {
         return getContactMech(party, null, contactMechTypeId, includeOld);
     }
 
+    /**
+     * Returns the contact mechanisms of a party that are used for the given purpose.
+     * @param party the {@code Party} value (or any value with a {@code PartyContactMechPurpose} relation), may be null
+     * @param contactMechPurposeTypeId the {@code ContactMechPurposeType}, such as {@code BILLING_LOCATION}; null for any
+     *     purpose
+     * @param includeOld whether expired {@code PartyContactMechPurpose} and {@code PartyContactMech} records are included
+     * @return the {@code ContactMech} values, most recently assigned first; {@code null} when {@code party} is null
+     *     and an empty collection when the records cannot be read
+     */
     public static Collection<GenericValue> getContactMechByPurpose(GenericValue party, String contactMechPurposeTypeId, boolean includeOld) {
         return getContactMech(party, contactMechPurposeTypeId, null, includeOld);
     }
 
+    /**
+     * Returns the contact mechanisms of a party, optionally restricted to a purpose and a type. With a purpose, the
+     * {@code PartyContactMech} records are reached through the party's {@code PartyContactMechPurpose} records.
+     * @param party the {@code Party} value (or any value with the {@code PartyContactMech} and
+     *     {@code PartyContactMechPurpose} relations), may be null
+     * @param contactMechPurposeTypeId the {@code ContactMechPurposeType} to keep; null for any purpose
+     * @param contactMechTypeId the {@code ContactMechType} to keep; null for any type
+     * @param includeOld whether expired {@code PartyContactMechPurpose} and {@code PartyContactMech} records are included
+     * @return the {@code ContactMech} values, most recently assigned first; {@code null} when {@code party} is null
+     *     and an empty collection when the records cannot be read
+     */
     public static Collection<GenericValue> getContactMech(GenericValue party, String contactMechPurposeTypeId, String
             contactMechTypeId, boolean includeOld) {
         if (party == null) {
@@ -83,6 +118,12 @@ public final class ContactHelper {
         }
     }
 
+    /**
+     * Formats a credit card for display as its card type, the last four digits of its number and its expiry date,
+     * separated by spaces. The number is left out when it has four digits or fewer.
+     * @param creditCardInfo the {@code CreditCard} value, not null
+     * @return the formatted card, for example {@code "CCT_VISA 1111 12/2030"}
+     */
     public static String formatCreditCard(GenericValue creditCardInfo) {
         StringBuilder result = new StringBuilder(16);
 

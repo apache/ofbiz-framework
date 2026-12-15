@@ -36,10 +36,22 @@ public final class PartyHelper {
 
     private PartyHelper() { }
 
+    /**
+     * Returns the display name of a party, first name first; see {@link #getPartyName(GenericValue, boolean)}.
+     * @param partyObject a {@code Person}, {@code PartyGroup} or other value with a {@code partyId} field, may be null
+     * @return the party name, or an empty string when {@code partyObject} is null or has no {@code partyId}
+     */
     public static String getPartyName(GenericValue partyObject) {
         return getPartyName(partyObject, false);
     }
 
+    /**
+     * Returns the display name of a party, read from the cached {@code PartyNameView}.
+     * @param delegator the delegator used to read {@code PartyNameView}
+     * @param partyId the party to name
+     * @param lastNameFirst whether a person's name is written as "last, first middle"
+     * @return the party name, or {@code partyId} itself when no {@code PartyNameView} record is found or it cannot be read
+     */
     public static String getPartyName(Delegator delegator, String partyId, boolean lastNameFirst) {
         GenericValue partyObject = null;
         try {
@@ -56,6 +68,14 @@ public final class PartyHelper {
         return formatPartyNameObject(partyObject, lastNameFirst);
     }
 
+    /**
+     * Returns the display name of a party. A {@code Person} or {@code PartyGroup} value is formatted directly; any other
+     * value is used only for its {@code partyId}, whose name is then looked up in {@code PartyNameView}.
+     * @param partyObject a {@code Person}, {@code PartyGroup} or other value with a {@code partyId} field, may be null
+     * @param lastNameFirst whether a person's name is written as "last, first middle"
+     * @return the party name, the {@code partyId} when no name is found, or an empty string when {@code partyObject}
+     *     is null or has no {@code partyId}
+     */
     public static String getPartyName(GenericValue partyObject, boolean lastNameFirst) {
         if (partyObject == null) {
             return "";
@@ -77,6 +97,13 @@ public final class PartyHelper {
         return getPartyName(partyObject.getDelegator(), partyId, lastNameFirst);
     }
 
+    /**
+     * Formats the name fields of a value: the first, middle and last names when the entity has all three fields,
+     * followed by the {@code groupName} when the entity has that field and it is set. Missing parts are skipped.
+     * @param partyValue a value such as {@code Person}, {@code PartyGroup} or {@code PartyNameView}, may be null
+     * @param lastNameFirst whether a person's name is written as "last, first middle" rather than "first middle last"
+     * @return the formatted name, or an empty string when {@code partyValue} is null or has none of these fields
+     */
     public static String formatPartyNameObject(GenericValue partyValue, boolean lastNameFirst) {
         if (partyValue == null) {
             return "";

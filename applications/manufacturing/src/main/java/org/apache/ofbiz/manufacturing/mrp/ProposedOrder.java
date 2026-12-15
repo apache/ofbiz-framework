@@ -64,6 +64,16 @@ public class ProposedOrder {
     private BigDecimal quantity;
 
 
+    /**
+     * Creates a proposed order for a quantity of a product needed at a date; its start date is not computed yet.
+     * @param product the {@code Product} to build or purchase, not null
+     * @param facilityId the facility the product is needed in, used for purchased products
+     * @param manufacturingFacilityId the facility the product is built in, used for built products
+     * @param isBuilt true for a production run proposal ({@code INTERNAL_REQUIREMENT}), false for a purchase proposal
+     *     ({@code PRODUCT_REQUIREMENT})
+     * @param requiredByDate the date the product is needed by
+     * @param quantity the quantity to supply
+     */
     public ProposedOrder(GenericValue product, String facilityId, String manufacturingFacilityId, boolean isBuilt, Timestamp requiredByDate,
                          BigDecimal quantity) {
         this.product = product;
@@ -111,6 +121,15 @@ public class ProposedOrder {
      * <li>if ProposedOrder.isBuild a Map with all the routingTaskId as keys and estimatedStartDate as value.</li>
      * <li>else null.</li>
      * </ul>
+     * @param mrpEventTypeId the {@code MrpEventType} of the demand; the shipping and supplier lead times of purchased products
+     *     are applied only for {@code SALES_ORDER_SHIP}
+     * @param facilityDaysToShip the facility's {@code daysToShip}, as 8-hour days, added after the last routing task of a built
+     *     product and before the required date of a purchased one
+     * @param supplierLeadTimeDays the supplier lead time of a purchased product, as 8-hour days
+     * @param routing the routing of a built product; when null, the product's routing, else its virtual product's, is looked up
+     * @param delegator the delegator used to read the routing tasks and calendars
+     * @param dispatcher the dispatcher used to run the routing and task time services
+     * @param userLogin the user login passed to the {@code getProductRouting} service and the bill of materials lookup
      **/
     public Map<String, Object> calculateStartDate(String mrpEventTypeId, int facilityDaysToShip, int supplierLeadTimeDays,
             GenericValue routing, Delegator delegator, LocalDispatcher dispatcher, GenericValue userLogin) {
@@ -262,6 +281,9 @@ public class ProposedOrder {
     /**
      * calculate the ProposedOrder quantity and update the quantity property.
      * Read the first ProductFacility.reorderQuantity and calculate the quantity : if (quantity &lt; reorderQuantity) quantity = reorderQuantity;
+     * @param reorderQuantity the {@code ProductFacility} reorder quantity, not null
+     * @param minimumStock the {@code ProductFacility} minimum stock; not used yet
+     * @param listIterIEP the iterator over the product's remaining MRP events; not used yet
      **/
     // FIXME: facilityId
     public void calculateQuantityToSupply(BigDecimal reorderQuantity, BigDecimal minimumStock, ListIterator<GenericValue> listIterIEP) {
@@ -275,6 +297,7 @@ public class ProposedOrder {
     /**
      * create a ProposedOrder in the Requirement Entity calling the createRequirement service.
      * @param ctx The DispatchContext used to call service to create the Requirement Entity record.
+     * @param userLogin the user login passed to the bill of materials explosion that computes the start date of a built product
      * @return String the requirementId
      **/
     public String create(DispatchContext ctx, GenericValue userLogin) {
