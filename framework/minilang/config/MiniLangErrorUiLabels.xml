@@ -26,6 +26,7 @@
         <value xml:lang="fr">La transaction ne peut débuter, une erreur est survenue</value>
         <value xml:lang="it">Errore provando a iniziare una transazione, non è possibile eseguire il metodo</value>
         <value xml:lang="ja">トランザクションの開始時にエラー、メソッドを処理できません</value>
+        <value xml:lang="ko">트랜잭션 시작 중 오류가 발생하여 메서드를 처리할 수 없습니다.</value>
         <value xml:lang="ro">Eroare la incercarea de a initia o</value>
         <value xml:lang="ru">Попытка начать транзакцию завершилась ошибкой, невозможно обработать метод</value>
         <value xml:lang="th">Error : ผิดพลด ! ในการเริ่มต้นดำเนินการ ไม่สามารถประมวลผลวิธีการนี้ได้</value>
@@ -39,6 +40,7 @@
         <value xml:lang="fr">Erreur pendant la simple-method</value>
         <value xml:lang="it">Errore nell'esecuzione del metodo-semplice</value>
         <value xml:lang="ja">シンプルメソッド実行時エラー</value>
+        <value xml:lang="ko">simple-method 실행 중 오류가 발생했습니다.</value>
         <value xml:lang="ro">Eroare in executia metodei-simple</value>
         <value xml:lang="ru">Ошибка выполнения simple-method</value>
         <value xml:lang="th">Error : ผิดพลาด ! ในการรัน simple-method</value>
@@ -49,6 +51,7 @@
         <value xml:lang="en">calling service ${serviceName} in ${methodName}</value>
         <value xml:lang="it">eseguendo il servizio ${serviceName} in ${methodName}</value>
         <value xml:lang="ja">サービス ${serviceName} を ${methodName} で呼び出し</value>
+        <value xml:lang="ko">${methodName}에서 서비스 ${serviceName} 호출</value>
         <value xml:lang="zh">在${methodName}中调用服务${serviceName} </value>
         <value xml:lang="zh-TW">在${methodName}中呼叫服務${serviceName} </value>
     </property>
@@ -59,6 +62,7 @@
         <value xml:lang="fr">Vous devez être connecté pour pouvoir achever le process ${shortDescription}</value>
         <value xml:lang="it">Tu devi essere autenticato per completare il processo ${shortDescription}</value>
         <value xml:lang="ja">[${shortDescription}] プロセスの完了にはログインが必要です</value>
+        <value xml:lang="ko">[${shortDescription}] 프로세스를 완료하려면 로그인해야 합니다.</value>
         <value xml:lang="ro">Trebbie sa fii autentificat pentru a putea completa procesul ${shortDescription}</value>
         <value xml:lang="ru">Для завершения процесса ${shortDescription} вы должны зарегистрироваться в системе</value>
         <value xml:lang="th">คุณต้องทำการเข้าสู่ระบบในการประมวลผล  [${shortDescription}] ให้เสร็จสมบูรณ์</value>

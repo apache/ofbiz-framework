@@ -24,6 +24,7 @@
         <value xml:lang="fr">Erreur : </value>
         <value xml:lang="it">Errore: </value>
         <value xml:lang="ja">エラー:</value>
+        <value xml:lang="ko">오류: </value>
         <value xml:lang="nl">Fout: </value>
         <value xml:lang="zh">错误：</value>
         <value xml:lang="zh-TW">錯誤:</value>
@@ -44,6 +45,7 @@
         <value xml:lang="fr">Opération réussie.</value>
         <value xml:lang="it">L'azione è stata eseguita con successo.</value>
         <value xml:lang="ja">操作は成功しました。</value>
+        <value xml:lang="ko">작업이 성공적으로 수행되었습니다.</value>
         <value xml:lang="nl">De acties is met succes uitgevoerd.</value>
         <value xml:lang="ro">Operatia a fost executata cu succes.</value>
         <value xml:lang="ru">Действие выполнено успешно.</value>
@@ -57,6 +59,7 @@
         <value xml:lang="fr">Erreur : </value>
         <value xml:lang="it">Errore: </value>
         <value xml:lang="ja">エラー:</value>
+        <value xml:lang="ko">오류: </value>
         <value xml:lang="nl">Fout: </value>
         <value xml:lang="zh">错误：</value>
         <value xml:lang="zh-TW">錯誤:</value>
