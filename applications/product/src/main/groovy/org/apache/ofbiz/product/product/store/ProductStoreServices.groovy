@@ -83,7 +83,9 @@ Map updateProductStore() {
     store.setNonPKFields(parameters)
 
     // visualThemeId must be replaced by ecomThemeId because of Entity.field names conflict. See OFBIZ-10567
-    store.visualThemeId = parameters.ecomThemeId
+    if (parameters.ecomThemeId != null) {
+        store.visualThemeId = parameters.ecomThemeId
+    }
     if (store.showPricesWithVatTax == 'Y') {
         if (!store.vatTaxAuthGeoId) {
             return error(UtilProperties.getMessage('ProductUiLabels', 'ProductVatTaxAuthGeoNotSet', parameters.locale))
