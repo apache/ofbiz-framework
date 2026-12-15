@@ -34,6 +34,8 @@ import org.apache.ofbiz.base.util.UtilProperties;
 import org.apache.ofbiz.base.util.UtilValidate;
 import org.apache.ofbiz.base.util.UtilXml;
 import org.apache.ofbiz.base.util.cache.UtilCache;
+import org.apache.ofbiz.entity.GenericValue;
+import org.apache.ofbiz.security.Security;
 import org.apache.ofbiz.service.DispatchContext;
 import org.apache.ofbiz.service.ServiceUtil;
 import org.jsoup.parser.Parser;
@@ -49,6 +51,11 @@ public class SaveLabelsToXmlFile {
 
     public static Map<String, Object> saveLabelsToXmlFile(DispatchContext dctx, Map<String, ? extends Object> context) {
         Locale locale = (Locale) context.get("locale");
+        Security security = dctx.getSecurity();
+        GenericValue userLogin = (GenericValue) context.get("userLogin");
+        if (security == null || !security.hasEntityPermission("LABEL_MANAGER", "_UPDATE", userLogin)) {
+            return ServiceUtil.returnError(UtilProperties.getMessage(RESOURCE, "WebtoolsPermissionError", locale));
+        }
         String fileName = (String) context.get("fileName");
         if (UtilValidate.isEmpty(fileName)) {
             Debug.logError("labelFileName cannot be empty", MODULE);
