@@ -18,6 +18,7 @@
 */
 package org.apache.ofbiz.accounting.payment
 
+import java.math.RoundingMode
 import java.sql.Timestamp
 
 import org.apache.ofbiz.accounting.invoice.InvoiceWorker
@@ -92,7 +93,10 @@ Map getInvoicePaymentInfoList() {
                                       termTypeId: invoiceTerm.termTypeId,
                                       dueDate: UtilDateTime.getDayEnd(invoice.invoiceDate, invoiceTerm.termDays)]
 
-            BigDecimal invoiceTermAmount = (invoiceTerm.termValue * invoiceTotalAmount ) / 100
+            // the minilang calculate rounded to two decimals (half even) after the multiplication and after the division,
+            // and treated a missing termValue as zero
+            BigDecimal invoiceTermAmount = (((invoiceTerm.termValue ?: BigDecimal.ZERO) * invoiceTotalAmount)
+                    .setScale(2, RoundingMode.HALF_EVEN) / 100).setScale(2, RoundingMode.HALF_EVEN)
             invoicePaymentInfo.amount = invoiceTermAmount
             computedTotalAmount += invoicePaymentInfo.amount as BigDecimal
 
@@ -193,7 +197,7 @@ Map createPaymentAndApplicationForParty() {
         }
         serviceResult = run service: 'createPayment', with: [paymentTypeId: 'VENDOR_PAYMENT',
                                                              partyIdFrom: parameters.organizationPartyId,
-                                                             currencyUomId: serviceResult.partyAccountingPreference.baseCurrencyUomId,
+                                                             currencyUomId: serviceResult.partyAccountingPreference?.baseCurrencyUomId,
                                                              partyIdTo: parameters.partyId,
                                                              statusId: 'PMNT_SENT',
                                                              amount: paymentAmount,
@@ -264,7 +268,7 @@ Map getPaymentRunningTotal() {
     if (parameters.organizationPartyId) {
         Map serviceResult = run service: 'getPartyAccountingPreferences', with: [organizationPartyId: parameters.organizationPartyId]
         GenericValue partyAcctgPreference = serviceResult.partyAccountingPreference
-        currencyUomId = partyAcctgPreference.baseCurrencyUomId ?:
+        currencyUomId = partyAcctgPreference?.baseCurrencyUomId ?:
                 EntityUtilProperties.getPropertyValue('general', 'currency.uom.id.default', delegator)
     } else  {
         currencyUomId = EntityUtilProperties.getPropertyValue('general', 'currency.uom.id.default', delegator)
@@ -422,7 +426,6 @@ Map createPaymentAndApplication() {
 Map createFinAccoutnTransFromPayment() {
     Map result = run service: 'createFinAccountTrans', with: [*: parameters,
                                                               finAccountTransTypeId: 'WITHDRAWAL',
-                                                              partyId: parameters.organizationPartyId,
                                                               transactionDate: UtilDateTime.nowTimestamp(),
                                                               entryDate: UtilDateTime.nowTimestamp(),
                                                               statusId: 'FINACT_TRNS_CREATED',
@@ -465,7 +468,7 @@ Map cancelPaymentBatch() {
 
     if (paymentGroupMemberAndTransList) {
         require(paymentGroupMemberAndTransList[0].finAccountTransStatusId != 'FINACT_TRNS_APPROVED',
-                label('AccountingErrorUiLabels', 'AccountingTransactionIsAlreadyReconciled'))
+                label('AccountingUiLabels', 'AccountingTransactionIsAlreadyReconciled'))
 
         for (GenericValue paymentGroupMember : paymentGroupMemberAndTransList) {
             Map result = run service: 'expirePaymentGroupMember', with: paymentGroupMember.getAllFields()
@@ -527,7 +530,7 @@ Map cancelCheckRunPayments() {
                 }
             }
         } else {
-            return error(label('AccountingErrorUiLabels', 'AccountingCheckIsAlreadyIssued'))
+            return error(label('AccountingUiLabels', 'AccountingCheckIsAlreadyIssued'))
         }
     }
     return success()
@@ -582,7 +585,10 @@ Map createPaymentAndPaymentGroupForInvoices() {
                                                                             finAccountId: paymentMethod.finAccountId,
                                                                             partyId: partyId,
                                                                             invoices: invoice]
-        paymentIds << result.paymentId
+        // a party whose invoices have nothing outstanding gets no payment
+        if (result.paymentId) {
+            paymentIds << result.paymentId
+        }
     }
     if (paymentIds) {
         result = run service: 'createPaymentGroupAndMember',
@@ -662,7 +668,7 @@ Map createPaymentFromOrder() {
                             termTypeId: 'FIN_PAYMENT_TERM')
                     .queryFirst()
             if (orderTerm && orderTerm.termDays) {
-                parameters.effectiveDate = UtilDateTime.addDaysToTimestamp(UtilDateTime.nowTimestamp(), orderTerm.termDays)
+                parameters.effectiveDate = UtilDateTime.addDaysToTimestamp(UtilDateTime.nowTimestamp(), orderTerm.termDays as int)
             }
         }
         parameters.effectiveDate = parameters.effectiveDate ?: UtilDateTime.nowTimestamp()
@@ -671,7 +677,7 @@ Map createPaymentFromOrder() {
 
         Map result = run service: 'getPartyAccountingPreferences', with: [organizationPartyId: organizationPartyId]
         GenericValue partyAcctgPreference = result.partyAccountingPreference
-        if (partyAcctgPreference.baseCurrencyUomId &&
+        if (partyAcctgPreference?.baseCurrencyUomId &&
                 orderHeader.currencyUom == partyAcctgPreference.baseCurrencyUomId) {
             parameters.currencyUomId = orderHeader.currencyUom
             parameters.amount = orderHeader.grandTotal
@@ -790,7 +796,7 @@ Map setPaymentStatus() {
 
     if (oldStatusId != parameters.statusId) {
         GenericValue statusChange = from('StatusValidChange').where('statusId', oldStatusId, 'statusIdTo', parameters.statusId).cache().queryOne()
-        require(statusChange as boolean, label('CommonUiLabels', 'CommonErrorNoStatusValidChange'))
+        require(statusChange as boolean, label('CommonUiLabels', 'CommonErrorNoStatusValidChange', [lookedUpValue: payment, parameters: parameters]))
 
         // payment method is mandatory when set to sent or received
         require(!['PMNT_RECEIVED', 'PMNT_SENT'].contains(parameters.statusId) || payment.paymentMethodId,
@@ -906,11 +912,11 @@ Map createMatchingPaymentApplication() {
                         return isInvoiceInForeignCurrencyResp
                     }
 
-                    if (isInvoiceInForeignCurrencyResp.isForeign
-                            && invoiceTotal == payment.actualCurrencyAmount
-                            && invoice.currencyUomId == payment.actualCurrencyUomId) {
-                        invoiceId = invoice.invoiceId
-                        amountApplied = payment.actualCurrencyAmount
+                    if (isInvoiceInForeignCurrencyResp.isForeign) {
+                        if (invoiceTotal == payment.actualCurrencyAmount && invoice.currencyUomId == payment.actualCurrencyUomId) {
+                            invoiceId = invoice.invoiceId
+                            amountApplied = payment.actualCurrencyAmount
+                        }
                     } else if (invoiceTotal == payment.amount && invoice.currencyUomId == payment.currencyUomId) {
                         invoiceId = invoice.invoiceId
                         amountApplied = payment.amount
@@ -954,10 +960,13 @@ Map removePaymentApplication() {
     Map paymentApplicationFields = paymentApplication.getAllFields()
 
     String toMessage = ''
+    // the labels read ${paymentApplication.x} and, for the amount, ${currencyUomId}, the currency of the application
+    Map labelContext = [paymentApplication: paymentApplication, currencyUomId: '']
     // check payment
     if (paymentApplication.paymentId) {
         GenericValue payment = from('Payment').where(paymentId: paymentApplication.paymentId).queryOne()
         require(payment.statusId != 'PMNT_CONFIRMED', label('AccountingUiLabels', 'AccountingPaymentApplicationCannotRemovedWithConfirmedStatus'))
+        labelContext.currencyUomId = payment.currencyUomId
     }
 
     // check invoice
@@ -968,12 +977,13 @@ Map removePaymentApplication() {
             run service: 'setInvoiceStatus', with: [invoiceId: paymentApplication.invoiceId,
                                                     statusId: 'INVOICE_READY']
         }
-        toMessage = label('AccountingUiLabels', 'AccountingPaymentApplToInvoice', paymentApplicationFields)
+        labelContext.currencyUomId = invoice.currencyUomId
+        toMessage = label('AccountingUiLabels', 'AccountingPaymentApplToInvoice', labelContext)
     }
 
     // check invoice item
     if (paymentApplication.invoiceItemSeqId) {
-        toMessage = label('AccountingUiLabels', 'AccountingApplicationToInvoiceItem', paymentApplicationFields)
+        toMessage = label('AccountingUiLabels', 'AccountingApplicationToInvoiceItem', labelContext)
     }
 
     // check toPayment
@@ -981,20 +991,22 @@ Map removePaymentApplication() {
         GenericValue toPayment = from('Payment').where(paymentId: paymentApplication.toPaymentId).queryOne()
         require(toPayment.statusId != 'PMNT_CONFIRMED',
                 label('AccountingUiLabels', 'AccountingPaymentApplicationCannotRemovedWithConfirmedStatus'))
-        toMessage = label('AccountingUiLabels', 'AccountingPaymentApplToPayment', paymentApplicationFields)
+        toMessage = label('AccountingUiLabels', 'AccountingPaymentApplToPayment', labelContext)
     }
 
     // check billing account
     if (paymentApplication.billingAccountId) {
-        toMessage = label('AccountingUiLabels', 'AccountingPaymentApplToBillingAccount', paymentApplicationFields)
+        GenericValue billingAccount = from('BillingAccount').where(billingAccountId: paymentApplication.billingAccountId).queryOne()
+        labelContext.currencyUomId = billingAccount.accountCurrencyUomId
+        toMessage = label('AccountingUiLabels', 'AccountingPaymentApplToBillingAccount', labelContext)
     }
 
     // check tax authority
     if (paymentApplication.taxAuthGeoId) {
-        toMessage = label('AccountingUiLabels', 'AccountingPaymentApplToTaxAuth', paymentApplicationFields)
+        toMessage = label('AccountingUiLabels', 'AccountingPaymentApplToTaxAuth', labelContext)
     }
 
     // finally delete application
     paymentApplication.remove()
-    return success(label('AccountingUiLabels', 'AccountingPaymentApplRemoved') + ' ' + toMessage, paymentApplicationFields)
+    return success(label('AccountingUiLabels', 'AccountingPaymentApplRemoved', labelContext) + ' ' + toMessage, paymentApplicationFields)
 }
