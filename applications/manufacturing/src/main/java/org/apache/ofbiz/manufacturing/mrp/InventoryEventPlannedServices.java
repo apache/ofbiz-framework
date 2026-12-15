@@ -33,6 +33,9 @@ import org.apache.ofbiz.entity.util.EntityQuery;
 import org.apache.ofbiz.service.DispatchContext;
 import org.apache.ofbiz.service.ServiceUtil;
 
+/**
+ * Services and helpers that record the planned inventory movements of an MRP run as {@code MrpEvent} records.
+ */
 public class InventoryEventPlannedServices {
 
     private static final String MODULE = InventoryEventPlannedServices.class.getName();
@@ -63,6 +66,17 @@ public class InventoryEventPlannedServices {
         return ServiceUtil.returnSuccess();
     }
 
+    /**
+     * Creates the {@code MrpEvent} with the given primary key, or, when it exists, adds the quantity to it, appends the event
+     * name to its {@code eventName} after a comma, marks it late if {@code isLate} is set and fills its facility if empty.
+     * @param mrpEventKeyMap the primary key of the event: {@code mrpId}, {@code productId}, {@code eventDate} and {@code mrpEventTypeId}
+     * @param newQuantity the quantity of the event, negative for a requirement; must not be null
+     * @param facilityId the facility of the event; may be null
+     * @param eventName a description of the event's source, such as an order or production run reference; may be null
+     * @param isLate whether the event is late; when true the {@code isLate} field is set to {@code "Y"}
+     * @param delegator the delegator used to read and write the event
+     * @throws GenericEntityException if the event cannot be read or stored
+     */
     public static void createOrUpdateMrpEvent(Map<String, Object> mrpEventKeyMap, BigDecimal newQuantity, String facilityId,
             String eventName, boolean isLate, Delegator delegator) throws GenericEntityException {
         GenericValue mrpEvent = null;

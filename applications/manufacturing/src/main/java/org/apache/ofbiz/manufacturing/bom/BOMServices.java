@@ -437,6 +437,16 @@ public class BOMServices {
         return result;
     }
 
+    /**
+     * Implements the {@code getNotAssembledComponents} service: explodes the {@code MANUF_COMPONENT} bill of materials of a product
+     * and returns the components that are not manufactured, so are taken from the warehouse.
+     * @param dctx the dispatch context
+     * @param context the service context: {@code productId}, an optional {@code quantity} (1 by default) and {@code amount}
+     *     (0 by default), an optional {@code fromDate} in {@link Timestamp} string format (now by default or when it cannot be
+     *     parsed), {@code userLogin} and {@code locale}
+     * @return a success result whose {@code notAssembledComponents} lists the {@link BOMNode} components, or an error result when
+     *     the tree cannot be built
+     */
     public static Map<String, Object> getNotAssembledComponents(DispatchContext dctx, Map<String, ? extends Object> context) {
         Map<String, Object> result = new HashMap<>();
         Delegator delegator = dctx.getDelegator();
@@ -490,6 +500,15 @@ public class BOMServices {
     // ---------------------------------------------
     // Service for the Product (Shipment) component
     //
+    /**
+     * Implements the {@code createShipmentPackages} service, the package configurator: groups the items of a shipment by ordering
+     * party and by the {@code shipmentBoxTypeId} of each product, or of each component when the product is shipped in several
+     * packages, and creates {@code ShipmentPackage} and {@code ShipmentPackageContent} records, filling each box along its length
+     * with the products' {@code shippingDepth} (else {@code productDepth}, else 1). Products without a box type are not packed.
+     * @param dctx the dispatch context
+     * @param context the service context: {@code shipmentId}, {@code userLogin} and {@code locale}
+     * @return a success result, or an error result when the shipment already has packages or a record cannot be read or created
+     */
     public static Map<String, Object> createShipmentPackages(DispatchContext dctx, Map<String, ? extends Object> context) {
         Map<String, Object> result = new HashMap<>();
         Delegator delegator = dctx.getDelegator();

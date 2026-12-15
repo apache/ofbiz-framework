@@ -72,6 +72,13 @@ public class ProductionRun {
      */
     private boolean quantityIsUpdated = false;
 
+    /**
+     * Loads the production run with the given id; when the id is the one of a {@code PROD_ORDER_TASK}, its parent production run
+     * is loaded. Use {@link #exist()} to check whether it was found.
+     * @param productionRunId the {@code WorkEffort} id of the production run or of one of its tasks; may be empty
+     * @param delegator the delegator used to read the production run
+     * @param dispatcher the dispatcher used to run the task time estimation services; not kept when the id is empty
+     */
     public ProductionRun(String productionRunId, Delegator delegator, LocalDispatcher dispatcher) {
         this.dispatcher = UtilValidate.isEmpty(productionRunId) ? null : dispatcher;
         this.productionRun = findProductionRun(productionRunId, delegator);
@@ -260,6 +267,7 @@ public class ProductionRun {
      * Read the listRoutingTask and for each recalculated and update the estimatedStart and endDate in the object.
      * No store in the database is done.
      * @param priority give the routingTask start point to recalculated
+     * @param startDate the estimated start date of the first recalculated routing task
      * @return the estimatedCompletionDate calculated
      **/
     public Timestamp recalculateEstimatedCompletionDate(Long priority, Timestamp startDate) {
@@ -285,6 +293,7 @@ public class ProductionRun {
     }
     /**
      * call recalculateEstimatedCompletionDate(0, estimatedStartDate), so recalculated for all the routing tasks.
+     * @return the estimatedCompletionDate calculated, or null if the production run does not exist or has no routing task
      */
     public Timestamp recalculateEstimatedCompletionDate() {
         this.updateCompletionDate = false;
@@ -415,9 +424,29 @@ public class ProductionRun {
      * FIXME: the two getEstimatedTaskTime(...) methods will be removed and
      * implemented in the "getEstimatedTaskTime" service.
      */
+    /**
+     * Returns the estimated time of a routing task for a quantity, without product or routing context.
+     * @param task the routing task {@code WorkEffort}; 0 is returned when null
+     * @param quantity the quantity to produce; 1 when null
+     * @param dispatcher the dispatcher used to run the task's estimate calculation service
+     * @return the estimated time in milliseconds
+     * @see #getEstimatedTaskTime(GenericValue, BigDecimal, String, String, LocalDispatcher)
+     */
     public static long getEstimatedTaskTime(GenericValue task, BigDecimal quantity, LocalDispatcher dispatcher) {
         return getEstimatedTaskTime(task, quantity, null, null, dispatcher);
     }
+    /**
+     * Returns the estimated time of a routing task for a quantity: its {@code estimatedSetupMillis} plus its
+     * {@code estimatedMilliSeconds} (1 when not set) times the quantity. When the task has an {@code estimateCalcMethod}, the
+     * {@code CustomMethod} service it names is run with the task, quantity, product and routing in its {@code arguments} map, and
+     * its {@code totalTime} is returned instead; a failure reading or running that method is logged and the computed time is kept.
+     * @param task the routing task {@code WorkEffort}; 0 is returned when null
+     * @param quantity the quantity to produce; 1 when null
+     * @param productId the id of the product passed to the estimate calculation service; may be null
+     * @param routingId the id of the routing passed to the estimate calculation service; may be null
+     * @param dispatcher the dispatcher used to run the estimate calculation service
+     * @return the estimated time in milliseconds
+     */
     public static long getEstimatedTaskTime(GenericValue task, BigDecimal quantity, String productId, String routingId, LocalDispatcher dispatcher) {
         if (quantity == null) {
             quantity = BigDecimal.ONE;

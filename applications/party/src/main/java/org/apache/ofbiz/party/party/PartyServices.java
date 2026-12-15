@@ -202,6 +202,14 @@ public class PartyServices {
     /**
      * Sets a party status.
      * <b>security check</b>: the status change must be defined in StatusValidChange.
+     * Implements the {@code setPartyStatus} service: when the status differs, stores it on the {@code Party}, records
+     * a {@code PartyStatus} entry and, for {@code PARTY_DISABLED}, disables all the party's enabled user logins. A party
+     * without a status takes the new one without the {@code StatusValidChange} check.
+     * @param ctx the dispatch context
+     * @param context the service context: {@code partyId}, {@code statusId}, an optional {@code statusDate} (now by
+     *     default), {@code userLogin}, recorded as the one who made the change, and {@code locale}
+     * @return a success result with {@code oldStatusId}, which equals the new status when nothing changed or the party had
+     *     no status, or an error result when the change is not allowed or the records cannot be read or stored
      */
     public static Map<String, Object> setPartyStatus(DispatchContext ctx, Map<String, ? extends Object> context) {
         Delegator delegator = ctx.getDelegator();
@@ -773,6 +781,15 @@ public class PartyServices {
         return result;
     }
 
+    /**
+     * Implements the {@code getPartiesFromPartOfEmail} service: finds the parties with a current contact mechanism
+     * whose {@code infoString} contains the given text, case-insensitively, ordered by {@code infoString}.
+     * @param dctx the dispatch context
+     * @param context the service context: {@code email}, the text to look for, not null, and {@code locale}
+     * @return a result whose {@code parties} holds one map per match with a {@code party} value carrying only
+     *     {@code partyId} and {@code partyTypeId}, left out when nothing matches; or an error result when {@code email}
+     *     is empty or the records cannot be read
+     */
     public static Map<String, Object> getPartiesFromPartOfEmail(DispatchContext dctx, Map<String, ? extends Object> context) {
         Map<String, Object> result = new HashMap<>();
         Delegator delegator = dctx.getDelegator();
@@ -995,6 +1012,13 @@ public class PartyServices {
         return result;
     }
 
+    /**
+     * Implements the {@code getPerson} service: reads a {@code Person} through the entity cache.
+     * @param dctx the dispatch context
+     * @param context the service context: {@code partyId} and {@code locale}
+     * @return a result with the {@code lookupPerson} value, left out when there is none, or an error result when it
+     *     cannot be read
+     */
     public static Map<String, Object> getPerson(DispatchContext dctx, Map<String, ? extends Object> context) {
         Map<String, Object> result = new HashMap<>();
         Delegator delegator = dctx.getDelegator();
@@ -1015,6 +1039,22 @@ public class PartyServices {
         return result;
     }
 
+    /**
+     * Implements the {@code findParty} service, the search behind the FreeMarker party find page; replaced by
+     * {@link #performFindParty(DispatchContext, Map)} for the screen widget page. Always returns the lookup lists; the
+     * search itself runs only when {@code lookupFlag} is {@code Y}, and then only with a condition or with
+     * {@code showAll} set to {@code Y}. Disabled parties are left out unless a {@code statusId} is given, {@code ANY}
+     * for all.
+     * @param dctx the dispatch context
+     * @param context the service context: {@code lookupFlag}, {@code showAll}, {@code extInfo}, paging
+     *     ({@code VIEW_INDEX}, {@code VIEW_SIZE}), {@code sortField}, and the party, user login, name, relationship,
+     *     inventory, address, email and phone criteria of the service definition, plus
+     *     {@code userLogin}, whose party is the relationship owner when {@code ownerPartyIds} is empty, and {@code locale}
+     * @return a success result with {@code roleTypes}, {@code partyTypes}, {@code currentRole},
+     *     {@code currentPartyType}, {@code currentStateGeo}, {@code viewIndex}, {@code viewSize}, the page of
+     *     {@code partyList}, {@code partyListSize}, {@code lowIndex}, {@code highIndex} and {@code paramList}, the
+     *     criteria as a URL query string; or an error result when a lookup fails
+     */
     @Deprecated // migration from ftl to widget in process.
     public static Map<String, Object> findParty(DispatchContext dctx, Map<String, ? extends Object> context) {
         Map<String, Object> result = ServiceUtil.returnSuccess();
@@ -1533,6 +1573,19 @@ public class PartyServices {
         return result;
     }
 
+    /**
+     * Implements the {@code performFindParty} service, the search behind the screen widget party find page. Builds a
+     * dynamic view on {@code Party} that joins the entities needed by the given criteria, matching ids and names with a
+     * case-insensitive {@code LIKE}. Disabled parties are left out unless a {@code statusId} is given.
+     * @param dctx the dispatch context
+     * @param context the service context: {@code noConditionFind}, {@code extInfo}, an optional {@code extCond} added to
+     *     the condition, {@code sortField}, and the party, user login, name, relationship, classification,
+     *     identification, inventory, address, email and phone criteria of the service definition, plus
+     *     {@code userLogin}, whose party is the relationship owner when {@code ownerPartyIds} is empty, and {@code locale}
+     * @return a success result whose {@code listIt} is an {@link EntityListIterator} over the distinct matching parties,
+     *     which the caller must close; it is {@code null} unless {@code noConditionFind} is {@code Y} or a criterion other
+     *     than the status was given. An error result when the query fails
+     */
     public static Map<String, Object> performFindParty(DispatchContext dctx, Map<String, ? extends Object> context) {
         Map<String, Object> result = ServiceUtil.returnSuccess();
         Delegator delegator = dctx.getDelegator();
@@ -2199,6 +2252,15 @@ public class PartyServices {
         return resp;
     }
 
+    /**
+     * Implements the {@code importAddressMatchMapCsv} service: creates one {@code AddressMatchMap} record per line of
+     * an uploaded {@code key,value[,sequence]} file, decoded with the JVM default charset. Keys and values are stored in
+     * upper case; the sequence defaults to the line number.
+     * @param dctx the dispatch context
+     * @param context the service context: {@code uploadedFile} and {@code locale}
+     * @return a success result, or an error result at the first line without two or three fields or that cannot be
+     *     stored
+     */
     public static Map<String, Object> importAddressMatchMapCsv(DispatchContext dctx, Map<String, ? extends Object> context) {
         Delegator delegator = dctx.getDelegator();
         Locale locale = (Locale) context.get("locale");
@@ -2254,6 +2316,11 @@ public class PartyServices {
         return ServiceUtil.returnSuccess();
     }
 
+    /**
+     * Returns the party a service acts on: the {@code partyId} of the context, else that of its {@code userLogin}.
+     * @param context the service context, read for {@code partyId} and {@code userLogin}
+     * @return the party id, or {@code null} when neither gives one
+     */
     public static String getPartyId(Map<String, ? extends Object> context) {
         String partyId = (String) context.get("partyId");
         if (UtilValidate.isEmpty(partyId)) {
@@ -2303,6 +2370,20 @@ public class PartyServices {
         return result;
     }
 
+    /**
+     * Implements the {@code importParty} service: creates or updates parties from an uploaded CSV file with a header
+     * line, decoded with the JVM default charset. Each new {@code partyId} column value starts a party, found again
+     * through its {@code PARTY_IMPORT} {@code PartyIdentification}, which is updated when it exists and otherwise created
+     * as a {@code Person} or, with a {@code groupName}, a {@code PartyGroup}, with its role and an optional company
+     * linked by an {@code EMPLOYMENT} relationship. Consecutive lines of the same party add postal addresses, phone
+     * numbers, email addresses and purposes when they change. Lines are validated against the currency, role, contact
+     * mechanism and geo tables first, and parties with errors are skipped.
+     * @param dctx the dispatch context
+     * @param context the service context: {@code uploadedFile}, {@code userLogin}, passed to the services called, and
+     *     {@code locale}
+     * @return a success result whose message gives the number of parties processed, or an error result listing the
+     *     validation errors, or the error of the first failing call
+     */
     public static Map<String, Object> importParty(DispatchContext dctx, Map<String, Object> context) {
         Delegator delegator = dctx.getDelegator();
         LocalDispatcher dispatcher = dctx.getDispatcher();

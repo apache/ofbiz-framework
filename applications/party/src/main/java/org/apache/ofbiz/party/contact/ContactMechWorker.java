@@ -91,14 +91,42 @@ public final class ContactMechWorker {
         }
     }
 
+    /**
+     * Returns the contact mechanisms of a party with their details and purposes; see
+     * {@link #getPartyContactMechValueMaps(Delegator, String, Timestamp, String)}.
+     * @param delegator the delegator used to read the party's contact mechanisms
+     * @param partyId the party whose contact mechanisms are returned
+     * @param showOld whether expired records are included; otherwise only those current now are returned
+     * @return one map per contact mechanism, empty when there is none or they cannot be read
+     */
     public static List<Map<String, Object>> getPartyContactMechValueMaps(Delegator delegator, String partyId, boolean showOld) {
         return getPartyContactMechValueMaps(delegator, partyId, showOld, null);
     }
+    /**
+     * Returns the contact mechanisms of a party, optionally of one type, with their details and purposes; see
+     * {@link #getPartyContactMechValueMaps(Delegator, String, Timestamp, String)}.
+     * @param delegator the delegator used to read the party's contact mechanisms
+     * @param partyId the party whose contact mechanisms are returned
+     * @param showOld whether expired records are included; otherwise only those current now are returned
+     * @param contactMechTypeId the {@code ContactMechType} to keep; null for any type
+     * @return one map per contact mechanism, empty when there is none or they cannot be read
+     */
     public static List<Map<String, Object>> getPartyContactMechValueMaps(Delegator delegator, String partyId, boolean showOld,
                                                                          String contactMechTypeId) {
         Timestamp date = showOld ? null : UtilDateTime.nowTimestamp();
         return getPartyContactMechValueMaps(delegator, partyId, date, contactMechTypeId);
     }
+    /**
+     * Returns the contact mechanisms of a party, optionally of one type, with their details and purposes, read through
+     * the entity cache from {@code PartyAndContactMech} and {@code PartyContactMechPurpose}.
+     * @param delegator the delegator used to read the party's contact mechanisms
+     * @param partyId the party whose contact mechanisms are returned
+     * @param date the date the records must be current at; null for no date filter
+     * @param contactMechTypeId the {@code ContactMechType} to keep; null for any type
+     * @return one map per contact mechanism, empty when there is none or they cannot be read; each map holds
+     *     {@code contactMech}, {@code contactMechType}, {@code partyContactMech}, the purposes under
+     *     {@code partyContactMechPurposes}, and {@code postalAddress}, {@code telecomNumber} or {@code ftpAddress} for those types
+     */
     public static List<Map<String, Object>> getPartyContactMechValueMaps(Delegator delegator, String partyId, Timestamp date,
                                                                          String contactMechTypeId) {
         List<Map<String, Object>> partyContactMechValueMaps = new ArrayList<>();
@@ -156,14 +184,42 @@ public final class ContactMechWorker {
         return partyContactMechValueMaps;
     }
 
+    /**
+     * Returns the contact mechanisms of a facility with their details and purposes; see
+     * {@link #getFacilityContactMechValueMaps(Delegator, String, boolean, String)}.
+     * @param delegator the delegator used to read the facility's contact mechanisms
+     * @param facilityId the facility whose contact mechanisms are returned
+     * @param showOld {@code true} to keep only the records current now, {@code false} for no date filter
+     * @return one map per contact mechanism, empty when there is none or they cannot be read
+     */
     public static List<Map<String, Object>> getFacilityContactMechValueMaps(Delegator delegator, String facilityId, boolean showOld) {
         return getFacilityContactMechValueMaps(delegator, facilityId, showOld, null);
     }
+    /**
+     * Returns the contact mechanisms of a facility, optionally of one type, with their details and purposes; see
+     * {@link #getFacilityContactMechValueMaps(Delegator, String, Timestamp, String)}.
+     * @param delegator the delegator used to read the facility's contact mechanisms
+     * @param facilityId the facility whose contact mechanisms are returned
+     * @param showOld {@code true} to keep only the records current now, {@code false} for no date filter
+     * @param contactMechTypeId the {@code ContactMechType} to keep; null for any type
+     * @return one map per contact mechanism, empty when there is none or they cannot be read
+     */
     public static List<Map<String, Object>> getFacilityContactMechValueMaps(Delegator delegator, String facilityId, boolean showOld,
                                                                             String contactMechTypeId) {
         Timestamp date = showOld ? UtilDateTime.nowTimestamp() : null;
         return getFacilityContactMechValueMaps(delegator, facilityId, date, contactMechTypeId);
     }
+    /**
+     * Returns the contact mechanisms of a facility, optionally of one type, with their details and purposes, read
+     * through the entity cache from {@code FacilityAndContactMech} and {@code FacilityContactMechPurpose}.
+     * @param delegator the delegator used to read the facility's contact mechanisms
+     * @param facilityId the facility whose contact mechanisms are returned
+     * @param date the date the records must be current at; null for no date filter
+     * @param contactMechTypeId the {@code ContactMechType} to keep; null for any type
+     * @return one map per contact mechanism, empty when there is none or they cannot be read; each map holds
+     *     {@code contactMech}, {@code contactMechType}, {@code facilityContactMech}, the purposes under
+     *     {@code facilityContactMechPurposes}, and {@code postalAddress}, {@code telecomNumber} or {@code ftpAddress} for those types
+     */
     public static List<Map<String, Object>> getFacilityContactMechValueMaps(Delegator delegator, String facilityId, Timestamp date,
                                                                             String contactMechTypeId) {
         List<Map<String, Object>> facilityContactMechValueMaps = new ArrayList<>();
@@ -217,10 +273,28 @@ public final class ContactMechWorker {
         return facilityContactMechValueMaps;
     }
 
+    /**
+     * Returns the contact mechanisms of an order, ordered by purpose, read through the entity cache from
+     * {@code OrderAndContactMech}.
+     * @param delegator the delegator used to read the order's contact mechanisms
+     * @param orderId the order whose contact mechanisms are returned
+     * @return one map per contact mechanism and purpose, empty when there is none or they cannot be read; each map holds
+     *     {@code contactMech}, {@code orderContactMech}, {@code contactMechType}, {@code contactMechPurposeType}, and
+     *     {@code postalAddress}, {@code telecomNumber} or {@code ftpAddress} for those types
+     */
     public static List<Map<String, GenericValue>> getOrderContactMechValueMaps(Delegator delegator, String orderId) {
         return getEntityContactMechValueMaps(delegator, "Order", orderId, null);
     }
 
+    /**
+     * Returns the contact mechanisms of a work effort that are current now, read through the entity cache from
+     * {@code WorkEffortAndContactMech}.
+     * @param delegator the delegator used to read the work effort's contact mechanisms
+     * @param workEffortId the work effort whose contact mechanisms are returned
+     * @return one map per contact mechanism, holding {@code contactMech}, {@code workEffortContactMech},
+     *     {@code contactMechType}, and {@code postalAddress}, {@code telecomNumber} or {@code ftpAddress} for those
+     *     types; {@code null} when there is none or they cannot be read
+     */
     public static Collection<Map<String, GenericValue>> getWorkEffortContactMechValueMaps(Delegator delegator, String workEffortId) {
         Collection<Map<String, GenericValue>> workEffortContactMechValueMaps = getEntityContactMechValueMaps(delegator, "WorkEffort",
                 workEffortId, UtilDateTime.nowTimestamp());
@@ -278,6 +352,21 @@ public final class ContactMechWorker {
         return entityContactMechValueMaps;
     }
 
+    /**
+     * Fills the map used by the party contact mechanism edit screen. The contact mechanism is the one named by the
+     * {@code contactMechId} request attribute or parameter, if any; otherwise the {@code preContactMechTypeId}
+     * parameter or attribute gives the type of the one to create.
+     * @param request the HTTP request, read for its {@code delegator} attribute and the {@code DONE_PAGE},
+     *     {@code preContactMechTypeId}, {@code contactMechId}, {@code contactMechPurposeTypeId}, {@code tryEntity} and
+     *     {@code useValues} parameters or attributes
+     * @param partyId the party whose {@code PartyContactMech} record and current purposes are looked up
+     * @param target the map that receives the entries: {@code donePage} ({@code viewprofile} by default),
+     *     {@code contactMechId}, {@code contactMech}, {@code contactMechTypeId}, {@code contactMechType}, the
+     *     {@code purposeTypes} allowed for that type, {@code requestName} (the create or update request to submit to),
+     *     {@code partyContactMech}, {@code partyContactMechPurposes}, {@code postalAddress}, {@code telecomNumber} or
+     *     {@code ftpAddress}, {@code tryEntity} (whether the form shows the stored values rather than the request's)
+     *     and all {@code contactMechTypes}; entries whose value cannot be found are left out
+     */
     public static void getContactMechAndRelated(ServletRequest request, String partyId, Map<String, Object> target) {
         Delegator delegator = (Delegator) request.getAttribute("delegator");
 
@@ -551,6 +640,21 @@ public final class ContactMechWorker {
         return null;
     }
 
+    /**
+     * Fills the map used by the facility contact mechanism edit screen. The contact mechanism is the one named by the
+     * {@code contactMechId} request attribute or parameter, if any; otherwise the {@code preContactMechTypeId}
+     * parameter or attribute gives the type of the one to create.
+     * @param request the HTTP request, read for its {@code delegator} attribute and the {@code DONE_PAGE},
+     *     {@code preContactMechTypeId}, {@code contactMechId}, {@code contactMechPurposeTypeId}, {@code tryEntity} and
+     *     {@code useValues} parameters or attributes
+     * @param facilityId the facility whose {@code FacilityContactMech} record and current purposes are looked up
+     * @param target the map that receives the entries: {@code donePage} ({@code viewprofile} by default),
+     *     {@code contactMechId}, {@code contactMech}, {@code contactMechTypeId}, {@code contactMechType}, the
+     *     {@code purposeTypes} allowed for that type, {@code requestName} (the create or update request to submit to),
+     *     {@code facilityContactMech}, {@code facilityContactMechPurposes}, {@code postalAddress} or
+     *     {@code telecomNumber}, {@code tryEntity} (whether the form shows the stored values rather than the request's)
+     *     and all {@code contactMechTypes}; entries whose value cannot be found are left out
+     */
     public static void getFacilityContactMechAndRelated(ServletRequest request, String facilityId, Map<String, Object> target) {
         Delegator delegator = (Delegator) request.getAttribute("delegator");
 
@@ -750,6 +854,14 @@ public final class ContactMechWorker {
         }
     }
 
+    /**
+     * Returns the current postal addresses of a party, except one, with their current purposes.
+     * @param request the HTTP request, read for its {@code delegator} attribute
+     * @param partyId the party whose addresses are returned
+     * @param curContactMechId the {@code contactMechId} to leave out, such as the address already selected; may be null
+     * @return one map per address, holding {@code contactMech}, {@code partyContactMech}, {@code postalAddress} and
+     *     {@code partyContactMechPurposes}; empty when there is none or they cannot be read
+     */
     public static List<Map<String, Object>> getPartyPostalAddresses(ServletRequest request, String partyId, String curContactMechId) {
         Delegator delegator = (Delegator) request.getAttribute("delegator");
         List<Map<String, Object>> postalAddressInfos = new LinkedList<>();
@@ -802,6 +914,15 @@ public final class ContactMechWorker {
         return postalAddressInfos;
     }
 
+    /**
+     * Returns a postal address of a party with the records that link it to the party.
+     * @param request the HTTP request, read for its {@code delegator} attribute
+     * @param partyId the party the address must currently belong to
+     * @param curContactMechId the {@code contactMechId} of the address; may be null
+     * @return a map holding {@code curPartyContactMech}, {@code curContactMech} and {@code curPostalAddress}, each
+     *     {@code null} when not found, and {@code curPartyContactMechPurposes} when the party has the address; empty
+     *     when {@code curContactMechId} is null
+     */
     public static Map<String, Object> getCurrentPostalAddress(ServletRequest request, String partyId, String curContactMechId) {
         Delegator delegator = (Delegator) request.getAttribute("delegator");
         Map<String, Object> results = new HashMap<>();
@@ -853,6 +974,14 @@ public final class ContactMechWorker {
         return results;
     }
 
+    /**
+     * Tells whether a postal address is a United States Postal Service address, such as a post office box, by matching
+     * its lower-cased first or second line against the {@code usps.address.match} regular expression of
+     * {@code general.properties}.
+     * @param postalAddress the {@code PostalAddress} value, may be null
+     * @return {@code true} if a line matches; {@code false} when the value is null, not a {@code PostalAddress}, or
+     *     the property is empty
+     */
     public static boolean isUspsAddress(GenericValue postalAddress) {
         if (postalAddress == null) {
             // null postal address is not a USPS address
@@ -881,6 +1010,14 @@ public final class ContactMechWorker {
         return false;
     }
 
+    /**
+     * Tells whether a postal address is one of a company's current addresses, comparing the first and second lines
+     * and the state, lower-cased and with non-word characters removed.
+     * @param postalAddress the {@code PostalAddress} value, may be null
+     * @param companyPartyId the party whose current {@code PartyContactMech} addresses are compared, may be null
+     * @return {@code true} if an address matches; {@code false} when either argument is null, the value is not a
+     *     {@code PostalAddress}, or the company addresses cannot be read
+     */
     public static boolean isCompanyAddress(GenericValue postalAddress, String companyPartyId) {
         if (postalAddress == null) {
             // null postal address is not an internal address
@@ -961,6 +1098,13 @@ public final class ContactMechWorker {
         return false;
     }
 
+    /**
+     * Returns the value of a {@code ContactMechAttribute}.
+     * @param delegator the delegator used to read {@code ContactMechAttribute}
+     * @param contactMechId the contact mechanism the attribute belongs to
+     * @param attrName the attribute name
+     * @return the {@code attrValue}, or {@code null} when the attribute is not found or cannot be read
+     */
     public static String getContactMechAttribute(Delegator delegator, String contactMechId, String attrName) {
         GenericValue attr = null;
         try {
@@ -975,6 +1119,16 @@ public final class ContactMechWorker {
         }
     }
 
+    /**
+     * Returns the {@code Geo} of a postal address's postal code. When {@code postalCodeGeoId} is not set, looks for a
+     * {@code Geo} with the id {@code <countryGeoId>-<postalCode>}, then for a {@code REGIONS} association from the
+     * country to a {@code Geo} whose {@code geoCode} is the postal code, and stores the one found in the
+     * {@code PostalAddress} record.
+     * @param postalAddress the {@code PostalAddress} value, not null
+     * @param delegator the delegator used to read {@code Geo} and {@code GeoAssocAndGeoTo} and to store the address
+     * @return the postal code {@code geoId}, or {@code null} when none is found
+     * @throws GenericEntityException if reading the geos or storing the address fails
+     */
     public static String getPostalAddressPostalCodeGeoId(GenericValue postalAddress, Delegator delegator) throws GenericEntityException {
         // if postalCodeGeoId not empty use that
         if (UtilValidate.isNotEmpty(postalAddress.getString("postalCodeGeoId"))) {
@@ -1029,8 +1183,8 @@ public final class ContactMechWorker {
      * Returns a <b>PostalAddress</b> <code>GenericValue</code> as a URL encoded <code>String</code>.
      * @param postalAddress A <b>PostalAddress</b> <code>GenericValue</code>.
      * @return A URL encoded <code>String</code>.
-     * @throws GenericEntityException
-     * @throws UnsupportedEncodingException
+     * @throws GenericEntityException if the state, county or country {@code Geo} cannot be read
+     * @throws UnsupportedEncodingException declared but not thrown, as UTF-8 is always supported
      */
     public static String urlEncodePostalAddress(GenericValue postalAddress) throws GenericEntityException, UnsupportedEncodingException {
         Assert.notNull("postalAddress", postalAddress);

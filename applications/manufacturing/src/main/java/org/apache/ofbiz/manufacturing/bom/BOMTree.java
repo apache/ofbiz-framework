@@ -40,9 +40,13 @@ import org.apache.ofbiz.service.LocalDispatcher;
   * Useful for tree traversal (breakdown, explosion, implosion).
   */
 public class BOMTree {
+    /** Visit type for a downward visit through every level of the bill of materials. */
     public static final int EXPLOSION = 0;
+    /** Visit type for a downward visit that loads only the direct components of the product. */
     public static final int EXPLOSION_SINGLE_LEVEL = 1;
+    /** Visit type for a downward visit that does not go below the components with stock targets (see {@link BOMNode#isWarehouseManaged}). */
     public static final int EXPLOSION_MANUFACTURING = 2;
+    /** Visit type for an upward visit, from the product to the products that use it as a component. */
     public static final int IMPLOSION = 3;
 
     private Delegator delegator = null;
@@ -62,6 +66,8 @@ public class BOMTree {
      * @param bomTypeId The bill of materials type (e.g. manufacturing, engineering, ...)
      * @param inDate Validity date (if null, today is used).
      * @param delegator The delegator used.
+     * @param dispatcher The dispatcher the {@link BOMNode} instances use to run services; if null, the tree is left empty.
+     * @param userLogin The user login passed to those services.
      * @throws GenericEntityException If a db problem occurs.
      */
     public BOMTree(String productId, String bomTypeId, Date inDate, Delegator delegator, LocalDispatcher dispatcher, GenericValue userLogin)
@@ -81,6 +87,8 @@ public class BOMTree {
      * if equals to EXPLOSION_MANUFACTURING, a downward visit is performed (explosion), including only the product that needs manufacturing;
      * if equals to IMPLOSION an upward visit is done (implosion);
      * @param delegator The delegator used.
+     * @param dispatcher The dispatcher the {@link BOMNode} instances use to run services; if null, the tree is left empty.
+     * @param userLogin The user login passed to those services.
      * @throws GenericEntityException If a db problem occurs.
      */
     public BOMTree(String productId, String bomTypeId, Date inDate, int type, Delegator delegator, LocalDispatcher dispatcher, GenericValue

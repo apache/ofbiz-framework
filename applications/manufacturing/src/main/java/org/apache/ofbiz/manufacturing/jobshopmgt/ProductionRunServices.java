@@ -602,6 +602,18 @@ public class ProductionRunServices {
         return ServiceUtil.returnError(UtilProperties.getMessage(RESOURCE, "ManufacturingProductionRunNotUpdated", locale));
     }
 
+    /**
+     * Implements the {@code changeProductionRunStatus} service: moves a production run, through {@code updateWorkEffort}, to the next
+     * status of {@code PRUN_CREATED}, {@code PRUN_SCHEDULED}, {@code PRUN_DOC_PRINTED}, {@code PRUN_RUNNING}, {@code PRUN_COMPLETED} and
+     * {@code PRUN_CLOSED}. The scheduled, document printed and closed statuses are also set on every task; the running status needs
+     * every preceding production run linked by {@code WORK_EFF_PRECEDENCY} to be running, completed or closed, and sets the actual start
+     * date, as completion sets the actual completion date. A transition not in this list leaves the status unchanged.
+     * @param ctx the dispatch context
+     * @param context the service context: {@code productionRunId}, an optional {@code statusId} (the next status when null),
+     *     {@code userLogin} and {@code locale}
+     * @return a success result with the {@code newStatusId}, or an error result when the production run does not exist, a preceding
+     *     production run is not started or a status cannot be updated
+     */
     public static Map<String, Object> changeProductionRunStatus(DispatchContext ctx, Map<String, ? extends Object> context) {
         Map<String, Object> result = new HashMap<>();
         Delegator delegator = ctx.getDelegator();
@@ -817,6 +829,19 @@ public class ProductionRunServices {
         return result;
     }
 
+    /**
+     * Implements the {@code changeProductionRunTaskStatus} service: starts or completes one task of a production run. Starting
+     * ({@code PRUN_RUNNING}) needs the earlier tasks to be running or completed and the production run documents to be printed, and
+     * also starts the production run. Completing ({@code PRUN_COMPLETED}) issues the task's components first when requested and none
+     * were issued, sets the produced quantity to at least the quantity to produce and the actual times to the estimated ones when not
+     * declared, runs {@code createProductionRunTaskCosts}, and, for the last task, completes the production run and stores its
+     * {@code ACTUAL_} cost components computed by the product's {@code ProductCostComponentCalc} methods.
+     * @param ctx the dispatch context
+     * @param context the service context: {@code productionRunId}, {@code workEffortId} (the task), an optional {@code statusId} (the
+     *     next status when null), an optional {@code issueAllComponents} (false by default), {@code userLogin} and {@code locale}
+     * @return a success result with the {@code oldStatusId} and {@code newStatusId} of the task, or an error result when the
+     *     production run or task does not exist, the task cannot start yet, or a record cannot be updated
+     */
     public static Map<String, Object> changeProductionRunTaskStatus(DispatchContext ctx, Map<String, ? extends Object> context) {
         Map<String, Object> result = new HashMap<>();
         Delegator delegator = ctx.getDelegator();
@@ -1097,6 +1122,14 @@ public class ProductionRunServices {
         return result;
     }
 
+    /**
+     * Implements the {@code getWorkEffortCosts} service: reads the currently valid {@code CostComponent} records of a work effort and
+     * adds up their costs, without currency conversion.
+     * @param ctx the dispatch context
+     * @param context the service context: {@code workEffortId} and {@code locale}
+     * @return a success result with the {@code costComponents}, their {@code totalCost} and the {@code totalCostNoMaterials} that
+     *     leaves out {@code ACTUAL_MAT_COST} components, or an error result when the work effort does not exist or cannot be read
+     */
     public static Map<String, Object> getWorkEffortCosts(DispatchContext ctx, Map<String, ? extends Object> context) {
         Map<String, Object> result = new HashMap<>();
         Delegator delegator = ctx.getDelegator();
@@ -1132,6 +1165,13 @@ public class ProductionRunServices {
         return result;
     }
 
+    /**
+     * Implements the {@code getProductionRunCost} service: adds up the {@code getWorkEffortCosts} totals of a production run header
+     * and of all its child work efforts.
+     * @param ctx the dispatch context
+     * @param context the service context: {@code workEffortId} (the production run), {@code userLogin} and {@code locale}
+     * @return a success result with the {@code totalCost}, or an error result when the tasks or costs cannot be read
+     */
     public static Map<String, Object> getProductionRunCost(DispatchContext ctx, Map<String, ? extends Object> context) {
         Map<String, Object> result = new HashMap<>();
         Delegator delegator = ctx.getDelegator();
@@ -1169,6 +1209,17 @@ public class ProductionRunServices {
         return result;
     }
 
+    /**
+     * Implements the {@code createProductionRunTaskCosts} service: stores the actual costs of a production run task as
+     * {@code CostComponent} records through {@code createCostComponent}. They are the task's
+     * {@code WorkEffortCostCalc} costs (fixed plus variable cost per {@code perMilliSecond} of actual setup and run time, or the
+     * result of the calculation's custom method), the fixed asset setup and usage costs ({@code ACTUAL_ROUTE_COST}, from hourly
+     * {@code FixedAssetStdCost} amounts), the issued materials less the returned ones per currency ({@code ACTUAL_MAT_COST}), and the
+     * {@code TimeEntry} hours times the party's, else the generic, {@code FLC} rate ({@code ACTUAL_LABOR_COST}).
+     * @param ctx the dispatch context
+     * @param context the service context: {@code productionRunTaskId}, {@code userLogin} and {@code locale}
+     * @return a success result, or an error result when the task does not exist or a cost cannot be computed or stored
+     */
     public static Map<String, Object> createProductionRunTaskCosts(DispatchContext ctx, Map<String, ? extends Object> context) {
         Delegator delegator = ctx.getDelegator();
         LocalDispatcher dispatcher = ctx.getDispatcher();
@@ -1511,6 +1562,15 @@ public class ProductionRunServices {
         return ServiceUtil.returnError(UtilProperties.getMessage(RESOURCE, "ManufacturingProductionRunNotUpdated", locale));
     }
 
+    /**
+     * Implements the {@code addProductionRunComponent} service: adds a {@code PRUNT_PROD_NEEDED} {@code WorkEffortGoodStandard} for
+     * a product to a task of a production run that is created or scheduled.
+     * @param ctx the dispatch context
+     * @param context the service context: {@code productionRunId}, {@code productId}, {@code estimatedQuantity}, an optional
+     *     {@code workEffortId} (the task; the first task when missing), {@code userLogin} and {@code locale}
+     * @return a success result, or an error result when the production run has no task or is past scheduling, the task or product
+     *     is not found, or the record cannot be created
+     */
     public static Map<String, Object> addProductionRunComponent(DispatchContext ctx, Map<String, ? extends Object> context) {
         Map<String, Object> result = new HashMap<>();
         Delegator delegator = ctx.getDelegator();
@@ -1585,6 +1645,15 @@ public class ProductionRunServices {
         return result;
     }
 
+    /**
+     * Implements the {@code updateProductionRunComponent} service: updates the estimated quantity of a component of a production
+     * run that is created or scheduled; when no task is given, the first component with the product is updated.
+     * @param ctx the dispatch context
+     * @param context the service context: {@code productionRunId}, {@code productId}, optional {@code workEffortId} (the task) and
+     *     {@code estimatedQuantity}, {@code userLogin} and {@code locale}
+     * @return a success result, or an error result when the production run has no component or is past scheduling, the component or
+     *     product is not found, or the record cannot be updated
+     */
     public static Map<String, Object> updateProductionRunComponent(DispatchContext ctx, Map<String, ? extends Object> context) {
         Map<String, Object> result = new HashMap<>();
         Delegator delegator = ctx.getDelegator();
@@ -1663,6 +1732,20 @@ public class ProductionRunServices {
         return result;
     }
 
+    /**
+     * Implements the {@code addProductionRunRoutingTask} service: adds a {@code PROD_ORDER_TASK} to a production run that is created
+     * or scheduled, copied from a routing task, then recomputes and stores the production run's estimated completion date and copies
+     * the routing task's currently valid party assignments to the new task. Fields not given are taken from the routing task, the
+     * start date from the production run and the completion date from the estimated task time.
+     * @param ctx the dispatch context
+     * @param context the service context: {@code productionRunId}, {@code routingTaskId}, {@code priority}, optional
+     *     {@code workEffortName}, {@code description}, {@code estimatedStartDate} (not before the production run's),
+     *     {@code estimatedCompletionDate}, {@code estimatedSetupMillis} and {@code estimatedMilliSeconds} (in milliseconds),
+     *     {@code userLogin} and {@code locale}
+     * @return a success result with the new task's id as {@code routingTaskId}, its {@code estimatedStartDate} and
+     *     {@code estimatedCompletionDate}, or an error result when the production run or routing task is not found or not updatable,
+     *     or a record cannot be created
+     */
     public static Map<String, Object> addProductionRunRoutingTask(DispatchContext ctx, Map<String, ? extends Object> context) {
         Map<String, Object> result = new HashMap<>();
         Delegator delegator = ctx.getDelegator();
@@ -1816,6 +1899,22 @@ public class ProductionRunServices {
         return result;
     }
 
+    /**
+     * Implements the {@code productionRunProduce} service: receives into inventory the products of a production run that were
+     * declared on its last task and not yet produced, through {@code createInventoryItem}, {@code createInventoryItemDetail} and
+     * {@code createWorkEffortInventoryProduced}, then rebalances reservations, giving priority to the order
+     * item the run fulfils, and adds the quantity to the run's {@code quantityProduced}. Serialized items are created one per unit.
+     * The unit cost is the product's {@code EST_STD} cost, or, when that is 0, the run's costs divided by the quantity; a lot is
+     * created when needed. The {@code ProductFacility} record is created when missing.
+     * @param ctx the dispatch context
+     * @param context the service context: {@code workEffortId} (the production run), an optional {@code quantity} (all the declared,
+     *     not yet produced quantity by default), optional {@code quantityUomId}, {@code inventoryItemTypeId}
+     *     ({@code NON_SERIAL_INV_ITEM} by default), {@code lotId}, {@code locationSeqId}, {@code createLotIfNeeded} (true by
+     *     default) and {@code autoCreateLot} (false by default), {@code userLogin} and {@code locale}
+     * @return a success result with the {@code inventoryItemIds} and the {@code quantity} produced (no item is created when nothing
+     *     is left to produce), or an error result when the run has no task, produces a {@code WIP} product, the quantity exceeds what
+     *     is left, or a record cannot be created
+     */
     public static Map<String, Object> productionRunProduce(DispatchContext ctx, Map<String, ? extends Object> context) {
         Map<String, Object> result = new HashMap<>();
         Delegator delegator = ctx.getDelegator();
@@ -2129,6 +2228,17 @@ public class ProductionRunServices {
         return result;
     }
 
+    /**
+     * Implements the {@code productionRunDeclareAndProduce} service: raises the produced quantity of every running task of a
+     * production run to the run's produced quantity plus the given one, through {@code updateProductionRunTask} with the required
+     * components issued, then runs {@code productionRunProduce}.
+     * @param ctx the dispatch context
+     * @param context the service context: {@code workEffortId} (the production run), {@code quantity}, an optional
+     *     {@code componentsLocationMap} keyed by component {@code WorkEffortGoodStandard} primary key, the other
+     *     {@code productionRunProduce} inputs, {@code userLogin} and {@code locale}
+     * @return the {@code productionRunProduce} result, or an error result when the quantity is more than is left to produce or a
+     *     task cannot be updated
+     */
     public static Map<String, Object> productionRunDeclareAndProduce(DispatchContext ctx, Map<String, ? extends Object> context) {
         Map<String, Object> result = new HashMap<>();
         Delegator delegator = ctx.getDelegator();
@@ -2201,6 +2311,17 @@ public class ProductionRunServices {
         return result;
     }
 
+    /**
+     * Implements the {@code productionRunTaskProduce} service: receives a product into inventory as the output of a production run
+     * task, through {@code createInventoryItem}, {@code createInventoryItemDetail} and {@code createWorkEffortInventoryProduced}, and
+     * rebalances reservations. Serialized items are created one per unit.
+     * @param ctx the dispatch context
+     * @param context the service context: {@code workEffortId} (the task), {@code productId}, {@code quantity}, optional
+     *     {@code facilityId} (the production run's by default), {@code unitCost} with its {@code currencyUomId},
+     *     {@code inventoryItemTypeId} ({@code NON_SERIAL_INV_ITEM} by default), {@code lotId}, {@code quantityUomId} and
+     *     {@code isReturned}, {@code userLogin} and {@code locale}
+     * @return a success result with the {@code inventoryItemIds}, or an error result when a record cannot be created
+     */
     public static Map<String, Object> productionRunTaskProduce(DispatchContext ctx, Map<String, ? extends Object> context) {
         Map<String, Object> result = new HashMap<>();
         Delegator delegator = ctx.getDelegator();
@@ -2353,6 +2474,16 @@ public class ProductionRunServices {
         return result;
     }
 
+    /**
+     * Implements the {@code productionRunTaskReturnMaterial} service: returns to inventory a quantity of a component issued to a
+     * production run task, through {@code productionRunTaskProduce} with {@code isReturned} set; nothing is done when the quantity is
+     * missing or 0.
+     * @param ctx the dispatch context
+     * @param context the service context: {@code workEffortId} (the task), {@code productId}, optional {@code quantity},
+     *     {@code inventoryItemTypeId}, {@code lotId} and {@code quantityUomId}, {@code userLogin} and {@code locale}
+     * @return a success result, or an error result when the quantity is more than was issued and not yet returned, or the inventory
+     *     cannot be created
+     */
     public static Map<String, Object> productionRunTaskReturnMaterial(DispatchContext ctx, Map<String, ? extends Object> context) {
         Delegator delegator = ctx.getDelegator();
         LocalDispatcher dispatcher = ctx.getDispatcher();
@@ -2421,6 +2552,20 @@ public class ProductionRunServices {
         return ServiceUtil.returnSuccess();
     }
 
+    /**
+     * Implements the {@code updateProductionRunTask} service: declares work on a running production run task by adding produced and
+     * rejected quantities and setup and run times to it. When requested, the components still needed for the new produced quantity
+     * are issued through {@code issueProductionRunTaskComponent}; added run time is also logged as a {@code FLC} {@code TimeEntry} in
+     * hours.
+     * @param ctx the dispatch context
+     * @param context the service context: {@code productionRunId}, {@code productionRunTaskId}, an optional {@code partyId} (the
+     *     user's party by default), optional {@code addQuantityProduced}, {@code addQuantityRejected}, {@code addSetupTime} and
+     *     {@code addTaskTime} (in milliseconds), {@code comments}, {@code issueRequiredComponents} (false by default) and
+     *     {@code componentsLocationMap} keyed by component {@code WorkEffortGoodStandard} primary key, {@code userLogin} and
+     *     {@code locale}
+     * @return a success result, or an error result when the production run or task does not exist, the task is not running, or a
+     *     record cannot be updated
+     */
     public static Map<String, Object> updateProductionRunTask(DispatchContext ctx, Map<String, ? extends Object> context) {
         Map<String, Object> result = new HashMap<>();
         Delegator delegator = ctx.getDelegator();
@@ -2598,6 +2743,13 @@ public class ProductionRunServices {
         return result;
     }
 
+    /**
+     * Implements the {@code approveRequirement} service: sets the status of a {@code Requirement} to {@code REQ_APPROVED} through
+     * {@code updateRequirement}.
+     * @param ctx the dispatch context
+     * @param context the service context: {@code requirementId}, {@code userLogin} and {@code locale}
+     * @return a success result, or an error result when the requirement does not exist or cannot be updated
+     */
     public static Map<String, Object> approveRequirement(DispatchContext ctx, Map<String, ? extends Object> context) {
         Delegator delegator = ctx.getDelegator();
         LocalDispatcher dispatcher = ctx.getDispatcher();
@@ -2631,6 +2783,16 @@ public class ProductionRunServices {
         return ServiceUtil.returnSuccess();
     }
 
+    /**
+     * Implements the {@code createProductionRunFromRequirement} service: creates a production run for an
+     * {@code INTERNAL_REQUIREMENT}, starting at its {@code requirementStartDate} in its facility and named after the first 50
+     * characters of its description; other requirement types are ignored.
+     * @param ctx the dispatch context
+     * @param context the service context: {@code requirementId}, an optional {@code quantity} (the requirement's, else 1),
+     *     {@code userLogin} and {@code locale}
+     * @return a success result with the {@code productionRunId} when one is created, or an error result when the requirement does
+     *     not exist or the production run cannot be created
+     */
     public static Map<String, Object> createProductionRunFromRequirement(DispatchContext ctx, Map<String, ? extends Object> context) {
         Map<String, Object> result = new HashMap<>();
         Delegator delegator = ctx.getDelegator();
@@ -2703,6 +2865,19 @@ public class ProductionRunServices {
         return result;
     }
 
+    /**
+     * Implements the {@code createProductionRunFromConfiguration} service: creates a production run, starting now, for the
+     * aggregated instance product of a completed product configuration, and adds the selected options' components to it. A
+     * component that has its own {@code MANUF_COMPONENT} bill of materials gets a preceding production run from
+     * {@code createProductionRunsForProductBom} instead; option comments become internal work effort notes, and the run is linked to
+     * the order item when one is given.
+     * @param ctx the dispatch context
+     * @param context the service context: {@code facilityId}, {@code config} (loading by {@code configId} is not supported), an
+     *     optional {@code quantity} (1 by default), optional {@code orderId} and {@code orderItemSeqId}, {@code userLogin} and
+     *     {@code locale}
+     * @return a success result with the {@code productionRunId}, or an error result when no configuration is given or it is not
+     *     complete, or a record cannot be created
+     */
     public static Map<String, Object> createProductionRunFromConfiguration(DispatchContext ctx, Map<String, ? extends Object> context) {
         Map<String, Object> result = new HashMap<>();
         Delegator delegator = ctx.getDelegator();
@@ -2880,6 +3055,18 @@ public class ProductionRunServices {
         return result;
     }
 
+    /**
+     * Implements the {@code createProductionRunForMktgPkg} service: when the facility's available to promise quantity of an ordered
+     * marketing package is negative (less the ordered quantity when the store fulfils immediately), creates and completes a
+     * production run for as many packages as are missing and can be assembled from available components, producing them into
+     * inventory, and creates a second production run, left in created status, for the rest of the ordered quantity. Both runs are
+     * linked to the order item.
+     * @param ctx the dispatch context
+     * @param context the service context: {@code orderId}, {@code orderItemSeqId}, {@code facilityId}, {@code userLogin} and
+     *     {@code locale}
+     * @return a success result with the {@code productionRunId} of the completed run when one is created, or an error result when
+     *     the order item is not found or a production run cannot be created
+     */
     public static Map<String, Object> createProductionRunForMktgPkg(DispatchContext ctx, Map<String, ? extends Object> context) {
         Map<String, Object> result = new HashMap<>();
         Delegator delegator = ctx.getDelegator();
@@ -3050,6 +3237,17 @@ public class ProductionRunServices {
         }
     }
 
+    /**
+     * Implements the {@code createProductionRunsForOrder} service: creates the production runs, through
+     * {@link BOMTree#createManufacturingOrders}, for one order item, one ship group item, or every item of an order, skipping items
+     * without product or quantity and those that already have a production run not cancelled.
+     * @param dctx the dispatch context
+     * @param context the service context: {@code orderId}, optional {@code orderItemSeqId}, {@code shipGroupSeqId}, {@code quantity}
+     *     (replaces the item quantity), {@code fromDate} in {@link Timestamp} string format (now by default) and {@code shipmentId},
+     *     {@code userLogin} and {@code locale}
+     * @return a success result with the ids of the created runs as {@code productionRuns}, or an error result when the order item
+     *     cannot be found or a production run cannot be created
+     */
     public static Map<String, Object> createProductionRunsForOrder(DispatchContext dctx, Map<String, ? extends Object> context) {
         Map<String, Object> result = new HashMap<>();
         Delegator delegator = dctx.getDelegator();
@@ -3188,6 +3386,17 @@ public class ProductionRunServices {
         return result;
     }
 
+    /**
+     * Implements the {@code createProductionRunsForProductBom} service: creates, through {@link BOMTree#createManufacturingOrders},
+     * a production run for a product and, for each component of its {@code MANUF_COMPONENT} bill of materials that is
+     * manufactured and has no stock targets, a preceding production run.
+     * @param dctx the dispatch context
+     * @param context the service context: {@code productId}, an optional {@code quantity} (1 by default), {@code startDate},
+     *     {@code facilityId}, optional {@code routingId}, {@code workEffortName} and {@code description}, {@code userLogin} and
+     *     {@code locale}
+     * @return a success result with the {@code productionRunId} of the product's run and an empty {@code productionRuns} list, or
+     *     an error result when the tree cannot be built or no production run is created
+     */
     public static Map<String, Object> createProductionRunsForProductBom(DispatchContext dctx, Map<String, ? extends Object> context) {
         Map<String, Object> result = new HashMap<>();
         Delegator delegator = dctx.getDelegator();
@@ -3321,6 +3530,13 @@ public class ProductionRunServices {
         return result;
     }
 
+    /**
+     * Implements the {@code quickStartAllProductionRunTasks} service: starts, through {@code changeProductionRunTaskStatus}, every
+     * task of a production run that is created, scheduled or has its documents printed, in task order, without issuing components.
+     * @param ctx the dispatch context
+     * @param context the service context: {@code productionRunId}, {@code userLogin} and {@code locale}
+     * @return a success result, or an error result when the production run does not exist or a task cannot be started
+     */
     public static Map<String, Object> quickStartAllProductionRunTasks(DispatchContext ctx, Map<String, ? extends Object> context) {
         Map<String, Object> result = ServiceUtil.returnSuccess();
         Delegator delegator = ctx.getDelegator();
@@ -3497,6 +3713,13 @@ public class ProductionRunServices {
         return result;
     }
 
+    /**
+     * Implements the {@code checkDecomposeInventoryItem} service: runs {@code decomposeInventoryItem} on an inventory item whose
+     * product type descends from {@code MARKETING_PKG_AUTO} and whose available to promise quantity is not 0 or less.
+     * @param ctx the dispatch context
+     * @param context the service context: {@code inventoryItemId}, {@code userLogin} and {@code locale}
+     * @return a success result, or an error result when the inventory item or its product is not found or the decomposition fails
+     */
     public static Map<String, Object> checkDecomposeInventoryItem(DispatchContext ctx, Map<String, ? extends Object> context) {
         Delegator delegator = ctx.getDelegator();
         LocalDispatcher dispatcher = ctx.getDispatcher();
@@ -3537,6 +3760,17 @@ public class ProductionRunServices {
         return ServiceUtil.returnSuccess();
     }
 
+    /**
+     * Implements the {@code decomposeInventoryItem} service: disassembles a marketing package inventory item by issuing it to a new
+     * completed {@code TASK} work effort and receiving its manufacturing components into the same facility through
+     * {@code productionRunTaskProduce}. Each component's unit cost is its {@code EST_STD} cost times
+     * the ratio of the item's unit cost to the package's {@code EST_STD} cost (1 when either is missing).
+     * @param ctx the dispatch context
+     * @param context the service context: {@code inventoryItemId}, an optional {@code quantity} (all of it by default),
+     *     {@code userLogin} and {@code locale}
+     * @return a success result with the {@code inventoryItemIds} of the components, or an error result when the item is not found,
+     *     nothing could be issued, the product has no components, or a record cannot be created
+     */
     public static Map<String, Object> decomposeInventoryItem(DispatchContext ctx, Map<String, ? extends Object> context) {
         Map<String, Object> result = new HashMap<>();
         Delegator delegator = ctx.getDelegator();
@@ -3668,6 +3902,16 @@ public class ProductionRunServices {
         return result;
     }
 
+    /**
+     * Implements the {@code setEstimatedDeliveryDates} service: sets the {@code promisedDatetime} of backordered reservations from
+     * the expected incoming quantities, which are the quantities still to produce by started production runs, at their estimated
+     * completion date, and the approved purchase order items, at their delivery schedule's estimated ready date or their estimated
+     * delivery date. Backorders are served in ship-before date order from the incoming quantities due before their ship group's
+     * ship-by date.
+     * @param ctx the dispatch context
+     * @param context the service context: {@code locale}
+     * @return a success result, or an error result when a record cannot be read or stored
+     */
     public static Map<String, Object> setEstimatedDeliveryDates(DispatchContext ctx, Map<String, ? extends Object> context) {
         Delegator delegator = ctx.getDelegator();
         Timestamp now = UtilDateTime.nowTimestamp();

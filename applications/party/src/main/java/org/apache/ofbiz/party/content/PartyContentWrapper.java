@@ -61,6 +61,13 @@ public class PartyContentWrapper implements ContentWrapper {
     private Locale locale;
     private String mimeTypeId;
 
+    /**
+     * Creates a wrapper that renders the content of a party.
+     * @param dispatcher the dispatcher used to render the content
+     * @param party the {@code Party} value whose content is rendered
+     * @param locale the locale the content is rendered for
+     * @param mimeTypeId the MIME type the content is rendered as, such as {@code text/html}
+     */
     public PartyContentWrapper(LocalDispatcher dispatcher, GenericValue party, Locale locale, String mimeTypeId) {
         this.dispatcher = dispatcher;
         this.party = party;
@@ -68,6 +75,12 @@ public class PartyContentWrapper implements ContentWrapper {
         this.mimeTypeId = mimeTypeId;
     }
 
+    /**
+     * Creates a wrapper that renders the content of a party for a web request, using the request's dispatcher and
+     * locale and the default MIME type of the party's delegator.
+     * @param party the {@code Party} value whose content is rendered, not null
+     * @param request the HTTP request, read for its {@code dispatcher} attribute and its locale
+     */
     public PartyContentWrapper(GenericValue party, HttpServletRequest request) {
         this.dispatcher = (LocalDispatcher) request.getAttribute("dispatcher");
         this.party = party;
@@ -141,6 +154,16 @@ public class PartyContentWrapper implements ContentWrapper {
     }
 
     // static methods
+    /**
+     * Renders a given content of a party as text for a web request, using the request's dispatcher and locale, the
+     * default MIME type and the rendered-content cache.
+     * @param party the {@code Party} value, not null
+     * @param partyContentId the {@code contentId} of the party's {@code PartyContent} record to render
+     * @param request the HTTP request, read for its {@code dispatcher} attribute and its locale
+     * @param encoderType the encoder applied to the result: {@code html}, {@code xml}, {@code url} or {@code string}; none when unknown
+     * @return the rendered and encoded content; see
+     *     {@link #getPartyContentAsText(GenericValue, String, String, Locale, String, Delegator, LocalDispatcher, boolean, String)}
+     */
     public static String getPartyContentAsText(GenericValue party, String partyContentId, HttpServletRequest request, String encoderType) {
         LocalDispatcher dispatcher = (LocalDispatcher) request.getAttribute("dispatcher");
         String mimeTypeId = ContentWrapper.getDefaultMimeTypeId(party.getDelegator());
@@ -148,16 +171,54 @@ public class PartyContentWrapper implements ContentWrapper {
                 true, encoderType);
     }
 
+    /**
+     * Renders a given content of a party as text with the default MIME type, using the rendered-content cache.
+     * @param party the {@code Party} value, may be null
+     * @param partyContentId the {@code contentId} of the party's {@code PartyContent} record to render
+     * @param locale the locale the content is rendered for
+     * @param dispatcher the dispatcher used to render the content
+     * @param encoderType the encoder applied to the result: {@code html}, {@code xml}, {@code url} or {@code string}; none when unknown
+     * @return the rendered and encoded content, or {@code null} when {@code party} is null
+     */
     public static String getPartyContentAsText(GenericValue party, String partyContentId, Locale locale, LocalDispatcher dispatcher,
                                                String encoderType) {
         return getPartyContentAsText(party, partyContentId, null, locale, null, null, dispatcher, true, encoderType);
     }
 
+    /**
+     * Renders the most recent content of a given type of a party as text; see
+     * {@link #getPartyContentAsText(GenericValue, String, String, Locale, String, Delegator, LocalDispatcher, boolean, String)}.
+     * @param party the {@code Party} value, may be null
+     * @param partyContentTypeId the {@code PartyContentType} to render, such as {@code DESCRIPTION}
+     * @param locale the locale the content is rendered for
+     * @param mimeTypeId the MIME type the content is rendered as; the default one when empty
+     * @param delegator the delegator used to read the content; the party's delegator when null
+     * @param dispatcher the dispatcher used to render the content
+     * @param useCache whether the rendered result is read from and stored in the {@code party.content.rendered} cache
+     * @param encoderType the encoder applied to the result: {@code html}, {@code xml}, {@code url} or {@code string}; none when unknown
+     * @return the rendered and encoded content, or {@code null} when {@code party} is null
+     */
     public static String getPartyContentAsText(GenericValue party, String partyContentTypeId,
             Locale locale, String mimeTypeId, Delegator delegator, LocalDispatcher dispatcher, boolean useCache, String encoderType) {
         return getPartyContentAsText(party, null, partyContentTypeId, locale, mimeTypeId, delegator, dispatcher, useCache, encoderType);
     }
 
+    /**
+     * Renders a content of a party as text, selected by {@code contentId} or else as the most recent current
+     * {@code PartyContent} of the given type. When nothing is rendered, the value of the party's field named after the
+     * content type is used instead. The result is encoded and, unless rendering failed, kept in the
+     * {@code party.content.rendered} cache under the content id or type, locale, MIME type and party id.
+     * @param party the {@code Party} value, may be null
+     * @param contentId the {@code contentId} to render; null to select by {@code partyContentTypeId}
+     * @param partyContentTypeId the {@code PartyContentType} to render when {@code contentId} is null
+     * @param locale the locale the content is rendered for
+     * @param mimeTypeId the MIME type the content is rendered as; the default one when empty
+     * @param delegator the delegator used to read the content; the party's delegator when null
+     * @param dispatcher the dispatcher used to render the content
+     * @param useCache whether the rendered result is read from and stored in the cache
+     * @param encoderType the encoder applied to the result: {@code html}, {@code xml}, {@code url} or {@code string}; none when unknown
+     * @return the rendered and encoded content, possibly empty, or {@code null} when {@code party} is null
+     */
     public static String getPartyContentAsText(GenericValue party, String contentId, String partyContentTypeId,
             Locale locale, String mimeTypeId, Delegator delegator, LocalDispatcher dispatcher, boolean useCache, String encoderType) {
         if (party == null) {
@@ -207,11 +268,44 @@ public class PartyContentWrapper implements ContentWrapper {
         return outString;
     }
 
+    /**
+     * Renders a content of a party to a writer, reading the content records through the entity cache; see
+     * {@link #getPartyContentAsText(String, String, GenericValue, String, Locale, String, Delegator, LocalDispatcher, Writer, boolean)}.
+     * @param contentId the {@code contentId} to render; null to select by {@code partyContentTypeId}
+     * @param partyId the party; taken from {@code party} when null
+     * @param party the {@code Party} value, may be null when {@code partyId} and {@code delegator} are given
+     * @param partyContentTypeId the {@code PartyContentType} to render when {@code contentId} is null
+     * @param locale the locale the content is rendered for
+     * @param mimeTypeId the MIME type the content is rendered as; the default one when empty
+     * @param delegator the delegator used to read the content; the party's delegator when null
+     * @param dispatcher the dispatcher used to render the content
+     * @param outWriter the writer the rendered content is written to
+     * @throws GeneralException if the content cannot be read or rendered
+     * @throws IOException if writing to {@code outWriter} fails
+     */
     public static void getPartyContentAsText(String contentId, String partyId, GenericValue party, String partyContentTypeId, Locale locale,
             String mimeTypeId, Delegator delegator, LocalDispatcher dispatcher, Writer outWriter) throws GeneralException, IOException {
         getPartyContentAsText(contentId, partyId, party, partyContentTypeId, locale, mimeTypeId, delegator, dispatcher, outWriter, true);
     }
 
+    /**
+     * Renders a content of a party to a writer. The content is the {@code PartyContent} record with the given
+     * {@code contentId}, else the most recent current one of the given type, and is rendered with {@code party} and
+     * {@code partyContent} in its context. Without such a record, the field named after the content type is read from
+     * {@code PartyAndPerson}, then from {@code PartyAndGroup}, and written when not empty.
+     * @param contentId the {@code contentId} to render; null to select by {@code partyContentTypeId}
+     * @param partyId the party; taken from {@code party} when null
+     * @param party the {@code Party} value, may be null when {@code partyId} and {@code delegator} are given
+     * @param partyContentTypeId the {@code PartyContentType} to render when {@code contentId} is null
+     * @param locale the locale the content is rendered for
+     * @param mimeTypeId the MIME type the content is rendered as; the default one when empty
+     * @param delegator the delegator used to read the content; the party's delegator when null
+     * @param dispatcher the dispatcher used to render the content
+     * @param outWriter the writer the rendered content is written to
+     * @param cache whether the content records and the rendered content are read through the cache
+     * @throws GeneralException if the content cannot be read or rendered
+     * @throws IOException if writing to {@code outWriter} fails
+     */
     public static void getPartyContentAsText(String contentId, String partyId, GenericValue party, String partyContentTypeId, Locale locale,
             String mimeTypeId, Delegator delegator, LocalDispatcher dispatcher, Writer outWriter, boolean cache)
             throws GeneralException, IOException {
@@ -262,6 +356,19 @@ public class PartyContentWrapper implements ContentWrapper {
         }
     }
 
+    /**
+     * Renders every current {@code PartyContent} record of a given type of a party, most recent first, without the
+     * rendered-content cache.
+     * @param party the {@code Party} value, not null
+     * @param partyContentTypeId the {@code PartyContentType} to render
+     * @param locale the locale the content is rendered for
+     * @param mimeTypeId the MIME type the content is rendered as
+     * @param delegator the delegator used to read the {@code PartyContent} records
+     * @param dispatcher the dispatcher used to render the content
+     * @return the rendered texts, empty when the party has no such content
+     * @throws GeneralException if the records cannot be read or a content cannot be rendered
+     * @throws IOException if rendering a content fails to write its output
+     */
     public static List<String> getPartyContentTextList(GenericValue party, String partyContentTypeId, Locale locale, String mimeTypeId,
                                                        Delegator delegator, LocalDispatcher dispatcher) throws GeneralException, IOException {
         List<GenericValue> partyContentList = EntityQuery.use(delegator).from("PartyContent")
@@ -287,10 +394,30 @@ public class PartyContentWrapper implements ContentWrapper {
         return contentList;
     }
 
+    /**
+     * Returns the most recent {@code PartyContent} record of a given type of a party that is current now.
+     * @param partyId the party; taken from {@code party} when null
+     * @param party the {@code Party} value, may be null when {@code partyId} and {@code delegator} are given
+     * @param partyContentTypeId the {@code PartyContentType} to look for, such as {@code LGOIMGURL}
+     * @param delegator the delegator used to read {@code PartyContent}; the party's delegator when null
+     * @return the {@code PartyContent} value, or {@code null} when there is none or it cannot be read
+     * @throws IllegalArgumentException if both {@code delegator} and {@code party} are null
+     */
     public static GenericValue getFirstPartyContentByType(String partyId, GenericValue party, String partyContentTypeId, Delegator delegator) {
         return getFirstPartyContentByType(partyId, party, partyContentTypeId, delegator, UtilDateTime.nowTimestamp());
     }
 
+    /**
+     * Returns the most recent {@code PartyContent} record of a given type of a party that is current at a given date,
+     * read through the entity cache.
+     * @param partyId the party; taken from {@code party} when null
+     * @param party the {@code Party} value, may be null when {@code partyId} and {@code delegator} are given
+     * @param partyContentTypeId the {@code PartyContentType} to look for
+     * @param delegator the delegator used to read {@code PartyContent}; the party's delegator when null
+     * @param date the date the record must be current at; now when null
+     * @return the {@code PartyContent} value, or {@code null} when there is none or it cannot be read
+     * @throws IllegalArgumentException if both {@code delegator} and {@code party} are null
+     */
     public static GenericValue getFirstPartyContentByType(String partyId, GenericValue party, String partyContentTypeId,
                                                           Delegator delegator, Timestamp date) {
         if (partyId == null && party != null) {
@@ -319,6 +446,12 @@ public class PartyContentWrapper implements ContentWrapper {
         return null;
     }
 
+    /**
+     * Creates a content wrapper for a party and a web request; see {@link #PartyContentWrapper(GenericValue, HttpServletRequest)}.
+     * @param party the {@code Party} value whose content is rendered, not null
+     * @param request the HTTP request, read for its {@code dispatcher} attribute and its locale
+     * @return the new wrapper
+     */
     public static PartyContentWrapper makePartyContentWrapper(GenericValue party, HttpServletRequest request) {
         return new PartyContentWrapper(party, request);
     }
