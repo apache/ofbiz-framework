@@ -21,6 +21,7 @@ package org.apache.ofbiz.product.product.inventory
 import org.apache.ofbiz.base.util.UtilProperties
 import org.apache.ofbiz.entity.GenericValue
 import org.apache.ofbiz.entity.util.EntityUtilProperties
+import org.apache.ofbiz.service.ModelService
 import org.apache.ofbiz.service.ServiceUtil
 
 /**
@@ -60,9 +61,10 @@ Map facilityGenericPermission() {
         result.hasPermission = true
         return result
     }
-    Map result = failure()
+    String failMessage = UtilProperties.getMessage('ProductUiLabels', 'ProductFacilityPermissionError', binding.variables, parameters.locale)
+    Map result = failure(failMessage)
     result.hasPermission = false
-    result.failMessage = UtilProperties.getMessage('ProductUiLabels', 'ProductFacilityPermissionError', binding.variables, parameters.locale)
+    result.failMessage = failMessage
     return result
 }
 
@@ -90,11 +92,15 @@ Map checkProductFacilityRelatedPermission() {
     String mainAction = parameters.mainAction
     require(mainAction as boolean, 'CommonUiLabels', 'CommonPermissionMainActionAttributeMissing')
     parameters.altPermission = 'FACILITY'
-    Map serviceResult = run service: 'checkProductRelatedPermission', with: parameters
-    if (!ServiceUtil.isSuccess(serviceResult)) {
-        Map result = failure()
+    // checkProductRelatedPermission denies with an error, which run service would rethrow; a new
+    // transaction keeps that error from marking the caller's transaction for rollback
+    Map serviceResult = dispatcher.runSync('checkProductRelatedPermission',
+            dctx.makeValidContext('checkProductRelatedPermission', ModelService.IN_PARAM, parameters), 0, true)
+    if (!serviceResult.hasPermission) {
+        String failMessage = UtilProperties.getMessage('ProductUiLabels', 'ProductFacilityPermissionError', binding.variables, parameters.locale)
+        Map result = failure(failMessage)
         result.hasPermission = false
-        result.failMessage = UtilProperties.getMessage('ProductUiLabels', 'ProductFacilityPermissionError', binding.variables, parameters.locale)
+        result.failMessage = failMessage
         return result
     }
     Map result = success()
