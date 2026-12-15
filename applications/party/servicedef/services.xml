@@ -1684,6 +1684,18 @@ under the License.
         <description>For each person move value present on oldMaritalStatusEnumId to maritalStatusTypeId</description>
     </service>
 
+    <!-- use-transaction="false": the table is dropped and recreated, which cannot happen inside a transaction that read it;
+         the service runs its own transactions, and transaction-timeout applies to the one that reads the table -->
+    <service name="migrateEmailAddressVerification" engine="groovy" auth="true" use-transaction="false" transaction-timeout="7200"
+            location="component://party/src/main/groovy/org/apache/ofbiz/party/contact/ContactMechServicesScript.groovy" invoke="migrateEmailAddressVerification">
+        <description>One-time migration (OFBIZ-13948): rebuild the EmailAddressVerification table with its primary key on
+            partyId and contactMechId instead of emailAddress, keeping the pending verifications issued for a party contact
+            mech that have not expired. Safe to run more than once.</description>
+        <required-permissions join-type="AND">
+            <check-permission permission="ENTITY_MAINT"/>
+        </required-permissions>
+    </service>
+
     <service name="createMaritalStatusType" engine="entity-auto" default-entity-name="MaritalStatusType" invoke="create">
         <description>create MaritalStatusType entity</description>
         <permission-service service-name="partyBasePermissionCheck" main-action="CREATE"/>
