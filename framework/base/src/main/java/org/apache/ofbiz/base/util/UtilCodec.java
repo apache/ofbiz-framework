@@ -371,6 +371,33 @@ public class UtilCodec {
     }
 
     /**
+     * Sanitizes a string for safe logging by removing control characters (CRLF, etc.)
+     * to prevent log injection. Non-printable characters (0x00-0x1F, 0x7F) are stripped.
+     * @param value the string to sanitize
+     * @return the sanitized string, or null if the input was null
+     */
+    public static String sanitizeForLog(String value) {
+        if (value == null) {
+            return null;
+        }
+        return value.replaceAll("[\\x00-\\x1F\\x7F]", "");
+    }
+
+    /**
+     * Sanitizes a URI for safe storage and later reuse (e.g. in redirects, links, or HTML attributes).
+     * Removes control characters and HTML/URL-dangerous characters (&lt;, &gt;, ", ', `, etc.)
+     * while preserving legitimate URI characters (alphanumerics, /, -, _, ., ~, ?, &amp;, =, %, :).
+     * @param value the URI to sanitize
+     * @return the sanitized URI, or null if the input was null
+     */
+    public static String sanitizeUri(String value) {
+        if (value == null) {
+            return null;
+        }
+        return value.replaceAll("[\\x00-\\x1F\\x7F<>\"'`\\\\]", "");
+    }
+
+    /**
      * Uses a black-list approach for necessary characters for HTML.
      * Does not allow various characters (after canonicalization), including
      * "&lt;", "&gt;", "&amp;" and "%" (if not followed by a space).
