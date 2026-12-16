@@ -126,7 +126,7 @@ Map invoiceSequenceRestart() {
     delegator.store(partyAcctgPreference)
 
     //get the current year string for prefix, etc; simple 4 digit year date string (using system defaults)
-    Integer curYearString = UtilDateTime.getYear(partyAcctgPreference.lastInvoiceRestartDate, timeZone, locale)
+    Integer curYearString = UtilDateTime.getYear(partyAcctgPreference.lastInvoiceRestartDate, TimeZone.default, Locale.default)
     return success(invoiceId: "${curYearString}-${partyAcctgPreference.lastInvoiceNumber}")
 }
 
@@ -368,7 +368,9 @@ Map createInvoiceItem() {
         invoiceItem.quantity = (invoiceItem.quantity != null) ? invoiceItem.quantity : 1
         if (invoiceItem.amount == null) {
             GenericValue product = from('Product').where(productId: invoiceItem.productId).cache().queryOne()
-            invoiceItem.description = product?.description
+            if (product?.description != null) {
+                invoiceItem.description = product.description
+            }
             Map serviceResult = run service: 'calculateProductPrice', with: [product: product]
             invoiceItem.amount = serviceResult.price
         }
@@ -393,7 +395,9 @@ Map updateInvoiceItem() {
     // check if the productNumber is updated, when yes retrieve product description and price
     if (invoiceItem.productId && lookedInvoiceItem.productId != invoiceItem.productId) {
         GenericValue product = from('Product').where(productId: invoiceItem.productId).cache().queryOne()
-        invoiceItem.description = product?.description
+        if (product?.description != null) {
+            invoiceItem.description = product.description
+        }
         Map serviceResult = run service: 'calculateProductPrice', with: [product: product]
         invoiceItem.amount = serviceResult.price
     }
