@@ -117,6 +117,7 @@ Map createCommunicationEvent() {
                 GenericValue partyContactMech = from('PartyAndContactMech')
                         .where([contactMechId: newCommEvent."contactMechId${it}",
                                 contactMechTypeId: 'EMAIL_ADDRESS'])
+                        .filterByDate()
                         .queryFirst()
                 if (partyContactMech) {
                     newCommEvent."partyId${it}" = partyContactMech.partyId
@@ -138,8 +139,8 @@ Map createCommunicationEvent() {
     if (parentCommEvent && parameters.action == 'REPLYALL') {
         List<GenericValue> roles = from('CommunicationEventRole')
                 .where([EntityCondition.makeCondition('communicationEventId', parentCommEvent.communicationEventId),
-                        EntityCondition.makeCondition('partyId', EntityOperator.NOT_IN,
-                                [newCommEvent.partyIdFrom, newCommEvent.partyIdTo])])
+                        EntityCondition.makeCondition('partyId', EntityOperator.NOT_EQUAL, newCommEvent.partyIdTo),
+                        EntityCondition.makeCondition('partyId', EntityOperator.NOT_EQUAL, newCommEvent.partyIdFrom)])
                 .queryList()
         if (roles) {
             roles.each {
@@ -178,7 +179,7 @@ Map createCommunicationEvent() {
                 partyId: newCommEvent.partyIdTo,
                 contactMechId: newCommEvent.contactMechIdTo,
                 roleTypeId: 'ADDRESSEE']
-        run service: 'createCommunicationEventRole', with: createCommEvenRoleContext
+        run service: 'createCommunicationEventRoleWithoutPermission', with: createCommEvenRoleContext
     }
 
     // partyIdFrom role
@@ -189,7 +190,19 @@ Map createCommunicationEvent() {
                 contactMechId: newCommEvent.contactMechIdFrom,
                 roleTypeId: 'ORIGINATOR',
                 statusId: 'COM_ROLE_COMPLETED']
-        run service: 'createCommunicationEventRole', with: createCommEvenRoleContext
+        run service: 'createCommunicationEventRoleWithoutPermission', with: createCommEvenRoleContext
+    }
+
+    // a forwarded email keeps the attachments of the original one
+    if (parameters.action == 'FORWARD') {
+        from('CommEventContentAssoc')
+                .where('communicationEventId', parameters.origCommEventId)
+                .queryList()
+                .each { GenericValue origContentAssoc ->
+                    run service: 'createCommEventContentAssoc',
+                            with: [contentId: origContentAssoc.contentId,
+                                   communicationEventId: newCommEvent.communicationEventId]
+                }
     }
     Map result = success()
     result.communicationEventId = newCommEvent.communicationEventId
@@ -224,12 +237,16 @@ Map updateCommunicationEvent() {
     // get partyId from email address if required
     if (!parameters.partyIdTo && parameters.contactMechIdTo) {
         GenericValue partyContactMech = from('PartyAndContactMech')
-                .where(contactMechId: parameters.contactMechIdTo)
+                .where(contactMechId: parameters.contactMechIdTo,
+                        contactMechTypeId: 'EMAIL_ADDRESS')
                 .filterByDate()
                 .queryFirst()
 
-        fieldsMap.partyIdTo = partyContactMech ?
-                partyContactMech.partyId : null
+        // leave the stored value alone when no party owns the address
+        if (partyContactMech) {
+            parameters.partyIdTo = partyContactMech.partyId
+            fieldsMap.partyIdTo = partyContactMech.partyId
+        }
     }
 
     // if the from-party changed, change also the roles
@@ -246,16 +263,20 @@ Map updateCommunicationEvent() {
         }
 
         // add new role
-        Map createCommEventRoleMap = [partyId: parameters.partyIdFrom]
-        createCommEventRoleMap.contactMechPurposeTypeIdFrom = parameters.contactMechPurposeTypeIdFrom ?: ''
-
-        Map getPartyEmailFrom = run service: 'getPartyEmail', with: createCommEventRoleMap
-        createCommEventRoleMap.contactMechId = getPartyEmailFrom.contactMechId
-        createCommEventRoleMap.communicationEventId = event.communicationEventId
-        createCommEventRoleMap.roleTypeId = 'ORIGINATOR'
+        Map getPartyEmailContext = [partyId: parameters.partyIdFrom]
+        if (parameters.contactMechPurposeTypeIdFrom) {
+            getPartyEmailContext.contactMechPurposeTypeId = parameters.contactMechPurposeTypeIdFrom
+        }
+        Map getPartyEmailFrom = run service: 'getPartyEmail', with: getPartyEmailContext
+        Map createCommEventRoleMap = [partyId: parameters.partyIdFrom,
+                                      contactMechId: getPartyEmailFrom.contactMechId,
+                                      communicationEventId: event.communicationEventId,
+                                      roleTypeId: 'ORIGINATOR']
 
         run service: 'createCommunicationEventRole', with: createCommEventRoleMap
-        fieldsMap.contactMechIdFrom = createCommEventRoleMap.contactMechId
+        if (getPartyEmailFrom.contactMechId) {
+            fieldsMap.contactMechIdFrom = getPartyEmailFrom.contactMechId
+        }
     }
 
     // if the to-party changed, change also the roles
@@ -270,14 +291,16 @@ Map updateCommunicationEvent() {
             roleTo?.remove()
         }
         // add new role
-        Map createCommEventRoleMap = [partyId: parameters.partyIdTo]
-        Map getPartyEmailTo = run service: 'getPartyEmail', with: createCommEventRoleMap
-        createCommEventRoleMap.contactMechId = getPartyEmailTo.contactMechId
-        createCommEventRoleMap.communicationEventId = event.communicationEventId
-        createCommEventRoleMap.roleTypeId = 'ADDRESSEE'
+        Map getPartyEmailTo = run service: 'getPartyEmail', with: [partyId: parameters.partyIdTo]
+        Map createCommEventRoleMap = [partyId: parameters.partyIdTo,
+                                      contactMechId: getPartyEmailTo.contactMechId,
+                                      communicationEventId: event.communicationEventId,
+                                      roleTypeId: 'ADDRESSEE']
 
         run service: 'createCommunicationEventRole', with: createCommEventRoleMap
-        fieldsMap.contactMechIdTo = createCommEventRoleMap.contactMechId
+        if (getPartyEmailTo.contactMechId) {
+            fieldsMap.contactMechIdTo = getPartyEmailTo.contactMechId
+        }
     }
 
     event.setNonPKFields(fieldsMap)
@@ -458,9 +481,8 @@ Map sendEmailDated() {
     Timestamp nowDate = UtilDateTime.nowTimestamp()
     EntityCondition conditions = EntityCondition.makeCondition([
             EntityCondition.makeCondition('statusId', 'COM_IN_PROGRESS'),
-            EntityCondition.makeCondition(EntityOperator.OR,
-                    'communicationEventTypeId', 'EMAIL_COMMUNICATION',
-                    'communicationEventTypeId', 'AUTO_EMAIL_COMM'),
+            EntityCondition.makeCondition('communicationEventTypeId', EntityOperator.IN,
+                    ['EMAIL_COMMUNICATION', 'AUTO_EMAIL_COMM']),
             EntityCondition.makeCondition([
                     EntityCondition.makeCondition('datetimeStarted', EntityOperator.LESS_THAN, nowDate),
                     EntityCondition.makeCondition('datetimeStarted', EntityOperator.EQUALS, null),
@@ -567,7 +589,11 @@ Map setCommunicationEventStatus() {
 
 //set the status for a particular party role to the status COM_ROLE_READ
 Map setCommEventRoleToRead() {
-    parameters.partyId = parameters.partyId ?: parameters.userLogin.partyId
+    parameters.partyId = parameters.partyId ?: parameters.userLogin?.partyId
+    if (!parameters.partyId) {
+        // the service is callable without a login, so there may be nobody whose role could be marked
+        return success()
+    }
 
     GenericValue eventRole
     if (parameters.roleTypeId) {
