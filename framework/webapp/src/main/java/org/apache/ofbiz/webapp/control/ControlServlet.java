@@ -23,6 +23,7 @@ import static org.apache.ofbiz.base.util.StringUtil.replaceString;
 import java.io.IOException;
 import java.util.Enumeration;
 import java.util.HashMap;
+import java.util.Locale;
 import java.util.Map;
 
 import jakarta.servlet.RequestDispatcher;
@@ -396,7 +397,8 @@ public class ControlServlet extends HttpServlet {
         Debug.logVerbose("--- End Request Headers: ---", MODULE);
         Debug.logVerbose("--- Start Request Parameters: ---", MODULE);
         request.getParameterMap().forEach((name, values) -> {
-            Debug.logVerbose(name + ":" + String.join(",", values), MODULE);
+            String value = name.toLowerCase(Locale.getDefault()).contains("password") ? "*****" : String.join(",", values);
+            Debug.logVerbose(name + ":" + value, MODULE);
         });
         Debug.logVerbose("--- End Request Parameters: ---", MODULE);
         Debug.logVerbose("--- Start Request Attributes: ---", MODULE);
