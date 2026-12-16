@@ -349,6 +349,15 @@ public final class LoginWorker {
             if (UtilValidate.isEmpty(token)) token = (String) session.getAttribute("TOKEN");
 
             // in this condition log them in if not already; if not logged in or can't log in, save parameters and return error
+            // a user forced to change their password must not reach any protected endpoint
+            String loginResult = null;
+            if (UtilValidate.isNotEmpty(username)
+                    && (UtilValidate.isNotEmpty(password) || UtilValidate.isNotEmpty(token))) {
+                loginResult = login(request, response);
+                if ("requirePasswordChange".equals(loginResult)) {
+                    return loginResult;
+                }
+            }
             if (UtilValidate.isEmpty(username)
                     || (UtilValidate.isEmpty(password) && UtilValidate.isEmpty(token))
                     || "error".equals(login(request, response))) {
