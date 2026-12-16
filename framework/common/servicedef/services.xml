@@ -82,6 +82,9 @@ under the License.
     <service name="adjustDebugLevels" engine="java"
              location="org.apache.ofbiz.common.CommonServices" invoke="adjustDebugLevels" auth="true">
         <description>Sets/Updates cached debugging levels</description>
+        <required-permissions join-type="AND">
+            <check-permission permission="UTIL_DEBUG_EDIT"/>
+        </required-permissions>
         <attribute name="fatal" type="String" mode="IN" optional="true"/>
         <attribute name="error" type="String" mode="IN" optional="true"/>
         <attribute name="warning" type="String" mode="IN" optional="true"/>
