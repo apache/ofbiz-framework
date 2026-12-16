@@ -294,6 +294,23 @@ Map partyCommunicationEventPermissionCheck() {
     return result
 }
 
+//Returns hasPermission=true under the same rule as partyCommunicationEventPermissionCheck, for callers
+//      (e.g. CommEventContentAssoc) that only carry communicationEventId rather than partyIdFrom/partyIdTo
+/**
+ * Communication Event content-association permission logic
+ */
+Map commEventContentAssocPermissionCheck() {
+    GenericValue communicationEvent = parameters.communicationEventId
+            ? from('CommunicationEvent').where(communicationEventId: parameters.communicationEventId).queryOne()
+            : null
+    if (communicationEvent) {
+        parameters.partyIdFrom = communicationEvent.partyIdFrom
+        parameters.partyIdTo = communicationEvent.partyIdTo
+        parameters.communicationEventTypeId = communicationEvent.communicationEventTypeId
+    }
+    return partyCommunicationEventPermissionCheck()
+}
+
 /**
  * Whether the logged-in party is the sender or recipient of the communication event.
  * The partyIdFrom or partyIdTo parameter must be the logged-in party. For any action other
