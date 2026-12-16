@@ -153,8 +153,11 @@ under the License.
     </screen>
     <screen name="FindGenericEntity">
         <section>
+            <actions>
+                <set field="formFieldTitleKey" value="FormFieldTitle_${pkIdName}"/>
+            </actions>
             <widgets>
-                <screenlet title="${uiLabelMap.${titleLabel}}">
+                <screenlet title="${uiLabelMap[titleLabel]}">
                     <include-form name="FindGenericEntity" location="component://common/widget/PortalPageForms.xml"/>
                 </screenlet>
             </widgets>
@@ -163,7 +166,7 @@ under the License.
     <screen name="GenericScreenlet">
         <section>
             <widgets>
-                <screenlet title="${uiLabelMap.${titleLabel}}" collapsible="true" id="scrlt_${formName}">
+                <screenlet title="${uiLabelMap[titleLabel]}" collapsible="true" id="scrlt_${formName}">
                     <include-form name="${formName}" location="${formLocation}"/>
                 </screenlet>
             </widgets>
@@ -172,7 +175,7 @@ under the License.
     <screen name="GenericScreenletAjax">
         <section>
             <widgets>
-                <screenlet title="${uiLabelMap.${titleLabel}}">
+                <screenlet title="${uiLabelMap[titleLabel]}">
                     <container id="${divIdArea}">
                         <include-screen name="${screenName}" location="${screenLocation}"/>
                     </container>
@@ -183,7 +186,7 @@ under the License.
     <screen name="GenericScreenletAjaxWithMenu">
         <section>
             <widgets>
-                <screenlet title="${uiLabelMap.${titleLabel}}" navigation-menu-name="${menuName}">
+                <screenlet title="${uiLabelMap[titleLabel]}" navigation-menu-name="${menuName}">
                     <include-menu name="${menuName}" location="${menuLocation}"/>
                     <container id="${divIdArea}">
                         <include-screen name="${screenName}" location="${screenLocation}"/>
