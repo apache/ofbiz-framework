@@ -479,10 +479,12 @@ under the License.
     
     <service name="createCommunicationEventReturn" default-entity-name="CommunicationEventReturn" engine="entity-auto" invoke="create" auth="true">
         <description>Create a Communication Event Return</description>
+        <permission-service service-name="returnPermissionCheck" main-action="CREATE"/>
         <auto-attributes entity-name="CommunicationEventReturn" include="pk" mode="IN"/>
     </service>
     <service name="removeCommunicationEventReturn" default-entity-name="CommunicationEventReturn" engine="entity-auto" invoke="delete" auth="true">
         <description>Remove a Communication Event Return</description>
+        <permission-service service-name="returnPermissionCheck" main-action="DELETE"/>
         <auto-attributes entity-name="CommunicationEventReturn" include="pk" mode="IN"/>
     </service>
 </services>

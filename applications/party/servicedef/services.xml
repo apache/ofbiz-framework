@@ -254,6 +254,7 @@ under the License.
 
     <service name="createRoleType" default-entity-name="RoleType" engine="entity-auto" invoke="create" auth="true">
         <description>Create a new role type</description>
+        <permission-service service-name="partyBasePermissionCheck" main-action="CREATE"/>
         <auto-attributes include="pk" mode="INOUT" optional="false"/>
         <auto-attributes include="nonpk" mode="IN" optional="true"/>
         <override name="description" optional="false"/>
@@ -1397,6 +1398,13 @@ under the License.
         <attribute name="partyIdFrom" type="String" mode="IN" optional="true"/>
         <attribute name="partyIdTo" type="String" mode="IN" optional="true"/>
     </service>
+    <service name="commEventContentAssocPermissionCheck" engine="groovy"
+            location="component://party/src/main/groovy/org/apache/ofbiz/party/party/PartyPermissionServices.groovy" invoke="commEventContentAssocPermissionCheck">
+        <description>CommEventContentAssoc Permission Checking Logic -- resolves the parent CommunicationEvent's
+            partyIdFrom/partyIdTo before delegating to partyCommunicationEventPermissionCheck</description>
+        <implements service="permissionInterface"/>
+        <attribute name="communicationEventId" type="String" mode="IN" optional="true"/>
+    </service>
     <service name="createPostalAddressAndPurposes" engine="simple" location="component://party/minilang/contact/PartyContactMechServices.xml" invoke="createPostalAddressAndPurposes">
         <description>Create postal address, purposes and set them defaults</description>
         <implements service="createPartyPostalAddress"/>
@@ -1596,11 +1604,13 @@ under the License.
     <!-- Party Role services -->
     <service name="updateRoleType" default-entity-name="RoleType" engine="entity-auto" invoke="update" auth="true">
         <description>Update a RoleType Record</description>
+        <permission-service service-name="partyBasePermissionCheck" main-action="UPDATE"/>
         <auto-attributes mode="IN" include="pk"/>
         <auto-attributes mode="IN" include="nonpk" optional="true"/>
     </service>
     <service name="deleteRoleType" default-entity-name="RoleType" engine="entity-auto" invoke="delete" auth="true">
         <description>Delete a RoleType Record</description>
+        <permission-service service-name="partyBasePermissionCheck" main-action="DELETE"/>
         <auto-attributes mode="IN" include="pk"/>
     </service>
     <service name="createRoleTypeAttr" default-entity-name="RoleTypeAttr" engine="entity-auto" invoke="create" auth="true">
