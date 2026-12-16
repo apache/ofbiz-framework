@@ -51,6 +51,7 @@ under the License.
         <response name="success" type="view" value="main"/>
         <response name="authFactorRequired" type="view" value="authFactorChallenge"/>
         <response name="authFactorEnrollmentRequired" type="view" value="authFactorForcedEnrollment"/>
+        <response name="requirePasswordChange" type="view" value="requirePasswordChange"/>
         <response name="impersonated" type="view" value="impersonated"/>
         <response name="error" type="view" value="login"/>
     </request-map>
@@ -61,6 +62,7 @@ under the License.
         <response name="success" type="view" value="main"/>
         <response name="authFactorRequired" type="view" value="authFactorChallenge"/>
         <response name="authFactorEnrollmentRequired" type="view" value="authFactorForcedEnrollment"/>
+        <response name="requirePasswordChange" type="view" value="ajaxLogin"/>
         <response name="error" type="view" value="ajaxLogin"/>
     </request-map>
     <request-map uri="impersonateLogin">
