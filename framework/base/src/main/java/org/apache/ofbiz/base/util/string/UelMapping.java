@@ -40,16 +40,26 @@ public final class UelMapping {
      */
     private final String myDescription;
 
+    /**
+     * Whether this Uel is risky (side effects such as file, network or system access) and therefore
+     * neutralized unless explicitly allowed through the {@code allowedRiskyUelFunctions} property
+     * of {@code security.properties}
+     */
+    private final boolean myRisky;
+
     public UelMapping(String key, Method method) {
-        myKey = key;
-        myMethod = method;
-        myDescription = "No description";
+        this(key, method, "No description", false);
     }
 
     public UelMapping(String key, Method method, String description) {
+        this(key, method, description, false);
+    }
+
+    public UelMapping(String key, Method method, String description, boolean risky) {
         myKey = key;
         myMethod = method;
         myDescription = description;
+        myRisky = risky;
     }
 
     public String getKey() {
@@ -62,6 +72,10 @@ public final class UelMapping {
 
     public String getDescription() {
         return myDescription;
+    }
+
+    public boolean isRisky() {
+        return myRisky;
     }
 
 }

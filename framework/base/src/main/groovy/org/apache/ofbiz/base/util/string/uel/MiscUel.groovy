@@ -33,9 +33,9 @@ class MiscUel implements IUelMappingLibrary {
     List<UelMapping> getUelMappingList() {
         return [
                 new UelMapping('sys:getenv', UelFunctions.getMethod('sysGetEnv', String),
-                        'Gets the value of the specified environment variable.'),
+                        'Gets the value of the specified environment variable.', true),
                 new UelMapping('sys:getProperty', UelFunctions.getMethod('sysGetProp', String),
-                        'Gets the system property indicated by the specified key.'),
+                        'Gets the system property indicated by the specified key.', true),
                 new UelMapping('util:size', UelFunctions.getMethod('getSize', Object),
                         'Returns the default Locale.'),
                 new UelMapping('util:defaultLocale', Locale.getMethod('getDefault'),
@@ -47,15 +47,15 @@ class MiscUel implements IUelMappingLibrary {
                 new UelMapping('screen:id', UelFunctions.getMethod('resolveCurrentScreenId', ScreenRenderer.ScreenStack),
                         'Returns the id of the current screen, Collections, and Strings. Invalid Object types return -1.'),
                 new UelMapping('dom:readHtmlDocument', UelFunctions.getMethod('readHtmlDocument', String),
-                        'Reads an HTML file and returns a org.w3c.dom.Document instance.'),
+                        'Reads an HTML file and returns a org.w3c.dom.Document instance.', true),
                 new UelMapping('dom:readXmlDocument', UelFunctions.getMethod('readXmlDocument', String),
-                        'Reads an XML file and returns a org.w3c.dom.Document instance.'),
+                        'Reads an XML file or URL and returns a org.w3c.dom.Document instance.', true),
                 new UelMapping('dom:toHtmlString', UelFunctions.getMethod('toHtmlString', Node, String, boolean, int),
                         'Returns a org.w3c.dom.Node as an HTML String.'),
                 new UelMapping('dom:toXmlString', UelFunctions.getMethod('toXmlString', Node, String, boolean, boolean, int),
                         'Returns a org.w3c.dom.Node as an XML String.'),
                 new UelMapping('dom:writeXmlDocument', UelFunctions.getMethod('writeXmlDocument', String, Node, String, boolean, boolean, int),
-                        'Writes a org.w3c.dom.Node to an XML file and returns true if successful.')
+                        'Writes a org.w3c.dom.Node to an XML file and returns true if successful.', true)
         ]
     }
 
