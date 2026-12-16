@@ -117,13 +117,34 @@ under the License.
                           <entity-one entity-name="PortalPage" value-field="portalPage" use-cache="true">
                             <field-map field-name="portalPageId" from-field="originalPortalPageId"/>
                           </entity-one>
+                          <!-- resolve the DataResource that will actually be rendered for the portal page's
+                               help content, so visibility is checked against what is shown; see
+                               ResolveRenderedDataResource.groovy -->
+                          <set field="contentId" from-field="portalPage.helpContentId"/>
+                          <script location="component://content/src/main/groovy/org/apache/ofbiz/content/content/ResolveRenderedDataResource.groovy"/>
+                          <set field="portalPageHelpDataResource" from-field="renderedDataResource"/>
                         </actions>
                         <widgets>
                         <decorator-screen name="LookupHelpDecorator">
                             <decorator-section name="body">
                                 <screenlet title="${uiLabelMap.CommonExtHelpTitle}" navigation-menu-name="lookupMenu">
                                     <include-menu name="lookupMenu" location="component://content/widget/content/ContentMenus.xml"/>
-                                    <content content-id="${portalPage.helpContentId}"/>
+                                    <!-- an unauthenticated caller (e.g. via showHelpPublic) must not be able to pull an
+                                         arbitrary helpContentId; only content whose DataResource is marked isPublic=Y may be shown -->
+                                    <section>
+                                        <condition>
+                                            <or>
+                                                <not><if-empty field="userLogin"/></not>
+                                                <if-compare field="portalPageHelpDataResource.isPublic" operator="equals" value="Y"/>
+                                            </or>
+                                        </condition>
+                                        <widgets>
+                                            <content content-id="${portalPage.helpContentId}"/>
+                                        </widgets>
+                                        <fail-widgets>
+                                            <label style="h3">${uiLabelMap.CommonPermissionError}</label>
+                                        </fail-widgets>
+                                    </section>
                                 </screenlet>
                                 <screenlet title="${uiLabelMap.CommonSelectPortletToHelp}">
                                     <include-form name="PortletList" location="component://common/widget/PortalPageForms.xml"/>
