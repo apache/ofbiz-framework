@@ -300,13 +300,15 @@ public final class ThemeFactory {
 
     private static String resolveVisualThemeSetId(HttpServletRequest request) {
         String visualThemeSetId = null;
-        GenericValue webSite = WebSiteWorker.getWebSite(request);
-        if (webSite != null) {
-            visualThemeSetId = webSite.getString("visualThemeSetId");
-        }
-        if (UtilValidate.isEmpty(visualThemeSetId)) {
-            ServletContext servletContext = request.getServletContext();
-            visualThemeSetId = servletContext != null ? servletContext.getInitParameter("visualThemeSetId") : null;
+        if (request != null) {
+            GenericValue webSite = WebSiteWorker.getWebSite(request);
+            if (webSite != null) {
+                visualThemeSetId = webSite.getString("visualThemeSetId");
+            }
+            if (UtilValidate.isEmpty(visualThemeSetId)) {
+                ServletContext servletContext = request.getServletContext();
+                visualThemeSetId = servletContext != null ? servletContext.getInitParameter("visualThemeSetId") : null;
+            }
         }
         return UtilValidate.isNotEmpty(visualThemeSetId)
                 ? visualThemeSetId
