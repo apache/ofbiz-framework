@@ -1352,6 +1352,18 @@ under the License.
         <key-map field-name="partyId" rel-field-name="partyIdFrom"/>
       </view-link>
     </view-entity>
+    <view-entity entity-name="CustRequestAndStatus"
+            package-name="org.apache.ofbiz.order.request"
+            title="Customer Request And Status View Entity">
+      <description>Adds the status sequence so that requests can be ordered by their workflow status</description>
+      <member-entity entity-alias="CR" entity-name="CustRequest"/>
+      <member-entity entity-alias="SI" entity-name="StatusItem"/>
+      <alias-all entity-alias="CR"/>
+      <alias entity-alias="SI" name="statusSequenceId" field="sequenceId"/>
+      <view-link entity-alias="CR" rel-entity-alias="SI" rel-optional="true">
+        <key-map field-name="statusId"/>
+      </view-link>
+    </view-entity>
     <view-entity entity-name="CustRequestAndCommEvent"
             package-name="org.apache.ofbiz.order.request"
             title="Customer Request And CommunicationEvent">
