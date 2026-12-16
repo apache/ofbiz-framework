@@ -67,6 +67,7 @@ under the License.
         <permission-service service-name="acctgInvoicePermissionCheck" main-action="CREATE"/>
         <auto-attributes mode="INOUT" include="pk" optional="true"/>
         <attribute name="invoiceIdToCopyFrom" type="String" mode="IN"/>
+        <attribute name="invoiceTypeId" type="String" mode="IN" optional="true"/>
     </service>
     <service name="getInvoice" engine="groovy" default-entity-name="Invoice"
         location="component://accounting/src/main/groovy/org/apache/ofbiz/accounting/invoice/InvoiceServicesScript.groovy" invoke="getInvoice">
