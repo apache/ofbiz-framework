@@ -26,7 +26,7 @@ under the License.
             <actions>
                 <set field="titleProperty" value="OrderFindRequests"/>
                 <set field="headerItem" value="request"/>
-                <set field="entityName" value="CustRequest"/>
+                <set field="entityName" value="CustRequestAndStatus"/>
                 <set field="asm_multipleSelectForm" value="FindRequests"/>
                 <set field="custRequestType.asm_multipleSelect" value="FindRequests_custRequestTypeId"/>
                 <set field="custRequestType.asm_sortable" value="true"/>
