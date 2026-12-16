@@ -767,6 +767,7 @@ under the License.
 
     <service name="createJobInterview" engine="entity-auto" default-entity-name="JobInterview" invoke="create" auth="true">
         <description>Create Job Interview</description>
+        <permission-service service-name="humanResManagerPermission" main-action="CREATE"/>
         <auto-attributes mode="INOUT" entity-name="JobInterview" include="pk"  optional="true"/>
         <auto-attributes mode="IN" entity-name="JobInterview" include="nonpk" optional="true"/>
         <override name="jobIntervieweePartyId" optional="false"/>

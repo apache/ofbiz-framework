@@ -71,6 +71,7 @@ under the License.
 
     <service name="createCommEventContentAssoc" engine="entity-auto" invoke="create" default-entity-name="CommEventContentAssoc" auth="true">
         <description>Create CommEventContentAssoc</description>
+        <permission-service service-name="commEventContentAssocPermissionCheck" main-action="CREATE"/>
         <auto-attributes mode="INOUT" include="pk" optional="false"/>
         <auto-attributes mode="IN" include="nonpk" optional="true"/>
         <override name="fromDate" optional="true"/>
@@ -78,6 +79,7 @@ under the License.
 
     <service name="updateCommEventContentAssoc" default-entity-name="CommEventContentAssoc" engine="entity-auto" invoke="update" auth="true">
         <description>Update CommEventContentAssoc</description>
+        <permission-service service-name="commEventContentAssocPermissionCheck" main-action="UPDATE"/>
         <attribute name="communicationEventId" type="String" mode="IN" optional="false">
             <type-validate>
                 <fail-property resource="ContentErrorUiLabels" property="ContentRequiredFieldMissingCommunicationEventId"/>
@@ -99,6 +101,7 @@ under the License.
 
     <service name="expireCommEventContentAssoc" default-entity-name="CommEventContentAssoc" engine="entity-auto" invoke="expire" auth="true">
         <description>Expire CommEventContentAssoc</description>
+        <permission-service service-name="commEventContentAssocPermissionCheck" main-action="UPDATE"/>
         <auto-attributes mode="IN" include="pk" optional="false"/>
     </service>
 
