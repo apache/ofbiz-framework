@@ -84,6 +84,7 @@ Map createProduct() {
     if (security.hasEntityPermission('CATALOG_ROLE', '_CREATE', parameters.userLogin)) {
         List productCategoryRoles = from('ProductCategoryRole')
                 .where(partyId: userLogin.partyId, roleTypeId: 'LTD_ADMIN')
+                .filterByDate()
                 .queryList()
 
         for (GenericValue productCategoryRole : productCategoryRoles) {
@@ -129,7 +130,9 @@ Map updateProductQuickAdminName() {
     }
 
     GenericValue lookedUpValue = from('Product').where(parameters).queryOne()
-    lookedUpValue.productName = parameters.productName
+    if (parameters.productName != null) {
+        lookedUpValue.productName = parameters.productName
+    }
     if (lookedUpValue.isVirtual == 'Y') {
         lookedUpValue.internalName = lookedUpValue.productName
     }
@@ -151,7 +154,9 @@ Map updateProductQuickAdminName() {
         for (GenericValue variantProductAssoc : variantProductAssocs) {
             GenericValue variantProduct = from('Product').where(productId: variantProductAssoc.productIdTo).queryOne()
 
-            variantProduct.productName = parameters.productName
+            if (parameters.productName != null) {
+                variantProduct.productName = parameters.productName
+            }
             variantProduct.lastModifiedDate = UtilDateTime.nowTimestamp()
             variantProduct.lastModifiedByUserLogin = userLogin.userLoginId
             variantProduct.store()
@@ -489,7 +494,7 @@ Map updateProductWithReviewRatingAvg(String productId) {
     }
 
     // update the review average on the ProductCalculatedInfo entity
-    GenericValue productCalculatedInfo = from('ProductCalculatedInfo').where(parameters).queryOne()
+    GenericValue productCalculatedInfo = from('ProductCalculatedInfo').where(productId: productId).queryOne()
     if (productCalculatedInfo) {
         productCalculatedInfo.averageCustomerRating = averageCustomerRating
         productCalculatedInfo.store()
@@ -552,7 +557,7 @@ Map copyToProductVariants() {
         }
         relationToDuplicate.each {
             if (parameters.removeBefore) {
-                delegator.removeByCondition(it, productVariantContext)
+                delegator.removeByAnd(it, productVariantContext)
             }
             List foundValues = from(it).where(productFindContext).queryList()
             foundValues.each { GenericValue foundValue ->
@@ -781,7 +786,7 @@ Map updateProductGroupOrder() {
 
     if (productGroupOrder.statusId == 'GO_CREATED') {
         GenericValue jobSandbox = from('JobSandbox').where(jobId: productGroupOrder.jobId).queryOne()
-        if (jobSandbox) {
+        if (jobSandbox && parameters.thruDate != null) {
             jobSandbox.runTime = parameters.thruDate
             jobSandbox.store()
         }
@@ -851,13 +856,18 @@ Map checkOrderItemForProductGroupOrder() {
     List orderItems = from('OrderItem').where(orderId: parameters.orderId).queryList()
     for (GenericValue orderItem : orderItems) {
         String productId = orderItem.productId
-        GenericValue product = from('Product').where(productId: orderItem.productId).queryOne()
-        if (product.isVariant == 'Y') {
+        if (!productId) {
+            // e.g. a comment or a non product item
+            continue
+        }
+        GenericValue product = from('Product').where(productId: productId).queryOne()
+        if (product?.isVariant == 'Y') {
             GenericValue variantProductAssoc = from('ProductAssoc')
                     .where(productIdTo: orderItem.productId, productAssocTypeId: 'PRODUCT_VARIANT')
                     .filterByDate()
                     .queryFirst()
-            productId = variantProductAssoc.productId
+            // an expired association keeps looking up the variant itself
+            productId = variantProductAssoc?.productId ?: productId
         }
         GenericValue productGroupOrder = from('ProductGroupOrder')
                 .where(productId: productId)
