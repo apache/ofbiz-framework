@@ -20,10 +20,13 @@ package org.apache.ofbiz.content.data
 
 import java.sql.Timestamp
 
+import org.apache.ofbiz.base.util.FileUtil
+import org.apache.ofbiz.base.util.GeneralException
 import org.apache.ofbiz.base.util.UtilDateTime
 import org.apache.ofbiz.base.util.UtilProperties
 import org.apache.ofbiz.entity.GenericValue
 import org.apache.ofbiz.entity.util.EntityUtilProperties
+import org.apache.ofbiz.security.SecurityUtil
 import org.apache.ofbiz.service.ModelService
 import org.apache.ofbiz.service.ServiceUtil
 
@@ -36,6 +39,11 @@ Map createDataResource() {
     Map result = success()
 
     GenericValue newEntity = makeValue('DataResource', parameters)
+
+    Map fileCheck = checkDataResourceFileObjectInfo(newEntity.dataResourceTypeId, newEntity.objectInfo)
+    if (fileCheck) {
+        return fileCheck
+    }
 
     newEntity.dataResourceId = newEntity.dataResourceId ?: delegator.getNextSeqId('DataResource')
 
@@ -68,6 +76,44 @@ Map createDataResource() {
     result.dataResource = newEntity
 
     return result
+}
+
+/**
+ * Update a DataResource.
+ */
+Map updateDataResource() {
+    GenericValue dataResource = from('DataResource').where('dataResourceId', parameters.dataResourceId).queryOne()
+    if (!dataResource) {
+        return error(UtilProperties.getMessage('ContentUiLabels', 'ContentDataResourceNotFound',
+                [parameters: parameters], parameters.locale))
+    }
+    dataResource.setNonPKFields(parameters)
+    Map fileCheck = checkDataResourceFileObjectInfo(dataResource.dataResourceTypeId, dataResource.objectInfo)
+    if (fileCheck) {
+        return fileCheck
+    }
+    dataResource.store()
+    return success()
+}
+
+/**
+ * Confine the objectInfo of an OFBiz file data resource to the content upload directory, returning an error
+ * result when it resolves elsewhere. Component files referenced from seed data are loaded directly and do not
+ * pass through this service.
+ */
+Map checkDataResourceFileObjectInfo(String dataResourceTypeId, String objectInfo) {
+    if (!(dataResourceTypeId in ['OFBIZ_FILE', 'OFBIZ_FILE_BIN']) || !objectInfo) {
+        return [:]
+    }
+    String prefix = System.getProperty('ofbiz.home')
+    String sep = (objectInfo.indexOf('/') != 0 && prefix.lastIndexOf('/') != (prefix.length() - 1)) ? '/' : ''
+    String uploadPath = EntityUtilProperties.getPropertyValue('content', 'content.upload.path.prefix', delegator)
+    try {
+        SecurityUtil.checkOfbizFileAllowList(FileUtil.getFile(prefix + sep + objectInfo), uploadPath)
+    } catch (GeneralException e) {
+        return error(e.message)
+    }
+    return [:]
 }
 
 /**
