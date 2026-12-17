@@ -68,7 +68,13 @@ public final class SecretManagerServices {
 
     private static final String MODULE = SecretManagerServices.class.getName();
 
+    /**
+     * Value of {@code secretTarget} that stores a secret in a {@code SystemProperty} record.
+     */
     public static final String TARGET_SYSTEM_PROPERTY = "SYSTEM_PROPERTY";
+    /**
+     * Value of {@code secretTarget} that stores a secret in {@code passwords.properties}.
+     */
     public static final String TARGET_PASSWORDS_FILE = "PASSWORDS_FILE";
 
     private static final String PASSWORDS_FILE_LOCATION = "component://base/config/passwords.properties";
@@ -122,6 +128,10 @@ public final class SecretManagerServices {
      *       not exist (confirms vault connectivity even when the test key is wrong).</li>
      *   <li><em>Connection failed</em>: the provider threw an SDK or network error.</li>
      * </ul>
+     * @param dctx the dispatch context
+     * @param context the service context: {@code testKey}, the key to resolve, and {@code userLogin}
+     * @return a success result whose message tells whether the key was found, or an error result when the permission is
+     *     missing, the key is not valid or the connection failed
      */
     public static Map<String, Object> testSecretProviderConnection(DispatchContext dctx, Map<String, ? extends Object> context) {
         Delegator delegator = dctx.getDelegator();
@@ -208,6 +218,9 @@ public final class SecretManagerServices {
     /**
      * Resets in-memory secret usage counters (hit/miss counts) to zero. Useful after a secret
      * rotation so operators can observe clean post-rotation metrics without a JVM restart.
+     * @param dctx the dispatch context
+     * @param context the service context: {@code userLogin}
+     * @return a success result, or an error result when the permission is missing
      */
     public static Map<String, Object> resetSecretUsageStats(DispatchContext dctx, Map<String, ? extends Object> context) {
         Delegator delegator = dctx.getDelegator();
@@ -231,6 +244,10 @@ public final class SecretManagerServices {
      * Returns in-memory usage statistics from {@link SecretValueResolver}: aggregate hit/miss
      * totals and a per-key breakdown. The data covers the current JVM lifetime only and resets
      * on restart; it is meant for operator visibility, not durable monitoring.
+     * @param dctx the dispatch context
+     * @param context the service context: {@code userLogin}
+     * @return a success result with the totals in {@code usageSummary} and the statistics of each key in {@code usageReport},
+     *     or an error result when the permission is missing
      */
     public static Map<String, Object> getSecretUsageStats(DispatchContext dctx, Map<String, ? extends Object> context) {
         Delegator delegator = dctx.getDelegator();
@@ -255,6 +272,9 @@ public final class SecretManagerServices {
      * each bundled vault provider (AWS, Azure, GCP, HashiCorp Vault, Bitwarden, 1Password) keeps its
      * own TTL-based cache (default 1 hour), so without this second call the next lookup would still
      * return the stale value straight from the provider's cache instead of re-fetching from the vault.</p>
+     * @param dctx the dispatch context
+     * @param context the service context: {@code userLogin}
+     * @return a success result, or an error result when the permission is missing
      */
     public static Map<String, Object> flushSecretCache(DispatchContext dctx, Map<String, ? extends Object> context) {
         Delegator delegator = dctx.getDelegator();
@@ -281,6 +301,9 @@ public final class SecretManagerServices {
      * Useful after deploying a new vault plugin jar or editing that plugin's own connection
      * settings (e.g. a rotated AWS access key, a new HashiCorp AppRole secret_id) in its
      * {@code config/*.properties} file, without requiring a full OFBiz restart.
+     * @param dctx the dispatch context
+     * @param context the service context: {@code userLogin}
+     * @return a success result whose message names the provider now active, or an error result when the permission is missing
      */
     public static Map<String, Object> reloadSecretProvider(DispatchContext dctx, Map<String, ? extends Object> context) {
         Delegator delegator = dctx.getDelegator();
@@ -317,6 +340,11 @@ public final class SecretManagerServices {
      * {@code jdbc-password.<lookupKey>}, matching what {@link
      * org.apache.ofbiz.entity.config.model.EntityConfig#getJdbcPassword} resolves at runtime. In
      * every other case the raw {@code lookupKey} is fetched directly.</p>
+     * @param dctx the dispatch context
+     * @param context the service context: {@code secretTarget}, {@code lookupKey}, {@code systemResourceId} and
+     *     {@code systemPropertyId} as for {@link #storeEncryptedSecret}, and {@code userLogin}
+     * @return a success result whose {@code changed} tells whether a new value was stored, or an error result when the
+     *     permission is missing, the key is not valid, or the value cannot be fetched or stored
      */
     public static Map<String, Object> syncSecretFromProvider(DispatchContext dctx, Map<String, ? extends Object> context) {
         Delegator delegator = dctx.getDelegator();
@@ -464,6 +492,11 @@ public final class SecretManagerServices {
      * <p>No-ops when {@code secret.rotation.autosync.enabled} (security.properties) is not
      * {@code true} — disabled by default. A failure resolving one key is logged and counted, but
      * does not prevent the remaining keys from being processed.</p>
+     * @param dctx the dispatch context
+     * @param context the service context: {@code userLogin}
+     * @return a success result with {@code syncedCount}, {@code unchangedCount} and {@code failedCount}, or without them when
+     *     the synchronization is disabled; an error result when the permission is missing or the {@code SystemProperty}
+     *     records cannot be read
      */
     public static Map<String, Object> autoSyncRotatedSecrets(DispatchContext dctx, Map<String, ? extends Object> context) {
         Delegator delegator = dctx.getDelegator();
@@ -558,7 +591,15 @@ public final class SecretManagerServices {
         return result;
     }
 
-    /** Service implementation for the webtools "Encrypt Value" screen. */
+    /**
+     * Service implementation for the webtools "Encrypt Value" screen.
+     * @param dctx the dispatch context
+     * @param context the service context: {@code secretTarget}, {@code systemResourceId}, {@code systemPropertyId},
+     *     {@code lookupKey} and {@code secretValue} as for {@link #storeEncryptedSecret}; an optional
+     *     {@code secretValueConfirm}, which when not empty must equal the value; and {@code userLogin}
+     * @return a success result, or an error result when the permission is missing, the two values differ, or the value is not
+     *     accepted or cannot be stored
+     */
     public static Map<String, Object> createEncryptedSecret(DispatchContext dctx, Map<String, ? extends Object> context) {
         Delegator delegator = dctx.getDelegator();
         GenericValue userLogin = (GenericValue) context.get("userLogin");
@@ -594,6 +635,18 @@ public final class SecretManagerServices {
      *
      * <p>A {@code SecretAuditLog} row is written on every successful call via
      * {@link SecretAuditLogger} so the who/what/when of each store is preserved for compliance.</p>
+     * @param delegator the delegator used to write the {@code SystemProperty} and {@code SecretAuditLog} records
+     * @param userLogin the user the audit record is attributed to, may be {@code null}
+     * @param secretTarget {@link #TARGET_SYSTEM_PROPERTY} or {@link #TARGET_PASSWORDS_FILE}
+     * @param systemResourceId the resource of the {@code SystemProperty} record; for {@code PASSWORDS_FILE}, the optional name
+     *     of a component properties file, without extension, whose property is changed to look up the secret
+     * @param systemPropertyId the property within that resource; both IDs are required for {@code SYSTEM_PROPERTY}, and for
+     *     {@code PASSWORDS_FILE} they are given together or not at all
+     * @param lookupKey the key the secret is looked up by, required for {@code PASSWORDS_FILE}; without a
+     *     {@code systemResourceId} the entry is named {@code jdbc-password.<lookupKey>}
+     * @param secretValue the plain value to encrypt, not blank and at most 8192 characters
+     * @throws GeneralException if an argument is missing or not valid, the {@code OFBIZ_MASTER_KEY} environment variable is not
+     *     set, or the value cannot be encrypted or stored
      */
     public static void storeEncryptedSecret(Delegator delegator, GenericValue userLogin, String secretTarget,
             String systemResourceId, String systemPropertyId, String lookupKey, String secretValue)
@@ -695,6 +748,11 @@ public final class SecretManagerServices {
      * Updates the {@code secret.audit.retention.days} and {@code secret.audit.purge.batch.size}
      * {@code SystemProperty} rows from the Audit Log Viewer retention settings panel.
      * Requires {@code SECRET_MAINT} (enforced inline; see {@link #hasSecretMaintPermission}).
+     * @param dctx the dispatch context
+     * @param context the service context: {@code retentionDays}, at least 1; {@code batchSize}, from 1 to 10000; and
+     *     {@code userLogin}
+     * @return a success result, or an error result when the permission is missing, a number is not valid or the settings
+     *     cannot be stored
      */
     public static Map<String, Object> updateSecretAuditRetention(DispatchContext dctx,
             Map<String, ? extends Object> context) {
@@ -768,6 +826,9 @@ public final class SecretManagerServices {
      *
      * <p>The {@code SECRET_AUDIT_PURGE} JobSandbox entry runs this weekly. PCI-DSS 4.0 §10.7 requires
      * at least 12 months — do not set {@code secret.audit.retention.days} below 365 in production.</p>
+     * @param dctx the dispatch context
+     * @param context the service context, not used
+     * @return a success result with the {@code purgedCount}, or an error result when a batch cannot be read or deleted
      */
     public static Map<String, Object> purgeExpiredSecretAuditLogs(DispatchContext dctx,
             Map<String, ? extends Object> context) {

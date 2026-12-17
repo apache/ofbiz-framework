@@ -27,6 +27,10 @@ import jakarta.ws.rs.container.ContainerResponseContext;
 import jakarta.ws.rs.container.ContainerResponseFilter;
 import jakarta.ws.rs.ext.Provider;
 
+/**
+ * JAX-RS response filter that clears the service name kept in {@link ServiceNameContextHolder} once the response is
+ * ready, so that it does not stay on the pooled request thread.
+ */
 @Provider
 public class ServiceContextCleanupFilter implements ContainerResponseFilter {
     @Override

@@ -34,6 +34,11 @@ import jakarta.ws.rs.core.Link;
 import jakarta.ws.rs.ext.ContextResolver;
 import jakarta.ws.rs.ext.Provider;
 
+/**
+ * JAX-RS provider of the Jackson {@link ObjectMapper} that reads and writes the JSON bodies of the REST API. Which properties
+ * are left out of the output is set by the {@code rest-api.jackson.serialization.inclusion} properties in
+ * {@code rest-api.properties}.
+ */
 @Provider
 public class JacksonConfig implements ContextResolver<ObjectMapper> {
 

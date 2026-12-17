@@ -23,7 +23,17 @@ import java.util.Map;
 import org.apache.ofbiz.service.DispatchContext;
 import org.apache.ofbiz.service.ServiceUtil;
 
+/**
+ * Example services that show how to expose a service through the REST API.
+ */
 public class RestExampleServices {
+    /**
+     * Implements the {@code createRestOrderExample} service: returns the order id of the order it is given. Nothing is
+     * stored.
+     * @param dctx the dispatch context
+     * @param context the service context: {@code Order}, a {@link RestOrderExample}
+     * @return a success result with the {@code orderId} of the order, {@code null} when the order has none
+     */
     public static Map<String, Object> createRestOrderExample(DispatchContext dctx, Map<String, Object> context) {
         RestOrderExample order = (RestOrderExample) context.get("Order");
         Map<String, Object> result = ServiceUtil.returnSuccess();

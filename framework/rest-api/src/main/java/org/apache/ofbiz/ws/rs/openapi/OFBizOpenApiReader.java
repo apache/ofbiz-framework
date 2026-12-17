@@ -69,6 +69,11 @@ import jakarta.ws.rs.core.HttpHeaders;
 import jakarta.ws.rs.core.Response;
 import jakarta.ws.rs.core.Response.StatusType;
 
+/**
+ * Swagger reader that adds the operations of one API group, defined in {@code *.rest.xml} files, to the OpenAPI document read
+ * from the annotated JAX-RS resources. The group and the names of the delegator and dispatcher come from the
+ * {@code apiGroupPath}, {@code delegatorName} and {@code dispatcherName} user-defined options.
+ */
 public final class OFBizOpenApiReader extends Reader {
     private static final String MODULE = OFBizOpenApiReader.class.getName();
 
@@ -231,6 +236,12 @@ public final class OFBizOpenApiReader extends Reader {
         }
     }
 
+    /**
+     * Joins path segments into a URL path with a leading slash, trimming the slashes around each segment and skipping
+     * {@code null} and blank ones.
+     * @param segments the path segments, in order
+     * @return the path, or an empty string when no segment is left
+     */
     public static String buildNestedUrl(List<String> segments) {
         StringBuilder pathBuilder = new StringBuilder();
         for (String segment : segments) {

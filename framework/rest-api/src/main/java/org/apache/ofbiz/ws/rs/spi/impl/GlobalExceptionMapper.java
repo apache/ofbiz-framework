@@ -26,6 +26,10 @@ import jakarta.ws.rs.core.MediaType;
 import jakarta.ws.rs.core.Response;
 import jakarta.ws.rs.ext.Provider;
 
+/**
+ * JAX-RS exception mapper for every exception without a more specific mapper, which turns it into a JSON {@link Error}
+ * response.
+ */
 @Provider
 public class GlobalExceptionMapper implements jakarta.ws.rs.ext.ExceptionMapper<Throwable> {
 

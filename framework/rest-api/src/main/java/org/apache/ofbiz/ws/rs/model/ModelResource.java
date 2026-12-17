@@ -24,6 +24,9 @@ import java.util.List;
 import org.apache.ofbiz.base.util.StringUtil;
 import org.apache.ofbiz.base.util.UtilValidate;
 
+/**
+ * Model of a {@code <resource>} element of a {@code *.rest.xml} file: a path with its operations and nested resources.
+ */
 public class ModelResource {
 
     private List<ModelOperation> operations;
@@ -89,7 +92,7 @@ public class ModelResource {
     /**
      * Sets the primaryPermission and returns this ModelOperation
      *
-     * @param primaryPermission
+     * @param primaryPermission the permission used by operations that do not set their own
      * @return this ModelResource
      */
     public ModelResource primaryPermission(String primaryPermission) {
@@ -119,7 +122,7 @@ public class ModelResource {
      * Sets the mainAction (VIEW, CREATE, UPDATE, DELETE, ADMIN)
      * and returns this instance
      *
-     * @param mainAction
+     * @param mainAction the action used by operations that do not set their own
      * @return this ModelResource
      */
     public ModelResource mainAction(String mainAction) {

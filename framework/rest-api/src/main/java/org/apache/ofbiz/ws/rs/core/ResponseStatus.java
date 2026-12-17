@@ -21,8 +21,14 @@ package org.apache.ofbiz.ws.rs.core;
 import jakarta.ws.rs.core.Response.Status.Family;
 import jakarta.ws.rs.core.Response.StatusType;
 
+/**
+ * Container for the HTTP statuses that the JAX-RS {@code Response.Status} enum lacks.
+ */
 public final class ResponseStatus {
 
+    /**
+     * HTTP statuses used by the REST API in addition to those of JAX-RS.
+     */
     public enum Custom implements StatusType {
         /**
          * 422 Unprocessable Entity, see <a href=
@@ -89,7 +95,7 @@ public final class ResponseStatus {
         /**
          * Convert a numerical status code into the corresponding Status.
          *
-         * @param code
+         * @param code the numerical status code
          * @return the matching Status or null is no matching Status is defined.
          */
         public static ResponseStatus.Custom fromStatusCode(int code) {

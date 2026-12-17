@@ -18,6 +18,11 @@
  *******************************************************************************/
 package org.apache.ofbiz.ws.rs;
 
+/**
+ * Holds the name of the service the current thread is running for a REST request, so that exception mappers can name it
+ * in error messages. {@link org.apache.ofbiz.ws.rs.process.ServiceRequestHandler} sets it and
+ * {@link org.apache.ofbiz.ws.rs.filters.ServiceContextCleanupFilter} clears it.
+ */
 public final class ServiceNameContextHolder {
 
     private static final ThreadLocal<String> SERVICE_NAME = new ThreadLocal<>();

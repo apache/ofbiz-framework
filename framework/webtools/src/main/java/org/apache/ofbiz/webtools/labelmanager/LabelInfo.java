@@ -24,6 +24,9 @@ import java.util.Map;
 import org.apache.ofbiz.base.util.Debug;
 import org.apache.ofbiz.base.util.UtilValidate;
 
+/**
+ * A UI label of one label file: its key, the comment above it, and its value for each locale.
+ */
 public class LabelInfo {
 
     private static final String MODULE = LabelInfo.class.getName();
@@ -33,6 +36,16 @@ public class LabelInfo {
     private final String fileName;
     private final Map<String, LabelValue> labelValues = new LinkedHashMap<>();
 
+    /**
+     * Creates a label with at most one value; values for other locales are added with
+     * {@link #setLabelValue(String, String, String, boolean)}.
+     * @param labelKey the label key
+     * @param labelKeyComment the comment that precedes the label in the file, may be empty
+     * @param fileName the name of the label file, without its path
+     * @param localeStr the locale of the value, as written in {@code xml:lang}
+     * @param labelValue the value; when empty, the label is created without a value
+     * @param labelComment the comment that precedes the value in the file, may be empty
+     */
     public LabelInfo(String labelKey, String labelKeyComment, String fileName, String localeStr, String labelValue, String labelComment) {
         this.labelKey = labelKey;
         this.labelKeyComment = labelKeyComment;
