@@ -38,9 +38,15 @@ Map movePortletToPortalPage() {
     parameters.portalPageId = parameters.newPortalPageId
     String idOfcopyIfRequiredSystemPage = copyIfRequiredSystemPage()
     if (idOfcopyIfRequiredSystemPage) {
+        // the renderer lays portlets out per column, so the moved portlet goes at the end of the first column
+        GenericValue firstColumn = from('PortalPageColumn')
+                .where(portalPageId: idOfcopyIfRequiredSystemPage)
+                .orderBy('columnSeqId')
+                .queryFirst()
         GenericValue targetPortalPortlet = makeValue('PortalPagePortlet', [*: parameters,
                                                                            portalPageId: idOfcopyIfRequiredSystemPage,
-                                                                           columnNum: 1])
+                                                                           columnSeqId: firstColumn?.columnSeqId,
+                                                                           sequenceNum: nextPortletSequenceNum(idOfcopyIfRequiredSystemPage)])
         delegator.setNextSubSeqId(targetPortalPortlet, 'portletSeqId', 5, 1)
         targetPortalPortlet.create()
         sourcePortalPagePortlet.remove()
@@ -93,11 +99,10 @@ Map createPortalPagePortlet() {
         return checkIsOwner
     }
     GenericValue portalPagePortlet = makeValue('PortalPagePortlet', parameters)
-    GenericValue lastPortalPagePortlet = from('PortalPagePortlet')
-            .where(portalPageId: parameters.portalPageId)
-            .orderBy('-sequenceNum')
-            .queryFirst()
-    portalPagePortlet.sequenceNum = lastPortalPagePortlet ? lastPortalPagePortlet.sequenceNum + 1 : 1
+    // keep a supplied sequenceNum, as duplicatePortalPageDetails does to preserve the portlet order
+    if (portalPagePortlet.sequenceNum == null) {
+        portalPagePortlet.sequenceNum = nextPortletSequenceNum(parameters.portalPageId)
+    }
     delegator.setNextSubSeqId(portalPagePortlet, 'portletSeqId', 5, 1)
     portalPagePortlet.create()
     return success([portletSeqId: portalPagePortlet.portletSeqId])
@@ -276,14 +281,15 @@ Map updatePortletSeqDragDrop() {
         return error('')
     }
     String columnSeqId = parameters.destinationColumn ?: originPp.columnSeqId
-    GenericValue destiPp = from('PortalPagePortlet')
-            .where(portalPageId: parameters.d_portalPageId,
-                    portalPortletId: parameters.d_portalPortletId,
-                    portletSeqId: parameters.d_portletSeqId)
-            .queryOne()
 
     Long newSequenceNo = 0L
-    if (parameters.mode != 'NEW') {
+    if (parameters.mode in ['DRAGDROPBEFORE', 'DRAGDROPAFTER']) {
+        // only these modes carry a destination portlet
+        GenericValue destiPp = from('PortalPagePortlet')
+                .where(portalPageId: parameters.d_portalPageId,
+                        portalPortletId: parameters.d_portalPortletId,
+                        portletSeqId: parameters.d_portletSeqId)
+                .queryOne()
         EntityCondition condition = new EntityConditionBuilder().AND {
             EQUALS(portalPageId: parameters.portalPageId)
             EQUALS(columnSeqId: columnSeqId)
@@ -315,6 +321,9 @@ Map updatePortletSeqDragDrop() {
                     }
                     it.store()
                 }
+    } else if (parameters.mode != 'NEW') {
+        // moving to another column (DRAGDROPBOTTOM) has no destination portlet: keep the sequence number
+        newSequenceNo = originPp.sequenceNum
     }
     originPp.columnSeqId = columnSeqId
     originPp.sequenceNum = newSequenceNo
@@ -376,6 +385,17 @@ private Map checkOwnerShip() {
         return error(label('CommonUiLabels', 'PortalPageNotOwned', [portalPage: portalPage]))
     }
     return success()
+}
+
+/**
+ * The sequence number following the highest one of the portlets of a portal page, 1 when there is none
+ */
+private Long nextPortletSequenceNum(String portalPageId) {
+    Long lastSequenceNum = from('PortalPagePortlet')
+            .where(portalPageId: portalPageId)
+            .orderBy('-sequenceNum')
+            .queryFirst()?.sequenceNum
+    return lastSequenceNum == null ? 1L : lastSequenceNum + 1
 }
 
 private String copyIfRequiredSystemPage() {
