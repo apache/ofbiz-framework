@@ -3,7 +3,7 @@
 ## Workflows
 
 - `gradle.yml`  
-  Build and checks (style, Javadoc)  
+  `framework` job: builds, tests and starts the framework alone. `build` job: checks (style, Javadoc) and tests with `ofbiz-applications` and `ofbiz-plugins`  
   → Trigger: push / PR on `trunk` and `release*`
 
 - `codeql-analysis.yml`  
