@@ -22,17 +22,22 @@ under the License.
           xsi:noNamespaceSchemaLocation="https://ofbiz.apache.org/dtds/ofbiz-properties.xsd">
     <property key="GenericServiceValidationErrorMessage">
         <value xml:lang="en">${service} validation failed. The request contained invalid information and could not be processed.</value>
+        <value xml:lang="ko">${service} 유효성 검증에 실패했습니다. 요청에 유효하지 않은 정보가 포함되어 있어 처리할 수 없습니다.</value>
     </property>
     <property key="GenericServiceExecutionGenericEntityOperationErrorMessage">
         <value xml:lang="en">${service} execution failed. The request contained invalid information and could not be processed.</value>
+        <value xml:lang="ko">${service} 실행에 실패했습니다. 요청에 유효하지 않은 정보가 포함되어 있어 처리할 수 없습니다.</value>
     </property>
     <property key="GenericServiceExecutionGenericExceptionErrorMessage">
         <value xml:lang="en">${service} execution failed. The service encountered an error; please try again later.</value>
+        <value xml:lang="ko">${service} 실행에 실패했습니다. 서비스 처리 중 오류가 발생했습니다. 잠시 후 다시 시도해 주십시오.</value>
     </property>
     <property key="NoSuchEntityDefaultMessage">
         <value xml:lang="en">${service} execution failed. The requested entity does not exist.</value>
+        <value xml:lang="ko">${service} 실행에 실패했습니다. 요청한 엔티티가 존재하지 않습니다.</value>
     </property>
      <property key="GenericServiceErrorMessage">
         <value xml:lang="en">${service} returned error. The request contained invalid information and could not be processed.</value>
+        <value xml:lang="ko">${service}에서 오류가 반환되었습니다. 요청에 유효하지 않은 정보가 포함되어 있어 처리할 수 없습니다.</value>
     </property>
 </resource>

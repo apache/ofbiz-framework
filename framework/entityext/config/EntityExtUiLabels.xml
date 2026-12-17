@@ -23,6 +23,7 @@
         <value xml:lang="en">Error cleaning out EntitySyncRemove info: ${errorString}</value>
         <value xml:lang="fr">Erreur lors du nettoyage des EntitySyncRemove, plus d'informations : ${errorString}</value>
         <value xml:lang="it">Error cleaning out EntitySyncRemove info: ${errorString}</value>
+        <value xml:lang="ko">EntitySyncRemove 정보 정리 중 오류가 발생했습니다: ${errorString}</value>
         <value xml:lang="zh">清除实体同步删除（EntitySyncRemove）信息时出错：${errorString}</value>
         <value xml:lang="zh-TW">清除資料實體同步刪除(EntitySyncRemove)訊息時出錯:${errorString}</value>
     </property>
@@ -30,6 +31,7 @@
         <value xml:lang="en">Error getting list of entities in group: ${errorString}</value>
         <value xml:lang="fr">Erreur lors de la récupération des entités du group : ${errorString}</value>
         <value xml:lang="it">Errore ad ottenere la lista delle entità nel gruppo: ${errorString}</value>
+        <value xml:lang="ko">그룹의 엔티티 목록 조회 중 오류가 발생했습니다: ${errorString}</value>
         <value xml:lang="zh">获取分组中的实体列表时出错：${errorString}</value>
         <value xml:lang="zh-TW">取得分群組中的資料實體清單時出錯:${errorString}</value>
     </property>
@@ -37,6 +39,7 @@
         <value xml:lang="en">Error unwrapping ByteWrapper records: ${errorString}</value>
         <value xml:lang="fr">Erreur lors de l"ouverture du flux des enregistrements : ${errorString}</value>
         <value xml:lang="it">Errore unwrapping ByteWrapper records: ${errorString}</value>
+        <value xml:lang="ko">ByteWrapper 레코드 언래핑 중 오류가 발생했습니다: ${errorString}</value>
         <value xml:lang="zh">解析ByteWrapper记录时出错：${errorString}</value>
         <value xml:lang="zh-TW">解析ByteWrapper記錄時出錯:${errorString}</value>
     </property>
@@ -44,6 +47,7 @@
         <value xml:lang="en">File not found: ${fileName}</value>
         <value xml:lang="fr">Fichier ${fileName} non trouvé</value>
         <value xml:lang="it">File non trovato: ${fileName}</value>
+        <value xml:lang="ko">파일을 찾을 수 없습니다: ${fileName}</value>
         <value xml:lang="zh">没有找到文件：${fileName}</value>
         <value xml:lang="zh-TW">沒有找到檔:${fileName}</value>
     </property>
@@ -51,6 +55,7 @@
         <value xml:lang="en">No files available for reading in this root directory: ${rootDirectory}</value>
         <value xml:lang="fr">Aucun fichier disponible pour la lecture dans le répertoire ${rootDirectory}</value>
         <value xml:lang="it">Nessun file disponibile da leggere nella directory principale: ${rootDirectory}</value>
+        <value xml:lang="ko">이 루트 디렉터리에서 읽을 수 있는 파일이 없습니다: ${rootDirectory}</value>
         <value xml:lang="zh">这个根目录下没有可读的文件：${rootDirectory}</value>
         <value xml:lang="zh-TW">這個根目錄下沒有可讀的檔:${rootDirectory}</value>
     </property>
@@ -58,6 +63,7 @@
         <value xml:lang="en">Problem reading file: ${fileName}</value>
         <value xml:lang="fr">Problème lors de la lecture du fichier ${fileName}</value>
         <value xml:lang="it">Problema durante la lettura del file: ${fileName}</value>
+        <value xml:lang="ko">파일 읽기 중 문제가 발생했습니다: ${fileName}</value>
         <value xml:lang="zh">读文件时出问题：${fileName}</value>
         <value xml:lang="zh-TW">讀檔時出問題:${fileName}</value>
     </property>
@@ -65,6 +71,7 @@
         <value xml:lang="en">Root directory does not exist or is not readable.</value>
         <value xml:lang="fr">Le répertoire racine n'existe pas ou n'est pas lisible</value>
         <value xml:lang="it">Directory principale non esiste o non è leggibile.</value>
+        <value xml:lang="ko">루트 디렉터리가 없거나 읽을 수 없습니다.</value>
         <value xml:lang="zh">根目录不存在或不可读。</value>
         <value xml:lang="zh-TW">根目錄不存在或不可讀.</value>
     </property>
@@ -72,6 +79,7 @@
         <value xml:lang="en">You do not have permission to run this service.</value>
         <value xml:lang="fr">Vous n'avez pas la permission d'exécuter ce service</value>
         <value xml:lang="it">Tu non hai il permesso di eseguire questo servizio.</value>
+        <value xml:lang="ko">이 서비스를 실행할 권한이 없습니다.</value>
         <value xml:lang="zh">你没有权限运行这个服务。</value>
         <value xml:lang="zh-TW">你沒有權限執行這個服務.</value>
     </property>
@@ -79,6 +87,7 @@
         <value xml:lang="en">This service is not implemented yet.</value>
         <value xml:lang="fr">Ce service n'est pas implémenté actuellement</value>
         <value xml:lang="it">Questo servizio non è ancora implementato.</value>
+        <value xml:lang="ko">이 서비스는 아직 구현되지 않았습니다.</value>
         <value xml:lang="zh">这个服务尚未实现。</value>
         <value xml:lang="zh-TW">這個服務尚未實作.</value>
     </property>
@@ -86,6 +95,7 @@
         <value xml:lang="en">Unable to locate root directory ${rootDirectory}</value>
         <value xml:lang="fr">Impossible de localiser le répertoire racine ${rootDirectory}</value>
         <value xml:lang="it">Non è possibile localizzare la directory principale ${rootDirectory}</value>
+        <value xml:lang="ko">루트 디렉터리를 찾을 수 없습니다 ${rootDirectory}</value>
         <value xml:lang="zh">无法定位根目录${rootDirectory}</value>
         <value xml:lang="zh-TW">無法定位根目錄${rootDirectory}</value>
     </property>
@@ -93,6 +103,7 @@
         <value xml:lang="en">Unable to get root directory URI</value>
         <value xml:lang="fr">Impossible de récupérer le répertoire racine</value>
         <value xml:lang="it">Non è possibile localizzare la directory principale URI</value>
+        <value xml:lang="ko">루트 디렉터리 URI를 가져올 수 없습니다.</value>
         <value xml:lang="zh">不能得到根目录URI</value>
         <value xml:lang="zh-TW">不能取得根目錄URI</value>
     </property>

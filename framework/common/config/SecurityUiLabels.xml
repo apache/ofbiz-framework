@@ -27,6 +27,7 @@
         <value xml:lang="hi-IN">सुरक्षा समूह में अनुमति(स्वयं) जोड़ें</value>
         <value xml:lang="it">Aggiungi permesso (manualmente) al gruppo sicurezza</value>
         <value xml:lang="ja">セキュリティグリープに権限を(手動)追加</value>
+        <value xml:lang="ko">보안 그룹에 권한 수동 추가</value>
         <value xml:lang="nl">Handmatig rechten aan deze beveiligingsgroep toevoegen</value>
         <value xml:lang="pt-BR">Adicionar permissão (manualmente) ao SecurityGroup</value>
         <value xml:lang="pt-PT">Adicionar Permissão (manualmente) ao Grupo de Segurança</value>
@@ -44,6 +45,7 @@
         <value xml:lang="hi-IN">सुरक्षा समूह में अनुमति(सूची से) जोड़ें</value>
         <value xml:lang="it">Aggiungi permesso (dalla lista) al gruppo sicurezza</value>
         <value xml:lang="ja">セキュリティグリープに権限を(一覧から)追加</value>
+        <value xml:lang="ko">보안 그룹에 권한 추가(목록)</value>
         <value xml:lang="nl">Rechten vanaf lijst aan beveiligingsgroep toevoegen</value>
         <value xml:lang="pt-BR">Adicionar permissão (da lista) ao SecurityGroup</value>
         <value xml:lang="pt-PT">Adicionar Permissão (da lista)ao Grupo de Segurança</value>
@@ -61,6 +63,7 @@
         <value xml:lang="hi-IN">सुरक्षा समूह में सुरक्षित दृष्टिकोण जोड़ें</value>
         <value xml:lang="it">Aggiungi una vista protetta al gruppo sicurezza</value>
         <value xml:lang="ja">セキュリティグリープに保護ビューを追加</value>
+        <value xml:lang="ko">보안 그룹에 보호 뷰 추가</value>
         <value xml:lang="pt-BR">Adicionar uma visão protegida ao SecurityGroup</value>
         <value xml:lang="ru">Добавить защищенный вид в SecurityGroup</value>
         <value xml:lang="zh">添加一个受保护的视图到安全组</value>
@@ -74,6 +77,7 @@
         <value xml:lang="hi-IN">सुरक्षा समूह में प्रयोक्तालॉगिन जोड़ें</value>
         <value xml:lang="it">Aggiungi utente al gruppo sicurezza</value>
         <value xml:lang="ja">セキュリティグリープにユーザログインを追加</value>
+        <value xml:lang="ko">보안 그룹에 사용자 계정 추가</value>
         <value xml:lang="nl">Loginnaam gebruiker aan beveiligingsgroep toevoegen</value>
         <value xml:lang="pt-BR">Adicionar usuário e senha ao Grupo de Segurança</value>
         <value xml:lang="pt-PT">Adicionar Início de Utilizador a Este Grupo de Segurança</value>
@@ -91,6 +95,7 @@
         <value xml:lang="hi-IN">घटक</value>
         <value xml:lang="it">Componente</value>
         <value xml:lang="ja">コンポーネント</value>
+        <value xml:lang="ko">구성요소</value>
         <value xml:lang="nl">Component</value>
         <value xml:lang="pt-BR">Componente</value>
         <value xml:lang="ru">Компонент</value>
@@ -104,6 +109,7 @@
         <value xml:lang="es">Detalles del certificado</value>
         <value xml:lang="fr">Détails du certificat</value>
         <value xml:lang="ja">証明書詳細</value>
+        <value xml:lang="ko">인증서 상세</value>
         <value xml:lang="pt-BR">Detalhes do certificado</value>
         <value xml:lang="ru">Подробнее о сертификатах</value>
         <value xml:lang="zh">证书详细</value>
@@ -117,6 +123,7 @@
         <value xml:lang="hi-IN">जारीकर्ता आयात करे</value>
         <value xml:lang="it">Importa Certificato</value>
         <value xml:lang="ja">発行者をインポート</value>
+        <value xml:lang="ko">발급자 가져오기</value>
         <value xml:lang="nl">Uitgever importeren</value>
         <value xml:lang="pt-BR">Importar emissor</value>
         <value xml:lang="ru">Проблемы импорта</value>
@@ -132,6 +139,7 @@
         <value xml:lang="hi-IN">अमान्य प्रमाणपत्र</value>
         <value xml:lang="it">Certificato Invalido</value>
         <value xml:lang="ja">証明書が無効です</value>
+        <value xml:lang="ko">유효하지 않은 인증서</value>
         <value xml:lang="nl">Ongeldig certificaat</value>
         <value xml:lang="pt-BR">Certificado Inválido</value>
         <value xml:lang="ru">Недействительный сертификат</value>
@@ -147,6 +155,7 @@
         <value xml:lang="hi-IN">प्रमाणपत्र के प्रदाता</value>
         <value xml:lang="it">Fornitori di certificati</value>
         <value xml:lang="ja">証明書発行者</value>
+        <value xml:lang="ko">인증서 발급자</value>
         <value xml:lang="nl">Certificaat-uitgever</value>
         <value xml:lang="pt-BR">Emissores de certificados</value>
         <value xml:lang="ru">Эмитенты сертификата</value>
@@ -162,6 +171,7 @@
         <value xml:lang="hi-IN">कुंजी के उपनाम</value>
         <value xml:lang="it">Chiave Alias</value>
         <value xml:lang="ja">キー別名</value>
+        <value xml:lang="ko">키 별칭</value>
         <value xml:lang="nl">Key-alias</value>
         <value xml:lang="pt-BR">Sinônimo de chave</value>
         <value xml:lang="ru">Имя ключа</value>
@@ -177,6 +187,7 @@
         <value xml:lang="hi-IN">कुंजीस्टोर</value>
         <value xml:lang="it">Keystore</value>
         <value xml:lang="ja">キーストア</value>
+        <value xml:lang="ko">Keystore</value>
         <value xml:lang="nl">Keystore</value>
         <value xml:lang="pt-BR">Base de chaves</value>
         <value xml:lang="ru">Хранилище ключей</value>
@@ -192,6 +203,7 @@
         <value xml:lang="hi-IN">प्रमाणपत्र का नाम</value>
         <value xml:lang="it">Nome Certificato</value>
         <value xml:lang="ja">証明書名</value>
+        <value xml:lang="ko">인증서명</value>
         <value xml:lang="nl">Naam certificaat</value>
         <value xml:lang="pt-BR">Nome do certificado</value>
         <value xml:lang="ru">Имя сертификата</value>
@@ -207,6 +219,7 @@
         <value xml:lang="hi-IN">कुंजीस्टोर में सहेजें</value>
         <value xml:lang="it">Salva sul KeyStore</value>
         <value xml:lang="ja">キーストアに保存</value>
+        <value xml:lang="ko">Keystore에 저장</value>
         <value xml:lang="nl">In keystore opslaan</value>
         <value xml:lang="pt-BR">Salvar na base de chaves</value>
         <value xml:lang="ru">Сохранить в хранилище ключей</value>
@@ -222,6 +235,7 @@
         <value xml:lang="hi-IN">प्रमाणपत्र क्रम संख्या</value>
         <value xml:lang="it">Numero di Serie Certificato</value>
         <value xml:lang="ja">証明書シリアル番号</value>
+        <value xml:lang="ko">인증서 일련번호</value>
         <value xml:lang="nl">Serienummer certificaat</value>
         <value xml:lang="pt-BR">Número de série do certificado</value>
         <value xml:lang="ru">Сертификат серийного номера</value>
@@ -237,6 +251,7 @@
         <value xml:lang="hi-IN">प्रमाणपत्र का प्रकार</value>
         <value xml:lang="it">Tipo Certificato</value>
         <value xml:lang="ja">証明書種類</value>
+        <value xml:lang="ko">인증서 유형</value>
         <value xml:lang="nl">Type certificaat</value>
         <value xml:lang="pt-BR">Tipo de certificado</value>
         <value xml:lang="ru">Тип сертификата</value>
@@ -252,6 +267,7 @@
         <value xml:lang="hi-IN">प्रयोक्तालॉगिन बनाएँ</value>
         <value xml:lang="it">Creare Utente</value>
         <value xml:lang="ja">ユーザログインを作成</value>
+        <value xml:lang="ko">사용자 계정 생성</value>
         <value xml:lang="nl">Nieuwe gebruiker</value>
         <value xml:lang="pt-BR">Criar nome usuário</value>
         <value xml:lang="ro">Creare Utilizator</value>
@@ -267,6 +283,7 @@
         <value xml:lang="fr">Recherche d'identifiant de connexion</value>
         <value xml:lang="it">Ricerca utenti</value>
         <value xml:lang="ja">ユーザログインを検索</value>
+        <value xml:lang="ko">사용자 계정 조회</value>
         <value xml:lang="pt-BR">Encontrar Nome de Usuário</value>
         <value xml:lang="ru">Найти логин пользователя</value>
         <value xml:lang="zh">查找用户登录</value>
@@ -280,6 +297,7 @@
         <value xml:lang="hi-IN">वर्तमान पासवर्ड</value>
         <value xml:lang="it">Password attuale</value>
         <value xml:lang="ja">現在のパスワード</value>
+        <value xml:lang="ko">현재 비밀번호</value>
         <value xml:lang="nl">Huidig wachtwoord</value>
         <value xml:lang="pt-BR">Senha atual</value>
         <value xml:lang="ro">Parola Actuala</value>
@@ -296,6 +314,7 @@
         <value xml:lang="hi-IN">वर्तमान पासवर्ड सत्यापित करें</value>
         <value xml:lang="it">Verifica password attuale</value>
         <value xml:lang="ja">現在のパスワード(確認)</value>
+        <value xml:lang="ko">현재 비밀번호 확인</value>
         <value xml:lang="nl">Verificatie huidig wachtwoord</value>
         <value xml:lang="pt-BR">Verificação da senha atual</value>
         <value xml:lang="ro">Verifica Parola Actuala </value>
@@ -311,6 +330,7 @@
         <value xml:lang="fr">Désactiver (à date)</value>
         <value xml:lang="it">Disabilitato dal</value>
         <value xml:lang="ja">無効日時</value>
+        <value xml:lang="ko">비활성 일시</value>
         <value xml:lang="ru">Отключить Дату и время</value>
         <value xml:lang="zh">禁用的日期时间</value>
         <value xml:lang="zh-TW">停用的日期時間</value>
@@ -324,6 +344,7 @@
         <value xml:lang="hi-IN">सक्रिय</value>
         <value xml:lang="it">Abilitato</value>
         <value xml:lang="ja">有効</value>
+        <value xml:lang="ko">사용</value>
         <value xml:lang="nl">Beschikbaar</value>
         <value xml:lang="pt">Activado</value>
         <value xml:lang="pt-BR">Habilitado</value>
@@ -341,6 +362,7 @@
         <value xml:lang="fr">Ident. Externe</value>
         <value xml:lang="it">Codice autenticazione esterna</value>
         <value xml:lang="ja">外部認証ID</value>
+        <value xml:lang="ko">외부 인증 ID</value>
         <value xml:lang="ru">Внешний Auth ID</value>
         <value xml:lang="zh">外部认证标识</value>
         <value xml:lang="zh-TW">外部授權識別</value>
@@ -352,6 +374,7 @@
         <value xml:lang="fr">A été déconnecté</value>
         <value xml:lang="it">Uscito dal sistema</value>
         <value xml:lang="ja">ログアウトしました</value>
+        <value xml:lang="ko">로그아웃 여부</value>
         <value xml:lang="ru">Выполнить выход с системы</value>
         <value xml:lang="zh">已退出</value>
         <value xml:lang="zh-TW">已登出</value>
@@ -364,6 +387,7 @@
         <value xml:lang="hi-IN">यात्राओं(visits) की अधिकतम संख्या</value>
         <value xml:lang="it">Massimo numero di visite</value>
         <value xml:lang="ja">最大訪問数</value>
+        <value xml:lang="ko">최대 방문 횟수</value>
         <value xml:lang="nl">Maximaal aantal bezoeken</value>
         <value xml:lang="pt-BR">Número máximo de visitas</value>
         <value xml:lang="ru">Максимальное число визитов</value>
@@ -378,6 +402,7 @@
         <value xml:lang="hi-IN">अवधि जिसके दौरान यात्राओं पर विचार कर रहे हैं (सेकंड में)</value>
         <value xml:lang="it">Durata nella quale le visite sono considerate (in secondi)</value>
         <value xml:lang="ja">訪問滞在時間(秒)</value>
+        <value xml:lang="ko">방문 횟수 산정 기간(초)</value>
         <value xml:lang="pt-BR">Período durante o qual as visitas são consideradas (segundos)</value>
         <value xml:lang="ru">Продолжительность в котором визиты считаются (в секундах)</value>
         <value xml:lang="zh">访问停留时间(秒)</value>
@@ -391,6 +416,7 @@
         <value xml:lang="hi-IN">नया पासवर्ड</value>
         <value xml:lang="it">Nuova password</value>
         <value xml:lang="ja">新しいパスワード</value>
+        <value xml:lang="ko">신규 비밀번호</value>
         <value xml:lang="nl">Nieuw wachtwoord</value>
         <value xml:lang="pt-BR">Nova senha</value>
         <value xml:lang="ro">Parola Noua</value>
@@ -407,6 +433,7 @@
         <value xml:lang="hi-IN">नया पासवर्ड सत्यापित करें</value>
         <value xml:lang="it">Verifica nuova password</value>
         <value xml:lang="ja">新しいパスワード(確認)</value>
+        <value xml:lang="ko">신규 비밀번호 확인</value>
         <value xml:lang="pt-BR">Verificação da nova senha</value>
         <value xml:lang="ro">Verifica Parola Noua</value>
         <value xml:lang="ru">Новый пароль повторно</value>
@@ -421,6 +448,7 @@
         <value xml:lang="fr">Indice pour le mot de passe</value>
         <value xml:lang="it">Suggerimento password</value>
         <value xml:lang="ja">パスワードのヒント</value>
+        <value xml:lang="ko">비밀번호 힌트</value>
         <value xml:lang="ru">Совет пароля</value>
         <value xml:lang="zh">密码提示</value>
         <value xml:lang="zh-TW">密碼提示</value>
@@ -433,6 +461,7 @@
         <value xml:lang="hi-IN">पासवर्ड परिवर्तित किया जाना चाहिए</value>
         <value xml:lang="it">Richiesto cambio password</value>
         <value xml:lang="ja">パスワードの変更が必要です</value>
+        <value xml:lang="ko">비밀번호 변경 필수</value>
         <value xml:lang="pt-BR">Pedir alteração de senha</value>
         <value xml:lang="ru">Требуется изменение пароля</value>
         <value xml:lang="zh">必须修改密码</value>
@@ -445,6 +474,7 @@
         <value xml:lang="fr">Plusieurs tentatives de connexion ont échoué</value>
         <value xml:lang="it">Accessi falliti consecutivi</value>
         <value xml:lang="ja">連続ログイン失敗</value>
+        <value xml:lang="ko">연속 로그인 실패 횟수</value>
         <value xml:lang="ru">Неудачные попытки авторизации</value>
         <value xml:lang="zh">连续失败登录次数</value>
         <value xml:lang="zh-TW">連續失敗登入次數</value>
@@ -457,6 +487,7 @@
         <value xml:lang="hi-IN">अवधि जिसके दौरान देखना सुलभ नहीं होगा (सेकंड में)</value>
         <value xml:lang="it">Tempo durante il quale la vista non è accessibile (in secondi)</value>
         <value xml:lang="ja">ビューのアクセス不能時間(秒)</value>
+        <value xml:lang="ko">뷰 접근 제한 기간(초)</value>
         <value xml:lang="pt-BR">Período durante o qual a vista não poderá ser acessada (em segundos)</value>
         <value xml:lang="ru">Продолжительность в которой вид будет не доступен ( в секундах)</value>
         <value xml:lang="zh">视图不能访问的时长(秒)</value>
@@ -470,6 +501,7 @@
         <value xml:lang="hi-IN">एलडीएपी(LDAP) विशिष्ट नाम</value>
         <value xml:lang="it">Nome distinto LDAP</value>
         <value xml:lang="ja">LDAP識別名(DN)</value>
+        <value xml:lang="ko">LDAP DN</value>
         <value xml:lang="nl">LDAP Distinguished Name</value>
         <value xml:lang="pt-BR">Nome único de LDAP</value>
         <value xml:lang="ru">LDAP известное имя</value>
@@ -484,6 +516,7 @@
         <value xml:lang="hi-IN">प्रयोक्ता लॉगिन क्रमांक</value>
         <value xml:lang="it">Codice utente</value>
         <value xml:lang="ja">ユーザログインID</value>
+        <value xml:lang="ko">사용자 계정 ID</value>
         <value xml:lang="nl">Loginnaam gebruiker</value>
         <value xml:lang="pt-BR">Id de login do usuário</value>
         <value xml:lang="ro">Utilizator Login</value>
@@ -500,6 +533,7 @@
         <value xml:lang="hi-IN">नाम देखें</value>
         <value xml:lang="it">Nome della vista</value>
         <value xml:lang="ja">ビュー名</value>
+        <value xml:lang="ko">뷰명</value>
         <value xml:lang="pt-BR">Ver nome</value>
         <value xml:lang="ru">Просмотр имени</value>
         <value xml:lang="zh">浏览名称</value>
@@ -507,6 +541,7 @@
     </property>
     <property key="LastVisitOn">
         <value xml:lang="en">Your last visit was on ${jsLastVisit}</value>
+        <value xml:lang="ko">마지막 방문 일시는 ${jsLastVisit}입니다.</value>
         <value xml:lang="zh">您上次访问的时间是 ${jsLastVisit}</value>
         <value xml:lang="zh-TW">您上次訪問的時間是 ${jsLastVisit}</value>
     </property>
@@ -516,6 +551,7 @@
         <value xml:lang="es">Buscar nombre de usuario</value>
         <value xml:lang="fr">Recherche d'identifiant de connexion</value>
         <value xml:lang="ja">ユーザログインを検索</value>
+        <value xml:lang="ko">사용자 계정 조회</value>
         <value xml:lang="pt-BR">Pesquisar Nome de Usuário</value>
         <value xml:lang="ru">Поиск логина пользователя</value>
         <value xml:lang="zh">查詢使用者登入代號</value>
@@ -529,6 +565,7 @@
         <value xml:lang="hi-IN">नया सुरक्षा समूह</value>
         <value xml:lang="it">Nuovo gruppo sicurezza</value>
         <value xml:lang="ja">新規セキュリティグループ</value>
+        <value xml:lang="ko">신규 보안 그룹</value>
         <value xml:lang="nl">Nieuwe beveiligingsgroep</value>
         <value xml:lang="pt-BR">Novo grupo de segurança</value>
         <value xml:lang="pt-PT">Novo Grupo de Segurança</value>
@@ -546,6 +583,7 @@
         <value xml:lang="hi-IN">जारीकर्ता के प्रावधान जोड़ें</value>
         <value xml:lang="it">Aggiungi fornitore di certificati</value>
         <value xml:lang="ja">発行者条件を追加</value>
+        <value xml:lang="ko">발급자 규정 추가</value>
         <value xml:lang="nl">Provisies uitgever toevoegen</value>
         <value xml:lang="pt-BR">Adicionar emissor de provisões</value>
         <value xml:lang="ru">Добавить условный эмитент</value>
@@ -561,6 +599,7 @@
         <value xml:lang="hi-IN">निर्गमकर्ता प्रावधानों को संपादित करें</value>
         <value xml:lang="it">Aggiorna Fornitore Certificati</value>
         <value xml:lang="ja">発行者条件を編集</value>
+        <value xml:lang="ko">발급자 규정 편집</value>
         <value xml:lang="nl">Provisies uitgever wijzigen</value>
         <value xml:lang="pt-BR">Editar emissor de provisões</value>
         <value xml:lang="ru">Изменить запасы отгрузчика</value>
@@ -576,6 +615,7 @@
         <value xml:lang="hi-IN">सुरक्षा समूह को संपादित करें</value>
         <value xml:lang="it">Aggiorna gruppo sicurezza</value>
         <value xml:lang="ja">セキュリティグループを編集</value>
+        <value xml:lang="ko">보안 그룹 편집</value>
         <value xml:lang="nl">Beveiligingsgroepen wijzigen</value>
         <value xml:lang="pt-BR">Editar grupo de segurança</value>
         <value xml:lang="pt-PT">Editar Grupo de Segurança</value>
@@ -593,6 +633,7 @@
         <value xml:lang="hi-IN">सुरक्षा समूह अनुमति को संपादित करें</value>
         <value xml:lang="it">Aggiorna permessi gruppo sicurezza</value>
         <value xml:lang="ja">セキュリティグループ権限を編集</value>
+        <value xml:lang="ko">보안 그룹 권한 편집</value>
         <value xml:lang="nl">Toegangsrechten beveiligingsgroep wijzigen</value>
         <value xml:lang="pt-BR">Editar permissões de grupo de segurança</value>
         <value xml:lang="pt-PT">Editar Permissões do Grupo de Segurança</value>
@@ -610,6 +651,7 @@
         <value xml:lang="hi-IN">प्रयोक्तालॉगिन के सुरक्षा समूह को संपादित करें</value>
         <value xml:lang="it">Aggiorna Gruppi Sicurezza Utente</value>
         <value xml:lang="ja">ユーザログインセキュリティグループを編集</value>
+        <value xml:lang="ko">사용자 계정 보안 그룹 편집</value>
         <value xml:lang="nl">Beveiligingsgroepen userlogin wijzigen</value>
         <value xml:lang="pt-BR">Editar usuários/senhas dos grupos de segurança</value>
         <value xml:lang="ro">Actualizare Grup Siguranta Utilizator</value>
@@ -626,6 +668,7 @@
         <value xml:lang="hi-IN">सुरक्षा समूह खोजें</value>
         <value xml:lang="it">Ricerca gruppi sicurezza</value>
         <value xml:lang="ja">セキュリティグループを検索</value>
+        <value xml:lang="ko">보안 그룹 조회</value>
         <value xml:lang="nl">Beveiligingsgroep(en) vinden</value>
         <value xml:lang="pt-BR">Procurar grupo de segurança</value>
         <value xml:lang="ro">Cauta Grup Siguranta</value>
@@ -642,6 +685,7 @@
         <value xml:lang="hi-IN">प्रमाणपत्र आयात करे</value>
         <value xml:lang="it">Importa Certificato</value>
         <value xml:lang="ja">証明書をインポート</value>
+        <value xml:lang="ko">인증서 가져오기</value>
         <value xml:lang="nl">Certificaat importeren</value>
         <value xml:lang="pt-BR">Importar certificado</value>
         <value xml:lang="ru">Импортировать сертификат</value>
@@ -657,6 +701,7 @@
         <value xml:lang="hi-IN">अनुमति क्रमांक</value>
         <value xml:lang="it">Codice permesso</value>
         <value xml:lang="ja">権限ID</value>
+        <value xml:lang="ko">권한 ID</value>
         <value xml:lang="nl">Permissie</value>
         <value xml:lang="pt-BR">ID de permissão</value>
         <value xml:lang="pt-PT">ID de Permissão</value>
@@ -674,6 +719,7 @@
         <value xml:lang="hi-IN">अनुमतियाँ</value>
         <value xml:lang="it">Permessi</value>
         <value xml:lang="ja">権限</value>
+        <value xml:lang="ko">권한</value>
         <value xml:lang="nl">Permissies</value>
         <value xml:lang="pt-BR">Permissões</value>
         <value xml:lang="pt-PT">Permissões</value>
@@ -691,6 +737,7 @@
         <value xml:lang="hi-IN">संरक्षित दृश्य</value>
         <value xml:lang="it">Viste protette</value>
         <value xml:lang="ja">保護ビュー</value>
+        <value xml:lang="ko">보호 뷰</value>
         <value xml:lang="pt-BR">Vistas protegidas</value>
         <value xml:lang="ru">Защищенные просмотры</value>
         <value xml:lang="zh">受保护的视图</value>
@@ -699,22 +746,27 @@
     <property key="PolicyNoneMixedOrDouble">
         <value xml:lang="en">In field [${valueName}] found character escaping (mixed or double) that is not allowed or other format consistency error: </value>
         <value xml:lang="fr">Le champ "${valueName}" contient un caractère d'échappement (mixte ou double) qui n'est pas autorisé ou une autre erreur de cohérence de format : </value>
+        <value xml:lang="ko">[${valueName}] 필드에 허용되지 않는 문자 이스케이프(혼합 또는 이중) 또는 기타 형식 일관성 오류가 있습니다: </value>
     </property>
     <property key="PolicyNoneLess-thanGreater-than">
         <value xml:lang="en">In field [${valueName}] less-than (&lt;) and greater-than (&gt;) symbols are not allowed.</value>
         <value xml:lang="fr">Dans le champ "${valueName}" les symboles inférieurs (&lt;) et supérieurs (&gt;) ne sont pas autorisés.</value>
+        <value xml:lang="ko">[${valueName}] 필드에는 보다 작음(&lt;) 및 보다 큼(&gt;) 기호를 사용할 수 없습니다.</value>
     </property>
     <property key="PolicyNoneJsEvents">
         <value xml:lang="en">In field [${valueName}] Javascript events are not allowed.</value>
         <value xml:lang="fr">Dans le champ "${valueName}" les événements Javascript ne sont pas autorisés.</value>
+        <value xml:lang="ko">[${valueName}] 필드에는 Javascript 이벤트를 사용할 수 없습니다.</value>
     </property>
     <property key="PolicySafe">
         <value xml:lang="en">In field [${valueName}] by our input policy, your input has not been accepted for security reason. Please check and modify accordingly, thanks.</value>
         <value xml:lang="fr">Dans le champ "${valueName}", conformément à notre politique de saisie, votre saisie n'a pas été acceptée pour des raisons de sécurité. Veuillez vérifier et modifier en conséquence, merci.</value>
+        <value xml:lang="ko">[${valueName}] 필드의 입력값은 보안상의 이유로 입력 정책에 따라 허용되지 않았습니다. 내용을 확인하여 수정해 주시기 바랍니다.</value>
     </property>
     <property key="ResetPassword">
         <value xml:lang="en">Click Here To Reset Password</value>
         <value xml:lang="fr">Cliquez ici pour créer un nouveau mot de passe</value>
+        <value xml:lang="ko">비밀번호 재설정</value>
     </property>
     <property key="SecurityGroups">
         <value xml:lang="de">Sicherheitsgruppen</value>
@@ -724,6 +776,7 @@
         <value xml:lang="hi-IN">सुरक्षा समूह</value>
         <value xml:lang="it">Gruppo di sicurezza</value>
         <value xml:lang="ja">セキュリティグループ</value>
+        <value xml:lang="ko">보안 그룹</value>
         <value xml:lang="nl">Beveiligingsgroepen</value>
         <value xml:lang="pt-BR">Grupos de segurança</value>
         <value xml:lang="pt-PT">Grupos de Segurança</value>
@@ -741,6 +794,7 @@
         <value xml:lang="hi-IN">सुरक्षासमूह की सूची</value>
         <value xml:lang="it">Lista gruppi sicurezza</value>
         <value xml:lang="ja">セキュリティグループ一覧</value>
+        <value xml:lang="ko">보안 그룹 목록</value>
         <value xml:lang="nl">Overzicht beveiligingsgroepen</value>
         <value xml:lang="pt-BR">Lista de grupos de segurança</value>
         <value xml:lang="pt-PT">Lista de Grupos de Segurança</value>
@@ -758,6 +812,7 @@
         <value xml:lang="hi-IN">PartySecurityViewPermissionError आपको इस पृष्ठ को देखने की अनुमति नहीं है|("SECURITY_VIEW" या "SECURITY_ADMIN" की आवश्यकता)</value>
         <value xml:lang="it">SecurityViewPermissionError Tu non sei autorizzato a vedere questa pagina. (I permessi "SECURITY_VIEW" o "SECURITY_ADMIN" sono necessari)</value>
         <value xml:lang="ja">セキュリティビュー権限エラー。このページを表示する権限がありません。("SECURITY_VIEW" または "SECURITY_ADMIN" が必要です)</value>
+        <value xml:lang="ko">SecurityViewPermissionError 이 페이지를 볼 권한이 없습니다.("SECURITY_VIEW" 또는 "SECURITY_ADMIN" 필요)</value>
         <value xml:lang="nl">Toegangfout: PartySecurityViewPermissionError You do not have permission to view this page. ("SECURITY_VIEW" or "SECURITY_ADMIN" needed)</value>
         <value xml:lang="pt-BR">Erro de segurança: você não possui permissão para visualizar esta página. (necessário "SECURITY_VIEW" ou "SECURITY_ADMIN")</value>
         <value xml:lang="pt-PT">Erro de Segurança na visualização de Secções Você não tem permissão para visualizar esta página (necessário "SECURITY_VIEW" ou "SECURITY_ADMIN").</value>
@@ -770,22 +825,27 @@
     <property key="SupportedFileFormatsIncludingSvg">
         <value xml:lang="en">For security reason only valid files of supported image formats (GIF, JPEG, PNG, TIFF), SVG, PDF, and ZIP or text files with safe names (only Alpha-Numeric characters, hyphen, underscore and spaces, only 1 dot, name and extension not empty) and safe contents are accepted. For Ms Office files try to transform a Word file to PDF and an Excel file to CSV. For other file types try PDF.</value>
         <value xml:lang="fr">Pour des raisons de sécurité, seuls les fichiers valides de formats d'image pris en charge (GIF, JPEG, PNG, TIFF), les fichiers SVG, PDF, et les fichiers ZIP ou texte avec des noms sûrs (uniquement des caractères alphanumériques, 1 seul point, nom et extension non vides) et aux contenus sûrs sont acceptés. Pour les fichiers Ms Office, essayez de transformer un fichier Word en PDF et un fichier Excel en CSV. Pour d'autres types de fichiers, essayez le PDF.</value>
+        <value xml:lang="ko">보안상의 이유로 지원되는 이미지 형식(GIF, JPEG, PNG, TIFF), SVG, PDF 및 ZIP 또는 안전한 이름(영문자/숫자, 하이픈, 밑줄 및 공백만 허용, 점은 1개만 허용, 이름과 확장자는 비어 있지 않아야 함)과 안전한 내용을 가진 텍스트 파일만 허용됩니다. Ms Office 파일의 경우 Word 파일은 PDF로, Excel 파일은 CSV로 변환해 보시기 바랍니다. 기타 파일 형식은 PDF를 사용해 보시기 바랍니다.</value>
     </property>
      <property key="SupportedFileFormats">
         <value xml:lang="en">For security reason only valid files of supported image formats (GIF, JPEG, PNG, TIFF), PDF or text files with safe names (only Alpha-Numeric characters, hyphen, underscore and spaces, only 1 dot, name and extension not empty) and contents are accepted.</value>
         <value xml:lang="fr">Pour des raisons de sécurité, seuls les fichiers valides de formats d'image pris en charge (GIF, JPEG, PNG, TIFF), les fichiers PDF ou les fichiers texte avec des noms sûrs (uniquement des caractères alphanumériques, 1 seul point, nom et extension non vides) et aux contenus sûrs sont acceptés.</value>
+        <value xml:lang="ko">보안상의 이유로 지원되는 이미지 형식(GIF, JPEG, PNG, TIFF), PDF 또는 안전한 이름(영문자/숫자, 하이픈, 밑줄 및 공백만 허용, 점은 1개만 허용, 이름과 확장자는 비어 있지 않아야 함)과 내용을 가진 텍스트 파일만 허용됩니다.</value>
     </property>
     <property key="SupportedImageFormatsIncludingSvg">
         <value xml:lang="en">For security reason only valid files of supported image formats (GIF, JPEG, PNG, TIFF), or SVG format with safe names (only Alpha-Numeric characters, hyphen, underscore and spaces, only 1 dot, name and extension not empty) are accepted.</value>
         <value xml:lang="fr">Pour des raisons de sécurité, seuls les fichiers valides des formats d'image pris en charge (GIF, JPEG, PNG, TIFF) ou au format SVG avec des noms sûrs (uniquement des caractères alphanumériques, 1 seul point, nom et extension non vides) sont acceptés.</value>
+        <value xml:lang="ko">보안상의 이유로 지원되는 이미지 형식(GIF, JPEG, PNG, TIFF) 또는 SVG 형식의 파일 중 안전한 이름(영문자/숫자, 하이픈, 밑줄 및 공백만 허용, 점은 1개만 허용, 이름과 확장자는 비어 있지 않아야 함)을 가진 파일만 허용됩니다.</value>
     </property>
     <property key="SupportedImageFormats">
         <value xml:lang="en">For security reason only valid files of supported image formats (GIF, JPEG, PNG, TIFF) with safe names (only Alpha-Numeric characters, hyphen, underscore and spaces, only 1 dot, name and extension not empty) are accepted.</value>
         <value xml:lang="fr">Pour des raisons de sécurité, seuls les fichiers valides des formats d'image pris en charge (GIF, JPEG, PNG, TIFF) avec des noms sûrs (uniquement des caractères alphanumériques, 1 seul point, nom et extension non vides) sont acceptés.</value>
+        <value xml:lang="ko">보안상의 이유로 지원되는 이미지 형식(GIF, JPEG, PNG, TIFF)의 파일 중 안전한 이름(영문자/숫자, 하이픈, 밑줄 및 공백만 허용, 점은 1개만 허용, 이름과 확장자는 비어 있지 않아야 함)을 가진 파일만 허용됩니다.</value>
     </property>
     <property key="SupportedTextFileFormats">
         <value xml:lang="en">For security reason only text files with safe names (only Alpha-Numeric characters, hyphen, underscore and spaces, only 1 dot, name and extension not empty) and contents are accepted.</value>
         <value xml:lang="fr">Pour des raisons de sécurité, seuls les fichiers texte dont les contenus et les noms sont sûrs (uniquement des caractères alphanumériques, 1 seul point, nom et extension non vides) sont acceptés</value>
+        <value xml:lang="ko">보안상의 이유로 안전한 이름(영문자/숫자, 하이픈, 밑줄 및 공백만 허용, 점은 1개만 허용, 이름과 확장자는 비어 있지 않아야 함)과 내용을 가진 텍스트 파일만 허용됩니다.</value>
     </property>
     <property key="UserLogin">
         <value xml:lang="de">Benutzeranmeldung</value>
@@ -794,6 +854,7 @@
         <value xml:lang="fr">Identifiant de connexion</value>
         <value xml:lang="it">Utente</value>
         <value xml:lang="ja">ユーザログイン</value>
+        <value xml:lang="ko">사용자 계정</value>
         <value xml:lang="pt-BR">Nome de Usuário</value>
         <value xml:lang="ru">Права</value>
         <value xml:lang="zh">用户登录</value>
@@ -807,6 +868,7 @@
         <value xml:lang="hi-IN">प्रयोक्तालॉगिन का पासवर्ड बदलें</value>
         <value xml:lang="it">Cambio password utente</value>
         <value xml:lang="ja">ユーザログインパスワードを変更</value>
+        <value xml:lang="ko">사용자 계정 비밀번호 변경</value>
         <value xml:lang="nl">Wachtwoord wijzigen</value>
         <value xml:lang="pt-BR">Alterar senha do nome de usuário</value>
         <value xml:lang="ro">Schimb Parola Utilizator Login</value>
@@ -823,6 +885,7 @@
         <value xml:lang="hi-IN">प्रयोक्ता लॉगिन सुरक्षा सेटिंग्स नवीनतम करे</value>
         <value xml:lang="it">Aggiorna impostazioni sicurezza utente</value>
         <value xml:lang="ja">ユーザログインセキュリティ設定を更新</value>
+        <value xml:lang="ko">사용자 계정 보안 설정 수정</value>
         <value xml:lang="nl">UserLogin Security Settings wijzigen</value>
         <value xml:lang="pt-BR">Atualizar configurações de segurança do nome de usuário</value>
         <value xml:lang="ro">Actualizare Setari De Siguranta Utilizator Login</value>
@@ -839,6 +902,7 @@
         <value xml:lang="hi-IN">प्रयोक्ता लॉगिन</value>
         <value xml:lang="it">Utenti</value>
         <value xml:lang="ja">ユーザログイン</value>
+        <value xml:lang="ko">사용자 계정</value>
         <value xml:lang="nl">User logins</value>
         <value xml:lang="pt-BR">Nomes de usuário</value>
         <value xml:lang="pt-PT">Inícios de Secção</value>
@@ -856,6 +920,7 @@
         <value xml:lang="hi-IN">प्रमाणपत्र देखें</value>
         <value xml:lang="it">Mostra certificato</value>
         <value xml:lang="ja">証明書を表示</value>
+        <value xml:lang="ko">인증서 보기</value>
         <value xml:lang="nl">Certificaat bekijken</value>
         <value xml:lang="pt-BR">Ver certificado</value>
         <value xml:lang="ru">Просмотр сертификата</value>
@@ -867,215 +932,258 @@
         <value xml:lang="en">Multi-Factor Authentication Setup</value>
         <value xml:lang="fr">Configuration de l'authentification multi-facteurs</value>
         <value xml:lang="hi-IN">बहु-कारक प्रमाणीकरण सेटअप</value>
+        <value xml:lang="ko">다단계 인증 설정</value>
     </property>
     <property key="PageTitleMfaEnrollment">
         <value xml:lang="en">Authenticator Enrollment</value>
         <value xml:lang="fr">Enregistrement de l'authentificateur</value>
         <value xml:lang="hi-IN">प्रमाणीकरण नामांकन</value>
+        <value xml:lang="ko">인증 앱 등록</value>
     </property>
     <property key="SecurityMfaSetup">
         <value xml:lang="en">MFA Setup</value>
         <value xml:lang="fr">Configuration MFA</value>
         <value xml:lang="hi-IN">MFA सेटअप</value>
+        <value xml:lang="ko">MFA 설정</value>
     </property>
     <property key="SecurityAuthenticationFactors">
         <value xml:lang="en">Authentication Factors</value>
         <value xml:lang="fr">Facteurs d'authentification</value>
         <value xml:lang="hi-IN">प्रमाणीकरण कारक</value>
+        <value xml:lang="ko">인증 요소</value>
     </property>
     <property key="SecurityRequireMfaForGroupMembers">
         <value xml:lang="en">Require multi-factor authentication for group members</value>
         <value xml:lang="fr">Exiger l'authentification multi-facteurs pour les membres du groupe</value>
         <value xml:lang="hi-IN">समूह के सदस्यों के लिए बहु-कारक प्रमाणीकरण आवश्यक करें</value>
+        <value xml:lang="ko">그룹 구성원에 대해 다단계 인증 필수</value>
     </property>
     <property key="SecurityMfaRequired">
         <value xml:lang="en">MFA Required</value>
         <value xml:lang="fr">MFA requis</value>
         <value xml:lang="hi-IN">MFA आवश्यक</value>
+        <value xml:lang="ko">MFA 필수</value>
     </property>
     <property key="SecurityMfaRecoveryReason">
         <value xml:lang="en">MFA Recovery Reason</value>
         <value xml:lang="fr">Raison de récupération MFA</value>
         <value xml:lang="hi-IN">MFA पुनर्प्राप्ति कारण</value>
+        <value xml:lang="ko">MFA 복구 사유</value>
     </property>
     <property key="SecurityMfaSetupTitle">
         <value xml:lang="en">Set up multi-factor authentication (QR Code)</value>
         <value xml:lang="fr">Configurer l'authentification multi-facteurs (Code QR)</value>
         <value xml:lang="hi-IN">बहु-कारक प्रमाणीकरण सेट करें (QR कोड)</value>
+        <value xml:lang="ko">다단계 인증 설정(QR 코드)</value>
     </property>
     <property key="SecurityMfaSetupPrompt">
         <value xml:lang="en">Adding an authenticator requires your current password. The factor is not active until you confirm a code.</value>
         <value xml:lang="fr">L'ajout d'un authentificateur nécessite votre mot de passe actuel. Le facteur n'est actif qu'après confirmation d'un code.</value>
         <value xml:lang="hi-IN">प्रमाणीकरण जोड़ने के लिए आपके वर्तमान पासवर्ड की आवश्यकता है। कोड की पुष्टि होने तक कारक सक्रिय नहीं होगा।</value>
+        <value xml:lang="ko">인증 앱을 추가하려면 현재 비밀번호가 필요합니다. 코드를 확인하기 전까지 해당 인증 요소는 활성화되지 않습니다.</value>
     </property>
     <property key="SecurityMfaEnrolledAuthenticators">
         <value xml:lang="en">Enrolled Authenticators</value>
         <value xml:lang="fr">Authentificateurs enregistrés</value>
         <value xml:lang="hi-IN">नामांकित प्रमाणीकरणकर्ता</value>
+        <value xml:lang="ko">등록된 인증 앱</value>
     </property>
     <property key="SecurityMfaRevokePrompt">
         <value xml:lang="en">To revoke an active authenticator, enter your current login password in the box next to it and click 'Revoke factor'.</value>
         <value xml:lang="fr">Pour révoquer un authentificateur actif, entrez votre mot de passe actuel et cliquez sur 'Révoquer le facteur'.</value>
         <value xml:lang="hi-IN">सक्रिय प्रमाणीकरणकर्ता को रद्द करने के लिए, उसके बगल के बॉक्स में अपना वर्तमान पासवर्ड दर्ज करें और 'कारक रद्द करें' पर क्लिक करें।</value>
+        <value xml:lang="ko">활성 인증 앱을 해제하려면 해당 항목 옆 입력란에 현재 로그인 비밀번호를 입력한 후 '인증 요소 해제'를 클릭합니다.</value>
     </property>
     <property key="SecurityMfaCompleteTitle">
         <value xml:lang="en">Complete multi-factor authentication</value>
         <value xml:lang="fr">Compléter l'authentification multi-facteurs</value>
         <value xml:lang="hi-IN">बहु-कारक प्रमाणीकरण पूरा करें</value>
+        <value xml:lang="ko">다단계 인증 완료</value>
     </property>
     <property key="SecurityMfaChallengePrompt">
         <value xml:lang="en">Enter the 6-digit code from your authenticator app or an 8-character backup recovery code.</value>
         <value xml:lang="fr">Entrez le code à 6 chiffres de votre application d'authentification ou un code de récupération à 8 caractères.</value>
         <value xml:lang="hi-IN">अपने प्रमाणीकरण ऐप से 6 अंकों का कोड या 8 अक्षरों का बैकअप रिकवरी कोड दर्ज करें।</value>
+        <value xml:lang="ko">인증 앱의 6자리 코드 또는 8자리 백업 복구 코드를 입력합니다.</value>
     </property>
     <property key="SecurityMfaSetupAppQrTitle">
         <value xml:lang="en">Set up Authenticator App (QR Code)</value>
         <value xml:lang="fr">Configurer l'application d'authentification (Code QR)</value>
         <value xml:lang="hi-IN">प्रमाणीकरण ऐप सेट करें (QR कोड)</value>
+        <value xml:lang="ko">인증 앱 설정(QR 코드)</value>
     </property>
     <property key="SecurityMfaScanQrPrompt">
         <value xml:lang="en">Scan this QR code with Google Authenticator, Microsoft Authenticator, or 2FAS:</value>
         <value xml:lang="fr">Scannez ce code QR avec Google Authenticator, Microsoft Authenticator ou 2FAS :</value>
         <value xml:lang="hi-IN">Google Authenticator, Microsoft Authenticator, या 2FAS के साथ इस QR कोड को स्कैन करें:</value>
+        <value xml:lang="ko">이 QR 코드를 Google Authenticator, Microsoft Authenticator 또는 2FAS로 스캔:</value>
     </property>
     <property key="SecurityMfaManualEntryPrompt">
         <value xml:lang="en">Can't scan the QR code? Enter this setup key manually into your authenticator app:</value>
         <value xml:lang="fr">Impossible de scanner le code QR ? Entrez cette clé de configuration manuellement dans votre application :</value>
         <value xml:lang="hi-IN">QR कोड स्कैन नहीं कर सकते? इस सेटअप कुंजी को मैन्युअल रूप से अपने प्रमाणीकरण ऐप में दर्ज करें:</value>
+        <value xml:lang="ko">QR 코드를 스캔할 수 없습니까? 이 설정 키를 인증 앱에 직접 입력:</value>
     </property>
     <property key="SecurityMfaForcedEnrollmentTitle">
         <value xml:lang="en">Multi-factor authentication is required for your account</value>
         <value xml:lang="fr">L'authentification multi-facteurs est requise pour votre compte</value>
         <value xml:lang="hi-IN">आपके खाते के लिए बहु-कारक प्रमाणीकरण आवश्यक है</value>
+        <value xml:lang="ko">계정에 다단계 인증이 필요합니다</value>
     </property>
     <property key="SecurityMfaForcedEnrollmentStartPrompt">
         <value xml:lang="en">Set up an authenticator before continuing.</value>
         <value xml:lang="fr">Configurez un authentificateur avant de continuer.</value>
         <value xml:lang="hi-IN">जारी रखने से पहले एक प्रमाणीकरणकर्ता सेट करें।</value>
+        <value xml:lang="ko">계속하기 전에 인증 앱을 설정합니다.</value>
     </property>
     <property key="SecurityMfaForcedEnrollmentScanPrompt">
         <value xml:lang="en">Scan this QR code with your authenticator app, then enter the current 6-digit code:</value>
         <value xml:lang="fr">Scannez ce code QR avec votre application d'authentification, puis entrez le code actuel à 6 chiffres :</value>
         <value xml:lang="hi-IN">अपने प्रमाणीकरण ऐप से इस QR कोड को स्कैन करें, फिर वर्तमान 6 अंकों का कोड दर्ज करें:</value>
+        <value xml:lang="ko">인증 앱으로 이 QR 코드를 스캔한 후 현재 6자리 코드를 입력합니다:</value>
     </property>
     <property key="SecurityMfaAuthCode">
         <value xml:lang="en">Authenticator code</value>
         <value xml:lang="fr">Code d'authentification</value>
         <value xml:lang="hi-IN">प्रमाणीकरण कोड</value>
+        <value xml:lang="ko">인증 코드</value>
     </property>
     <property key="SecurityMfaVerify">
         <value xml:lang="en">Verify</value>
         <value xml:lang="fr">Vérifier</value>
         <value xml:lang="hi-IN">सत्यापित करें</value>
+        <value xml:lang="ko">검증</value>
     </property>
     <property key="SecurityMfaAuthLabel">
         <value xml:lang="en">Authenticator label</value>
         <value xml:lang="fr">Libellé de l'authentificateur</value>
         <value xml:lang="hi-IN">प्रमाणीकरणकर्ता लेबल</value>
+        <value xml:lang="ko">인증 앱 레이블</value>
     </property>
     <property key="SecurityMfaBeginEnrollment">
         <value xml:lang="en">Begin enrollment</value>
         <value xml:lang="fr">Commencer l'enregistrement</value>
         <value xml:lang="hi-IN">नामांकन प्रारंभ करें</value>
+        <value xml:lang="ko">등록 시작</value>
     </property>
     <property key="SecurityMfaConfirmAuthenticator">
         <value xml:lang="en">Confirm authenticator</value>
         <value xml:lang="fr">Confirmer l'authentificateur</value>
         <value xml:lang="hi-IN">प्रमाणीकरणकर्ता की पुष्टि करें</value>
+        <value xml:lang="ko">인증 앱 확인</value>
     </property>
     <property key="SecurityMfaConfirmAndContinue">
         <value xml:lang="en">Confirm and continue</value>
         <value xml:lang="fr">Confirmer et continuer</value>
         <value xml:lang="hi-IN">पुष्टि करें और जारी रखें</value>
+        <value xml:lang="ko">확인 후 계속</value>
     </property>
     <property key="SecurityMfaFactorType">
         <value xml:lang="en">Factor type</value>
         <value xml:lang="fr">Type de facteur</value>
         <value xml:lang="hi-IN">कारक प्रकार</value>
+        <value xml:lang="ko">인증 요소 유형</value>
     </property>
     <property key="SecurityMfaFactorLabel">
         <value xml:lang="en">Label</value>
         <value xml:lang="fr">Libellé</value>
         <value xml:lang="hi-IN">लेबल</value>
+        <value xml:lang="ko">레이블</value>
     </property>
     <property key="SecurityMfaPendingValidation">
         <value xml:lang="en">Pending validation</value>
         <value xml:lang="fr">Validation en attente</value>
         <value xml:lang="hi-IN">सत्यापन लंबित</value>
+        <value xml:lang="ko">검증 대기</value>
     </property>
     <property key="SecurityMfaLastUsed">
         <value xml:lang="en">Last used</value>
         <value xml:lang="fr">Dernière utilisation</value>
         <value xml:lang="hi-IN">अंतिम उपयोग</value>
+        <value xml:lang="ko">최종 사용</value>
     </property>
     <property key="SecurityMfaRevokedExpired">
         <value xml:lang="en">Revoked/expired</value>
         <value xml:lang="fr">Révoqué/expiré</value>
         <value xml:lang="hi-IN">रद्द/समाप्त</value>
+        <value xml:lang="ko">해제됨/만료됨</value>
     </property>
     <property key="SecurityMfaRevokeFactor">
         <value xml:lang="en">Revoke factor</value>
         <value xml:lang="fr">Révoquer le facteur</value>
         <value xml:lang="hi-IN">कारक रद्द करें</value>
+        <value xml:lang="ko">인증 요소 해제</value>
     </property>
     <property key="SecurityMfaEnterCurrentPasswordToRevoke">
         <value xml:lang="en">Enter your current login password in the box next to the authenticator you want to revoke</value>
         <value xml:lang="fr">Entrez votre mot de passe de connexion actuel dans la case à côté de l'authentificateur à révoquer</value>
         <value xml:lang="hi-IN">जिस ऑथेंटिकेटर को रद्द करना है उसके बगल वाले बॉक्स में अपना वर्तमान लॉगिन पासवर्ड दर्ज करें</value>
+        <value xml:lang="ko">해제할 인증 앱 옆 입력란에 현재 로그인 비밀번호 입력</value>
     </property>
     <property key="SecurityMfaAdminReason">
         <value xml:lang="en">Administrative reason</value>
         <value xml:lang="fr">Raison administrative</value>
         <value xml:lang="hi-IN">प्रशासनिक कारण</value>
+        <value xml:lang="ko">관리 사유</value>
     </property>
     <property key="SecurityMfaAdminReasonTooltip">
         <value xml:lang="en">Enter audit justification (e.g. Employee lost phone). Do NOT enter password.</value>
         <value xml:lang="fr">Entrez la justification d'audit (ex. Téléphone perdu). Ne PAS entrer de mot de passe.</value>
         <value xml:lang="hi-IN">ऑडिट औचित्य दर्ज करें (जैसे कर्मचारी का फोन खो गया)। पासवर्ड दर्ज न करें।</value>
+        <value xml:lang="ko">감사 사유를 입력합니다(예: 직원 휴대폰 분실). 비밀번호는 입력하지 마십시오.</value>
     </property>
     <property key="SecurityMfaBackupCodesGeneratedTitle">
         <value xml:lang="en">Your Backup Recovery Codes</value>
         <value xml:lang="fr">Vos codes de récupération de secours</value>
         <value xml:lang="hi-IN">आपके बैकअप रिकवरी कोड</value>
+        <value xml:lang="ko">백업 복구 코드</value>
     </property>
     <property key="SecurityMfaBackupCodesWarning">
         <value xml:lang="en">Save these recovery codes now. If you lose access to your authenticator app, these codes are the ONLY way to recover your account. Each code can be used only once.</value>
         <value xml:lang="fr">Enregistrez ces codes de récupération maintenant. Si vous perdez l'accès à votre application d'authentification, ces codes sont le SEUL moyen de récupérer votre compte. Chaque code ne peut être utilisé qu'une seule fois.</value>
         <value xml:lang="hi-IN">इन रिकवरी कोड्स को अभी सुरक्षित सहेज लें। यदि आप अपने ऑथेंटिकेटर ऐप तक पहुंच खो देते हैं, तो ये कोड आपके खाते को पुनर्प्राप्त करने का एकमात्र तरीका हैं। प्रत्येक कोड केवल एक बार उपयोग किया जा सकता है।</value>
+        <value xml:lang="ko">지금 이 복구 코드를 저장하십시오. 인증 앱에 접근할 수 없게 되면 이 코드는 계정을 복구할 수 있는 유일한 방법입니다. 각 코드는 한 번만 사용할 수 있습니다.</value>
     </property>
     <property key="SecurityMfaBackupCodesTitle">
         <value xml:lang="en">Backup Recovery Codes</value>
         <value xml:lang="fr">Codes de récupération de secours</value>
         <value xml:lang="hi-IN">बैकअप रिकवरी कोड</value>
+        <value xml:lang="ko">백업 복구 코드</value>
     </property>
     <property key="SecurityMfaBackupCodesRemaining">
         <value xml:lang="en">Active backup codes remaining</value>
         <value xml:lang="fr">Codes de secours actifs restants</value>
         <value xml:lang="hi-IN">सक्रिय बैकअप कोड शेष</value>
+        <value xml:lang="ko">남은 활성 백업 코드</value>
     </property>
     <property key="SecurityMfaBackupCodesDescription">
         <value xml:lang="en">Backup recovery codes let you access your account if you lose your phone or authenticator app. Generating new codes invalidates any existing unused codes.</value>
         <value xml:lang="fr">Les codes de récupération de secours vous permettent d'accéder à votre compte si vous perdez votre téléphone. La génération de nouveaux codes invalide les codes existants non utilisés.</value>
         <value xml:lang="hi-IN">यदि आपका फ़ोन या ऑथेंटिकेटर ऐप खो जाता है, तो बैकअप रिकवरी कोड आपको अपने खाते में लॉगिन करने की सुविधा देते हैं। नए कोड जनरेट करने से मौजूदा अप्रयुक्त कोड अमान्य हो जाएंगे।</value>
+        <value xml:lang="ko">백업 복구 코드는 휴대폰 또는 인증 앱을 분실한 경우 계정에 접근할 수 있게 해줍니다. 새 코드를 생성하면 기존의 미사용 코드는 모두 무효화됩니다.</value>
     </property>
     <property key="SecurityMfaGenerateBackupCodes">
         <value xml:lang="en">Generate New Backup Codes</value>
         <value xml:lang="fr">Générer de nouveaux codes de secours</value>
         <value xml:lang="hi-IN">नए बैकअप कोड जनरेट करें</value>
+        <value xml:lang="ko">신규 백업 코드 생성</value>
     </property>
     <property key="SecurityMfaBackupCodesOneTimeNotice">
         <value xml:lang="en">Please copy or print these codes now. They will not be displayed again.</value>
         <value xml:lang="fr">Veuillez copier ou imprimer ces codes maintenant. Ils ne seront plus affichés.</value>
         <value xml:lang="hi-IN">कृपया इन कोड्स को अभी कॉपी या प्रिंट कर लें। ये दोबारा प्रदर्शित नहीं होंगे।</value>
+        <value xml:lang="ko">지금 이 코드를 복사하거나 인쇄하십시오. 다시 표시되지 않습니다.</value>
     </property>
     <property key="SecurityMfaCopyAllBackupCodes">
         <value xml:lang="en">Copy all codes</value>
         <value xml:lang="fr">Copier tous les codes</value>
         <value xml:lang="hi-IN">सभी कोड कॉपी करें</value>
+        <value xml:lang="ko">모든 코드 복사</value>
     </property>
     <property key="SecurityMfaBackupCodesCopied">
         <value xml:lang="en">Copied!</value>
         <value xml:lang="fr">Copié !</value>
         <value xml:lang="hi-IN">कॉपी हो गया!</value>
+        <value xml:lang="ko">복사됨!</value>
     </property>
 </resource>

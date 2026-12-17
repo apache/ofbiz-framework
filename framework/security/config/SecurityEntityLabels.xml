@@ -23,6 +23,7 @@
         <value xml:lang="en">Asset Maintenance Admin group, has all maintenance permissions.</value>
         <value xml:lang="it">Gruppo permesso manutenzione cespiti, ha tutti i permessi di manutenzione.</value>
         <value xml:lang="ja">資産メンテナンス管理グループは、すべてのメンテナンス権限があります。</value>
+        <value xml:lang="ko">자산 유지보수 관리자 그룹으로, 모든 유지보수 권한이 있습니다.</value>
         <value xml:lang="zh">资产维护管理组，具有全部维护权限。</value>
         <value xml:lang="zh-TW">資產維護管理群組,具有全部維護權限.</value>
     </property>
@@ -30,6 +31,7 @@
         <value xml:lang="en">Asset Maintenance Technician group, has view and update.</value>
         <value xml:lang="it">Gruppo permesso manutenzione tecnica cespiti, ha i permessi di visualizzazione e aggiornamento.</value>
         <value xml:lang="ja">資産メンテナンス技術グループは、表示および更新権限があります。</value>
+        <value xml:lang="ko">자산 유지보수 기술자 그룹으로, 조회 및 수정 권한이 있습니다.</value>
         <value xml:lang="zh">资产维护技术人员组，具有浏览和更新权限。</value>
         <value xml:lang="zh-TW">資產維護技術人員群組,具有檢視和更新權限.</value>
     </property>
@@ -39,6 +41,7 @@
         <value xml:lang="fr">Groupe à autorisation complète sur les applications de gestion : ayant toutes les autorisations d'administration des application de gestion, sans autorisations techniques.</value>
         <value xml:lang="it">Gruppo permesso applicazioni full busines, hai tutti i permessi amministratore sulle applicazioni, nessun permesso tecnico.</value>
         <value xml:lang="ja">全業務権限グループは、すべての業務管理権限があります。</value>
+        <value xml:lang="ko">전체 업무 애플리케이션 권한 그룹으로, 모든 업무 애플리케이션 관리자 권한이 있으며 기술 권한은 없습니다.</value>
         <value xml:lang="ru">Полная группа прав 'Деловые приложения', содержит все права для администрирования деловых приложений, нет технических прав.</value>
         <value xml:lang="zh">全部商业应用程序权限组，具有全部商业应用程序管理权限，不是技术人员权限。</value>
         <value xml:lang="zh-TW">全部商業應用程式權限群組,具有全部商業應用程式管理權限,不是技術人員權限.</value>
@@ -49,6 +52,7 @@
         <value xml:lang="fr">Groupe d'administration de catalogue, ayant toutes les autorisations sur le catalogue</value>
         <value xml:lang="it">Gruppo amministratore catalogo, ha tutti i permessi catalogo.</value>
         <value xml:lang="ja">カタログ管理グループは、すべてのカタログ権限があります。</value>
+        <value xml:lang="ko">카탈로그 관리자 그룹으로, 모든 카탈로그 권한이 있습니다.</value>
         <value xml:lang="ru">Группа 'Администратор каталога', содержит все права на каталог.</value>
         <value xml:lang="th">กลุ่มผู้ดูแลระบบหมวดหมู่, มีการอนุญาตหมวดหมู่ทั้งหมด.</value>
         <value xml:lang="zh">目录管理组，具有全部目录权限。</value>
@@ -60,6 +64,7 @@
         <value xml:lang="fr">Groupe d'administration limitée de catalogue, ayant des autorisations limitées sur le catalogue.</value>
         <value xml:lang="it">Gruppo limitato amministratore catalogo, ha limitati permessi catalogo.</value>
         <value xml:lang="ja">限定カタログ管理グループは、限定されたカタログ権限があります。</value>
+        <value xml:lang="ko">제한된 카탈로그 관리자 그룹으로, 제한된 카탈로그 권한이 있습니다.</value>
         <value xml:lang="ru">Группа 'Ограниченный администратор каталога', содержит ограниченные права на каталог.</value>
         <value xml:lang="th">กลุ่มผู้ดูแลระบบหมวดหมู่จำกัด, มีการอนุญาตหมวดหมู่จำกัด.</value>
         <value xml:lang="zh">有限的目录管理组，具有有限的目录权限。</value>
@@ -71,6 +76,7 @@
         <value xml:lang="fr">Groupe d'utilisateurs de contenu, toutes autorisations de contenu limitées.</value>
         <value xml:lang="it">Gruppo utenti contenuto; ha tutti i permessi limitati ai contenuti.</value>
         <value xml:lang="ja">コンテンツユーザグループは、限定されたコンテンツ権限があります。</value>
+        <value xml:lang="ko">콘텐츠 사용자 그룹으로, 모든 제한된 콘텐츠 권한이 있습니다.</value>
         <value xml:lang="zh">内容用户组；全部有限的内容权限。</value>
         <value xml:lang="zh-TW">內容使用者群組;全部有限的內容權限.</value>
     </property>
@@ -80,6 +86,7 @@
         <value xml:lang="fr">Groupe d'administration flexible, ayant toutes les autorisations définies de manière granulaire.</value>
         <value xml:lang="it">Gruppo amministratore flessibile, ha tutti i permessi specificati.</value>
         <value xml:lang="ja">フレキシブル管理グループは、すべての粒度の権限があります。</value>
+        <value xml:lang="ko">유연한 관리자 그룹으로, 모든 세부 권한이 있습니다.</value>
         <value xml:lang="ru">Группа 'Гибкий администратор', содержит все гранулированные права.</value>
         <value xml:lang="th">Flexible Admin group, has all granular permissions.</value>
         <value xml:lang="zh">缓存管理组，具有全部颗粒的权限。</value>
@@ -91,6 +98,7 @@
         <value xml:lang="fr">Groupe d'administration totale, ayant toutes les autorisations.</value>
         <value xml:lang="it">Gruppo amministratore completo, ha tutti i permessi.</value>
         <value xml:lang="ja">フル管理グループは、すべての全般の権限があります。</value>
+        <value xml:lang="ko">전체 관리자 그룹으로, 모든 일반 권한이 있습니다.</value>
         <value xml:lang="ru">Группа 'Полный администратор', содержит все общие права.</value>
         <value xml:lang="th">Full Admin group, has all general permissions.</value>
         <value xml:lang="zh">完全管理组，具有全部通用权限。</value>
@@ -102,6 +110,7 @@
         <value xml:lang="fr">Groupe d'administration des commandes, ayant toutes les autorisations  sur les commandes.</value>
         <value xml:lang="it">Gruppo amministratore ordini, ha tutti i permessi ordini.</value>
         <value xml:lang="ja">注文管理グループは、すべての注文権限があります。</value>
+        <value xml:lang="ko">주문 관리자 그룹으로, 모든 주문 권한이 있습니다.</value>
         <value xml:lang="ru">Группа 'Администратор заказов', содержит все права на заказ.</value>
         <value xml:lang="th">คำสั่งซื้อสินค้าของกลุ่มผู้ดูแลระบบ, มีการอนุญาตคำสั่งซื้อสินค้าทั้งหมด.</value>
         <value xml:lang="zh">订单管理组，具有全部订单权限。</value>
@@ -113,6 +122,7 @@
         <value xml:lang="fr">Groupe d'administration limité, ayant toutes les autorisations limitées sur les commandes.</value>
         <value xml:lang="it">Gruppo amministratore limitato ordini, ha tutti i permessi limitati ordini.</value>
         <value xml:lang="ja">限定注文管理グループは、すべての限定された注文権限があります。</value>
+        <value xml:lang="ko">제한된 주문 관리자 그룹으로, 모든 제한된 주문 권한이 있습니다.</value>
         <value xml:lang="ru">Группа 'Ограниченный администратор заказов', содержит все ограниченные права на заказ.</value>
         <value xml:lang="th">คำสั่งซื้อสินค้าจำกัดของกลุ่มผู้ดูแลระบบ, มีการอนุญาตคำสั่งซื้อสินค้าจำกัดทั้งหมด.</value>
         <value xml:lang="zh">受限的订单管理组，具有全部受限的订单权限。</value>
@@ -124,6 +134,7 @@
         <value xml:lang="fr">Groupe d'administration de saisie de commande,  autorisations pour créer des commandes.</value>
         <value xml:lang="it">Gruppo amministratore inserimento ordini, ha tutti i permessi per creare ordini.</value>
         <value xml:lang="ja">注文エントリ管理グループは、注文を作成する権限があります。</value>
+        <value xml:lang="ko">주문 등록 관리자 그룹으로, 주문 생성 권한이 있습니다.</value>
         <value xml:lang="ru">Грппа 'Администратор ввода заказов'; права для создания заказов.</value>
         <value xml:lang="th">กลุ่มผู้ดูแลระบบกรอกข้อมูลคำสั่งซื้อสินค้า ; การอนุญาตสำหรับการสร้างคำสั่งซื้อสินค้า</value>
         <value xml:lang="zh">订单记录管理组；创建订单权限。</value>
@@ -135,6 +146,7 @@
         <value xml:lang="fr">Autorisation de saisie de commande pour tous les centres de profit.  Aucun rôle spécial n'est nécessaire.</value>
         <value xml:lang="it">Gruppo amministratore inserimento ordini per tutti i negozi, nessun ruolo è necessario.</value>
         <value xml:lang="ja">すべての店舗の注文をエントリする権限。特別なロールは必要ありません。</value>
+        <value xml:lang="ko">모든 상점에 대한 주문 등록 권한입니다. 별도의 특수 역할은 필요하지 않습니다.</value>
         <value xml:lang="ru">Права на ввод заказов для всех торговых точек. Специальные роли не требуются.</value>
         <value xml:lang="th">การอนุญาตการกรอกข้อมูลคำสั่งซื้อสินค้าสำหรับคลังทั้งหมด. ไม่มีสถานะพิเศษที่ต้องการ</value>
         <value xml:lang="zh">全部店铺的订单记录管理组。不需要特别的角色。</value>
@@ -146,6 +158,7 @@
         <value xml:lang="fr">Groupe d'administration pour le traitement restreint de commande.</value>
         <value xml:lang="it">Gruppo amministratore con permessi ridotti all'avanzamento ordini.</value>
         <value xml:lang="ja">注文処理に制限された管理グループ。</value>
+        <value xml:lang="ko">제한된 주문 처리용 관리자 그룹입니다.</value>
         <value xml:lang="ru">Административная группа для ограниченной обработки заказов.</value>
         <value xml:lang="th">กลุ่มผู้ดูแลระบบสำหรับจำกัดการประมวลผลคำสั่งซื้อสินค้า</value>
         <value xml:lang="zh">管理组用于受限制的订单流程。</value>
@@ -157,6 +170,7 @@
         <value xml:lang="fr">Saisie de commande avec autorisations d'achat.</value>
         <value xml:lang="it">Inserimento ordini con permessi acquisto ordini.</value>
         <value xml:lang="ja">購買の注文エントリ権限</value>
+        <value xml:lang="ko">구매 권한이 포함된 주문 등록입니다.</value>
         <value xml:lang="ru">Ввод заказов с правами на закупку.</value>
         <value xml:lang="th">การกรอกข้อมูลคำสั่งซื้อสินค้าด้วยการอนุญาตการสั่งซื้อ</value>
         <value xml:lang="zh">具有采购权限的订单记录。</value>
@@ -168,6 +182,7 @@
         <value xml:lang="fr">Groupe d'administration de commande limitée pour les  fournisseurs</value>
         <value xml:lang="it">Gruppo amministratore ordini limitato per agenti.</value>
         <value xml:lang="ja">サプライやエージェントの限定された注文管理グループ。</value>
+        <value xml:lang="ko">공급업체 담당자용 제한된 주문 관리자 그룹입니다.</value>
         <value xml:lang="ru">Группа 'Ограниченный администратор заказов' для Агентов поставщика.</value>
         <value xml:lang="th">คำสั่งซื้อสินค้าจำกัดขงกลุ่มผู้ดูแลระบบสำหรับตัวแทนผู้จัดหาสิ่งของ</value>
         <value xml:lang="zh">有限的订单管理组用于供货商。</value>
@@ -179,6 +194,7 @@
         <value xml:lang="fr">Groupe d'administration d'acteur, ayant toutes les autorisations sur les acteurs.</value>
         <value xml:lang="it">Gruppo amministratore soggetti, ha tutti i permessi soggetti.</value>
         <value xml:lang="ja">取引先管理グループは、すべての取引先権限があります。</value>
+        <value xml:lang="ko">관계자 관리자 그룹으로, 모든 관계자 권한이 있습니다.</value>
         <value xml:lang="ru">Группа 'Администратор участников', содержит все права на участников.</value>
         <value xml:lang="th">กลุ่มผู้ใช้กลุ่มผู้ดูแลระบบ , มีการอนุญาตกลุ่มผู้ใช้ทั้งหมด</value>
         <value xml:lang="zh">会员管理组，具有全部会员权限。</value>
@@ -188,6 +204,7 @@
         <value xml:lang="en">Project Admin group, has update access to own projects.</value>
         <value xml:lang="it">Gruppo permesso amministrazione progetti, ha accesso in aggiornamento come proprietario progetti.</value>
         <value xml:lang="ja">プロジェクト管理グループは、自分のプロジェクトを更新アクセスすることができます。</value>
+        <value xml:lang="ko">프로젝트 관리자 그룹으로, 본인 프로젝트에 대한 수정 권한이 있습니다.</value>
         <value xml:lang="zh">项目管理组，具有对自己项目的更新权限。</value>
         <value xml:lang="zh-TW">專案管理群組,具有對自己專案的更新權限.</value>
     </property>
@@ -195,6 +212,7 @@
         <value xml:lang="en">Project User group, has read, task create/assign and timesheet create/update access to own projects.</value>
         <value xml:lang="it">Gruppo permesso utente progetti, può leggere, creare/assegnare compiti e creare/aggiornare timbrature accedere ai propri progetti.</value>
         <value xml:lang="ja">プロジェクトユーザグループは、自分のプロジェクにタスクを作成/割当、および予定表を作成/更新アクセスすることができます。</value>
+        <value xml:lang="ko">프로젝트 사용자 그룹으로, 본인 프로젝트에 대한 조회, 업무 생성/배정 및 작업시간표 생성/수정 권한이 있습니다.</value>
         <value xml:lang="zh">项目用户组，具有对自己项目的读、任务创建/指派以及工单创建/更新权限。</value>
         <value xml:lang="zh-TW">專案使用者群組,具有對自己專案的讀、任務新建/指派以及工時表新建/更新權限.</value>
     </property>
@@ -204,6 +222,7 @@
         <value xml:lang="fr">Groupe d'administration de sécurité, ayant toutes les autorisations pour modifier les paramètres de sécurité dans la gestion d'acteur.</value>
         <value xml:lang="it">Gruppo amministratore sicurezza, ha tutti i permessi per modificare le impostazioni sicurezza nella gestione soggetti.</value>
         <value xml:lang="ja">セキュリティ管理グループは、取引先管理ですべてのセキュリティ設定を更新する権限があります。</value>
+        <value xml:lang="ko">보안 관리자 그룹으로, 관계자 관리자에서 보안 설정을 수정할 수 있는 모든 권한이 있습니다.</value>
         <value xml:lang="zh">安全管理组，具有在会员管理中修改安全设置的全部权限</value>
         <value xml:lang="zh-TW">安全管理群組,具有在團體管理中修改安全設定的全部權限</value>
     </property>
@@ -213,6 +232,7 @@
         <value xml:lang="fr">Groupe d'administration de démonstration, ayant toutes les autorisations de visualisation.</value>
         <value xml:lang="it">Gruppo amministratore demo, ha tutti i permessi in visualizzazione.</value>
         <value xml:lang="ja">デモ管理グループは、すべての表示権限があります。</value>
+        <value xml:lang="ko">데모 관리자 그룹으로, 모든 조회 권한이 있습니다.</value>
         <value xml:lang="ru">Группа 'Демо администратор', содержит все права на просмотр.</value>
         <value xml:lang="th">ตัวอย่างกลุ่มผู้ดูแลระบบ, มีการอนุญาตการแสดงทั้งหมด</value>
         <value xml:lang="zh">演示管理组，具有全部浏览权限。</value>
@@ -224,6 +244,7 @@
         <value xml:lang="fr">Groupe d'utilisateurs des tâches, toutes autorisations limitées sur les tâches.</value>
         <value xml:lang="it">Gruppo utente impiegno di lavoro, ha tutti i permessi limitati agli impegni di lavoro.</value>
         <value xml:lang="ja">作業成果ユーザグループは、限定された作業成果権限があります。</value>
+        <value xml:lang="ko">작업 사용자 그룹으로, 모든 제한된 작업 권한이 있습니다.</value>
         <value xml:lang="zh">人工服务用户组；全部受限的人工服务权限。</value>
         <value xml:lang="zh-TW">工作投入服務使用者群組;全部受限的工作投入服務權限.</value>
     </property>
@@ -233,6 +254,7 @@
         <value xml:lang="fr">Utiliser les pages d'administration de synchronisation d'entités.</value>
         <value xml:lang="it">Usare le pagine di amministrazione per la sincronizzazione dei dati.</value>
         <value xml:lang="ja">エンティティ同期管理ページの使用。</value>
+        <value xml:lang="ko">엔티티 동기화 관리자 페이지를 사용할 수 있습니다.</value>
         <value xml:lang="ru">Использование страниц Администрирование синхронизации сущностей.</value>
         <value xml:lang="th">Use the Entity Sync Admin pages.</value>
         <value xml:lang="zh">使用实体同步管理页面。</value>
@@ -244,6 +266,7 @@
         <value xml:lang="fr">TOUTES les opérations dans les écrans d'exemples.</value>
         <value xml:lang="it">Tutte le operazioni nella gestione degli Esempio.</value>
         <value xml:lang="ja">サンプル管理画面でのすべての操作。</value>
+        <value xml:lang="ko">예제 관리 화면에서 모든 작업을 수행할 수 있습니다.</value>
         <value xml:lang="ru">Все операции в приложении Управление примерами.</value>
         <value xml:lang="th">การทำงานทั้งหมดในหน้าจอการจัดการตัวอย่าง</value>
         <value xml:lang="zh">在样例管理页面中的全部操作。</value>
@@ -255,6 +278,7 @@
         <value xml:lang="fr">Opérations de création dans les écrans d'exemples</value>
         <value xml:lang="it">Operazioni di creazione nella gestione Esempi.</value>
         <value xml:lang="ja">サンプル管理画面での作成操作。</value>
+        <value xml:lang="ko">예제 관리 화면에서 생성 작업을 수행할 수 있습니다.</value>
         <value xml:lang="ru">Операции создания в приложении Управление примерами.</value>
         <value xml:lang="th">สร้างการทำงานในหน้าจอการจัดการตัวอย่าง</value>
         <value xml:lang="zh">在样例管理页面中创建操作。</value>
@@ -266,6 +290,7 @@
         <value xml:lang="fr">Opérations de suppression dans les écrans d'exemples.</value>
         <value xml:lang="it">Operazioni di cancellazione nella gestione Esempi.</value>
         <value xml:lang="ja">サンプル管理画面での削除操作。</value>
+        <value xml:lang="ko">예제 관리 화면에서 삭제 작업을 수행할 수 있습니다.</value>
         <value xml:lang="ru">Операции удаления в приложении Управление примерами.</value>
         <value xml:lang="th">ลบการทำงานในหน้าจอการจัดการตัวอย่าง</value>
         <value xml:lang="zh">在样例管理页面中删除操作。</value>
@@ -277,6 +302,7 @@
         <value xml:lang="fr">Opérations de mise à jour dans les écrans d'exemples.</value>
         <value xml:lang="it">Operazioni di aggiornamento nella gestione Esempi.</value>
         <value xml:lang="ja">サンプル管理画面での更新操作。</value>
+        <value xml:lang="ko">예제 관리 화면에서 수정 작업을 수행할 수 있습니다.</value>
         <value xml:lang="ru">Операции обновления в приложении Управление примерами.</value>
         <value xml:lang="th">อัพเดทการทำงานในหน้าจอการจัดการตัวอย่าง</value>
         <value xml:lang="zh">在样例管理页面中更新操作。</value>
@@ -288,6 +314,7 @@
         <value xml:lang="fr">Voir les opérations dans les écrans d'exemples.</value>
         <value xml:lang="it">Operazioni di visualizzazione nella gestione Esempi.</value>
         <value xml:lang="ja">サンプル管理画面での表示操作。</value>
+        <value xml:lang="ko">예제 관리 화면에서 조회 작업을 수행할 수 있습니다.</value>
         <value xml:lang="ru">Операции просмотра в приложении Управление примерами.</value>
         <value xml:lang="th">แสดงการทำงานในหน้าจอการจัดการตัวอย่าง</value>
         <value xml:lang="zh">在样例管理页面中浏览操作。</value>
@@ -299,6 +326,7 @@
         <value xml:lang="fr">TOUTES les opérations dans la gestion de comptabilité.</value>
         <value xml:lang="it">Tutte le operazioni nella gestione della contabilità.</value>
         <value xml:lang="ja">会計管理でのすべての操作。</value>
+        <value xml:lang="ko">회계 관리자에서 모든 작업을 수행할 수 있습니다.</value>
         <value xml:lang="ru">Все операции в приложении Управление учетом.</value>
         <value xml:lang="th">การทำงานทั้งหมดในการจัดการบัญชี</value>
         <value xml:lang="zh">在财务管理中的全部操作。</value>
@@ -310,6 +338,7 @@
         <value xml:lang="fr">Voir les taux de commission.</value>
         <value xml:lang="it">Visualizzazione percentuali commissioni.</value>
         <value xml:lang="ja">委託レートを表示。</value>
+        <value xml:lang="ko">수수료율을 조회할 수 있습니다.</value>
         <value xml:lang="ru">Просмотр ставок комиссионных.</value>
         <value xml:lang="th">แสดงอัตราค่าคอมมิชชัน</value>
         <value xml:lang="zh">浏览佣金比例。</value>
@@ -321,6 +350,7 @@
         <value xml:lang="fr">Opérations de création dans la gestion de comptabilité.</value>
         <value xml:lang="it">Operazioni di creazione nella gestione della contabilità.</value>
         <value xml:lang="ja">会計管理での作成操作。</value>
+        <value xml:lang="ko">회계 관리자에서 생성 작업을 수행할 수 있습니다.</value>
         <value xml:lang="ru">Операции создания в приложении Управление учетом.</value>
         <value xml:lang="th">สร้างการทำงานในการจัดการบัญชี</value>
         <value xml:lang="zh">在财务管理中创建操作。</value>
@@ -332,6 +362,7 @@
         <value xml:lang="fr">Opérations de suppression dans la gestion de comptabilité.</value>
         <value xml:lang="it">Operazioni di cancellazione nella gestione della contabilità.</value>
         <value xml:lang="ja">会計管理での削除操作。</value>
+        <value xml:lang="ko">회계 관리자에서 삭제 작업을 수행할 수 있습니다.</value>
         <value xml:lang="ru">Операции удаления в приложении Управление учетом.</value>
         <value xml:lang="th">ลบการทำงานในการจัดการบัญชี</value>
         <value xml:lang="zh">在财务管理中删除操作。</value>
@@ -343,6 +374,7 @@
         <value xml:lang="fr">Imprimer les chèques.</value>
         <value xml:lang="it">Stampa degli assegni.</value>
         <value xml:lang="ja">小切手を印刷。</value>
+        <value xml:lang="ko">수표를 인쇄할 수 있습니다.</value>
         <value xml:lang="ru">Печать чеков.</value>
         <value xml:lang="th">ตรวจสอบการพิมพ์</value>
         <value xml:lang="zh">打印支票。</value>
@@ -354,6 +386,7 @@
         <value xml:lang="fr">Metre à jour les opérations dans la gestion de comptabilité.</value>
         <value xml:lang="it">Operazioni di aggiornamento nella gestione della contabilità.</value>
         <value xml:lang="ja">会計管理での更新操作。</value>
+        <value xml:lang="ko">회계 관리자에서 수정 작업을 수행할 수 있습니다.</value>
         <value xml:lang="ru">Операции обновления в приложении Управление учетом.</value>
         <value xml:lang="th">อัพเดทการทำงานในการจัดการบัญชี</value>
         <value xml:lang="zh">在财务管理中更新操作。</value>
@@ -365,6 +398,7 @@
         <value xml:lang="fr">Voir les opérations dans la gestion de comptabilité.</value>
         <value xml:lang="it">Operazioni di visualizzazione nella gestione della contabilità.</value>
         <value xml:lang="ja">会計管理での表示操作。</value>
+        <value xml:lang="ko">회계 관리자에서 조회 작업을 수행할 수 있습니다.</value>
         <value xml:lang="ru">Операции просмотра в приложении Управление учетом.</value>
         <value xml:lang="th">แสดงการทำงานในการจัดการบัญชี</value>
         <value xml:lang="zh">财务管理中浏览操作。</value>
@@ -374,6 +408,7 @@
         <value xml:lang="en">ALL operations involving general ledger accounting transactions and entries.</value>
         <value xml:lang="it">Tutte le operazioni che coinvolgono transazioni e voci di contabilità</value>
         <value xml:lang="ja">総勘定元帳会計仕訳およびエントリに関するすべての操作。</value>
+        <value xml:lang="ko">총계정원장 회계전표 및 전표 항목과 관련된 모든 작업을 수행할 수 있습니다.</value>
         <value xml:lang="zh">涉及总账账户交易和记录的全部操作。</value>
         <value xml:lang="zh-TW">涉及總帳帳戶交易和記錄的全部操作.</value>
     </property>
@@ -383,6 +418,7 @@
         <value xml:lang="fr">Créer les transactions et entrées du registre général de comptabilité.</value>
         <value xml:lang="it">Creazione delle transazioni nella contabilità generale.</value>
         <value xml:lang="ja">総勘定元帳会計仕訳およびエントリの作成。</value>
+        <value xml:lang="ko">총계정원장 회계전표 및 전표 항목을 생성할 수 있습니다.</value>
         <value xml:lang="ru">Создание проводок и занесений главной книги.</value>
         <value xml:lang="th">สร้างรายการบัญชีแยกประเภททั่วไปและสิทธิในการเข้า</value>
         <value xml:lang="zh">创建总账账户交易和记录。</value>
@@ -394,6 +430,7 @@
         <value xml:lang="fr">Supprimer les transactions et entrées du registre général de comptabilité.</value>
         <value xml:lang="it">Eliminare le transazioni nella contabilità generale.</value>
         <value xml:lang="ja">総勘定元帳会計仕訳およびエントリの削除。</value>
+        <value xml:lang="ko">총계정원장 회계전표 및 전표 항목을 삭제할 수 있습니다.</value>
         <value xml:lang="ru">Удаление проводок и занесений главной книги.</value>
         <value xml:lang="th">ลบรายการบัญชีแยกประเภททั่วไปและสิทธิในการเข้า</value>
         <value xml:lang="zh">删除总账账户交易和记录。</value>
@@ -405,6 +442,7 @@
         <value xml:lang="fr">Publier les transactions du registre général de comptabilité.</value>
         <value xml:lang="it">Contabilizzare le transazioni nella contabilità generale.</value>
         <value xml:lang="ja">総勘定元帳会計仕訳の転記。</value>
+        <value xml:lang="ko">총계정원장 회계전표를 전기할 수 있습니다.</value>
         <value xml:lang="ru">Использование бухгалтерских проводок главной книги.</value>
         <value xml:lang="th">ประกาศรายการบัญชีแยกประเภททั่วไป</value>
         <value xml:lang="zh">过账总账账户交易和记录。</value>
@@ -416,6 +454,7 @@
         <value xml:lang="fr">Mettre à jour les transactions du registre général de comptabilité.</value>
         <value xml:lang="it">Aggiornare le transazioni nella contabilità generale.</value>
         <value xml:lang="ja">総勘定元帳会計仕訳およびエントリの更新。</value>
+        <value xml:lang="ko">총계정원장 회계전표 및 전표 항목을 수정할 수 있습니다.</value>
         <value xml:lang="ru">Обновление проводок и занесений главной книги.</value>
         <value xml:lang="th">อัพเดทรายการบัญชีแยกประเภททั่วไปและสิทธิในการเข้า</value>
         <value xml:lang="zh">更新总账账户交易和记录。</value>
@@ -425,6 +464,7 @@
         <value xml:lang="en">View general ledger accounting transaction and entries.</value>
         <value xml:lang="it">Visualizzare le transazioni nella contabilità generale.</value>
         <value xml:lang="ja">総勘定元帳会計仕訳およびエントリの表示。</value>
+        <value xml:lang="ko">총계정원장 회계전표 및 전표 항목을 조회할 수 있습니다.</value>
         <value xml:lang="zh">浏览总账账户交易和记录。</value>
         <value xml:lang="zh-TW">檢視總帳帳戶交易和記錄.</value>
     </property>
@@ -434,6 +474,7 @@
         <value xml:lang="fr">Fixer les taux de devises étrangères.</value>
         <value xml:lang="it">Impostare i valori cambio valuta.</value>
         <value xml:lang="ja">外国為替レートの設定。</value>
+        <value xml:lang="ko">외환 환율을 설정할 수 있습니다.</value>
         <value xml:lang="ru">Устанавливать курсы иностранных валют.</value>
         <value xml:lang="th">กำหนดอัตราการปริวรรตเงินตรา</value>
         <value xml:lang="zh">设置外汇汇率。</value>
@@ -443,6 +484,7 @@
         <value xml:lang="en">ALL organization accounting preferences operations</value>
         <value xml:lang="it">Tutte le operazioni nelle preferenze di contabilità.</value>
         <value xml:lang="ja">すべての組織会計設定操作</value>
+        <value xml:lang="ko">조직 회계 설정의 모든 작업을 수행할 수 있습니다.</value>
         <value xml:lang="zh">所有机构账户设置操作</value>
         <value xml:lang="zh-TW">所有機構帳戶偏好操作</value>
     </property>
@@ -452,6 +494,7 @@
         <value xml:lang="fr">Définir les préférences d'organisation de comptabilité.</value>
         <value xml:lang="it">Impostare le preferenze di contabilità per l'organizzazione.</value>
         <value xml:lang="ja">組織会計設定の設定</value>
+        <value xml:lang="ko">조직 회계 설정을 지정할 수 있습니다.</value>
         <value xml:lang="ru">Устанавливать учетные параметры организации.</value>
         <value xml:lang="th">กำหนดสิทธิพิเศษให้บัญชีขององค์กร</value>
         <value xml:lang="zh">设置机构账户设置</value>
@@ -461,6 +504,7 @@
         <value xml:lang="en">Delete organization accounting preferences</value>
         <value xml:lang="it">Operazioni di cancellazione nelle preferenze di contabilità.</value>
         <value xml:lang="ja">組織会計設定の削除</value>
+        <value xml:lang="ko">조직 회계 설정을 삭제할 수 있습니다.</value>
         <value xml:lang="zh">删除机构账户设置</value>
         <value xml:lang="zh-TW">刪除機構帳戶偏好</value>
     </property>
@@ -468,6 +512,7 @@
         <value xml:lang="en">Update organization accounting preferences</value>
         <value xml:lang="it">Operazioni di aggiornamento nelle preferenze di contabilità.</value>
         <value xml:lang="ja">組織会計設定の更新</value>
+        <value xml:lang="ko">조직 회계 설정을 수정할 수 있습니다.</value>
         <value xml:lang="zh">更新机构账户设置</value>
         <value xml:lang="zh-TW">更新機構帳戶偏好</value>
     </property>
@@ -475,6 +520,7 @@
         <value xml:lang="en">View organization accounting preferences</value>
         <value xml:lang="it">Operazioni di visualizzazione nelle preferenze di contabilità.</value>
         <value xml:lang="ja">組織会計設定の表示</value>
+        <value xml:lang="ko">조직 회계 설정을 조회할 수 있습니다.</value>
         <value xml:lang="zh">浏览机构账户设置</value>
         <value xml:lang="zh-TW">檢視機構帳戶偏好</value>
     </property>
@@ -482,6 +528,7 @@
         <value xml:lang="en">View the Artifact Info pages.</value>
         <value xml:lang="it">Visualizzazione pagine informazioni artifatti.</value>
         <value xml:lang="ja">成果物情報ページの表示。</value>
+        <value xml:lang="ko">아티팩트 정보 페이지를 조회할 수 있습니다.</value>
         <value xml:lang="zh">浏览人工制品信息页面。</value>
         <value xml:lang="zh-TW">檢視人造物品資訊頁面.</value>
     </property>
@@ -489,6 +536,7 @@
         <value xml:lang="en">ALL Asset Maintenance operations.</value>
         <value xml:lang="it">Tutte le operazioni per la gestione cespiti.</value>
         <value xml:lang="ja">すべての資産管理操作。</value>
+        <value xml:lang="ko">자산 유지보수의 모든 작업을 수행할 수 있습니다.</value>
         <value xml:lang="zh">全部资产维护操作。</value>
         <value xml:lang="zh-TW">全部資產維護操作.</value>
     </property>
@@ -496,6 +544,7 @@
         <value xml:lang="en">Asset Maintenance Create operations.</value>
         <value xml:lang="it">Operazioni di creazione per la gestione cespiti.</value>
         <value xml:lang="ja">資産管理作成操作。</value>
+        <value xml:lang="ko">자산 유지보수 생성 작업을 수행할 수 있습니다.</value>
         <value xml:lang="zh">资产维护创建操作。</value>
         <value xml:lang="zh-TW">資產維護新建操作.</value>
     </property>
@@ -503,6 +552,7 @@
         <value xml:lang="en">Asset Maintenance Delete operations.</value>
         <value xml:lang="it">Operazioni di cancellazione per la gestione cespiti.</value>
         <value xml:lang="ja">資産管理削除操作。</value>
+        <value xml:lang="ko">자산 유지보수 삭제 작업을 수행할 수 있습니다.</value>
         <value xml:lang="zh">资产维护删除操作。</value>
         <value xml:lang="zh-TW">資產維護刪除操作.</value>
     </property>
@@ -510,6 +560,7 @@
         <value xml:lang="en">Asset Maintenance Update operations.</value>
         <value xml:lang="it">Operazioni di aggiornamento per la gestione cespiti.</value>
         <value xml:lang="ja">資産管理更新操作。</value>
+        <value xml:lang="ko">자산 유지보수 수정 작업을 수행할 수 있습니다.</value>
         <value xml:lang="zh">资产维护更新操作。</value>
         <value xml:lang="zh-TW">資產維護更新操作.</value>
     </property>
@@ -517,6 +568,7 @@
         <value xml:lang="en">Asset Maintenance View permission.</value>
         <value xml:lang="it">Operazioni di visualizzazione per la gestione cespiti.</value>
         <value xml:lang="ja">資産管理表示権限。</value>
+        <value xml:lang="ko">자산 유지보수 조회 권한입니다.</value>
         <value xml:lang="zh">资产维护浏览权限。</value>
         <value xml:lang="zh-TW">資產維護檢視權限.</value>
     </property>
@@ -526,6 +578,7 @@
         <value xml:lang="fr">TOUTES opérations en gestion de catalogue.</value>
         <value xml:lang="it">Tutte le operazioni nella gestione cataloghi.</value>
         <value xml:lang="ja">カタログ管理でのすべての操作。</value>
+        <value xml:lang="ko">카탈로그 관리자에서 모든 작업을 수행할 수 있습니다.</value>
         <value xml:lang="ru">Все операции в приложении Управление каталогом продуктов.</value>
         <value xml:lang="th">การทำงานทั้งหมดในการจัดการหมวดหมู่</value>
         <value xml:lang="zh">目录管理中的全部操作。</value>
@@ -537,6 +590,7 @@
         <value xml:lang="fr">Opérations de création en gestion de catalogue.</value>
         <value xml:lang="it">Operazioni di creazione nella gestione cataloghi.</value>
         <value xml:lang="ja">カタログ管理での作成操作。</value>
+        <value xml:lang="ko">카탈로그 관리자에서 생성 작업을 수행할 수 있습니다.</value>
         <value xml:lang="ru">Операции создания в приложении Управление каталогом продуктов.</value>
         <value xml:lang="th">สร้างการทำงานในการจัดการหมวดหมู่</value>
         <value xml:lang="zh">目录管理中的创建操作。</value>
@@ -548,6 +602,7 @@
         <value xml:lang="fr">Opérations de suppression en gestion de catalogue.</value>
         <value xml:lang="it">Operazioni di cancellazione nella gestione cataloghi.</value>
         <value xml:lang="ja">カタログ管理での削除操作。</value>
+        <value xml:lang="ko">카탈로그 관리자에서 삭제 작업을 수행할 수 있습니다.</value>
         <value xml:lang="ru">Операции удаления в приложении Управление каталогом продуктов.</value>
         <value xml:lang="th">ลบการทำงานในการจัดการหมวดหมู่</value>
         <value xml:lang="zh">目录管理中的删除操作。</value>
@@ -559,6 +614,7 @@
         <value xml:lang="fr">Autorisation exigée, en plus d'autres autorisations applicables, pour mettre à jour l'information sur les prix de produit, comprenant des prix, des promotions, et des règles de prix.</value>
         <value xml:lang="it">Permesso richiesto, in aggiunya agli altri permessi applicabili, per manutenere le informazioni sui prezzi prodotti, promozioni, e regole prezzi.</value>
         <value xml:lang="ja">製品価格、プロモーション、および価格ルールを管理するために必要な、その他追加で適用される権限。</value>
+        <value xml:lang="ko">품목 가격, 프로모션 및 가격 규칙을 유지보수하려면 다른 해당 권한에 추가로 필요한 권한입니다.</value>
         <value xml:lang="ru">Дополнительные права для редактирования ценовой информации, включая цены, акции и правила ценообразования.</value>
         <value xml:lang="th">ต้องการการอนุญาต, ในการเพิ่มถึงการอนุญาตการปฏิบัติอื่น ๆ, ถึงการรักษาราคาสินค้าข้อมูลการรวมราคา,โปรโมชัน,และข้อบังคับราคา</value>
         <value xml:lang="zh">需要权限，除了其它可用的权限，还要能维护产品价格、促销和价格规则。</value>
@@ -568,6 +624,7 @@
         <value xml:lang="en">Allow create/update of 'Purchase Allow' in the Catalog Manager.</value>
         <value xml:lang="it">Permetti la creazione/aggiornamento di gestione cataloghi di 'Permetti acquisto'.</value>
         <value xml:lang="ja">カタログ管理で'購入可能'の作成/更新を許可。</value>
+        <value xml:lang="ko">카탈로그 관리자에서 'Purchase Allow'의 생성/수정을 허용합니다.</value>
         <value xml:lang="zh">目录管理中“允许采购”的允许创建/更新。</value>
         <value xml:lang="zh-TW">型錄管理中『允許採購』的允許新建/更新.</value>
     </property>
@@ -577,6 +634,7 @@
         <value xml:lang="fr">Opérations de création limitée en gestion de catalogue.</value>
         <value xml:lang="it">Operazioni di creazione limitata nella gestione cataloghi.</value>
         <value xml:lang="ja">カタログ管理で限定された作成操作。</value>
+        <value xml:lang="ko">카탈로그 관리자에서 제한된 생성 작업을 수행할 수 있습니다.</value>
         <value xml:lang="ru">Ограниченные права на операции создания в приложении Управление каталогом продуктов.</value>
         <value xml:lang="th">ขอบเขตการสร้างการทำงานในการจัดการหมวดหมู่</value>
         <value xml:lang="zh">目录管理中有限的创建操作。</value>
@@ -588,6 +646,7 @@
         <value xml:lang="fr">Opérations de suppression limitée en gestion de catalogue.</value>
         <value xml:lang="it">Operazioni di cancellazione limitata nella gestione cataloghi.</value>
         <value xml:lang="ja">カタログ管理で限定された削除操作。</value>
+        <value xml:lang="ko">카탈로그 관리자에서 제한된 삭제 작업을 수행할 수 있습니다.</value>
         <value xml:lang="ru">Ограниченные права на операции удаления в приложении Управление каталогом продуктов.</value>
         <value xml:lang="th">ขอบเขตการลบการทำงานในการจัดการหมวดหมู่</value>
         <value xml:lang="zh">目录管理中有限的删除操作。</value>
@@ -599,6 +658,7 @@
         <value xml:lang="fr">Opérations de mise à jour limitée en gestion de catalogue.</value>
         <value xml:lang="it">Operazioni di aggiornamento limitata nella gestione cataloghi.</value>
         <value xml:lang="ja">カタログ管理で限定された更新操作。</value>
+        <value xml:lang="ko">카탈로그 관리자에서 제한된 수정 작업을 수행할 수 있습니다.</value>
         <value xml:lang="ru">Ограниченные права на операции обновления в приложении Управление каталогом продуктов.</value>
         <value xml:lang="th">ขอบเขตการอัพเดทการทำงานในการจัดการหมวดหมู่</value>
         <value xml:lang="zh">目录管理中有限的更新操作。</value>
@@ -610,6 +670,7 @@
         <value xml:lang="fr">Opérations de mise à jour en gestion de catalogue.</value>
         <value xml:lang="it">Operazioni di aggiornamento nella gestione cataloghi.</value>
         <value xml:lang="ja">カタログ管理での更新操作。</value>
+        <value xml:lang="ko">카탈로그 관리의 수정 작업.</value>
         <value xml:lang="ru">Операции обновления в приложении Управление каталогом продуктов.</value>
         <value xml:lang="th">การอัพเดทการทำงานในการจัดการหมวดหมู่</value>
         <value xml:lang="zh">目录管理中的更新操作。</value>
@@ -621,6 +682,7 @@
         <value xml:lang="fr">Opérations de visualisation en gestion de catalogue.</value>
         <value xml:lang="it">Operazioni di visualizzazione nella gestione cataloghi.</value>
         <value xml:lang="ja">カタログ管理での表示操作。</value>
+        <value xml:lang="ko">카탈로그 관리의 조회 작업.</value>
         <value xml:lang="ru">Операции просмотра в приложении Управление каталогом продуктов.</value>
         <value xml:lang="th">การแสดงการทำงานในการจัดการหมวดหมู่</value>
         <value xml:lang="zh">目录管理中的浏览操作。</value>
@@ -630,6 +692,7 @@
         <value xml:lang="en">Allow create/update of 'View Allow' in the Catalog Manager.</value>
         <value xml:lang="it">Permetti la creazione/aggiornamento di gestione cataloghi di 'Visualizzazione permessa'.</value>
         <value xml:lang="ja">カタログ管理で'表示可能'の作成/更新を許可。</value>
+        <value xml:lang="ko">카탈로그 관리에서 '조회 허용' 생성/수정을 허용.</value>
         <value xml:lang="zh">目录管理中“允许浏览”的允许创建/更新。</value>
         <value xml:lang="zh-TW">型錄管理中『允許檢視』的允許新建/更新.</value>
     </property>
@@ -637,6 +700,7 @@
         <value xml:lang="en">Create operations in the Common Component.</value>
         <value xml:lang="it">Operazioni di creazione nel componente Common.</value>
         <value xml:lang="ja">共通コンポーネントで作成操作。</value>
+        <value xml:lang="ko">공통 컴포넌트의 생성 작업.</value>
         <value xml:lang="zh">通用组件中的创建操作。</value>
         <value xml:lang="zh-TW">通用元件中的新建操作.</value>
     </property>
@@ -644,6 +708,7 @@
         <value xml:lang="en">Delete operations in the Common Component.</value>
         <value xml:lang="it">Operazioni di cancellazione nel componente Common.</value>
         <value xml:lang="ja">共通コンポーネントで削除操作。</value>
+        <value xml:lang="ko">공통 컴포넌트의 삭제 작업.</value>
         <value xml:lang="zh">通用组件中的删除操作。</value>
         <value xml:lang="zh-TW">共用元件中的刪除操作.</value>
     </property>
@@ -651,6 +716,7 @@
         <value xml:lang="en">Update operations in the Common Component.</value>
         <value xml:lang="it">Operazioni di aggiornamento nel componente Common.</value>
         <value xml:lang="ja">共通コンポーネントで更新操作。</value>
+        <value xml:lang="ko">공통 컴포넌트의 수정 작업.</value>
         <value xml:lang="zh">通用组件中的更新操作。</value>
         <value xml:lang="zh-TW">共用元件中的更新操作.</value>
     </property>
@@ -658,6 +724,7 @@
         <value xml:lang="en">View operations in the Common Component.</value>
         <value xml:lang="it">Operazioni di visualizzazione nel componente Common.</value>
         <value xml:lang="ja">共通コンポーネントで表示操作。</value>
+        <value xml:lang="ko">공통 컴포넌트의 조회 작업.</value>
         <value xml:lang="zh">通用组件中的浏览操作。</value>
         <value xml:lang="zh-TW">通用元件中的檢視操作.</value>
     </property>
@@ -667,6 +734,7 @@
         <value xml:lang="fr">TOUTES les opérations en gestion de catalogue.</value>
         <value xml:lang="it">Tutte le operazioni nella gestione contenuti.</value>
         <value xml:lang="ja">コンテンツ管理でのすべての操作。</value>
+        <value xml:lang="ko">콘텐츠 관리의 모든 작업.</value>
         <value xml:lang="ru">Все операции в приложении Управление контентом.</value>
         <value xml:lang="th">การทำงานทั้งหมดในการจัดการหัวข้อ</value>
         <value xml:lang="zh">内容管理中的全部操作。</value>
@@ -678,6 +746,7 @@
         <value xml:lang="fr">Création d'opérations en gestion de catalogue.</value>
         <value xml:lang="it">Operazioni di creazione nella gestione contenuti.</value>
         <value xml:lang="ja">コンテンツ管理での作成操作。</value>
+        <value xml:lang="ko">콘텐츠 관리의 생성 작업.</value>
         <value xml:lang="ru">Операции создания в приложении Управление каталогом продуктов.</value>
         <value xml:lang="th">การสร้างการทำงานในการจัดการหัวข้อ</value>
         <value xml:lang="zh">内容管理中的创建操作。</value>
@@ -689,6 +758,7 @@
         <value xml:lang="fr">Suppression d'opérations en gestion de catalogue.</value>
         <value xml:lang="it">Operazioni di cancellazione nella gestione contenuti.</value>
         <value xml:lang="ja">コンテンツ管理での削除操作。</value>
+        <value xml:lang="ko">콘텐츠 관리의 삭제 작업.</value>
         <value xml:lang="ru">Операции удаления в приложении Управление каталогом продуктов.</value>
         <value xml:lang="th">การลบการทำงานในการจัดการหัวข้อ</value>
         <value xml:lang="zh">内容管理中的删除操作。</value>
@@ -698,6 +768,7 @@
         <value xml:lang="en">Limited Create operations in the Content Manager.</value>
         <value xml:lang="it">Operazioni limitate di creazione nella gestione contenuti.</value>
         <value xml:lang="ja">コンテンツ管理での限定された作成操作。</value>
+        <value xml:lang="ko">콘텐츠 관리의 제한된 생성 작업.</value>
         <value xml:lang="zh">内容管理中有限的创建操作。</value>
         <value xml:lang="zh-TW">內容管理中有限的新建操作.</value>
     </property>
@@ -705,6 +776,7 @@
         <value xml:lang="en">Limited Delete operations in the Content Manager.</value>
         <value xml:lang="it">Operazioni limitate di cancellazione nella gestione contenuti.</value>
         <value xml:lang="ja">コンテンツ管理での限定された削除操作。</value>
+        <value xml:lang="ko">콘텐츠 관리의 제한된 삭제 작업.</value>
         <value xml:lang="zh">内容管理中有限的删除操作。</value>
         <value xml:lang="zh-TW">內容管理中有限的刪除操作.</value>
     </property>
@@ -712,6 +784,7 @@
         <value xml:lang="en">Limited Update operations in the Content Manager.</value>
         <value xml:lang="it">Operazioni limitate di aggiornamento nella gestione contenuti.</value>
         <value xml:lang="ja">コンテンツ管理での限定された更新操作。</value>
+        <value xml:lang="ko">콘텐츠 관리의 제한된 수정 작업.</value>
         <value xml:lang="zh">内容管理中有限的更新操作。</value>
         <value xml:lang="zh-TW">內容管理中有限的更新操作.</value>
     </property>
@@ -719,6 +792,7 @@
         <value xml:lang="en">Limited View operations in the Content Manager.</value>
         <value xml:lang="it">Operazioni limitate di visualizzazione nella gestione contenuti.</value>
         <value xml:lang="ja">コンテンツ管理での限定された表示操作。</value>
+        <value xml:lang="ko">콘텐츠 관리의 제한된 조회 작업.</value>
         <value xml:lang="zh">内容管理中有限的浏览操作。</value>
         <value xml:lang="zh-TW">內容管理中有限的檢視操作.</value>
     </property>
@@ -728,6 +802,7 @@
         <value xml:lang="fr">Mise à jour d'opérations en gestion de catalogue.</value>
         <value xml:lang="it">Operazioni di aggiornamento nella gestione contenuti.</value>
         <value xml:lang="ja">コンテンツ管理での更新操作。</value>
+        <value xml:lang="ko">콘텐츠 관리의 수정 작업.</value>
         <value xml:lang="ru">Операции обновления в приложении Управление каталогом продуктов.</value>
         <value xml:lang="th">การอัพเดทการทำงานในการจัดการหัวข้อ</value>
         <value xml:lang="zh">内容管理中的更新操作。</value>
@@ -739,6 +814,7 @@
         <value xml:lang="fr">Visualisation d'opérations en gestion de catalogue.</value>
         <value xml:lang="it">Operazioni di visualizzazione nella gestione contenuti.</value>
         <value xml:lang="ja">コンテンツ管理での表示操作。</value>
+        <value xml:lang="ko">콘텐츠 관리의 조회 작업.</value>
         <value xml:lang="ru">Операции просмотра в приложении Управление каталогом продуктов.</value>
         <value xml:lang="th">การแสดงการทำงานในการจัดการหัวข้อ</value>
         <value xml:lang="zh">内容管理中的浏览操作。</value>
@@ -750,6 +826,7 @@
         <value xml:lang="fr">TOUT avec les pages de maintenance des données d'entité.</value>
         <value xml:lang="it">Tutte le pagine nella gestione dei dati entità.</value>
         <value xml:lang="ja">エンティティデータ管理ページでのすべて。</value>
+        <value xml:lang="ko">엔티티 데이터 유지보수 페이지의 모든 작업.</value>
         <value xml:lang="ru">Все права для страниц Обслуживание файлов данных.</value>
         <value xml:lang="th">ทั้งหมดด้วยหน้าการบำรุงรักษาข้อมูลเอนทิตี</value>
         <value xml:lang="zh">全部具有实体数据维护的页面。</value>
@@ -761,6 +838,7 @@
         <value xml:lang="fr">Créer avec les pages de maintenance des données d'entité.</value>
         <value xml:lang="it">Pagine per creare dati entità.</value>
         <value xml:lang="ja">エンティティデータ管理ページでの作成。</value>
+        <value xml:lang="ko">엔티티 데이터 유지보수 페이지의 생성 작업.</value>
         <value xml:lang="ru">Создание для страниц Обслуживание данных сущностей.</value>
         <value xml:lang="th">สร้างด้วยหน้าการบำรุงรักษาข้อมูลเอนทิตี</value>
         <value xml:lang="zh">具有实体数据维护页面的创建。</value>
@@ -772,6 +850,7 @@
         <value xml:lang="fr">Supprimer avec les pages de maintenance des données d'entité.</value>
         <value xml:lang="it">Pagine per eliminare dati entità.</value>
         <value xml:lang="ja">エンティティデータ管理ページでの削除。</value>
+        <value xml:lang="ko">엔티티 데이터 유지보수 페이지의 삭제 작업.</value>
         <value xml:lang="ru">Удаление для страниц Обслуживание данных сущностей.</value>
         <value xml:lang="th">ลบด้วยหน้าการบำรุงรักษาข้อมูลเอนทิตี</value>
         <value xml:lang="zh">具有实体数据维护页面的删除。</value>
@@ -783,6 +862,7 @@
         <value xml:lang="fr">Mettre à jour avec les pages de maintenance des données d'entité.</value>
         <value xml:lang="it">Pagine per aggiornare dati entità.</value>
         <value xml:lang="ja">エンティティデータ管理ページでの更新。</value>
+        <value xml:lang="ko">엔티티 데이터 유지보수 페이지의 수정 작업.</value>
         <value xml:lang="ru">Обновление для страниц Обслуживание данных сущностей.</value>
         <value xml:lang="th">อัพเดทด้วยหน้าการบำรุงรักษาข้อมูลเอนทิตี</value>
         <value xml:lang="zh">具有实体数据维护页面的更新。</value>
@@ -794,6 +874,7 @@
         <value xml:lang="fr">Visualiser avec les pages de maintenance des données d'entité.</value>
         <value xml:lang="it">Pagine per visualizzare dati entità.</value>
         <value xml:lang="ja">エンティティデータ管理ページでの表示。</value>
+        <value xml:lang="ko">엔티티 데이터 유지보수 페이지의 조회 작업.</value>
         <value xml:lang="ru">Просмотр для страниц  Обслуживание данных сущностей.</value>
         <value xml:lang="th">แสดงด้วยหน้าการบำรุงรักษาข้อมูลเอนทิตี</value>
         <value xml:lang="zh">具有实体数据维护页面的浏览。</value>
@@ -805,6 +886,7 @@
         <value xml:lang="fr">Utiliser les pages de maintenance d'entité.</value>
         <value xml:lang="it">Pagine per gestire le entità.</value>
         <value xml:lang="ja">エンティティ管理ページの使用。</value>
+        <value xml:lang="ko">엔티티 유지보수 페이지 사용.</value>
         <value xml:lang="ru">Использование страниц Обслуживание данных сущностей.</value>
         <value xml:lang="th">ใช้หน้าการรักษาสภาพเอนทิตี</value>
         <value xml:lang="zh">使用实体数据维护页面。</value>
@@ -814,6 +896,7 @@
         <value xml:lang="en">Use the Entity Sync Admin pages.</value>
         <value xml:lang="it">Usare le pagine di amministrazione sincronizzazione entità.</value>
         <value xml:lang="ja">エンティティ同期管理ページの使用。</value>
+        <value xml:lang="ko">엔티티 동기화 관리 페이지 사용.</value>
         <value xml:lang="zh">使用实体同步管理页面。</value>
         <value xml:lang="zh-TW">使用資料實體同步管理頁面.</value>
     </property>
@@ -823,6 +906,7 @@
         <value xml:lang="fr">Utiliser les pages de maintenance de statut et énumération.</value>
         <value xml:lang="it">Pagine per gestire enumerazioni e stati.</value>
         <value xml:lang="ja">列挙およびステータス管理ページの使用。</value>
+        <value xml:lang="ko">열거형 및 상태 유지보수 페이지 사용.</value>
         <value xml:lang="ru">Использование страниц Обслуживание перечеслений и статусов.</value>
         <value xml:lang="th">Use the Enum and Status Maintenance pages.</value>
         <value xml:lang="zh">使用枚举和状态维护页面。</value>
@@ -832,6 +916,7 @@
         <value xml:lang="en">ALL operations in the Example Management Screens.</value>
         <value xml:lang="it">Tutte le operazioni di gestione esempi.</value>
         <value xml:lang="ja">サンプル管理画面でのすべての操作。</value>
+        <value xml:lang="ko">예제 관리 화면의 모든 작업.</value>
         <value xml:lang="zh">样例管理屏中的全部操作。</value>
         <value xml:lang="zh-TW">在範例管理畫面中的全部操作.</value>
     </property>
@@ -839,6 +924,7 @@
         <value xml:lang="en">Create operations in the Example Management Screens.</value>
         <value xml:lang="it">Operazioni di creazione nella gestione esempi.</value>
         <value xml:lang="ja">サンプル管理画面での作成操作。</value>
+        <value xml:lang="ko">예제 관리 화면의 생성 작업.</value>
         <value xml:lang="zh">样例管理屏中的创建操作。</value>
         <value xml:lang="zh-TW">在範例管理畫面中的新建操作.</value>
     </property>
@@ -846,6 +932,7 @@
         <value xml:lang="en">Delete operations in the Example Management Screens.</value>
         <value xml:lang="it">Operazioni di cancellazione nella gestione esempi.</value>
         <value xml:lang="ja">サンプル管理画面での削除操作。</value>
+        <value xml:lang="ko">예제 관리 화면의 삭제 작업.</value>
         <value xml:lang="zh">样例管理屏中的删除操作。</value>
         <value xml:lang="zh-TW">在範例管理畫面中的刪除操作.</value>
     </property>
@@ -853,6 +940,7 @@
         <value xml:lang="en">Update operations in the Example Management Screens.</value>
         <value xml:lang="it">Operazioni di aggiornamento nella gestione esempi.</value>
         <value xml:lang="ja">サンプル管理画面での更新操作。</value>
+        <value xml:lang="ko">예제 관리 화면의 수정 작업.</value>
         <value xml:lang="zh">样例管理屏中的更新操作。</value>
         <value xml:lang="zh-TW">在範例管理畫面中的更新操作.</value>
     </property>
@@ -860,6 +948,7 @@
         <value xml:lang="en">View operations in the Example Management Screens.</value>
         <value xml:lang="it">Operazioni di visualizzazione nella gestione esempi.</value>
         <value xml:lang="ja">サンプル管理画面での表示操作。</value>
+        <value xml:lang="ko">예제 관리 화면의 조회 작업.</value>
         <value xml:lang="zh">样例管理屏中的浏览操作。</value>
         <value xml:lang="zh-TW">在範例管理畫面中的檢視操作.</value>
     </property>
@@ -869,6 +958,7 @@
         <value xml:lang="fr">TOUTES opérations en gestion d'entreposage.</value>
         <value xml:lang="it">Tutte le pagine nella gestione stabilimenti.</value>
         <value xml:lang="ja">拠点管理でのすべての操作。</value>
+        <value xml:lang="ko">창고 관리의 모든 작업.</value>
         <value xml:lang="ru">Все операции в приложении Управление объектами.</value>
         <value xml:lang="th">การทำงานทั้งหมดในการจัดการคลังสินค้า</value>
         <value xml:lang="zh">场所管理中的全部操作。</value>
@@ -880,6 +970,7 @@
         <value xml:lang="fr">Opérations de création en gestion d'entreposage.</value>
         <value xml:lang="it">Operazioni di creazione nella gestione stabilimenti.</value>
         <value xml:lang="ja">拠点管理での作成操作。</value>
+        <value xml:lang="ko">창고 관리의 생성 작업.</value>
         <value xml:lang="ru">Операции создания в приложении Управление объектами.</value>
         <value xml:lang="th">สร้างการทำงานในการจัดการคลังสินค้า</value>
         <value xml:lang="zh">场所管理中的创建操作。</value>
@@ -891,6 +982,7 @@
         <value xml:lang="fr">Opérations de suppression en gestion d'entreposage.</value>
         <value xml:lang="it">Operazioni di cancellazione nella gestione stabilimenti.</value>
         <value xml:lang="ja">拠点管理での削除操作。</value>
+        <value xml:lang="ko">창고 관리의 삭제 작업.</value>
         <value xml:lang="ru">Операции удаления в приложении Управление объектами.</value>
         <value xml:lang="th">ลบการทำงานในการจัดการคลังสินค้า</value>
         <value xml:lang="zh">场所管理中的删除操作。</value>
@@ -902,6 +994,7 @@
         <value xml:lang="fr">Opérations de mise à jour limitée en gestion d'entreposage.</value>
         <value xml:lang="it">Operazioni di aggiornamento limitate nella gestione stabilimenti.</value>
         <value xml:lang="ja">拠点管理での限定された更新操作。</value>
+        <value xml:lang="ko">창고 관리의 제한된 수정 작업.</value>
         <value xml:lang="ru">Операции ограниченного обновления в приложении Управление объектами.</value>
         <value xml:lang="th">ขอบเขตการอัพเดทการทำงานในการจัดการคลังสินค้า</value>
         <value xml:lang="zh">场所管理中有限的更新操作。</value>
@@ -913,6 +1006,7 @@
         <value xml:lang="fr">Opérations de visualisation limitée en gestion d'entreposage.</value>
         <value xml:lang="it">Operazioni di visualizzazione limitate nella gestione stabilimenti.</value>
         <value xml:lang="ja">拠点管理での限定された表示操作。</value>
+        <value xml:lang="ko">창고 관리의 제한된 조회 작업.</value>
         <value xml:lang="ru">Операции ограниченного просмотра в Управление объектами.</value>
         <value xml:lang="th">ขอบเขตการแสดงการทำงานในการจัดการคลังสินค้า</value>
         <value xml:lang="zh">场所管理中有限的浏览操作。</value>
@@ -924,6 +1018,7 @@
         <value xml:lang="fr">Opérations d'actualisation en gestion d'entreposage.</value>
         <value xml:lang="it">Operazioni di aggiornamento nella gestione stabilimenti.</value>
         <value xml:lang="ja">拠点管理での更新操作。</value>
+        <value xml:lang="ko">창고 관리의 수정 작업.</value>
         <value xml:lang="ru">Операции обновления в приложении Управление объектами.</value>
         <value xml:lang="th">การอัพเดทการทำงานในการจัดการคลังสินค้า</value>
         <value xml:lang="zh">场所管理中的更新操作。</value>
@@ -935,6 +1030,7 @@
         <value xml:lang="fr">Opérations de visualisation en gestion d'entreposage.</value>
         <value xml:lang="it">Operazioni di visualizzazione nella gestione stabilimenti.</value>
         <value xml:lang="ja">拠点管理での表示操作。</value>
+        <value xml:lang="ko">창고 관리의 조회 작업.</value>
         <value xml:lang="ru">Операции просмотра в приложении Управление объектами.</value>
         <value xml:lang="th">การแสดงการทำงานในการจัดการคลังสินค้า</value>
         <value xml:lang="zh">场所管理中的浏览操作。</value>
@@ -944,6 +1040,7 @@
         <value xml:lang="en">Create operations in the HumanRes Manager.</value>
         <value xml:lang="it">Operazioni di creazione nella gestione risorse umane.</value>
         <value xml:lang="ja">人事管理での作成操作。</value>
+        <value xml:lang="ko">인사 관리의 생성 작업.</value>
         <value xml:lang="zh">人力资源管理中的创建操作。</value>
         <value xml:lang="zh-TW">人力資源管理中的新建操作.</value>
     </property>
@@ -951,6 +1048,7 @@
         <value xml:lang="en">Delete operations in the HumanRes Manager.</value>
         <value xml:lang="it">Operazioni di cancellazione nella gestione risorse umane.</value>
         <value xml:lang="ja">人事管理での削除操作。</value>
+        <value xml:lang="ko">인사 관리의 삭제 작업.</value>
         <value xml:lang="zh">人力资源管理中的删除操作。</value>
         <value xml:lang="zh-TW">人力資源管理中的刪除操作.</value>
     </property>
@@ -958,6 +1056,7 @@
         <value xml:lang="en">Update operations in the HumanRes Manager.</value>
         <value xml:lang="it">Operazioni di aggiornamento nella gestione risorse umane.</value>
         <value xml:lang="ja">人事管理での更新操作。</value>
+        <value xml:lang="ko">인사 관리의 수정 작업.</value>
         <value xml:lang="zh">人力资源管理中的更新操作。</value>
         <value xml:lang="zh-TW">人力資源管理中的更新操作.</value>
     </property>
@@ -965,6 +1064,7 @@
         <value xml:lang="en">View operations in the HumanRes Manager.</value>
         <value xml:lang="it">Operazioni di visualizzazione nella gestione risorse umane.</value>
         <value xml:lang="ja">人事管理での表示操作。</value>
+        <value xml:lang="ko">인사 관리의 조회 작업.</value>
         <value xml:lang="zh">人力资源管理中的浏览操作。</value>
         <value xml:lang="zh-TW">人力資源管理中的檢視操作.</value>
     </property>
@@ -972,6 +1072,7 @@
         <value xml:lang="en">View the Labels Info pages.</value>
         <value xml:lang="it">Visualizzazione pagine per gestione labels.</value>
         <value xml:lang="ja">ラベル情報ページの表示。</value>
+        <value xml:lang="ko">라벨 정보 페이지 조회.</value>
         <value xml:lang="zh">浏览标签信息页面。</value>
         <value xml:lang="zh-TW">檢視標簽資訊頁面.</value>
     </property>
@@ -981,6 +1082,7 @@
         <value xml:lang="fr">Transaction de paiement manuel.</value>
         <value xml:lang="it">Transazioni manuali pagamenti.</value>
         <value xml:lang="ja">手動支払トランザクション。</value>
+        <value xml:lang="ko">수동 결제 거래.</value>
         <value xml:lang="ru">Ручная проводка платежа.</value>
         <value xml:lang="th">รายการการชำระเงินด้วยมือ</value>
         <value xml:lang="zh">手工支付交易。</value>
@@ -992,6 +1094,7 @@
         <value xml:lang="fr">Toutes les opérations en gestion de fabrication.</value>
         <value xml:lang="it">Tutte le pagine nella gestione produzione.</value>
         <value xml:lang="ja">生産管理でのすべての操作。</value>
+        <value xml:lang="ko">생산 관리의 모든 작업.</value>
         <value xml:lang="ru">Все операции в приложении Управление производством.</value>
         <value xml:lang="th">การทำงานทั้งหมดในการจัดการการผลิต</value>
         <value xml:lang="zh">制造管理中的全部操作。</value>
@@ -1003,6 +1106,7 @@
         <value xml:lang="fr">Opérations de création en gestion de fabrication.</value>
         <value xml:lang="it">Operazioni di creazione nella gestione produzione.</value>
         <value xml:lang="ja">生産管理での作成操作。</value>
+        <value xml:lang="ko">생산 관리의 생성 작업.</value>
         <value xml:lang="ru">Операции создания в приложении  Управление производством.</value>
         <value xml:lang="th">สร้างการทำงานในการจัดการการผลิต</value>
         <value xml:lang="zh">制造管理中的创建操作。</value>
@@ -1014,6 +1118,7 @@
         <value xml:lang="fr">Opérations de suppression en gestion de fabrication.</value>
         <value xml:lang="it">Operazioni di cancellazione nella gestione produzione.</value>
         <value xml:lang="ja">生産管理での削除操作。</value>
+        <value xml:lang="ko">생산 관리의 삭제 작업.</value>
         <value xml:lang="ru">Операции удаления в приложении  Управление производством.</value>
         <value xml:lang="th">ลบการทำงานในการจัดการการผลิต</value>
         <value xml:lang="zh">制造管理中的删除操作。</value>
@@ -1025,6 +1130,7 @@
         <value xml:lang="fr">Opérations d'actualisation en gestion de fabrication.</value>
         <value xml:lang="it">Operazioni di aggiornamento nella gestione produzione.</value>
         <value xml:lang="ja">生産管理での更新操作。</value>
+        <value xml:lang="ko">생산 관리의 수정 작업.</value>
         <value xml:lang="ru">Операции обновления в приложении  Управление производством.</value>
         <value xml:lang="th">การอัพเดทการทำงานในการจัดการการผลิต</value>
         <value xml:lang="zh">制造管理中的更新操作。</value>
@@ -1036,6 +1142,7 @@
         <value xml:lang="fr">Opérations de visualisation en gestion de fabrication.</value>
         <value xml:lang="it">Operazioni di visualizzazione nella gestione produzione.</value>
         <value xml:lang="ja">生産管理での表示操作。</value>
+        <value xml:lang="ko">생산 관리의 조회 작업.</value>
         <value xml:lang="ru">Операции просмотра в приложении Управление производством.</value>
         <value xml:lang="th">การแสดงการทำงานในการจัดการการผลิต</value>
         <value xml:lang="zh">制造管理中的浏览操作。</value>
@@ -1047,6 +1154,7 @@
         <value xml:lang="fr">Toutes les opérations en gestion de marketing.</value>
         <value xml:lang="it">Tutte le pagine nella gestione vendite.</value>
         <value xml:lang="ja">マーケティング管理でのすべての操作。</value>
+        <value xml:lang="ko">마케팅 관리의 모든 작업.</value>
         <value xml:lang="ru">Все операции в приложении Управление маркетингом.</value>
         <value xml:lang="th">การทำงานทั้งหมดในการจัดการการตลาด</value>
         <value xml:lang="zh">市场管理中的全部操作。</value>
@@ -1058,6 +1166,7 @@
         <value xml:lang="fr">Opérations de création en gestion de marketing.</value>
         <value xml:lang="it">Operazioni di creazione nella gestione vendite.</value>
         <value xml:lang="ja">マーケティング管理での作成操作。</value>
+        <value xml:lang="ko">마케팅 관리의 생성 작업.</value>
         <value xml:lang="ru">Операции создания в приложении Управление маркетингом.</value>
         <value xml:lang="th">การสร้างการทำงานในการจัดการการตลาด</value>
         <value xml:lang="zh">市场管理中的创建操作。</value>
@@ -1069,6 +1178,7 @@
         <value xml:lang="fr">Opérations de suppression en gestion de marketing.</value>
         <value xml:lang="it">Operazioni di cancellazione nella gestione vendite.</value>
         <value xml:lang="ja">マーケティング管理での削除操作。</value>
+        <value xml:lang="ko">마케팅 관리의 삭제 작업.</value>
         <value xml:lang="ru">Операции удаления в приложении Управление маркетингом.</value>
         <value xml:lang="th">การลบการทำงานในการจัดการการตลาด</value>
         <value xml:lang="zh">市场管理中的删除操作。</value>
@@ -1080,6 +1190,7 @@
         <value xml:lang="fr">Opérations d'actualisation limitée en gestion de marketing.</value>
         <value xml:lang="it">Operazioni di aggiornamento limitate nella gestione vendite.</value>
         <value xml:lang="ja">マーケティング管理での限定された更新操作。</value>
+        <value xml:lang="ko">마케팅 관리의 제한된 수정 작업.</value>
         <value xml:lang="ru">Операции ограниченного обновления в приложении Управление маркетингом.</value>
         <value xml:lang="th">ขอบเขตการอัพเดทการทำงานในการจัดการการตลาด</value>
         <value xml:lang="zh">市场管理中有限的更新操作。</value>
@@ -1091,6 +1202,7 @@
         <value xml:lang="fr">Opérations de visualisation limitée en gestion de marketing.</value>
         <value xml:lang="it">Operazioni di visualizzazione limitate nella gestione vendite.</value>
         <value xml:lang="ja">マーケティング管理での限定された表示操作。</value>
+        <value xml:lang="ko">마케팅 관리의 제한된 조회 작업.</value>
         <value xml:lang="ru">Операции ограниченного просмотра в приложении Управление маркетингом.</value>
         <value xml:lang="th">ขอบเขตการแสดงการทำงานในการจัดการการตลาด</value>
         <value xml:lang="zh">市场管理中有限的浏览操作。</value>
@@ -1102,6 +1214,7 @@
         <value xml:lang="fr">Opérations d'actualisation en gestion de marketing.</value>
         <value xml:lang="it">Operazioni di aggiornamento nella gestione vendite.</value>
         <value xml:lang="ja">マーケティング管理での更新操作。</value>
+        <value xml:lang="ko">마케팅 관리의 수정 작업.</value>
         <value xml:lang="ru">Операции обновления в приложении Управление маркетингом.</value>
         <value xml:lang="th">การอัพเดทการทำงานในการจัดการการตลาด</value>
         <value xml:lang="zh">市场管理中的更新操作。</value>
@@ -1113,6 +1226,7 @@
         <value xml:lang="fr">Opérations de visualisation en gestion de marketing.</value>
         <value xml:lang="it">Operazioni di visualizzazione nella gestione vendite.</value>
         <value xml:lang="ja">マーケティング管理での表示操作。</value>
+        <value xml:lang="ko">마케팅 관리의 조회 작업.</value>
         <value xml:lang="ru">Операции просмотра в приложении Управление маркетингом.</value>
         <value xml:lang="th">การแสดงการทำงานในการจัดการการตลาด</value>
         <value xml:lang="zh">市场管理中的浏览操作。</value>
@@ -1122,6 +1236,7 @@
         <value xml:lang="en">View operations in the Oagis application.</value>
         <value xml:lang="it">Operazioni di visualizzazione nell'applicazione Oagis.</value>
         <value xml:lang="ja">Oagis業務での表示操作。</value>
+        <value xml:lang="ko">Oagis 애플리케이션의 조회 작업.</value>
         <value xml:lang="zh">Oagis应用程序中的浏览操作。</value>
         <value xml:lang="zh-TW">Oagis應用程式中的檢視操作.</value>
     </property>
@@ -1131,6 +1246,7 @@
         <value xml:lang="fr">Autorisation d'accéder aux applications de gestion d'OFBiz existant par défaut.</value>
         <value xml:lang="it">Permesso per accedere alle applicazione di gestione strumenti OFBiz.</value>
         <value xml:lang="ja">ストックOFBiz管理業務にアクセスする権限。</value>
+        <value xml:lang="ko">기본 OFBiz 관리자 애플리케이션 접근 권한.</value>
         <value xml:lang="ru">Права доступа к меню Инструменты.</value>
         <value xml:lang="th">Permission to access the Stock OFBiz Manager Applications.</value>
         <value xml:lang="zh">访问库存OFBiz管理程序的权限。</value>
@@ -1142,6 +1258,7 @@
         <value xml:lang="fr">Créer les prévisions de ventes en gestion de commandes</value>
         <value xml:lang="it">Creare previsioni di vendita nella gestione ordini.</value>
         <value xml:lang="ja">注文管理での営業予測の作成。</value>
+        <value xml:lang="ko">주문 관리의 판매 예측 생성.</value>
         <value xml:lang="ru">Создание прогнозов продаж в Управлении заказами.</value>
         <value xml:lang="th">สร้างการวางแผนการขายในการจัดการรายการสั่งซื้อสินค้า</value>
         <value xml:lang="zh">订单管理中创建销售预测。</value>
@@ -1153,6 +1270,7 @@
         <value xml:lang="fr">Mettre à jour les prévisions de ventes en gestion de commandes</value>
         <value xml:lang="it">Aggiornare previsioni di vendita nella gestione ordini.</value>
         <value xml:lang="ja">注文管理での営業予測の更新。</value>
+        <value xml:lang="ko">주문 관리의 판매 예측 수정.</value>
         <value xml:lang="ru">Обновление прогнозов продаж в Управлении заказами.</value>
         <value xml:lang="th">อัพเดทการวางแผนการขายในการจัดการรายการสั่งซื้อสินค้า</value>
         <value xml:lang="zh">订单管理中更新销售预测。</value>
@@ -1164,6 +1282,7 @@
         <value xml:lang="fr">TOUTES les opérations en gestion de commandes</value>
         <value xml:lang="it">Tutte le operazioni nella gestione ordini.</value>
         <value xml:lang="ja">注文管理でのすべての操作。</value>
+        <value xml:lang="ko">주문 관리의 모든 작업.</value>
         <value xml:lang="ru">Все операции в приложении Управление заказами.</value>
         <value xml:lang="th">การทำงานทั้งหมดในการจัดการรายการสั่งซื้อสินค้า</value>
         <value xml:lang="zh">订单管理中的全部操作。</value>
@@ -1175,6 +1294,7 @@
         <value xml:lang="fr">Opérations de création en gestion de commandes</value>
         <value xml:lang="it">Operazioni di creazione nella gestione ordini.</value>
         <value xml:lang="ja">注文管理での作成操作。</value>
+        <value xml:lang="ko">주문 관리의 생성 작업.</value>
         <value xml:lang="ru">Операции создания в приложении Управление заказами.</value>
         <value xml:lang="th">สร้างการทำงานในการจัดการรายการสั่งซื้อสินค้า</value>
         <value xml:lang="zh">订单管理中的创建操作。</value>
@@ -1186,6 +1306,7 @@
         <value xml:lang="fr">Créer les demandes de client en gestion de commandes</value>
         <value xml:lang="it">Creazioni richieste clienti nella gestione ordini.</value>
         <value xml:lang="ja">注文管理での顧客リクエストの作成。</value>
+        <value xml:lang="ko">주문 관리에서 고객 요청을 생성합니다.</value>
         <value xml:lang="ru">Создание пользовательских запросов в приложении Управление заказами.</value>
         <value xml:lang="th">สร้างคำร้องขอของลูกค้าในการจัดการรายการสั่งซื้อสินค้า</value>
         <value xml:lang="zh">订单管理中的创建客户请求。</value>
@@ -1197,6 +1318,7 @@
         <value xml:lang="fr">Opérations de suppression en gestion de commandes</value>
         <value xml:lang="it">Operazioni di cancellazione nella gestione ordini.</value>
         <value xml:lang="ja">注文管理での削除操作。</value>
+        <value xml:lang="ko">주문 관리에서 삭제 작업을 수행합니다.</value>
         <value xml:lang="ru">Операции удаления  в приложении Управление заказами.</value>
         <value xml:lang="th">ลบการทำงานในการจัดการรายการสั่งซื้อสินค้า</value>
         <value xml:lang="zh">订单管理中的删除操作。</value>
@@ -1208,6 +1330,7 @@
         <value xml:lang="fr">Créer les notes en gestion de commandes</value>
         <value xml:lang="it">Creare note nella gestione ordini.</value>
         <value xml:lang="ja">注文管理での連絡の作成。</value>
+        <value xml:lang="ko">주문 관리에서 메모를 생성합니다.</value>
         <value xml:lang="ru">Создание примечаний в приложении Управление заказами.</value>
         <value xml:lang="th">สร้างข้อความในการจัดการรายการสั่งซื้อสินค้า</value>
         <value xml:lang="zh">订单管理中的创建便笺。</value>
@@ -1219,6 +1342,7 @@
         <value xml:lang="fr">Créer les commandes d'achat en gestion de commandes</value>
         <value xml:lang="it">Operazioni di creazione ordini di acquisto nella gestione ordini.</value>
         <value xml:lang="ja">注文管理での購買注文の作成。</value>
+        <value xml:lang="ko">주문 관리에서 발주를 생성합니다.</value>
         <value xml:lang="ru">Создание закупочных заказов в приложении Управление заказами.</value>
         <value xml:lang="th">สร้างรายการสั่งซื้อในการจัดการรายการสั่งซื้อสินค้า</value>
         <value xml:lang="zh">订单管理中的创建采购订单。</value>
@@ -1230,6 +1354,7 @@
         <value xml:lang="fr">Saisie de commande d'achat en gestion de commandes</value>
         <value xml:lang="it">Operazioni di inserimento ordini di acquisto nella gestione ordini.</value>
         <value xml:lang="ja">注文管理での購買注文エントリ。</value>
+        <value xml:lang="ko">주문 관리에서 발주를 등록합니다.</value>
         <value xml:lang="ru">Ввод закупочного заказа в приложении Управление заказами.</value>
         <value xml:lang="th">การเข้าสู่รายการสั่งซื้อในการจัดการรายการสั่งซื้อสินค้า</value>
         <value xml:lang="zh">订单管理中的采购订单记录。</value>
@@ -1241,6 +1366,7 @@
         <value xml:lang="fr">Visualiser les commandes d'achat en gestion de commandes</value>
         <value xml:lang="it">Operazioni di visualizzazione ordini di acquisto nella gestione ordini.</value>
         <value xml:lang="ja">注文管理での購買注文の表示。</value>
+        <value xml:lang="ko">주문 관리에서 발주를 조회합니다.</value>
         <value xml:lang="ru">Просмотр закупочных заказов в приложении Управление заказами.</value>
         <value xml:lang="th">แสดงรายการสั่งซื้อในการจัดการรายการสั่งซื้อสินค้า</value>
         <value xml:lang="zh">订单管理中浏览采购订单。</value>
@@ -1252,6 +1378,7 @@
         <value xml:lang="fr">Gestion des prix des devis en gestion de commandes</value>
         <value xml:lang="it">Gestione prezzi preventivi nella gestione ordini.</value>
         <value xml:lang="ja">注文管理での見積価格管理。</value>
+        <value xml:lang="ko">주문 관리에서 견적 가격을 관리합니다.</value>
         <value xml:lang="ru">Менеджер ценовых предложений в приложении Управление заказами.</value>
         <value xml:lang="th">การจัดการการแจ้งราคาในการจัดการรายการสั่งซื้อสินค้า</value>
         <value xml:lang="zh">订单管理中的询价管理。</value>
@@ -1263,6 +1390,7 @@
         <value xml:lang="fr">Traiter les retours en gestion de commandes</value>
         <value xml:lang="it">Avanzamento resi ordini nella gestione ordini.</value>
         <value xml:lang="ja">注文管理での返品の処理。</value>
+        <value xml:lang="ko">주문 관리에서 반품을 처리합니다.</value>
         <value xml:lang="ru">Обработка возвратов в приложении Управление заказами.</value>
         <value xml:lang="th">ดำเนินการผลตอบแทนในการจัดการรายการสั่งซื้อสินค้า</value>
         <value xml:lang="zh">订单管理中的处理退货。</value>
@@ -1274,6 +1402,7 @@
         <value xml:lang="fr">Opérations de création limitée en gestion de commandes</value>
         <value xml:lang="it">Operazioni di creazione limitati nella gestione ordini.</value>
         <value xml:lang="ja">注文管理での限定された作成操作。</value>
+        <value xml:lang="ko">주문 관리에서 제한된 생성 작업을 수행합니다.</value>
         <value xml:lang="ru">Ограниченные операции создания в приложении Управление заказами.</value>
         <value xml:lang="th">ขอบเขตการสร้างการทำงานในการจัดการรายการสั่งซื้อสินค้า</value>
         <value xml:lang="zh">订单管理中有限的创建操作。</value>
@@ -1285,6 +1414,7 @@
         <value xml:lang="fr">Opérations de suppression limitée en gestion de commandes</value>
         <value xml:lang="it">Operazioni di cancellazione limitati nella gestione ordini.</value>
         <value xml:lang="ja">注文管理での限定された削除操作。</value>
+        <value xml:lang="ko">주문 관리에서 제한된 삭제 작업을 수행합니다.</value>
         <value xml:lang="ru">Ограниченные операции удаления в приложении Управление заказами.</value>
         <value xml:lang="th">ขอบเขตการลบการทำงานในการจัดการรายการสั่งซื้อสินค้า</value>
         <value xml:lang="zh">订单管理中有限的删除操作。</value>
@@ -1296,6 +1426,7 @@
         <value xml:lang="fr">Opérations de mise à jour limitée en gestion de commandes</value>
         <value xml:lang="it">Operazioni di aggiornamento limitati nella gestione ordini.</value>
         <value xml:lang="ja">注文管理での限定された更新操作。</value>
+        <value xml:lang="ko">주문 관리에서 제한된 수정 작업을 수행합니다.</value>
         <value xml:lang="ru">Ограниченные операции обновления в приложении Управление заказами.</value>
         <value xml:lang="th">ขอบเขตการอัพเดทการทำงานในการจัดการรายการสั่งซื้อสินค้า</value>
         <value xml:lang="zh">订单管理中有限的更新操作。</value>
@@ -1307,6 +1438,7 @@
         <value xml:lang="fr">Opérations de visualisation limitée en gestion de commandes</value>
         <value xml:lang="it">Operazioni di visualizzaione limitati nella gestione ordini.</value>
         <value xml:lang="ja">注文管理での限定された表示操作。</value>
+        <value xml:lang="ko">주문 관리에서 제한된 조회 작업을 수행합니다.</value>
         <value xml:lang="ru">Ограниченные операции просмотра в приложении Управление заказами.</value>
         <value xml:lang="th">ขอบเขตการแสดงการทำงานในการจัดการรายการสั่งซื้อสินค้า</value>
         <value xml:lang="zh">订单管理中有限的浏览操作。</value>
@@ -1318,6 +1450,7 @@
         <value xml:lang="fr">Créer des commandes de vente pour tous les centres de profit en gestion de commandes</value>
         <value xml:lang="it">Creazionei ordini di vendita per tutti i negozi nella gestione ordini.</value>
         <value xml:lang="ja">注文管理でのすべての店舗に対する販売注文の作成。</value>
+        <value xml:lang="ko">주문 관리에서 모든 상점의 수주를 생성합니다.</value>
         <value xml:lang="ru">Создание сбытовых заказов для всех торговых точек в приложении Управление заказами.</value>
         <value xml:lang="th">สร้างรายการขายสำหรับคลังทั้งหมดในการจัดการรายการสั่งซื้อสินค้า</value>
         <value xml:lang="zh">订单管理中为全部店铺创建销售订单。</value>
@@ -1329,6 +1462,7 @@
         <value xml:lang="fr">Saisie de commande de vente en gestion de commandes</value>
         <value xml:lang="it">Inserimento ordini di vendita nella gestione ordini.</value>
         <value xml:lang="ja">注文管理での販売注文エントリ。</value>
+        <value xml:lang="ko">주문 관리에서 수주를 등록합니다.</value>
         <value xml:lang="ru">Ввод сбытьвого заказа в приложении Управление заказами.</value>
         <value xml:lang="th">การเข้าสู่รายการขายในการจัดการรายการสั่งซื้อสินค้า</value>
         <value xml:lang="zh">订单管理中的销售订单记录。</value>
@@ -1340,6 +1474,7 @@
         <value xml:lang="fr">Autorisation de changer le prix pour des commandes de vente</value>
         <value xml:lang="it">Permesso di cambio prezzo per ordini di vendita.</value>
         <value xml:lang="ja">販売注文に対する価格変更権限。</value>
+        <value xml:lang="ko">수주의 가격 변경 권한입니다.</value>
         <value xml:lang="ru">Права на изменение цены в сбытовых заказах.</value>
         <value xml:lang="th">การอนุญาตการเปลี่ยนแปลงราคาสำหรับรายการขาย</value>
         <value xml:lang="zh">销售订单的价格变更权限。</value>
@@ -1349,6 +1484,7 @@
         <value xml:lang="en">Update sales orders for all stores in the Order Manager.</value>
         <value xml:lang="it">Permesso di aggiornamento ordini di vendita per tutti i negozi della gestione ordini.</value>
         <value xml:lang="ja">注文管理でのすべての店舗に対する販売注文の更新。</value>
+        <value xml:lang="ko">주문 관리에서 모든 상점의 수주를 수정합니다.</value>
         <value xml:lang="zh">订单管理中为全部店铺更新销售订单。</value>
         <value xml:lang="zh-TW">訂單管理中為全部商店更新銷售訂單.</value>
     </property>
@@ -1358,6 +1494,7 @@
         <value xml:lang="fr">Envoyer une notification de confirmation de commande</value>
         <value xml:lang="it">Inviare notifica conferma ordine.</value>
         <value xml:lang="ja">注文確認通知の送信。</value>
+        <value xml:lang="ko">주문 확인 알림을 발송합니다.</value>
         <value xml:lang="ru">Рассылка уведомлений подтверждающих статус заказа.</value>
         <value xml:lang="th">ส่งการแจ้งการยืนยันรายการสั่งซื้อสินค้า</value>
         <value xml:lang="zh">发送订单确认通知。</value>
@@ -1369,6 +1506,7 @@
         <value xml:lang="fr">Opérations de mise à jour en gestion de commandes</value>
         <value xml:lang="it">Operazioni di aggiornamento nella gestione ordini.</value>
         <value xml:lang="ja">注文管理での更新操作。</value>
+        <value xml:lang="ko">주문 관리에서 수정 작업을 수행합니다.</value>
         <value xml:lang="ru">Операции обновления в приложении Управление заказами.</value>
         <value xml:lang="th">อัพเดทการทำงานในการจัดการรายการสั่งซื้อสินค้า</value>
         <value xml:lang="zh">订单管理中的更新操作。</value>
@@ -1380,6 +1518,7 @@
         <value xml:lang="fr">Opération de visualisation en gestion de commandes</value>
         <value xml:lang="it">Operazioni di visualizzazione nella gestione ordini.</value>
         <value xml:lang="ja">注文管理での表示操作。</value>
+        <value xml:lang="ko">주문 관리에서 조회 작업을 수행합니다.</value>
         <value xml:lang="ru">Операции просмотра в приложении Управление заказами.</value>
         <value xml:lang="th">แสดงการทำงานในการจัดการรายการสั่งซื้อสินค้า</value>
         <value xml:lang="zh">订单管理中的浏览操作。</value>
@@ -1391,6 +1530,7 @@
         <value xml:lang="fr">TOUTES les opérations en gestion d'acteurs</value>
         <value xml:lang="it">Tutte le operazioni nella gestione soggetti.</value>
         <value xml:lang="ja">取引先管理でのすべての操作。</value>
+        <value xml:lang="ko">관계자 관리에서 모든 작업을 수행합니다.</value>
         <value xml:lang="ru">Все операции в приложении Управление участниками</value>
         <value xml:lang="th">การทำงานทั้งหมดในการจัดการกลุ่มผู้ใช้</value>
         <value xml:lang="zh">会员管理中的全部操作。</value>
@@ -1400,6 +1540,7 @@
         <value xml:lang="en">Can create Email communication events for logged-in user.</value>
         <value xml:lang="it">Può creare eventi comunicazione email per l'utente autenticato.</value>
         <value xml:lang="ja">ログインユーザに対するEメール通信イベントが作成可能。</value>
+        <value xml:lang="ko">로그인 사용자의 이메일 통신 이벤트를 생성할 수 있습니다.</value>
         <value xml:lang="zh">能为已登录用户创建电子邮件沟通事件。</value>
         <value xml:lang="zh-TW">能為已登入使用者新建電子郵件通訊事件.</value>
     </property>
@@ -1407,6 +1548,7 @@
         <value xml:lang="en">Can delete Email communication events for logged-in user.</value>
         <value xml:lang="it">Può cancellare eventi comunicazione email per l'utente autenticato.</value>
         <value xml:lang="ja">ログインユーザに対するEメール通信イベントが削除可能。</value>
+        <value xml:lang="ko">로그인 사용자의 이메일 통신 이벤트를 삭제할 수 있습니다.</value>
         <value xml:lang="zh">能为已登录用户删除电子邮件沟通事件。</value>
         <value xml:lang="zh-TW">能為已登入使用者刪除電子郵件通訊事件.</value>
     </property>
@@ -1414,6 +1556,7 @@
         <value xml:lang="en">Can update Email communication events for logged-in user.</value>
         <value xml:lang="it">Può aggiornare eventi comunicazione email per l'utente autenticato.</value>
         <value xml:lang="ja">ログインユーザに対するEメール通信イベントが更新可能。</value>
+        <value xml:lang="ko">로그인 사용자의 이메일 통신 이벤트를 수정할 수 있습니다.</value>
         <value xml:lang="zh">能为已登录用户更新电子邮件沟通事件。</value>
         <value xml:lang="zh-TW">能為已登入使用者更新電子郵件通訊事件.</value>
     </property>
@@ -1421,6 +1564,7 @@
         <value xml:lang="en">Can create Internal note communication event for logged-in user.</value>
         <value xml:lang="it">Può creare note interne eventi comunicazione per l'utente autenticato.</value>
         <value xml:lang="ja">ログインユーザに対する内部連絡通信イベントが作成可能。</value>
+        <value xml:lang="ko">로그인 사용자의 내부 메모 통신 이벤트를 생성할 수 있습니다.</value>
         <value xml:lang="zh">能为已登录用户创建内部便笺沟通事件。</value>
         <value xml:lang="zh-TW">能為已登入使用者新建內部便箋通訊事件.</value>
     </property>
@@ -1430,6 +1574,7 @@
         <value xml:lang="fr">Créer l'évènement de communication</value>
         <value xml:lang="it">Creare eventi comunicazione.</value>
         <value xml:lang="ja">通信イベントの作成。</value>
+        <value xml:lang="ko">통신 이벤트를 생성합니다.</value>
         <value xml:lang="ru">Создание события связи.</value>
         <value xml:lang="th">สร้างเหตุการณ์ในการติดต่อสื่อสาร</value>
         <value xml:lang="zh">创建沟通事件。</value>
@@ -1441,6 +1586,7 @@
         <value xml:lang="fr">Supprimer l'évènement de communication</value>
         <value xml:lang="it">Cancellazione eventi comunicazione.</value>
         <value xml:lang="ja">通信イベントの削除。</value>
+        <value xml:lang="ko">통신 이벤트를 삭제합니다.</value>
         <value xml:lang="ru">Удаление события связи.</value>
         <value xml:lang="th">ลบเหตุการณ์ในการติดต่อสื่อสาร</value>
         <value xml:lang="zh">删除沟通事件。</value>
@@ -1452,6 +1598,7 @@
         <value xml:lang="fr">Mettre à jour l'évènement de communication</value>
         <value xml:lang="it">Aggiornare eventi comunicazione.</value>
         <value xml:lang="ja">通信イベントの更新。</value>
+        <value xml:lang="ko">통신 이벤트를 수정합니다.</value>
         <value xml:lang="ru">Обновление события связи.</value>
         <value xml:lang="th">อัพเดทเหตุการณ์ในการติดต่อสื่อสาร</value>
         <value xml:lang="zh">更新沟通事件。</value>
@@ -1463,6 +1610,7 @@
         <value xml:lang="fr">Opérations de création en gestion d'acteurs</value>
         <value xml:lang="it">Operazioni di creazione nella gestione soggetti.</value>
         <value xml:lang="ja">取引先管理での作成操作。</value>
+        <value xml:lang="ko">관계자 관리에서 생성 작업을 수행합니다.</value>
         <value xml:lang="ru">Операции создания в приложении Управление участниками.</value>
         <value xml:lang="th">สร้างการทำงานในการจัดการกลุ่มผู้ใช้</value>
         <value xml:lang="zh">会员管理中的创建操作。</value>
@@ -1474,6 +1622,7 @@
         <value xml:lang="fr">Opérations de suppression en gestion d'acteurs</value>
         <value xml:lang="it">Operazioni di cancellazione nella gestione soggetti.</value>
         <value xml:lang="ja">取引先管理での削除操作。</value>
+        <value xml:lang="ko">관계자 관리에서 삭제 작업을 수행합니다.</value>
         <value xml:lang="ru">Операции удаления в приложении Управление участниками.</value>
         <value xml:lang="th">ลบการทำงานในการจัดการกลุ่มผู้ใช้</value>
         <value xml:lang="zh">会员管理中的删除操作。</value>
@@ -1485,6 +1634,7 @@
         <value xml:lang="fr">Mettre à jour l'information détaillée des groupes d'acteurs ou de personnes</value>
         <value xml:lang="it">Operazioni di aggiornamento nella gestione soggetti.</value>
         <value xml:lang="ja">取引先グループまたは個人詳細情報の更新。</value>
+        <value xml:lang="ko">조직 또는 개인의 상세 정보를 수정합니다.</value>
         <value xml:lang="ru">Обновление подробной информации о групповом участнике и персоне.</value>
         <value xml:lang="th">อัพเดทกลุ่มผู้ใช้หรือข้อมูลรายละเอียดบุคคล</value>
         <value xml:lang="zh">更新会员组或人员详细信息。</value>
@@ -1496,6 +1646,7 @@
         <value xml:lang="fr">Créer les notes en gestion d'acteurs</value>
         <value xml:lang="it">Creare note nella gestione soggetti.</value>
         <value xml:lang="ja">取引先管理での連絡の作成。</value>
+        <value xml:lang="ko">관계자 관리에서 메모를 생성합니다.</value>
         <value xml:lang="ru">Создание примечаний в приложении Управление участниками.</value>
         <value xml:lang="th">สร้างขัอความในการจัดการกลุ่มผู้ใช้</value>
         <value xml:lang="zh">会员管理中创建便笺。</value>
@@ -1507,6 +1658,7 @@
         <value xml:lang="fr">Créer des coordonnées en gestion d'acteurs</value>
         <value xml:lang="it">Creare contatti nella gestione soggetti.</value>
         <value xml:lang="ja">取引先管理での取引先連絡方法の作成。</value>
+        <value xml:lang="ko">관계자 관리에서 관계자 연락 수단을 생성합니다.</value>
         <value xml:lang="ru">Создание контактного механизма участника в приложении Управление участниками.</value>
         <value xml:lang="th">สร้างวิธีการติดต่อกลุ่มผู้ใช้ในการจัดการกลุ่มผู้ใช้</value>
         <value xml:lang="zh">会员管理中创建会员联系方法。</value>
@@ -1518,6 +1670,7 @@
         <value xml:lang="fr">Supprimer des coordonnées en gestion d'acteurs</value>
         <value xml:lang="it">Cancellare contatti nella gestione soggetti.</value>
         <value xml:lang="ja">取引先管理での取引先連絡方法の削除。</value>
+        <value xml:lang="ko">관계자 관리에서 관계자 연락 수단을 삭제합니다.</value>
         <value xml:lang="ru">Удаление контактного механизма участника в приложении Управление участниками.</value>
         <value xml:lang="th">ลบวิธีการติดต่อกลุ่มผู้ใช้ในการจัดการกลุ่มผู้ใช้</value>
         <value xml:lang="zh">会员管理中删除会员联系方法。</value>
@@ -1529,6 +1682,7 @@
         <value xml:lang="fr">Mise en jour de coordonnées en gestion d'acteurs</value>
         <value xml:lang="it">Aggiornare contatti nella gestione soggetti.</value>
         <value xml:lang="ja">取引先管理での取引先連絡方法の更新。</value>
+        <value xml:lang="ko">관계자 관리에서 관계자 연락 수단을 수정합니다.</value>
         <value xml:lang="ru">Обновление контактного механизма участника в приложении Управление участниками.</value>
         <value xml:lang="th">อัพเดทวิธีการติดต่อกลุ่มผู้ใช้ในการจัดการกลุ่มผู้ใช้</value>
         <value xml:lang="zh">会员管理中更新会员联系方法。</value>
@@ -1540,6 +1694,7 @@
         <value xml:lang="fr">Créer des qualifications d'acteur en gestion d'acteurs</value>
         <value xml:lang="it">Creare qualificazione soggetti nella gestione soggetti.</value>
         <value xml:lang="ja">取引先管理での取引先資格の作成。</value>
+        <value xml:lang="ko">관계자 관리에서 관계자 자격을 생성합니다.</value>
         <value xml:lang="ru">Создание свойств участника в приложении Управление участниками.</value>
         <value xml:lang="th">สร้างกลุ่มผู้ใช้เท่าเทียมกันในการจัดการกลุ่มผู้ใช้</value>
         <value xml:lang="zh">会员管理中创建会员资格。</value>
@@ -1551,6 +1706,7 @@
         <value xml:lang="fr">Supprimer des qualifications d'acteur en gestion d'acteurs</value>
         <value xml:lang="it">Eliminare qualificazione soggetti nella gestione soggetti.</value>
         <value xml:lang="ja">取引先管理での取引先資格の削除。</value>
+        <value xml:lang="ko">관계자 관리에서 관계자 자격을 삭제합니다.</value>
         <value xml:lang="ru">Удаление свойств участника в приложении Управление участниками.</value>
         <value xml:lang="th">ลบกลุ่มผู้ใช้เท่าเทียมกันในการจัดการกลุ่มผู้ใช้</value>
         <value xml:lang="zh">会员管理中删除会员资格。</value>
@@ -1562,6 +1718,7 @@
         <value xml:lang="fr">Mise en jour de qualifications d'acteur en gestion d'acteurs</value>
         <value xml:lang="it">Aggiornare qualificazione soggetti nella gestione soggetti.</value>
         <value xml:lang="ja">取引先管理での取引先資格の更新。</value>
+        <value xml:lang="ko">관계자 관리에서 관계자 자격을 수정합니다.</value>
         <value xml:lang="ru">Обновление свойств участника в приложении Управление участниками.</value>
         <value xml:lang="th">อัพเดทกลุ่มผู้ใช้เท่าเทียมกันในการจัดการกลุ่มผู้ใช้</value>
         <value xml:lang="zh">会员管理中更新会员资格。</value>
@@ -1573,6 +1730,7 @@
         <value xml:lang="fr">Créer des relations entre acteurs en gestion d'acteurs</value>
         <value xml:lang="it">Creare rapporti soggetti nella gestione soggetti.</value>
         <value xml:lang="ja">取引先管理での取引先関係の作成。</value>
+        <value xml:lang="ko">관계자 관리에서 관계자 관계를 생성합니다.</value>
         <value xml:lang="ru">Создание отношений в приложении Управление участниками.</value>
         <value xml:lang="th">สร้างความสัมพันธ์ของกลุ่มผู้ใช้ในการจัดการกลุ่มผู้ใช้</value>
         <value xml:lang="zh">会员管理中创建会员关系。</value>
@@ -1584,6 +1742,7 @@
         <value xml:lang="fr">Supprimer des relations entre acteurs en gestion d'acteurs</value>
         <value xml:lang="it">Cancellare rapporti soggetti nella gestione soggetti.</value>
         <value xml:lang="ja">取引先管理での取引先関係の削除。</value>
+        <value xml:lang="ko">관계자 관리에서 관계자 관계를 삭제합니다.</value>
         <value xml:lang="ru">Удаление отношений в приложении Управление участниками.</value>
         <value xml:lang="th">ลบความสัมพันธ์ของกลุ่มผู้ใช้ในการจัดการกลุ่มผู้ใช้</value>
         <value xml:lang="zh">会员管理中删除会员关系。</value>
@@ -1595,6 +1754,7 @@
         <value xml:lang="fr">Mettre à jour des relations entre acteurs en gestion d'acteurs</value>
         <value xml:lang="it">Aggiornare rapporti soggetti nella gestione soggetti.</value>
         <value xml:lang="ja">取引先管理での取引先関係の更新。</value>
+        <value xml:lang="ko">관계자 관리에서 관계자 관계를 수정합니다.</value>
         <value xml:lang="ru">Обновление отношений в приложении Управление участниками.</value>
         <value xml:lang="th">อัพเดทความสัมพันธ์ของกลุ่มผู้ใช้ในการจัดการกลุ่มผู้ใช้</value>
         <value xml:lang="zh">会员管理中更新会员关系。</value>
@@ -1606,6 +1766,7 @@
         <value xml:lang="fr">Créer des rôles d'acteur en gestion d'acteurs</value>
         <value xml:lang="it">Creare ruoli soggetti nella gestione soggetti.</value>
         <value xml:lang="ja">取引先管理での取引先ロールの作成。</value>
+        <value xml:lang="ko">관계자 관리에서 관계자 역할을 생성합니다.</value>
         <value xml:lang="ru">Создание ролей в приложении Управление участниками.</value>
         <value xml:lang="th">สร้างสถานะของกลุ่มผู้ใช้ในการจัดการกลุ่มผู้ใช้</value>
         <value xml:lang="zh">会员管理中创建会员角色。</value>
@@ -1617,6 +1778,7 @@
         <value xml:lang="fr">Supprimer des rôles d'acteur en gestion d'acteurs</value>
         <value xml:lang="it">Cancellare ruoli soggetti nella gestione soggetti.</value>
         <value xml:lang="ja">取引先管理での取引先ロールの削除。</value>
+        <value xml:lang="ko">관계자 관리에서 관계자 역할을 삭제합니다.</value>
         <value xml:lang="ru">Удаление ролей в приложении Управление участниками.</value>
         <value xml:lang="th">ลบสถานะของกลุ่มผู้ใช้ในการจัดการกลุ่มผู้ใช้</value>
         <value xml:lang="zh">会员管理中删除会员角色。</value>
@@ -1628,6 +1790,7 @@
         <value xml:lang="fr">Créer des relations de source de données à acteur</value>
         <value xml:lang="it">Creare rapporti sorgenti dati soggetti.</value>
         <value xml:lang="ja">データソース関係に取引先の作成</value>
+        <value xml:lang="ko">관계자와 데이터 소스 간의 관계를 생성합니다.</value>
         <value xml:lang="ru">Создание отношений участника и источника данных.</value>
         <value xml:lang="th">สร้างกลุ่มผู้ใช้ถึงความสัมพันธ์ของแหล่งข้อมูล</value>
         <value xml:lang="zh">创建会员到数据源的关系。</value>
@@ -1639,6 +1802,7 @@
         <value xml:lang="fr">Mettre à jour des statuts d'acteur en gestion d'acteurs</value>
         <value xml:lang="it">Aggiornare stato soggetti nella gestione soggetti.</value>
         <value xml:lang="ja">取引先管理での取引先ステータスの更新。</value>
+        <value xml:lang="ko">관계자 관리에서 관계자 상태를 수정합니다.</value>
         <value xml:lang="ru">Обновление статуса участника в приложении Управление участниками.</value>
         <value xml:lang="th">อัพเดทสถานะของกลุ่มผู้ใช้ในการจัดการกลุ่มผู้ใช้</value>
         <value xml:lang="zh">会员管理中更新会员状态。</value>
@@ -1650,6 +1814,7 @@
         <value xml:lang="fr">Opérations de mise à jour des en gestion d'acteurs</value>
         <value xml:lang="it">Operazione di aggiornamento nella gestione soggetti.</value>
         <value xml:lang="ja">取引先管理での更新操作。</value>
+        <value xml:lang="ko">관계자 관리에서 수정 작업을 수행합니다.</value>
         <value xml:lang="ru">Операции обновления в приложении Управление участниками.</value>
         <value xml:lang="th">อัพเดทการทำงานในการจัดการกลุ่มผู้ใช้</value>
         <value xml:lang="zh">会员管理中的更新操作。</value>
@@ -1661,6 +1826,7 @@
         <value xml:lang="fr">Opérations de visualisation en gestion d'acteurs</value>
         <value xml:lang="it">Operazione di visualizzazione nella gestione soggetti.</value>
         <value xml:lang="ja">取引先管理での表示操作。</value>
+        <value xml:lang="ko">관계자 관리에서 조회 작업을 수행합니다.</value>
         <value xml:lang="ru">Операции просмотра в приложении Управление участниками.</value>
         <value xml:lang="th">แสดงการทำงานในการจัดการกลุ่มผู้ใช้</value>
         <value xml:lang="zh">会员管理中的浏览操作。</value>
@@ -1672,6 +1838,7 @@
         <value xml:lang="fr">TOUTES les opérations dans l'organisation des processeurs de paiement</value>
         <value xml:lang="it">Tutte le operazioni nella configurazione processori pagamenti.</value>
         <value xml:lang="ja">取引先管理でのすべての操作。</value>
+        <value xml:lang="ko">결제 처리업체 설정에서 모든 작업을 수행합니다.</value>
         <value xml:lang="ru">Все операции в приложении Настройка платежных процессоров.</value>
         <value xml:lang="th">การทำงานทั้งหมดในการติดตั้งหน่วยประมวลผลกลางการชำระเงิน</value>
         <value xml:lang="zh">支付处理程序设置中的全部操作。</value>
@@ -1683,6 +1850,7 @@
         <value xml:lang="fr">Opérations de création l'organisation des processeurs de paiement</value>
         <value xml:lang="it">Operazioni di creazione nella configurazione processori pagamenti.</value>
         <value xml:lang="ja">支払プロセッサ設定での更新操作。</value>
+        <value xml:lang="ko">결제 처리업체 설정에서 생성 작업을 수행합니다.</value>
         <value xml:lang="ru">Операции создания в приложении Настройка платежных процессоров.</value>
         <value xml:lang="th">สร้างการทำงานในการติดตั้งหน่วยประมวลผลกลางการชำระเงิน</value>
         <value xml:lang="zh">支付处理程序设置中的创建操作。</value>
@@ -1694,6 +1862,7 @@
         <value xml:lang="fr">Opérations de suppression dans l'organisation des processeurs de paiement</value>
         <value xml:lang="it">Operazioni di cancellazione nella configurazione processori pagamenti.</value>
         <value xml:lang="ja">支払プロセッサ設定での削除操作。</value>
+        <value xml:lang="ko">결제 처리업체 설정에서 삭제 작업을 수행합니다.</value>
         <value xml:lang="ru">Операции удаления в приложении Настройка платежных процессоров.</value>
         <value xml:lang="th">ลบการทำงานในการติดตั้งหน่วยประมวลผลกลางการชำระเงิน</value>
         <value xml:lang="zh">支付处理程序设置中的删除操作。</value>
@@ -1705,6 +1874,7 @@
         <value xml:lang="fr">Opérations de visualisation dans l'organisation des processeurs de paiement</value>
         <value xml:lang="it">Operazioni di visualizzazione nella configurazione processori pagamenti.</value>
         <value xml:lang="ja">支払プロセッサ設定での表示操作。</value>
+        <value xml:lang="ko">결제 처리업체 설정에서 조회 작업을 수행합니다.</value>
         <value xml:lang="ru">Операции просмотра в приложении Настройка платежных процессоров.</value>
         <value xml:lang="th">แสดงการทำงานในการติดตั้งหน่วยประมวลผลกลางการชำระเงิน</value>
         <value xml:lang="zh">支付处理程序设置中的浏览操作。</value>
@@ -1716,6 +1886,7 @@
         <value xml:lang="fr">TOUTES les opérations d'information de paiement</value>
         <value xml:lang="it">Tutte le operazioni sulle informazioni pagamenti.</value>
         <value xml:lang="ja">すべての支払情報操作。</value>
+        <value xml:lang="ko">모든 결제 정보 작업을 수행합니다.</value>
         <value xml:lang="ru">Все операции связанные с платежной информацией.</value>
         <value xml:lang="th">การทำงานข้อมูลการชำระเงินทั้งหมด</value>
         <value xml:lang="zh">全部支付信息操作。</value>
@@ -1727,6 +1898,7 @@
         <value xml:lang="fr">Créer l'information de paiement</value>
         <value xml:lang="it">Creare informazioni pagamenti.</value>
         <value xml:lang="ja">支払情報の作成。</value>
+        <value xml:lang="ko">결제 정보를 생성합니다.</value>
         <value xml:lang="ru">Создание платежной информации.</value>
         <value xml:lang="th">สร้างข้อมูลการชำระเงิน</value>
         <value xml:lang="zh">创建支付信息。</value>
@@ -1738,6 +1910,7 @@
         <value xml:lang="fr">Supprimer l'information de paiement</value>
         <value xml:lang="it">Cancellare informazioni pagamenti.</value>
         <value xml:lang="ja">支払情報の削除。</value>
+        <value xml:lang="ko">결제 정보를 삭제합니다.</value>
         <value xml:lang="ru">Удаление платежной информации.</value>
         <value xml:lang="th">ลบข้อมูลการชำระเงิน</value>
         <value xml:lang="zh">删除支付信息。</value>
@@ -1749,6 +1922,7 @@
         <value xml:lang="fr">Mettre à jour l'information de paiement</value>
         <value xml:lang="it">Aggiornare informazioni pagamenti.</value>
         <value xml:lang="ja">支払情報の更新。</value>
+        <value xml:lang="ko">결제 정보를 수정합니다.</value>
         <value xml:lang="ru">Обновление платежной информации.</value>
         <value xml:lang="th">อัพเดทข้อมูลการชำระเงิน</value>
         <value xml:lang="zh">更新支付信息。</value>
@@ -1760,6 +1934,7 @@
         <value xml:lang="fr">Visualiser l'information de paiement</value>
         <value xml:lang="it">Visualizzare informazioni pagamenti.</value>
         <value xml:lang="ja">支払情報の表示。</value>
+        <value xml:lang="ko">결제 정보를 조회합니다.</value>
         <value xml:lang="ru">Просмотр платежной информации.</value>
         <value xml:lang="th">แสดงข้อมูลการชำระเงิน</value>
         <value xml:lang="zh">浏览支付信息。</value>
@@ -1771,6 +1946,7 @@
         <value xml:lang="fr">Utiliser les pages de gestion des périodes de temps</value>
         <value xml:lang="it">Usare le pagine di manutenzione periodi.</value>
         <value xml:lang="ja">期間管理ページの使用。</value>
+        <value xml:lang="ko">기간 관리 페이지를 사용할 수 있습니다.</value>
         <value xml:lang="ru">Использование страниц Обслуживание периода.</value>
         <value xml:lang="th">ใช้หน้าการรักษาช่วงเวลา</value>
         <value xml:lang="zh">使用阶段维护页面。</value>
@@ -1780,6 +1956,7 @@
         <value xml:lang="en">ALL operations in the Project Manager.</value>
         <value xml:lang="it">Tutte le operazioni nella gestione progetti.</value>
         <value xml:lang="ja">プロジェクト管理でのすべての操作。</value>
+        <value xml:lang="ko">프로젝트 관리에서 모든 작업을 수행합니다.</value>
         <value xml:lang="zh">项目管理中的全部操作。</value>
         <value xml:lang="zh-TW">專案管理中的全部操作.</value>
     </property>
@@ -1787,6 +1964,7 @@
         <value xml:lang="en">All admin operations in the Project Manager for a project/phase/task the user is member of.</value>
         <value xml:lang="it">Tutte le operazioni di amministrazione nella gestione progetti per un progetto/fase/compito di cui l'utente è membro.</value>
         <value xml:lang="ja">ユーザがメンバになっているプロジェクト/フェーズ/タスクに対するプロジェクト管理でのすべての管理操作。</value>
+        <value xml:lang="ko">사용자가 구성원으로 속한 프로젝트/단계/업무에 대해 프로젝트 관리의 모든 관리자 작업을 수행합니다.</value>
         <value xml:lang="zh">项目管理中的全部管理操作，用于用户作为成员的项目/阶段/任务。</value>
         <value xml:lang="zh-TW">專案管理中的全部管理操作,用於使用者作為成員的專案/階段/任務.</value>
     </property>
@@ -1794,6 +1972,7 @@
         <value xml:lang="en">Be able to create a task (should be member of project)</value>
         <value xml:lang="it">Essere autorizzato a creare un compito (dovrebbe essere membro del progetto)</value>
         <value xml:lang="ja">タスクの作成が可能 (プロジェクトのメンバであること)</value>
+        <value xml:lang="ko">업무를 생성할 수 있습니다. (프로젝트 구성원이어야 합니다.)</value>
         <value xml:lang="zh">能够创建任务(应该是项目成员)</value>
         <value xml:lang="zh-TW">能夠新建任務(應該是專案成員)</value>
     </property>
@@ -1801,6 +1980,7 @@
         <value xml:lang="en">Be able to create a weekly timesheet for the loginid.</value>
         <value xml:lang="it">Essere autorizzato a creare una timbratura settimanale per l'utente autenticato.</value>
         <value xml:lang="ja">ログインIDに対する週次予定表の作成が可能</value>
+        <value xml:lang="ko">로그인 ID에 대한 주간 작업시간표를 생성할 수 있습니다.</value>
         <value xml:lang="zh">能够为登录用户创建每周的工时单。</value>
         <value xml:lang="zh-TW">能夠為登入消費者新建每週的工時單.</value>
     </property>
@@ -1808,6 +1988,7 @@
         <value xml:lang="en">Be able to update(report) on an existing own timesheet</value>
         <value xml:lang="it">Essere autorizzato ad aggiornare una timbratura esistente</value>
         <value xml:lang="ja">既存の自分の予定表の更新(レポート)が可能</value>
+        <value xml:lang="ko">기존 본인 작업시간표를 수정(보고)할 수 있습니다.</value>
         <value xml:lang="zh">能够对一个已存在的自己的工时单进行更新(报告)</value>
         <value xml:lang="zh-TW">能夠對一個已存在的自己的工時單進行更新(報告)</value>
     </property>
@@ -1815,6 +1996,7 @@
         <value xml:lang="en">Update operations in the Project Manager for a project/phase/task the user is member of.</value>
         <value xml:lang="it">Operazioni di aggiornamento nella gestione progetti per un progetto/fase/compito ci cui l'utente è membro.</value>
         <value xml:lang="ja">ユーザがメンバになっているプロジェクト/フェーズ/タスクに対するプロジェクト管理での更新操作。</value>
+        <value xml:lang="ko">사용자가 구성원인 프로젝트/단계/업무에 대해 프로젝트 관리자에서 수정 작업을 수행할 수 있습니다.</value>
         <value xml:lang="zh">项目管理中的更新操作，用于用户作为成员的项目/阶段/任务。</value>
         <value xml:lang="zh-TW">專案管理中的更新操作,用於使用者作為成員的專案/階段/任務.</value>
     </property>
@@ -1822,6 +2004,7 @@
         <value xml:lang="en">All view operations in the Project Manager for a project/phase/task the user is member of..</value>
         <value xml:lang="it">Tutte le perazioni di visualizzazione nella gestione progetti per un progetto/fase/compito ci cui l'utente è membro.</value>
         <value xml:lang="ja">ユーザがメンバになっているプロジェクト/フェーズ/タスクに対するプロジェクト管理での表示操作。</value>
+        <value xml:lang="ko">사용자가 구성원인 프로젝트/단계/업무에 대해 프로젝트 관리자에서 모든 조회 작업을 수행할 수 있습니다..</value>
         <value xml:lang="zh">项目管理中的全部浏览操作，用于用户作为成员的项目/阶段/任务。</value>
         <value xml:lang="zh-TW">專案管理中的全部檢視操作,用於使用者作為成員的專案/階段/任務.</value>
     </property>
@@ -1829,6 +2012,7 @@
         <value xml:lang="en">Be able to create any weekly timesheet.</value>
         <value xml:lang="it">Essere autorizzato a creare qualiasi timbratura settimanale.</value>
         <value xml:lang="ja">任意の週次予定表の作成が可能</value>
+        <value xml:lang="ko">모든 주간 작업시간표를 생성할 수 있습니다.</value>
         <value xml:lang="zh">能够创建任一周工时单。</value>
         <value xml:lang="zh-TW">能夠新建任一週工時單.</value>
     </property>
@@ -1836,6 +2020,7 @@
         <value xml:lang="en">Be able to update any weekly timesheet.</value>
         <value xml:lang="it">Essere autorizzato ad aggiornare qualiasi timbratura settimanale.</value>
         <value xml:lang="ja">任意の週次予定表の更新が可能</value>
+        <value xml:lang="ko">모든 주간 작업시간표를 수정할 수 있습니다.</value>
         <value xml:lang="zh">能够更新任一周工时单。</value>
         <value xml:lang="zh-TW">能夠更新任一週工時單.</value>
     </property>
@@ -1843,6 +2028,7 @@
         <value xml:lang="en">ALL View operations in the Project Manager(but can be limited by ROLE_VIEW)</value>
         <value xml:lang="it">Tutte le operazioni di visualizzazione nella gestione progetti (ma può essere limitato a ROLE_VIEW)</value>
         <value xml:lang="ja">プロジェクト管理でのすべての表示操作 (ROLE_VIEWに限り)</value>
+        <value xml:lang="ko">프로젝트 관리자에서 모든 조회 작업을 수행할 수 있습니다(단, ROLE_VIEW로 제한될 수 있습니다).</value>
         <value xml:lang="zh">项目管理中的全部浏览操作(能够被ROLE_VIEW限制)</value>
         <value xml:lang="zh-TW">專案管理中的全部檢視操作(能夠被ROLE_VIEW限制)</value>
     </property>
@@ -1852,6 +2038,7 @@
         <value xml:lang="fr">TOUTES les opérations dans les écrans de gestion de sécurité</value>
         <value xml:lang="it">Tutte le operazioni nella gestione della sicurezza.</value>
         <value xml:lang="ja">セキュリティ管理画面でのすべての操作。</value>
+        <value xml:lang="ko">보안 관리 화면에서 모든 작업을 수행할 수 있습니다.</value>
         <value xml:lang="ru">Все операции в приложении Управление безопасностью.</value>
         <value xml:lang="th">การทำงานทั้งหมดในหน้าจอการจัดการความปลอดภัย</value>
         <value xml:lang="zh">在安全管理页面中的全部操作。</value>
@@ -1863,6 +2050,7 @@
         <value xml:lang="fr">Opérations de création les dans les écrans de gestion de sécurité</value>
         <value xml:lang="it">Operazioni di creazione nella gestione della sicurezza.</value>
         <value xml:lang="ja">セキュリティ管理画面での作成操作。</value>
+        <value xml:lang="ko">보안 관리 화면에서 생성 작업을 수행할 수 있습니다.</value>
         <value xml:lang="ru">Операции создания в приложении Управление безопасностью.</value>
         <value xml:lang="th">สร้างการทำงานในหน้าจอการจัดการความปลอดภัย</value>
         <value xml:lang="zh">在安全管理页面中的创建操作。</value>
@@ -1874,6 +2062,7 @@
         <value xml:lang="fr">Opérations de suppression dans les écrans de gestion de sécurité</value>
         <value xml:lang="it">Operazioni di cancellazione nella gestione della sicurezza.</value>
         <value xml:lang="ja">セキュリティ管理画面での削除操作。</value>
+        <value xml:lang="ko">보안 관리 화면에서 삭제 작업을 수행할 수 있습니다.</value>
         <value xml:lang="ru">Операции удаления в приложении Управление безопасностью.</value>
         <value xml:lang="th">ลบการทำงานในหน้าจอการจัดการความปลอดภัย</value>
         <value xml:lang="zh">在安全管理页面中的删除操作。</value>
@@ -1885,6 +2074,7 @@
         <value xml:lang="fr">Opérations de mise à jour dans les écrans de gestion de sécurité</value>
         <value xml:lang="it">Operazioni di aggiornamento nella gestione della sicurezza.</value>
         <value xml:lang="ja">セキュリティ管理画面での更新操作。</value>
+        <value xml:lang="ko">보안 관리 화면에서 수정 작업을 수행할 수 있습니다.</value>
         <value xml:lang="ru">Операции обновления в приложении Управление безопасностью.</value>
         <value xml:lang="th">อัพเดทการทำงานในหน้าจอการจัดการความปลอดภัย</value>
         <value xml:lang="zh">在安全管理页面中的更新操作。</value>
@@ -1896,6 +2086,7 @@
         <value xml:lang="fr">Opérations de visualisation dans les écrans de gestion de sécurité</value>
         <value xml:lang="it">Operazioni di visualizzazione nella gestione della sicurezza.</value>
         <value xml:lang="ja">セキュリティ管理画面での表示操作。</value>
+        <value xml:lang="ko">보안 관리 화면에서 조회 작업을 수행할 수 있습니다.</value>
         <value xml:lang="ru">Операции просмотра в приложении Управление безопасностью.</value>
         <value xml:lang="th">แสดงการทำงานในหน้าจอการจัดการความปลอดภัย</value>
         <value xml:lang="zh">在安全管理页面中的浏览操作。</value>
@@ -1907,6 +2098,7 @@
         <value xml:lang="fr">Visualiser les pages de statistiques du serveur</value>
         <value xml:lang="it">Mostra pagine statistiche server.</value>
         <value xml:lang="ja">サーバ統計ページの表示。</value>
+        <value xml:lang="ko">서버 통계 페이지를 조회할 수 있습니다.</value>
         <value xml:lang="ru">Просмотр статистики по работе сервера.</value>
         <value xml:lang="th">แสดงหน้าจอสถิติผู้ให้บริการ</value>
         <value xml:lang="zh">浏览服务器统计页面。</value>
@@ -1918,6 +2110,7 @@
         <value xml:lang="fr">Autorisation pour appeler tout service à distance.</value>
         <value xml:lang="it">Permessi di invocare qualsiasi servizio remotamente.</value>
         <value xml:lang="ja">任意のリモートサービスを呼び出す権限。</value>
+        <value xml:lang="ko">모든 서비스를 원격으로 호출할 수 있는 권한입니다.</value>
         <value xml:lang="ru">Права за удаленное выполнение любой службы.</value>
         <value xml:lang="th">การอนุญาตถึงการร้องขอบริการเล็กน้อยบางอย่าง</value>
         <value xml:lang="zh">远程调用任何服务的权限。</value>
@@ -1926,6 +2119,7 @@
     <property key="SecurityPermission.description.SERVICE_ANY_FTP">
         <value xml:lang="en">Permission to use FTP services (ftpPutFile, ftpGetFile).</value>
         <value xml:lang="fr">Autorisation d'utiliser les services FTP (ftpPutFile, ftpGetFile).</value>
+        <value xml:lang="ko">FTP 서비스(ftpPutFile, ftpGetFile)를 사용할 수 있는 권한입니다.</value>
     </property>
     <property key="SecurityPermission.description.SERVICE_MAINT">
         <value xml:lang="en">Use the Service Maintenance pages.</value>
@@ -1933,6 +2127,7 @@
         <value xml:lang="fr">Utiliser les pages du service de maintenance.</value>
         <value xml:lang="it">Usare le pagine di manutenzione servizi.</value>
         <value xml:lang="ja">サーバ管理ページの使用。</value>
+        <value xml:lang="ko">서비스 관리 페이지를 사용할 수 있습니다.</value>
         <value xml:lang="ru">Использование страниц приложения Обслуживание служб.</value>
         <value xml:lang="th">ใช้หน้าการรักษาสภาพการบริการ</value>
         <value xml:lang="zh">使用服务维护页面。</value>
@@ -1944,6 +2139,7 @@
         <value xml:lang="fr">TOUTES les opérations dans l'éditeur de taux d'expédition.</value>
         <value xml:lang="it">Tutte le operazioni nelle percentuali delle tasse.</value>
         <value xml:lang="ja">税率エディタでのすべての操作。</value>
+        <value xml:lang="ko">세율 편집기에서 모든 작업을 수행할 수 있습니다.</value>
         <value xml:lang="ru">Все операции в Редакторе налоговых ставок.</value>
         <value xml:lang="th">การทำงานทั้งหมดในการแก้ไขอัตราภาษี</value>
         <value xml:lang="zh">在税率编辑器中的全部操作。</value>
@@ -1955,6 +2151,7 @@
         <value xml:lang="fr">Opérations de création dans l'éditeur de taux de taxe.</value>
         <value xml:lang="it">Operazioni di creazione nelle percentuali delle tasse.</value>
         <value xml:lang="ja">税率エディタでの作成操作。</value>
+        <value xml:lang="ko">세율 편집기에서 생성 작업을 수행할 수 있습니다.</value>
         <value xml:lang="ru">Операции создания в Редакторе налоговых ставок.</value>
         <value xml:lang="th">สร้างการทำงานในการแก้ไขอัตราภาษี</value>
         <value xml:lang="zh">在税率编辑器中的创建操作。</value>
@@ -1966,6 +2163,7 @@
         <value xml:lang="fr">Opérations de suppression dans l'éditeur de taux de taxe.</value>
         <value xml:lang="it">Operazioni di cancellazione nelle percentuali delle tasse.</value>
         <value xml:lang="ja">税率エディタでの削除操作。</value>
+        <value xml:lang="ko">세율 편집기에서 삭제 작업을 수행할 수 있습니다.</value>
         <value xml:lang="ru">Операции удаления в Редакторе налоговых ставок.</value>
         <value xml:lang="th">ลบการทำงานในการแก้ไขอัตราภาษี</value>
         <value xml:lang="zh">在税率编辑器中的删除操作。</value>
@@ -1977,6 +2175,7 @@
         <value xml:lang="fr">Opérations de visualisation dans l'éditeur de taux de taxe.</value>
         <value xml:lang="it">Operazioni di visualizzazione nelle percentuali delle tasse.</value>
         <value xml:lang="ja">税率エディタでの表示操作。</value>
+        <value xml:lang="ko">세율 편집기에서 조회 작업을 수행할 수 있습니다.</value>
         <value xml:lang="ru">Операции просмотра в Редакторе налоговых ставок.</value>
         <value xml:lang="th">แสดงการทำงานในการแก้ไขอัตราภาษี</value>
         <value xml:lang="zh">在税率编辑器中的浏览操作。</value>
@@ -1986,6 +2185,7 @@
         <value xml:lang="en">Temporal expression admin</value>
         <value xml:lang="it">Amministrazione espressioni temporali</value>
         <value xml:lang="ja">時間表現管理</value>
+        <value xml:lang="ko">시간 표현 관리</value>
         <value xml:lang="zh">时间表达式管理</value>
         <value xml:lang="zh-TW">時間運算式管理</value>
     </property>
@@ -1993,6 +2193,7 @@
         <value xml:lang="en">User preferences admin</value>
         <value xml:lang="it">Amministrazione preferenze utente</value>
         <value xml:lang="ja">ユーザ設定管理</value>
+        <value xml:lang="ko">사용자 기본 설정 관리</value>
         <value xml:lang="zh">用户设置管理</value>
         <value xml:lang="zh-TW">使用者設定管理</value>
     </property>
@@ -2002,6 +2203,7 @@
         <value xml:lang="fr">Modifier une instance de cache.</value>
         <value xml:lang="it">Aggiornare una instanza della cache.</value>
         <value xml:lang="ja">キャッシュユーティリティインスタンスの編集。</value>
+        <value xml:lang="ko">UtilCache 인스턴스를 편집할 수 있습니다.</value>
         <value xml:lang="ru">Изменение экземпляра UtilCache.</value>
         <value xml:lang="th">Edit a UtilCache instance.</value>
         <value xml:lang="zh">编辑一个应用缓存实例。</value>
@@ -2013,6 +2215,7 @@
         <value xml:lang="fr">Visualiser une instance de cache.</value>
         <value xml:lang="it">Visualizzare una instanza della cache.</value>
         <value xml:lang="ja">キャッシュユーティリティインスタンスの表示。</value>
+        <value xml:lang="ko">UtilCache 인스턴스를 조회할 수 있습니다.</value>
         <value xml:lang="ru">Просмотр экземпляра UtilCache.</value>
         <value xml:lang="th">View a UtilCache instance.</value>
         <value xml:lang="zh">浏览一个应用缓存实例。</value>
@@ -2024,6 +2227,7 @@
         <value xml:lang="fr">Modifier une instance de débogage.</value>
         <value xml:lang="it">Aggiornare una instanza di debug.</value>
         <value xml:lang="ja">デバッグユーティリティインスタンスの編集。</value>
+        <value xml:lang="ko">UtilDebug 인스턴스를 편집할 수 있습니다.</value>
         <value xml:lang="ru">Изменение экземпляра UtilDebug.</value>
         <value xml:lang="th">Edit a UtilDebug instance.</value>
         <value xml:lang="zh">编辑一个应用调试实例。</value>
@@ -2035,6 +2239,7 @@
         <value xml:lang="fr">Visualiser une instance de débogage.</value>
         <value xml:lang="it">Visualizzzare una instanza di debug.</value>
         <value xml:lang="ja">デバッグユーティリティインスタンスの表示。</value>
+        <value xml:lang="ko">UtilDebug 인스턴스를 조회할 수 있습니다.</value>
         <value xml:lang="ru">Просмотр экземпляра UtilDebug.</value>
         <value xml:lang="th">View a UtilDebug instance.</value>
         <value xml:lang="zh">浏览一个应用调试实例。</value>
@@ -2044,6 +2249,7 @@
         <value xml:lang="en">ALL operations on Visual Themes and Visual Theme Resources.</value>
         <value xml:lang="it">Tutte le operazioni sui temi visuali e risorse dei temi visuali</value>
         <value xml:lang="ja">外観のテーマおよび外観のテーマリソースのすべての操作。</value>
+        <value xml:lang="ko">비주얼 테마 및 비주얼 테마 리소스에 대해 모든 작업을 수행할 수 있습니다.</value>
         <value xml:lang="zh">视觉风格和视觉风格资源的全部操作。</value>
         <value xml:lang="zh-TW">視覺風格和視覺風格資源的全部操作.</value>
     </property>
@@ -2051,6 +2257,7 @@
         <value xml:lang="en">Create Visual Themes and Visual Theme Resources.</value>
         <value xml:lang="it">Creare temi visuali e risorse dei temi visuali</value>
         <value xml:lang="ja">外観のテーマおよび外観のテーマリソースの作成。</value>
+        <value xml:lang="ko">비주얼 테마 및 비주얼 테마 리소스를 생성할 수 있습니다.</value>
         <value xml:lang="zh">创建视觉风格和视觉风格资源。</value>
         <value xml:lang="zh-TW">新建視覺風格和視覺風格資源.</value>
     </property>
@@ -2058,6 +2265,7 @@
         <value xml:lang="en">Delete Visual Themes and Visual Theme Resources.</value>
         <value xml:lang="it">Cancella temi visuali e risorse dei temi visuali</value>
         <value xml:lang="ja">外観のテーマおよび外観のテーマリソースの削除。</value>
+        <value xml:lang="ko">비주얼 테마 및 비주얼 테마 리소스를 삭제할 수 있습니다.</value>
         <value xml:lang="zh">删除视觉风格和视觉风格资源。</value>
         <value xml:lang="zh-TW">刪除視覺風格和視覺風格資源.</value>
     </property>
@@ -2065,6 +2273,7 @@
         <value xml:lang="en">Update Visual Themes and Visual Theme Resources.</value>
         <value xml:lang="it">Aggiorna temi visuali e risorse dei temi visuali</value>
         <value xml:lang="ja">外観のテーマおよび外観のテーマリソースの更新。</value>
+        <value xml:lang="ko">비주얼 테마 및 비주얼 테마 리소스를 수정할 수 있습니다.</value>
         <value xml:lang="zh">更新视觉风格和视觉风格资源。</value>
         <value xml:lang="zh-TW">更新視覺風格和視覺風格資源.</value>
     </property>
@@ -2074,6 +2283,7 @@
         <value xml:lang="fr">Autorisation pour accèder au menu Admin Système</value>
         <value xml:lang="it">Permessi di accedere ai menu strumenti web.</value>
         <value xml:lang="ja">Webツールメニューにアクセスする権限。</value>
+        <value xml:lang="ko">웹 도구 메뉴에 접근할 수 있는 권한입니다.</value>
         <value xml:lang="ru">Права на доступ к меню Инструменты.</value>
         <value xml:lang="th">การอนุญาตถึงสิทธ์ในการเข้าเมนูเว็บทูล</value>
         <value xml:lang="zh">访问Web工具菜单的权限。</value>
@@ -2085,6 +2295,7 @@
         <value xml:lang="fr">TOUTES opérations en gestion de tâche.</value>
         <value xml:lang="it">Tutte le operazioni nella gestione impegni di lavoro.</value>
         <value xml:lang="ja">作業成果管理でのすべての操作。</value>
+        <value xml:lang="ko">작업 관리자에서 모든 작업을 수행할 수 있습니다.</value>
         <value xml:lang="ru">Все операции в приложении Организатор.</value>
         <value xml:lang="th">การทำงานทั้งหมดในการจัดการความพยายามในการทำงาน</value>
         <value xml:lang="zh">人工服务管理中的全部操作。</value>
@@ -2096,6 +2307,7 @@
         <value xml:lang="fr">Opérations de création en gestion de tâche.</value>
         <value xml:lang="it">Operazioni di creazione nella gestione impegni di lavoro.</value>
         <value xml:lang="ja">作業成果管理での作成操作。</value>
+        <value xml:lang="ko">작업 관리자에서 생성 작업을 수행할 수 있습니다.</value>
         <value xml:lang="ru">Операции создания в приложении Организатор.</value>
         <value xml:lang="th">สร้างการทำงานในการจัดการความพยายามในการทำงาน</value>
         <value xml:lang="zh">人工服务管理中的创建操作。</value>
@@ -2107,6 +2319,7 @@
         <value xml:lang="fr">Opérations de suppression en gestion de tâche.</value>
         <value xml:lang="it">Operazioni di cancellazione nella gestione impegni di lavoro.</value>
         <value xml:lang="ja">作業成果管理での削除操作。</value>
+        <value xml:lang="ko">작업 관리자에서 삭제 작업을 수행할 수 있습니다.</value>
         <value xml:lang="ru">Операции удаления в приложении Организатор.</value>
         <value xml:lang="th">ลบการทำงานในการจัดการความพยายามในการทำงาน</value>
         <value xml:lang="zh">人工服务管理中的删除操作。</value>
@@ -2116,6 +2329,7 @@
         <value xml:lang="en">Limited Create operations in the Work Effort Manager.</value>
         <value xml:lang="it">Operazioni limitate in creazione nelle gestione impegni di lavoro.</value>
         <value xml:lang="ja">作業成果管理での限定された作成操作。</value>
+        <value xml:lang="ko">작업 관리자에서 제한된 생성 작업을 수행할 수 있습니다.</value>
         <value xml:lang="zh">人工服务管理中有限的创建操作。</value>
         <value xml:lang="zh-TW">工作投入服務管理中有限的新建操作.</value>
     </property>
@@ -2123,6 +2337,7 @@
         <value xml:lang="en">Limited Delete operations the Work Effort Manager.</value>
         <value xml:lang="it">Operazioni limitate in cancellazione nelle gestione impegni di lavoro.</value>
         <value xml:lang="ja">作業成果管理での限定された削除操作。</value>
+        <value xml:lang="ko">작업 관리자에서 제한된 삭제 작업을 수행할 수 있습니다.</value>
         <value xml:lang="zh">人工服务管理中有限的删除操作。</value>
         <value xml:lang="zh-TW">工作投入管理中有限的刪除操作.</value>
     </property>
@@ -2130,6 +2345,7 @@
         <value xml:lang="en">Limited Update operations in the Work Effort Manager.</value>
         <value xml:lang="it">Operazioni limitate in aggiornamento nelle gestione impegni di lavoro.</value>
         <value xml:lang="ja">作業成果管理での限定された更新操作。</value>
+        <value xml:lang="ko">작업 관리자에서 제한된 수정 작업을 수행할 수 있습니다.</value>
         <value xml:lang="zh">人工服务管理中有限的更新操作。</value>
         <value xml:lang="zh-TW">工作投入服務管理中有限的更新操作.</value>
     </property>
@@ -2137,6 +2353,7 @@
         <value xml:lang="en">Limited View operations in the Work Effort Manager.</value>
         <value xml:lang="it">Operazioni limitate in visualizzazione nelle gestione impegni di lavoro.</value>
         <value xml:lang="ja">作業成果管理での限定された表示操作。</value>
+        <value xml:lang="ko">작업 관리자에서 제한된 조회 작업을 수행할 수 있습니다.</value>
         <value xml:lang="zh">人工服务管理中有限的浏览操作。</value>
         <value xml:lang="zh-TW">工作投入服務管理中有限的檢視操作.</value>
     </property>
@@ -2146,6 +2363,7 @@
         <value xml:lang="fr">Opérations de mise à jour en gestion de tâche.</value>
         <value xml:lang="it">Operazioni di aggiornamento nella gestione impegni di lavoro.</value>
         <value xml:lang="ja">作業成果管理での更新操作。</value>
+        <value xml:lang="ko">작업 관리자에서 수정 작업을 수행할 수 있습니다.</value>
         <value xml:lang="ru">Операции обновления в приложении Организатор.</value>
         <value xml:lang="th">อัพเดทการทำงานในการจัดการความพยายามในการทำงาน</value>
         <value xml:lang="zh">人工服务管理中的更新操作。</value>
@@ -2157,6 +2375,7 @@
         <value xml:lang="fr">Opérations de visualisation en gestion de tâche.</value>
         <value xml:lang="it">Operazioni di visualizzazione nella gestione impegni di lavoro.</value>
         <value xml:lang="ja">作業成果管理での表示操作。</value>
+        <value xml:lang="ko">작업 관리자에서 조회 작업을 수행할 수 있습니다.</value>
         <value xml:lang="ru">Операции просмотра в приложении Организатор.</value>
         <value xml:lang="th">แสดงการทำงานในการจัดการความพยายามในการทำงาน</value>
         <value xml:lang="zh">人工服务管理中的浏览操作。</value>
@@ -2168,6 +2387,7 @@
         <value xml:lang="fr">Utiliser les pages d'entretien du Workflow.</value>
         <value xml:lang="it">Usare le pagine di gestion flussi di lavoro.</value>
         <value xml:lang="ja">ワークフロー管理ページの使用。</value>
+        <value xml:lang="ko">워크플로우 관리 페이지를 사용할 수 있습니다.</value>
         <value xml:lang="ru">Использование приложения Обслуживание процессов(WF).</value>
         <value xml:lang="th">ใช้หน้าการรักษาสภาพขั้นตอนการทำงาน</value>
         <value xml:lang="zh">使用工作流维护页面。</value>

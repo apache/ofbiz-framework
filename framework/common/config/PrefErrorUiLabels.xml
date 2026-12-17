@@ -26,6 +26,7 @@
         <value xml:lang="fr">Impossible de copier les préférences de l'utilisateur : argument(s) non valides</value>
         <value xml:lang="it">Non è possibile copiare le preferenze utente: argomento(i) invalidi</value>
         <value xml:lang="ja">ユーザ設定がコピーできません: 引数が無効です</value>
+        <value xml:lang="ko">사용자 설정을 복사할 수 없습니다: 잘못된 인수입니다.</value>
         <value xml:lang="pt-BR">Não foi possível copiar as preferências do usuário: Argumento(s) inválido(s)</value>
         <value xml:lang="ru">Не могут быть скопированы предпочтения пользователя: Недействителен(ы) аргумент(ы)</value>
         <value xml:lang="th">ไม่สามารถคัดลอกสิทธิพิเศษของผู้ใช้:ข้อพิสูจน์ใช้ไม่ได้</value>
@@ -40,6 +41,7 @@
         <value xml:lang="fr">Impossible de copier les préférences de l'utilisateur (erreur d'écriture ou de lecture) : {0}</value>
         <value xml:lang="it">Non è possibile copiare le preferenze utente (lettura/scrittura fallita): {0}</value>
         <value xml:lang="ja">ユーザ設定がコピーできません (読取/書込エラー): [0]</value>
+        <value xml:lang="ko">사용자 설정을 복사할 수 없습니다 (읽기/쓰기 오류): {0}</value>
         <value xml:lang="pt-BR">Não foi possível copiar as preferências do usuário (de leitura / gravação falha): {0}</value>
         <value xml:lang="ru">Не могут быть скопированы предпочтения пользователя (чтение/запись прервана) : {0}</value>
         <value xml:lang="th">ไม่สามารถคัดลอกสิทธิพิเศษของผู้ใช้ (อ่าน/เขียนล้มเหลว): {0}</value>
@@ -54,6 +56,7 @@
         <value xml:lang="fr">Impossible d'obtenir les préférences de l'utilisateur : argument(s) non valides</value>
         <value xml:lang="it">Non è possibile ottenerele preferenze utente: argomento(i) invalidi)</value>
         <value xml:lang="ja">ユーザ設定が取得できません: 引数が無効です</value>
+        <value xml:lang="ko">사용자 설정을 조회할 수 없습니다: 잘못된 인수입니다.</value>
         <value xml:lang="pt-BR">Não foi possível obter as preferências do usuário: Argumento(s) inválido(s)</value>
         <value xml:lang="ru">Не могут быть получены предпочтения пользователя: Недействительн(ы) аргумент(ы)</value>
         <value xml:lang="th">ไม่สามารถเรียกค่าสิทธิพิเศษของผู้ใช้:ข้อพิสูจน์ใช้ไม่ได้</value>
@@ -67,6 +70,7 @@
         <value xml:lang="fr">Erreur de permissions tout en obtenant des préférences d'utilisateur</value>
         <value xml:lang="it">Errore di permesso durante la lettura delle preferenza utente</value>
         <value xml:lang="ja">ユーザ設定の読取時に権限エラーが発生しました</value>
+        <value xml:lang="ko">사용자 설정 조회 중 권한 오류가 발생했습니다.</value>
         <value xml:lang="pt-BR">Erro de Permissões ao obter as preferências do usuário</value>
         <value xml:lang="ru">Ошибка прав доступа пока не будут получены предпочтения пользователя</value>
         <value xml:lang="vi">Lỗi phân quyền khi lấy thông tin Thiết lập người dùng</value>
@@ -80,6 +84,7 @@
         <value xml:lang="fr">Impossible d'obtenir les préférences de l'utilisateur (erreur de lecture) : {0}</value>
         <value xml:lang="it">Non è possibile ottenere le preferenze utente (lettura fallita): {0}</value>
         <value xml:lang="ja">ユーザ設定が取得できません (読取エラー): [0]</value>
+        <value xml:lang="ko">사용자 설정을 조회할 수 없습니다 (읽기 오류): {0}</value>
         <value xml:lang="pt-BR">Não foi possível obter as preferências do usuário (falha na leitura): {0}</value>
         <value xml:lang="ru">Не могут быть получены предпочтения пользователя (чтение прервано) : {0}</value>
         <value xml:lang="th">ไม่สามารถเรียกค่าสิทธิพิเศษของผู้ใช้ (อ่านล้มเหลว): {0}</value>
@@ -94,6 +99,7 @@
         <value xml:lang="fr">Impossible de définir les préférences de l'utilisateur : argument(s) non valides</value>
         <value xml:lang="it">Non è possibile ottenere le preferenze utente: argomento(i) invalidi</value>
         <value xml:lang="ja">ユーザ設定を設定できません: 引数が無効です</value>
+        <value xml:lang="ko">사용자 설정을 지정할 수 없습니다: 잘못된 인수입니다.</value>
         <value xml:lang="pt-BR">Não foi possível definir as preferências do usuário: Argumento(s) inválido(s)</value>
         <value xml:lang="ru">Не могут быть установлены предпочтения пользователя: Недействителен(ы) аргумент(ы)</value>
         <value xml:lang="th">ไม่สามารถตั้งค่าสิทธิพิเศษของผู้ใช้:ข้อพิสูจน์ใช้ไม่ได้</value>
@@ -108,6 +114,7 @@
         <value xml:lang="fr">Impossible de définir les préférences de l'utilisateur (erreur d'écriture): {0}</value>
         <value xml:lang="it">Non è possibile ottenere le preferenze utente (scrittura fallita): {0}</value>
         <value xml:lang="ja">ユーザ設定を設定できません (書込エラー): [0]</value>
+        <value xml:lang="ko">사용자 설정을 지정할 수 없습니다 (쓰기 오류): {0}</value>
         <value xml:lang="pt-BR">Não foi possível definir as preferências do usuário (falha de escrita): {0}</value>
         <value xml:lang="ru">Не могут установиться предпочтения пользователя (запись ошибочна) :{0}</value>
         <value xml:lang="th">ไม่สามารถตั้งค่าสิทธิพิเศษของผู้ใช้ (เขียนล้มเหลว): {0}</value>
