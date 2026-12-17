@@ -77,6 +77,12 @@ the same pull request.
   `VT_HELPSTYLESHEET` theme property and the `LookupHelpDecorator`, `ShowHelp`, `showDocumentHelp` and `navigateHelp`
   common screens no longer exist: remove them from a custom theme. To link to your own documentation, set
   `userDocUri` in `general.properties`.
+* Removed: the `content` and `sub-content` screen elements, which the content component now adds to the screens itself
+  ([OFBIZ-13960](https://issues.apache.org/jira/browse/OFBIZ-13960)). With them go `ModelScreenWidget.Content` and
+  `SubContent`, `ContentWorkerInterface`, `DataResourceWorkerInterface`, `WidgetContentWorker`,
+  `WidgetDataResourceWorker`, `ModelWidgetVisitor.visit` for `Content`, and the `renderContent...` and
+  `renderSubContent...` methods of `ScreenStringRenderer` and macros of the screen macro libraries. Update the
+  applications together with the framework, and remove these methods from a custom renderer or visitor.
 
 ## Upgrading from 24.09 to 26.11
 

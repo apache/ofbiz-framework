@@ -49,22 +49,6 @@ under the License.
 <${type}<#if id?has_content> id="${id}"</#if><#if style?has_content> class="${style}"</#if>>
 </#macro>
 <#macro renderContainerEnd type=""><#if !type?has_content><#local type="div"/> </#if></${type}></#macro>
-<#macro renderContentBegin enableEditValue editContainerStyle  editRequest=""><#if editRequest?has_content && "true" == enableEditValue><div class=${editContainerStyle}></#if></#macro>
-<#macro renderContentBody></#macro>
-<#macro renderContentEnd editMode editContainerStyle  enableEditValue editRequest="" urlString="" >
-<#if editRequest?? && "true" == enableEditValue>
-<#if urlString??><a href="${urlString}">${editMode}</a><#rt/></#if>
-<#if editContainerStyle??></div><#rt/></#if>
-</#if>
-</#macro>
-<#macro renderSubContentBegin editContainerStyle enableEditValue editRequest=""><#if editRequest?? && "true" == enableEditValue><div class="${editContainerStyle}"></#if></#macro>
-<#macro renderSubContentBody></#macro>
-<#macro renderSubContentEnd editMode editContainerStyle  enableEditValue editRequest="" urlString="">
-<#if editRequest?? && "true" == enableEditValue>
-<#if urlString??><a href="${urlString}">${editMode}</a><#rt/></#if>
-<#if editContainerStyle??></div><#rt/></#if>
-</#if>
-</#macro>
 
 <#macro renderHorizontalSeparator id="" style=""><hr<#if id?has_content> id="${id}"</#if><#if style?has_content> class="${style}"</#if>/></#macro>
 
@@ -139,7 +123,6 @@ under the License.
 </#if>
 </#macro>
 
-<#macro renderContentFrame fullUrl width height border=""><iframe src="${fullUrl}" width="${width}" height="${height}" <#if border?has_content>border="${border}"</#if> /></#macro>
 <#macro renderScreenletBegin collapsible saveCollapsed collapsibleAreaId expandToolTip collapseToolTip fullUrlString padded menuString showMore collapsed javaScriptEnabled id="" title="" screenHeader="">
 <div class="screenlet"<#if id?has_content> id="${id}"</#if>><#rt/>
 <#if showMore>

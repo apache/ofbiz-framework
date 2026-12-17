@@ -33,12 +33,6 @@ under the License.
 
 <#macro renderContainerBegin id style autoUpdateLink type autoUpdateInterval></#macro>
 <#macro renderContainerEnd type></#macro>
-<#macro renderContentBegin editRequest enableEditValue editContainerStyle></#macro>
-<#macro renderContentBody></#macro>
-<#macro renderContentEnd urlString editMode editContainerStyle editRequest enableEditValue></#macro>
-<#macro renderSubContentBegin editContainerStyle editRequest enableEditValue></#macro>
-<#macro renderSubContentBody></#macro>
-<#macro renderSubContentEnd urlString editMode editContainerStyle editRequest enableEditValue></#macro>
 
 <#macro renderHorizontalSeparator id style></#macro>
 <#macro renderLabel text="" id="" style="">
@@ -49,7 +43,6 @@ under the License.
 <#macro renderLink parameterList targetWindow target uniqueItemName linkType actionUrl id style name height width linkUrl text imgStr></#macro>
 <#macro renderImage src id style wid hgt border alt urlString></#macro>
 
-<#macro renderContentFrame fullUrl width height border></#macro>
 <#macro renderScreenletBegin id title collapsible saveCollapsed collapsibleAreaId expandToolTip collapseToolTip fullUrlString padded menuString showMore collapsed javaScriptEnabled title="" screenHeader=""></#macro>
 <#macro renderScreenletSubWidget></#macro>
 <#macro renderScreenletEnd></#macro>
