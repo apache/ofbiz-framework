@@ -308,16 +308,6 @@ under the License.
         <response name="success" type="none"/>
     </request-map>
 
-    <request-map uri="showHelp">
-        <security https="true" auth="true"/>
-        <response name="success" type="view" value="showHelp"/>
-    </request-map>
-
-    <request-map uri="showHelpPublic">
-        <security https="false" auth="false"/>
-        <response name="success" type="view" value="showHelp"/>
-    </request-map>
-
     <request-map uri="authview">
         <security https="true" auth="true"/>
         <response name="success" type="view" value="main"/>
@@ -448,8 +438,6 @@ under the License.
     <view-map name="ajaxAutocompleteOptions" type="screen" page="component://common/widget/CommonScreens.xml#ajaxAutocompleteOptions"/>
 
     <view-map name="help" type="screen" page="component://common/widget/CommonScreens.xml#help"/>
-    <view-map name="showHelp" type="screen" page="component://common/widget/HelpScreens.xml#ShowHelp" auth="false"/>
-    <view-map name="ShowDocument" type="screen" page="component://common/widget/HelpScreens.xml#showDocument" auth="false"/>
 
     <view-map name="viewBlocked" type="screen" page="component://common/widget/CommonScreens.xml#viewBlocked" auth="false"/>
 

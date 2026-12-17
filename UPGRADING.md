@@ -71,6 +71,12 @@ the same pull request.
   `TransactionFactory.getUserTransactionJndi()` and `TransactionFactory.getTransactionManagerJndi()`, and the
   base-layer `org.apache.ofbiz.base.util.JNDIContextFactory` and `org.apache.ofbiz.base.config.JNDIConfigUtil`
   ([OFBIZ-13943](https://issues.apache.org/jira/browse/OFBIZ-13943)).
+* Removed: the old help screens that displayed help stored as content, which the link to the user manual replaced in
+  22.01 ([OFBIZ-13960](https://issues.apache.org/jira/browse/OFBIZ-13960)). The `showHelp` and `showHelpPublic`
+  requests, the `showHelp` and `ShowDocument` views, `HelpScreens.xml`, `HelpLink.ftl`, the `PortletList` form, the
+  `VT_HELPSTYLESHEET` theme property and the `LookupHelpDecorator`, `ShowHelp`, `showDocumentHelp` and `navigateHelp`
+  common screens no longer exist: remove them from a custom theme. To link to your own documentation, set
+  `userDocUri` in `general.properties`.
 
 ## Upgrading from 24.09 to 26.11
 

@@ -131,7 +131,6 @@ under the License.
             <screen name="SimpleDecorator"/>
             <screen name="FoReportDecorator"/>
             <screen name="GlobalFoDecorator"/>
-            <screen name="LookupHelpDecorator" location="component://common-theme/widget/HelpScreens.xml"/>
         </root-decorator>
         <subtype-decorator default-location="component://common-theme/widget/CommonScreens.xml">
             <screen name="DetailScreenDecorator"/>
@@ -164,9 +163,6 @@ under the License.
             <screen name="ListSetCompanies" location="component://common-theme/widget/LookupScreens.xml"/>
             <screen name="ListLocales" location="component://common-theme/widget/LookupScreens.xml"/>
             <screen name="ListTimezones" location="component://common-theme/widget/LookupScreens.xml"/>
-            <screen name="showDocumentHelp" location="component://common-theme/widget/HelpScreens.xml"/>
-            <screen name="navigateHelp" location="component://common-theme/widget/HelpScreens.xml"/>
-            <screen name="ShowHelp" location="component://common-theme/widget/HelpScreens.xml"/>
         </generic-screen>
     </common-screens>
     <common-forms><!--list all common form to each application that each theme can be surcharge or not and use the form present on common theme-->
