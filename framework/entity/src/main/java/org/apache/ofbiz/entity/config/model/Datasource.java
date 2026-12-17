@@ -170,6 +170,10 @@ public final class Datasource extends AbstractConfigElement {
             throw new GenericEntityConfException("<datasource> element is invalid: Only one of <inline-jdbc>, "
                     + "<tyrex-dataSource> is allowed" + lineNumberText);
         }
+        maxTableNameSize = config.getValue(this.xPath + "/@max-table-name-size", 30, Integer.class);
+        maxColumnNameSize = config.getValue(this.xPath + "/@max-column-name-size", 30, Integer.class);
+        maxIndexNameSize = config.getValue(this.xPath + "/@max-index-name-size", 18, Integer.class);
+        maxFkNameSize = config.getValue(this.xPath + "/@max-fk-name-size", 18, Integer.class);
     }
 
     Datasource(Map<String, Object> configObject, String xPath) throws GenericEntityConfException {
@@ -271,19 +275,11 @@ public final class Datasource extends AbstractConfigElement {
                     + "<tyrex-dataSource> is allowed");
         }
 
-        this.maxTableNameSize = UtilValidate.isNotEmpty(element.getAttribute("max-table-name-size"))
-                ? Integer.parseInt(element.getAttribute("max-table-name-size").intern())
-                : 30;
-        this.maxColumnNameSize = UtilValidate.isNotEmpty(element.getAttribute("max-column-name-size"))
-                ? Integer.parseInt(element.getAttribute("max-column-name-size").intern())
-                : 30;
-        this.maxIndexNameSize = UtilValidate.isNotEmpty(element.getAttribute("max-index-name-size"))
-                ? Integer.parseInt(element.getAttribute("max-index-name-size").intern())
-                : 18;
-        this.maxFkNameSize = UtilValidate.isNotEmpty(element.getAttribute("max-fk-name-size"))
-                ? Integer.parseInt(element.getAttribute("max-fk-name-size").intern())
-                : 18;
-        }
+        maxTableNameSize = config.getValue(configObject, "/@max-table-name-size", 30, Integer.class);
+        maxColumnNameSize = config.getValue(configObject, "/@max-column-name-size", 30, Integer.class);
+        maxIndexNameSize = config.getValue(configObject, "/@max-index-name-size", 18, Integer.class);
+        maxFkNameSize = config.getValue(configObject, "/@max-fk-name-size", 18, Integer.class);
+    }
 
     public static Datasource loadFromXml(Element element, String xPathParent) throws GenericEntityConfException {
         return new Datasource(element, xPathParent);
