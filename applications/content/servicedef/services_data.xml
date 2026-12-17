@@ -52,7 +52,9 @@
         </attribute>
         <attribute name="templateDataResource" type="String" mode="IN" optional="true"/>
     </service>
-    <service name="updateDataResource" engine="entity-auto" default-entity-name="DataResource" auth="true" invoke="update">
+    <service name="updateDataResource" engine="groovy" default-entity-name="DataResource" auth="true"
+            location="component://content/src/main/groovy/org/apache/ofbiz/content/data/DataServicesScript.groovy"
+            invoke="updateDataResource">
         <description>Update a DataResource</description>
         <permission-service service-name="genericDataResourcePermission" main-action="UPDATE"/>
         <auto-attributes include="nonpk" mode="IN" optional="true"/>
