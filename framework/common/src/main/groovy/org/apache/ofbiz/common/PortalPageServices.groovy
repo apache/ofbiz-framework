@@ -365,6 +365,21 @@ Map duplicatePortalPageDetails() {
 }
 
 /**
+ * PortalPage ownership check for entity-auto writes to a PortalPage child entity
+ * (PortalPageColumn, PortalPagePortlet) that, unlike their groovy create/delete
+ * siblings, don't go through checkOwnerShip
+ */
+Map portalPageChildPermissionCheck() {
+    Map result = success()
+    GenericValue portalPage = parameters.portalPageId
+            ? from('PortalPage').where(portalPageId: parameters.portalPageId).cache().queryOne()
+            : null
+    result.hasPermission = portalPage != null &&
+            (portalPage.ownerUserLoginId == userLogin.userLoginId || security.hasPermission('PORTALPAGE_ADMIN', userLogin))
+    return result
+}
+
+/**
  * Check the ownership of a Portal Page
  */
 private Map checkOwnerShip() {
