@@ -42,7 +42,7 @@ margin: 1em;
             <form name="SetUserPreferences_${visualThemeId}" method="post"
                 action="<@ofbizUrl>selectTheme</@ofbizUrl>">
               <input type="hidden" name="userPrefGroupTypeId" value="GLOBAL_PREFERENCES"/>
-              <input type="hidden" name="userPrefTypeId" value="VISUAL_THEME"/>
+              <input type="hidden" name="userPrefTypeId" value="VISUAL_THEME_${visualThemeSetId}"/>
               <input type="hidden" name="userPrefValue" value="${visualThemeId}"/>
             </form>
             <a href="javascript:document.forms['SetUserPreferences_${visualThemeId}'].submit()">

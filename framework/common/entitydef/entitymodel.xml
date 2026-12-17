@@ -710,6 +710,7 @@ under the License.
       <field name="visualThemeId" type="id"></field>
       <field name="visualThemeSetId" type="id"></field>
       <field name="description" type="description"></field>
+      <field name="defaultInSet" type="indicator"><description>Y if this theme is the fallback theme for its visualThemeSetId</description></field>
       <prim-key field="visualThemeId"/>
       <relation type="one" fk-name="VT_THEME_SET" rel-entity-name="VisualThemeSet">
         <key-map field-name="visualThemeSetId"/>

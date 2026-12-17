@@ -32,7 +32,6 @@ import javax.xml.parsers.ParserConfigurationException;
 import org.apache.ofbiz.base.location.FlexibleLocation;
 import org.apache.ofbiz.base.util.Debug;
 import org.apache.ofbiz.base.util.FileUtil;
-import org.apache.ofbiz.base.util.UtilMisc;
 import org.apache.ofbiz.base.util.UtilProperties;
 import org.apache.ofbiz.base.util.UtilValidate;
 import org.apache.ofbiz.base.util.UtilXml;
@@ -40,10 +39,11 @@ import org.apache.ofbiz.base.util.cache.UtilCache;
 import org.apache.ofbiz.entity.Delegator;
 import org.apache.ofbiz.entity.GenericEntityException;
 import org.apache.ofbiz.entity.GenericValue;
-import org.apache.ofbiz.entity.condition.EntityCondition;
-import org.apache.ofbiz.entity.util.EntityUtil;
+import org.apache.ofbiz.entity.util.DelegatorProvider;
+import org.apache.ofbiz.entity.util.EntityQuery;
 import org.apache.ofbiz.service.GenericServiceException;
 import org.apache.ofbiz.service.LocalDispatcher;
+import org.apache.ofbiz.webapp.website.WebSiteWorker;
 import org.apache.ofbiz.widget.renderer.VisualTheme;
 import org.w3c.dom.Document;
 import org.xml.sax.SAXException;
@@ -55,6 +55,9 @@ import org.xml.sax.SAXException;
 public final class ThemeFactory {
 
     private static final String MODULE = ThemeFactory.class.getName();
+
+    /** Default visualThemeSetId used when the webapp does not declare the context-param "visualThemeSetId" in its web.xml */
+    private static final String DEFAULT_VISUAL_THEME_SET_ID = "BACKOFFICE";
 
     private static final UtilCache<String, ModelTheme> THEME_LOCATION_CACHE =
             UtilCache.createUtilCache("widget.theme.locationResource", 0, 0, false);
@@ -211,9 +214,11 @@ public final class ThemeFactory {
             }
         }
         LinkedHashMap<String, VisualTheme> visualThemesMap = new LinkedHashMap<>();
-        List<GenericValue> visualThemesInDataBase = delegator.findList("VisualTheme",
-                EntityCondition.makeCondition("visualThemeSetId", visualThemeSetId), null, UtilMisc.toList("visualThemeId"), null, true);
-        List<String> visualThemeIds = EntityUtil.getFieldListFromEntityList(visualThemesInDataBase, "visualThemeId", true);
+        List<String> visualThemeIds = EntityQuery.use(delegator)
+                .from("VisualTheme")
+                .where("visualThemeSetId", visualThemeSetId)
+                .distinct()
+                .getFieldList("visualThemeId");
         for (String visualThemeId : visualThemeIds) {
             visualThemesMap.put(visualThemeId, THEME_VISUAL_THEME_ID_CACHE.get(visualThemeId));
         }
@@ -221,55 +226,114 @@ public final class ThemeFactory {
     }
 
     /**
-     * Resolve the enabled VisualTheme with this find order
-     * If a user is logged
-     * 1. Check if present en session with key "visualTheme"
-     * 2. Check from user preference
-     * If user isn't logged or visualTheme not find with logged user
-     * 3. Check if visualThemeId has been set on the webapp attribute
-     * 4. Check the general.properties VISUAL_THEME
-     * 5. return COMMON
+     * Resolve the enabled VisualTheme with this find order.
+     * The theme set (SETID) is resolved with this priority:
+     * a. the visualThemeSetId of the WebSite matching the webSiteId potentially present in the request
+     * b. the context-param "visualThemeSetId" declared by the webapp in its web.xml
+     * c. default BACKOFFICE
+     * Then, if a user is logged
+     * 1. Check if present in session with key "visualTheme"
+     * 2. Check the user preference "VISUAL_THEME_[SETID]>"
+     * 3. Retro-compatibility: check the legacy global user preference "VISUAL_THEME"
+     * If user isn't logged or visualTheme not found with logged user
+     * 4. Check the theme flagged defaultInSet = Y in the webapp visualThemeSetId (fallback of the set)
+     * 5. Check the general.properties VISUAL_THEME
+     * 6. return COMMON
      * @param request
-     * @return
+     * @return the visualTheme to use
      */
     public static VisualTheme resolveVisualTheme(HttpServletRequest request) {
         String visualThemeId = null;
+        String visualThemeSetId = resolveVisualThemeSetId(request);
         if (request != null) {
+            LocalDispatcher dispatcher = (LocalDispatcher) request.getAttribute("dispatcher");
             HttpSession session = request.getSession();
+
+            //search on request only if a userLogin is present on session (otherwise this implied that the user isn't identify so wait
             GenericValue userLogin = session != null
                     ? (GenericValue) session.getAttribute("userLogin")
                     : null;
-            //search on request only if a userLogin is present on session (otherwise this implied that the user isn't identify so wait
-            if (userLogin != null) {
+            if (userLogin != null && dispatcher != null) {
                 VisualTheme visualTheme = (VisualTheme) session.getAttribute("visualTheme");
                 if (visualTheme != null) {
                     return visualTheme;
                 }
 
-                //resolve on user pref
-                LocalDispatcher dispatcher = (LocalDispatcher) request.getAttribute("dispatcher");
-                if (dispatcher != null) {
-                    try {
-                        Map<String, Object> userPreferencesResult = dispatcher.runSync("getUserPreference",
-                                UtilMisc.toMap("userLogin", userLogin, "userPrefTypeId", "VISUAL_THEME"));
-                        visualThemeId = (String) userPreferencesResult.get("userPrefValue");
-                    } catch (GenericServiceException e) {
-                        Debug.logError("Impossible to resolve the theme from user prefrence for " + userLogin.get("userLoginId"), MODULE);
-                    }
+                //resolve on user pref scoped to the webapp theme set
+                visualThemeId = getUserPreferenceValue(dispatcher, userLogin, "VISUAL_THEME_" + visualThemeSetId);
+                if (UtilValidate.isEmpty(visualThemeId)) {
+                    //retro-compatibility: fall back on the legacy global VISUAL_THEME preference
+                    visualThemeId = getUserPreferenceValue(dispatcher, userLogin, "VISUAL_THEME");
                 }
             }
 
-            //resolve from webapp
-            if (visualThemeId == null && session != null) {
-                ServletContext servletContext = request.getServletContext();
-                visualThemeId = servletContext.getInitParameter("visualThemeId");
+            //resolve the fallback theme of the webapp theme set
+            if (UtilValidate.isEmpty(visualThemeId)) {
+                visualThemeId = getDefaultVisualThemeIdInSet(dispatcher, visualThemeSetId);
             }
         }
 
         //resolve from general properties
-        if (visualThemeId == null) {
+        if (UtilValidate.isEmpty(visualThemeId)) {
             visualThemeId = UtilProperties.getPropertyValue("general", "VISUAL_THEME", "COMMON");
         }
         return getVisualThemeFromId(visualThemeId);
+    }
+
+    /**
+     * Return the userPrefValue of the given user preference for the userLogin, null if not set or on error.
+     * @param dispatcher the dispatcher to use
+     * @param userLogin the userLogin to read the preference for
+     * @param userPrefTypeId the preference type to read
+     * @return the userPrefValue, or null
+     */
+    private static String getUserPreferenceValue(LocalDispatcher dispatcher, GenericValue userLogin, String userPrefTypeId) {
+        try {
+            Map<String, Object> userPreferencesResult = dispatcher.runSync("getUserPreference",
+                    Map.of("userLogin", userLogin, "userPrefTypeId", userPrefTypeId));
+            return (String) userPreferencesResult.get("userPrefValue");
+        } catch (GenericServiceException e) {
+            Debug.logError("Impossible to resolve the user preference " + userPrefTypeId + " for " + userLogin.get("userLoginId"), MODULE);
+            return null;
+        }
+    }
+
+    private static String resolveVisualThemeSetId(HttpServletRequest request) {
+        String visualThemeSetId = null;
+        if (request != null) {
+            GenericValue webSite = WebSiteWorker.getWebSite(request);
+            if (webSite != null) {
+                visualThemeSetId = webSite.getString("visualThemeSetId");
+            }
+            if (UtilValidate.isEmpty(visualThemeSetId)) {
+                ServletContext servletContext = request.getServletContext();
+                visualThemeSetId = servletContext != null ? servletContext.getInitParameter("visualThemeSetId") : null;
+            }
+        }
+        return UtilValidate.isNotEmpty(visualThemeSetId)
+                ? visualThemeSetId
+                : DEFAULT_VISUAL_THEME_SET_ID;
+    }
+
+    /**
+     * Return the visualThemeId flagged defaultInSet = Y in the given visualThemeSetId, null if none.
+     * @param provider the delegatorProvider to use
+     * @param visualThemeSetId the theme set to look into
+     * @return the default visualThemeId of the set, or null
+     */
+    public static String getDefaultVisualThemeIdInSet(DelegatorProvider provider, String visualThemeSetId) {
+        try {
+            GenericValue defaultTheme = EntityQuery.use(provider)
+                    .from("VisualTheme")
+                    .where("visualThemeSetId", visualThemeSetId,
+                            "defaultInSet", "Y")
+                    .queryFirst();
+            return defaultTheme != null
+                    ? defaultTheme.getString("visualThemeId")
+                    : null;
+        } catch (GenericEntityException e) {
+            Debug.logError("Impossible to resolve the default theme in set " + visualThemeSetId, MODULE);
+            return null;
+        }
     }
 }

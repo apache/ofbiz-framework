@@ -95,7 +95,8 @@ under the License.
                 <set field="title" from-field="uiLabelMap.CommonVisualThemes"/>
                 <set field="parameters.presentation" value="window"/>
                 <entity-one entity-name="WebSite" value-field="webSite"/>
-                <set field="visualThemeSetId" from-field="webSite.visualThemeSetId" default-value="BACKOFFICE" />
+                <set field="visualThemeSetId" from-field="webSite.visualThemeSetId" default-value="${parameters.visualThemeSetId}"/>
+                <set field="visualThemeSetId" from-field="visualThemeSetId" default-value="BACKOFFICE"/>
                 <set field="visualThemes" value="${groovy: org.apache.ofbiz.widget.model.ThemeFactory.getAvailableThemes(delegator, visualThemeSetId)}"/>
             </actions>
             <widgets>
