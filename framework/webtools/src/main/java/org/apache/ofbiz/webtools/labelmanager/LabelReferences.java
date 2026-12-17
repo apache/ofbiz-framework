@@ -53,6 +53,10 @@ import org.w3c.dom.Document;
 import org.w3c.dom.Element;
 import org.xml.sax.SAXException;
 
+/**
+ * Searches the source files, templates, widgets and component definitions of all components for uses of the UI labels
+ * loaded by a {@link LabelManagerFactory}.
+ */
 public class LabelReferences {
 
     private static final String MODULE = LabelReferences.class.getName();
@@ -70,6 +74,11 @@ public class LabelReferences {
     private Set<String> labelSet = new HashSet<>();
     private Set<Path> rootFolders = new HashSet<>();
 
+    /**
+     * Prepares a search for references to the labels that a factory has loaded so far.
+     * @param delegator the delegator whose entity and service definitions are used to resolve form fields
+     * @param factory the factory holding the labels to search for
+     */
     public LabelReferences(Delegator delegator, LabelManagerFactory factory) {
         this.delegator = delegator;
         this.labels = factory.getLabels();

@@ -20,23 +20,40 @@ package org.apache.ofbiz.ws.rs.examples;
 
 import org.apache.ofbiz.base.model.DomainModel;
 
+/**
+ * Example order item, an element of the {@code items} list of a {@link RestOrderExample}.
+ */
 public final class RestOrderItemExample extends DomainModel {
 
     private String productId;
     private Integer quantity;
 
+    /**
+     * {@return the id of the ordered product}
+     */
     public String getProductId() {
         return productId;
     }
 
+    /**
+     * Sets the id of the ordered product.
+     * @param productId the product id
+     */
     public void setProductId(String productId) {
         this.productId = productId;
     }
 
+    /**
+     * {@return the ordered quantity}
+     */
     public Integer getQuantity() {
         return quantity;
     }
 
+    /**
+     * Sets the ordered quantity.
+     * @param quantity the quantity
+     */
     public void setQuantity(Integer quantity) {
         this.quantity = quantity;
     }

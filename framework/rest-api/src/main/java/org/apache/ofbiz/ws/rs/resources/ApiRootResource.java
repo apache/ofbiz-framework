@@ -35,6 +35,9 @@ import jakarta.ws.rs.core.Context;
 import jakarta.ws.rs.core.MediaType;
 import jakarta.ws.rs.core.Response;
 
+/**
+ * JAX-RS resource at the root of the REST API that lists the annotated resources of the application.
+ */
 @Path("/")
 @SuppressWarnings({"unchecked", "rawtypes"})
 public class ApiRootResource {

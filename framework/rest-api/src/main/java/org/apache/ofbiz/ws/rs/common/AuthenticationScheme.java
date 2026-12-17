@@ -18,11 +18,17 @@
  *******************************************************************************/
 package org.apache.ofbiz.ws.rs.common;
 
+/**
+ * HTTP authentication schemes the REST API accepts in the {@code Authorization} header.
+ */
 public enum AuthenticationScheme {
 
+    /** HTTP Basic, used to obtain a token from the {@code /auth} endpoints. */
     BASIC("Basic"),
+    /** Bearer token, used with a JWT to call the API resources. */
     BEARER("Bearer");
     private String scheme;
+    /** Realm named in the {@code WWW-Authenticate} header of 401 responses. */
     public static final String REALM = "OFBiz";
     AuthenticationScheme(String scheme) {
         this.scheme = scheme;

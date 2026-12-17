@@ -25,7 +25,8 @@ import java.util.Set;
 import java.util.concurrent.ConcurrentSkipListSet;
 
 /**
- *
+ * Base class of the artifacts shown by the webtools artifact information screens, such as entities, services, forms and
+ * controller requests. Artifacts are compared, sorted and hashed by their display type and display name.
  */
 public abstract class ArtifactInfoBase implements Comparable<ArtifactInfoBase> {
 
@@ -41,6 +42,10 @@ public abstract class ArtifactInfoBase implements Comparable<ArtifactInfoBase> {
 
     private String fullName = null;
 
+    /**
+     * Creates an artifact that belongs to a factory.
+     * @param aif the factory that holds the other artifacts and the reverse references between them
+     */
     public ArtifactInfoBase(ArtifactInfoFactory aif) {
         this.aif = aif;
     }
@@ -77,14 +82,32 @@ public abstract class ArtifactInfoBase implements Comparable<ArtifactInfoBase> {
         }
     }
 
+    /**
+     * {@return the name shown to the user, for widgets and controller artifacts followed by the file location}
+     */
     public abstract String getDisplayName();
 
+    /**
+     * {@return the kind of artifact as shown to the user, such as {@code Controller Request}}
+     */
     public abstract String getDisplayType();
 
+    /**
+     * Returns the location of the file that defines the artifact.
+     * @return the file location
+     * @throws MalformedURLException if the location cannot be converted to a URL
+     */
     public abstract URL getLocationURL() throws MalformedURLException;
 
+    /**
+     * {@return the artifact type ID, one of the {@code _TYPE_ID} constants of {@link ArtifactInfoFactory}}
+     */
     public abstract String getType();
 
+    /**
+     * {@return the ID of the artifact within its type: the name of an entity or service, the {@code location#name} of a
+     * widget or controller artifact, or the text of a service ECA rule}
+     */
     public abstract String getUniqueId();
 
     @Override

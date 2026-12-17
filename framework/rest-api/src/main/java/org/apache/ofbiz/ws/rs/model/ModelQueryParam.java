@@ -19,6 +19,10 @@
 package org.apache.ofbiz.ws.rs.model;
 
 
+/**
+ * Model of a {@code <queryParam>} element of an operation, which adds a query parameter to the generated OpenAPI document of
+ * a {@code get} operation.
+ */
 public class ModelQueryParam {
 
     private String name;
@@ -26,22 +30,24 @@ public class ModelQueryParam {
     private String type;
 
     /**
-     * @return the name
+     * {@return the query parameter name, from the {@code name} attribute}
      */
     public String getName() {
         return name;
     }
 
     /**
-     * @param name the name to set
+     * Sets the query parameter name.
+     * @param name the name, which must be that of an input parameter of the operation's service to be documented
      */
     public void setName(String name) {
         this.name = name;
     }
 
     /**
-     * @param name
-     * @return
+     * Sets the query parameter name and returns this instance.
+     * @param name the name, which must be that of an input parameter of the operation's service to be documented
+     * @return this {@link ModelQueryParam} instance
      */
     public ModelQueryParam name(String name) {
         this.name = name;
@@ -49,7 +55,7 @@ public class ModelQueryParam {
     }
 
     /**
-     * @return the description
+     * {@return the description, from the {@code description} attribute}
      */
     public String getDescription() {
         return description;
@@ -57,15 +63,17 @@ public class ModelQueryParam {
 
 
     /**
-     * @param description the description to set
+     * Sets the description.
+     * @param description the description; when empty, that of the service parameter is used
      */
     public void setDescription(String description) {
         this.description = description;
     }
 
     /**
-     * @param description
-     * @return
+     * Sets the description and returns this instance.
+     * @param description the description; when empty, that of the service parameter is used
+     * @return this {@link ModelQueryParam} instance
      */
     public ModelQueryParam description(String description) {
         this.description = description;
@@ -73,22 +81,24 @@ public class ModelQueryParam {
     }
 
     /**
-     * @return the type
+     * {@return the OpenAPI type, from the {@code type} attribute, or {@code string} when it is {@code null}}
      */
     public String getType() {
         return type != null ? type : "string";
     }
 
     /**
-     * @param type the type to set
+     * Sets the OpenAPI type.
+     * @param type the type, such as {@code string}, {@code integer} or {@code boolean}
      */
     public void setType(String type) {
         this.type = type;
     }
 
     /**
-     * @param type
-     * @return
+     * Sets the OpenAPI type and returns this instance.
+     * @param type the type, such as {@code string}, {@code integer} or {@code boolean}
+     * @return this {@link ModelQueryParam} instance
      */
     public ModelQueryParam type(String type) {
         this.type = type;

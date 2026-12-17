@@ -18,11 +18,19 @@
  */
 package org.apache.ofbiz.webtools.labelmanager;
 
+/**
+ * The value of a UI label for one locale, with its comment.
+ */
 public class LabelValue {
 
     private String labelValue = "";
     private String labelComment = "";
 
+    /**
+     * Creates a label value.
+     * @param labelValue the translated text
+     * @param labelComment the comment that precedes the value in the label file, may be empty
+     */
     public LabelValue(String labelValue, String labelComment) {
         this.labelValue = labelValue;
         this.labelComment = labelComment;

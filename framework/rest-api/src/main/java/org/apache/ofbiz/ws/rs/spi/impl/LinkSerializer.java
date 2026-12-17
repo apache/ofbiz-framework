@@ -27,6 +27,9 @@ import com.fasterxml.jackson.databind.SerializerProvider;
 
 import jakarta.ws.rs.core.Link;
 
+/**
+ * Jackson serializer, registered by {@link JacksonConfig}, that writes a JAX-RS {@link Link} as a flat JSON object.
+ */
 public class LinkSerializer extends JsonSerializer<jakarta.ws.rs.core.Link> {
     static final String HREF_PROPERTY = "href";
 

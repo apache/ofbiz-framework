@@ -40,6 +40,12 @@ public class EntityArtifactInfo extends ArtifactInfoBase {
     private Set<EntityArtifactInfo> entitiesRelatedOne = new ConcurrentSkipListSet<>();
     private Set<EntityArtifactInfo> entitiesRelatedMany = new ConcurrentSkipListSet<>();
 
+    /**
+     * Creates the artifact for an entity; its related entities are loaded by {@link #populateAll()}.
+     * @param entityName the entity name
+     * @param aif the factory the artifact belongs to
+     * @throws GenericEntityException if the entity is not defined or the entity model cannot be read
+     */
     public EntityArtifactInfo(String entityName, ArtifactInfoFactory aif) throws GenericEntityException {
         super(aif);
         this.modelEntity = aif.getModelEntity(entityName);
@@ -124,12 +130,18 @@ public class EntityArtifactInfo extends ArtifactInfoBase {
         return this.entitiesRelatedMany;
     }
 
-    /** Get the Services that use this Entity */
+    /**
+     * Get the Services that use this Entity
+     * @return the services, or {@code null} when none is known to use the entity
+     */
     public Set<ServiceArtifactInfo> getServicesUsingEntity() {
         return this.getAif().getAllServiceInfosReferringToEntityName().get(this.modelEntity.getEntityName());
     }
 
-    /** Get the Services called by Entity ECA */
+    /**
+     * Get the Services called by Entity ECA
+     * @return always an empty set, as the lookup is not implemented
+     */
     public Set<ServiceArtifactInfo> getServicesCalledByEntityEca() {
         Set<ServiceArtifactInfo> serviceSet = new HashSet<>();
         // TODO: implement this

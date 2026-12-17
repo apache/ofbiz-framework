@@ -28,6 +28,10 @@ import jakarta.servlet.ServletResponse;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
 
+/**
+ * Servlet filter of the {@code docs} web application that forwards {@code /<apiGroupPath>/swagger-ui.html} and
+ * {@code /<apiGroupPath>/redoc.html} to the one page of that name, so that every API group has its own documentation URL.
+ */
 public class OFBizOpenApiUiFilter implements Filter {
 
     @Override
