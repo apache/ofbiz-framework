@@ -226,11 +226,16 @@ tasks.withType(GroovyCompile) {
 // Enables Zip larger than 4 GB and more than 65535 entries
 tasks.withType(Zip) { zip64 = true }
 
-// Multiple SecretProvider plugins each contribute the same META-INF/services/ filename.
-// Only one provider should be enabled at a time (via ofbiz-component.xml enabled="true/false").
-// FIRST keeps the alphabetically first file during transitional states where two are temporarily enabled.
+// The resources of all the components go to the same folder, where the first file of a name is kept. The exception is
+// META-INF/services: several components can provide the same service, so their files are joined in component order.
 processResources {
     duplicatesStrategy = DuplicatesStrategy.EXCLUDE
+    def serviceFiles = sourceSets.main.resources.matching { include 'META-INF/services/*' }
+    doLast {
+        serviceFiles.files.groupBy { it.name }.findAll { name, files -> files.size() > 1 }.each { name, files ->
+            new File(destinationDir, "META-INF/services/${name}").setText(files.collect { it.getText('UTF-8') }.join('\n'), 'UTF-8')
+        }
+    }
 }
 
 // Secret keys written by generateSecretKeys: the file in the source tree, its path on the classpath, and the
