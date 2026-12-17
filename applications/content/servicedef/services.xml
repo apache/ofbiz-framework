@@ -467,6 +467,7 @@
     <service name="createOrRemoveProductFeatureDataResource" engine="java"
              location="org.apache.ofbiz.content.ContentManagementServices" invoke="createOrRemoveProductFeatureDataResource" auth="true" validate="false">
         <description>Create or remove ProductFeatureDataResource based on value of "action"</description>
+        <permission-service service-name="contentManagerPermission" main-action="UPDATE"/>
         <attribute name="action" type="String" mode="IN" optional="true"/>
         <attribute name="productFeatureId" type="String" mode="IN"/>
         <attribute name="dataResourceId" type="String" mode="IN"/>
