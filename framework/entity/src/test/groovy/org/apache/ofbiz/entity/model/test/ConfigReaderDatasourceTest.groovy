@@ -44,6 +44,10 @@ class ConfigReaderDatasourceTest extends BaseEntityConfigReaderTest {
                 fk-style="fk-style-test"
                 helper-class="org.apache.ofbiz.entity.datasource.GenericTest"
                 join-style="join-test"
+                max-column-name-size="61"
+                max-fk-name-size="63"
+                max-index-name-size="62"
+                max-table-name-size="60"
                 max-worker-pool-size="999"
                 offset-style="offset-style-test"
                 proxy-cursor-name="proxy-test"
@@ -85,6 +89,10 @@ class ConfigReaderDatasourceTest extends BaseEntityConfigReaderTest {
             assert getFkStyle() == 'fk-style-test'
             assert getHelperClass() == 'org.apache.ofbiz.entity.datasource.GenericTest'
             assert getJoinStyle() == 'join-test'
+            assert getMaxColumnNameSize() == 61
+            assert getMaxFkNameSize() == 63
+            assert getMaxIndexNameSize() == 62
+            assert getMaxTableNameSize() == 60
             assert getMaxWorkerPoolSize() == 999
             assert getOffsetStyle() == 'offset-style-test'
             assert getProxyCursorName() == 'proxy-test'
@@ -126,6 +134,10 @@ class ConfigReaderDatasourceTest extends BaseEntityConfigReaderTest {
                 fk-style="fk-style-test"
                 helper-class="org.apache.ofbiz.entity.datasource.GenericTest"
                 join-style="join-test"
+                max-column-name-size="61"
+                max-fk-name-size="63"
+                max-index-name-size="62"
+                max-table-name-size="60"
                 max-worker-pool-size="999"
                 offset-style="offset-style-test"
                 proxy-cursor-name="proxy-test"
@@ -167,6 +179,10 @@ class ConfigReaderDatasourceTest extends BaseEntityConfigReaderTest {
             assert getFkStyle() == 'fk-style-test'
             assert getHelperClass() == 'org.apache.ofbiz.entity.datasource.GenericTest'
             assert getJoinStyle() == 'join-test'
+            assert getMaxColumnNameSize() == 61
+            assert getMaxFkNameSize() == 63
+            assert getMaxIndexNameSize() == 62
+            assert getMaxTableNameSize() == 60
             assert getMaxWorkerPoolSize() == 999
             assert getOffsetStyle() == 'offset-style-test'
             assert getProxyCursorName() == 'proxy-test'
@@ -208,6 +224,10 @@ class ConfigReaderDatasourceTest extends BaseEntityConfigReaderTest {
                 fk-style="fk-style-test"
                 helper-class="org.apache.ofbiz.entity.datasource.GenericTest"
                 join-style="join-test"
+                max-column-name-size="61"
+                max-fk-name-size="63"
+                max-index-name-size="62"
+                max-table-name-size="60"
                 max-worker-pool-size="999"
                 offset-style="offset-style-test"
                 proxy-cursor-name="proxy-test"
@@ -243,6 +263,10 @@ class ConfigReaderDatasourceTest extends BaseEntityConfigReaderTest {
                 "fk-style": "fk-style-overridetest",
                 "helper-class": "org.apache.ofbiz.entity.datasource.GenericTest",
                 "join-style": "join-overridetest",
+                "max-column-name-size": "161",
+                "max-fk-name-size": "163",
+                "max-index-name-size": "162",
+                "max-table-name-size": "160",
                 "max-worker-pool-size": "777",
                 "offset-style": "offset-style-overridetest",
                 "proxy-cursor-name": "proxy-overridetest",
@@ -283,6 +307,10 @@ class ConfigReaderDatasourceTest extends BaseEntityConfigReaderTest {
             assert getFkStyle() == 'fk-style-overridetest'
             assert getHelperClass() == 'org.apache.ofbiz.entity.datasource.GenericTest'
             assert getJoinStyle() == 'join-overridetest'
+            assert getMaxColumnNameSize() == 161
+            assert getMaxFkNameSize() == 163
+            assert getMaxIndexNameSize() == 162
+            assert getMaxTableNameSize() == 160
             assert getMaxWorkerPoolSize() == 777
             assert getOffsetStyle() == 'offset-style-overridetest'
             assert getProxyCursorName() == 'proxy-overridetest'
@@ -475,6 +503,10 @@ class ConfigReaderDatasourceTest extends BaseEntityConfigReaderTest {
             "fk-style": "fk-style-overridetest",
             "helper-class": "org.apache.ofbiz.entity.datasource.GenericTest",
             "join-style": "join-overridetest",
+            "max-column-name-size": "161",
+            "max-fk-name-size": "163",
+            "max-index-name-size": "162",
+            "max-table-name-size": "160",
             "max-worker-pool-size": "777",
             "offset-style": "offset-style-overridetest",
             "proxy-cursor-name": "proxy-overridetest",
@@ -535,6 +567,10 @@ class ConfigReaderDatasourceTest extends BaseEntityConfigReaderTest {
             assert getFkStyle() == 'fk-style-overridetest'
             assert getHelperClass() == 'org.apache.ofbiz.entity.datasource.GenericTest'
             assert getJoinStyle() == 'join-overridetest'
+            assert getMaxColumnNameSize() == 161
+            assert getMaxFkNameSize() == 163
+            assert getMaxIndexNameSize() == 162
+            assert getMaxTableNameSize() == 160
             assert getMaxWorkerPoolSize() == 777
             assert getOffsetStyle() == 'offset-style-overridetest'
             assert getProxyCursorName() == 'proxy-overridetest'
@@ -630,6 +666,20 @@ class ConfigReaderDatasourceTest extends BaseEntityConfigReaderTest {
         datasource.with {
             assert ['over-reader1', 'over-reader2'] == getReadDataList()*.readerName
             assert getReadDataList().size() == 2
+        }
+    }
+
+    @Test
+    void testLoadDatasourceWithDefaultNameSizes() {
+        EntityConfig config = mockXmlAndHoconCgf('''
+    <datasource name="datasourcedeflt"/>''', '')
+        Datasource datasource = config.getDatasourceMap()?.datasourcedeflt
+        assert datasource
+        datasource.with {
+            assert getMaxTableNameSize() == 30
+            assert getMaxColumnNameSize() == 30
+            assert getMaxIndexNameSize() == 18
+            assert getMaxFkNameSize() == 18
         }
     }
 
