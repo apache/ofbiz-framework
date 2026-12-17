@@ -38,7 +38,7 @@ import org.apache.ofbiz.widget.model.ModelSingleForm;
 import org.xml.sax.SAXException;
 
 /**
- *
+ * Artifact information about a form or grid widget and the entities, services, requests and parent form it uses.
  */
 public class FormWidgetArtifactInfo extends ArtifactInfoBase {
     private static final String MODULE = FormWidgetArtifactInfo.class.getName();
@@ -54,6 +54,13 @@ public class FormWidgetArtifactInfo extends ArtifactInfoBase {
     private Set<ControllerRequestArtifactInfo> requestsLinkedToInForm = new ConcurrentSkipListSet<>();
     private Set<ControllerRequestArtifactInfo> requestsTargetedByInForm = new ConcurrentSkipListSet<>();
 
+    /**
+     * Creates the artifact for a form or grid; its references are loaded by {@link #populateAll()}.
+     * @param formName the form name
+     * @param formLocation the location of the form definition file, starting with {@code component://}
+     * @param aif the factory the artifact belongs to
+     * @throws GeneralException if the form definition file cannot be read or parsed
+     */
     public FormWidgetArtifactInfo(String formName, String formLocation, ArtifactInfoFactory aif) throws GeneralException {
         super(aif);
         this.formName = formName;
@@ -66,7 +73,9 @@ public class FormWidgetArtifactInfo extends ArtifactInfoBase {
     }
 
     /** note this is mean to be called after the object is created and added to the ArtifactInfoFactory.allFormInfos in
-     * ArtifactInfoFactory.getFormWidgetArtifactInfo */
+     * ArtifactInfoFactory.getFormWidgetArtifactInfo
+     * @throws GeneralException if the form cannot be analyzed or an artifact it refers to cannot be loaded
+     */
     public void populateAll() throws GeneralException {
         ArtifactInfoContext infoContext = new ArtifactInfoContext();
         ArtifactInfoGatherer infoGatherer = new ArtifactInfoGatherer(infoContext);

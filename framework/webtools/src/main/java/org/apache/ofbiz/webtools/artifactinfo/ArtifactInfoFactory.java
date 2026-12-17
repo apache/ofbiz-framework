@@ -71,12 +71,33 @@ public final class ArtifactInfoFactory {
 
     private static final UtilCache<String, ArtifactInfoFactory> ARTIFACT_INFO_FACTORY_CACHE = UtilCache.createUtilCache("ArtifactInfoFactory");
 
+    /**
+     * Artifact type ID of an entity.
+     */
     public static final String ENTITY_INFO_TYPE_ID = "entity";
+    /**
+     * Artifact type ID of a service.
+     */
     public static final String SERVICE_INFO_TYPE_ID = "service";
+    /**
+     * Artifact type ID of a service ECA rule.
+     */
     public static final String SERVICE_ECA_INFO_TYPE_ID = "serviceEca";
+    /**
+     * Artifact type ID of a form widget.
+     */
     public static final String FORM_WIDGET_INFO_TYPE_ID = "form";
+    /**
+     * Artifact type ID of a screen widget.
+     */
     public static final String SCREEN_WIDGET_INFO_TYPE_ID = "screen";
+    /**
+     * Artifact type ID of a controller request.
+     */
     public static final String CONTROLLER_REQ_INFO_TYPE_ID = "request";
+    /**
+     * Artifact type ID of a controller view.
+     */
     public static final String CONTROLLER_VIEW_INFO_TYPE_ID = "view";
 
     private final ModelReader entityModelReader;
@@ -269,6 +290,13 @@ public final class ArtifactInfoFactory {
         return allRequestInfosReferringToRequest;
     }
 
+    /**
+     * Returns the factory for a delegator from the cache, creating it on first use. Creating it analyzes the entities,
+     * services and web applications of all components, so the first call can take a long time.
+     * @param delegatorName the delegator name, or empty for {@code default}
+     * @return the factory, with all its artifacts loaded
+     * @throws GeneralException if the entity model or an artifact cannot be read
+     */
     public static ArtifactInfoFactory getArtifactInfoFactory(String delegatorName) throws GeneralException {
         if (UtilValidate.isEmpty(delegatorName)) {
             delegatorName = "default";

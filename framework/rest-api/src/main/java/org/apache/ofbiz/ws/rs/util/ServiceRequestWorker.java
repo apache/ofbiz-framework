@@ -24,7 +24,17 @@ import java.util.Map;
 import org.apache.ofbiz.service.ModelParam;
 import org.apache.ofbiz.service.ModelService;
 
+/**
+ * Helper that prepares service results for REST responses.
+ */
 public final class ServiceRequestWorker {
+    /**
+     * Collects the non-internal OUT parameters of a service from its result, in alphabetical order. Parameters missing from the
+     * result are included with a {@code null} value.
+     * @param service the service definition
+     * @param result the service result
+     * @return the response data, keyed by parameter name
+     */
     public static Map<String, Object> extractResponseData(ModelService service, Map<String, Object> result) {
         Map<String, Object> responseData = new LinkedHashMap<>();
         for (String outParamName : service.getOutParamNames()) {

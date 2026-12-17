@@ -44,6 +44,13 @@ public class ControllerRequestArtifactInfo extends ArtifactInfoBase {
     private Set<ControllerRequestArtifactInfo> requestsThatAreResponsesToThisRequest = new ConcurrentSkipListSet<>();
     private Set<ControllerViewArtifactInfo> viewsThatAreResponsesToThisRequest = new ConcurrentSkipListSet<>();
 
+    /**
+     * Creates the artifact for a request map; its references are loaded by {@link #populateAll()}.
+     * @param controllerXmlUrl the location of the controller file
+     * @param requestUri the {@code uri} of the request map
+     * @param aif the factory the artifact belongs to
+     * @throws GeneralException if the controller file does not define the request or cannot be read
+     */
     public ControllerRequestArtifactInfo(URL controllerXmlUrl, String requestUri, ArtifactInfoFactory aif) throws GeneralException {
         super(aif);
         this.controllerXmlUrl = controllerXmlUrl;
@@ -58,7 +65,10 @@ public class ControllerRequestArtifactInfo extends ArtifactInfoBase {
     }
 
     /** note this is mean to be called after the object is created and added to the ArtifactInfoFactory.allControllerRequestInfos in
-     * ArtifactInfoFactory.getControllerRequestArtifactInfo */
+     * ArtifactInfoFactory.getControllerRequestArtifactInfo
+     * @throws GeneralException if the service called by the request's event, or the target of a {@code request-redirect} or
+     *     {@code request-redirect-noparam} response, cannot be loaded; other missing targets are only logged
+     */
     public void populateAll() throws GeneralException {
         // populate serviceCalledByRequestEvent, requestsThatAreResponsesToThisRequest, viewsThatAreResponsesToThisRequest and related reverse maps
 
@@ -174,7 +184,10 @@ public class ControllerRequestArtifactInfo extends ArtifactInfoBase {
         return toString().hashCode();
     }
 
-    /** Get the Services that are called by this Request */
+    /**
+     * Get the Services that are called by this Request
+     * @return the service, or {@code null} when the request has no service event
+     */
     public ServiceArtifactInfo getServiceCalledByRequestEvent() {
         return serviceCalledByRequestEvent;
     }

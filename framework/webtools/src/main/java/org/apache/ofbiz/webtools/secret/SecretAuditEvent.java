@@ -58,10 +58,16 @@ public record SecretAuditEvent(
         String systemResourceId,
         String systemPropertyId) {
 
+    /**
+     * {@return a new builder, with {@code accessMode} set to {@code NOT_APPLICABLE} and no other value}
+     */
     public static Builder builder() {
         return new Builder();
     }
 
+    /**
+     * Builder of {@link SecretAuditEvent} instances. Fields that are not set stay {@code null}, except {@code accessMode}.
+     */
     public static final class Builder {
         private String userLoginId;
         private String clientIpAddress;
@@ -77,51 +83,111 @@ public record SecretAuditEvent(
 
         private Builder() { }
 
+        /**
+         * Sets the user the event is attributed to.
+         * @param v the user login ID, or {@code null} to let {@link SecretAuditLogger} use the current user of the delegator
+         * @return this builder
+         */
         public Builder userLoginId(String v) {
             userLoginId = v;
             return this;
         }
+        /**
+         * Sets the address the request came from.
+         * @param v the client IP address, or {@code null} outside an HTTP request
+         * @return this builder
+         */
         public Builder clientIpAddress(String v) {
             clientIpAddress = v;
             return this;
         }
+        /**
+         * Sets the logical name of the secret.
+         * @param v the key name, such as {@code jdbc-password.default}
+         * @return this builder
+         */
         public Builder secretKeyRef(String v) {
             secretKeyRef = v;
             return this;
         }
+        /**
+         * Sets where the secret is stored.
+         * @param v the target, such as {@code SYSTEM_PROPERTY} or {@code PASSWORDS_FILE}
+         * @return this builder
+         */
         public Builder secretTarget(String v) {
             secretTarget = v;
             return this;
         }
+        /**
+         * Sets the audited action, which is required.
+         * @param v the action, such as {@code STORE}, {@code SYNC} or {@code FLUSH_CACHE}
+         * @return this builder
+         */
         public Builder action(String v) {
             action = v;
             return this;
         }
+        /**
+         * Sets how the secret was accessed.
+         * @param v the access mode, such as {@code PROVIDER_CALL}; {@code NOT_APPLICABLE} when this method is not called
+         * @return this builder
+         */
         public Builder accessMode(String v) {
             accessMode = v;
             return this;
         }
+        /**
+         * Sets the name of the secret provider that was active.
+         * @param v the provider name
+         * @return this builder
+         */
         public Builder providerType(String v) {
             providerType = v;
             return this;
         }
+        /**
+         * Sets the outcome of the action, which is required.
+         * @param v the outcome, such as {@code SUCCESS}, {@code FAILURE} or {@code DENIED}
+         * @return this builder
+         */
         public Builder outcome(String v) {
             outcome = v;
             return this;
         }
+        /**
+         * Sets the kind of error of a failed action.
+         * @param v the error category, such as {@code PROVIDER_ERROR}
+         * @return this builder
+         */
         public Builder errorCategory(String v) {
             errorCategory = v;
             return this;
         }
+        /**
+         * Sets the resource of the {@code SystemProperty} record concerned.
+         * @param v the {@code systemResourceId}
+         * @return this builder
+         */
         public Builder systemResourceId(String v) {
             systemResourceId = v;
             return this;
         }
+        /**
+         * Sets the property of the {@code SystemProperty} record concerned.
+         * @param v the {@code systemPropertyId}
+         * @return this builder
+         */
         public Builder systemPropertyId(String v) {
             systemPropertyId = v;
             return this;
         }
 
+        /**
+         * Creates the event from the values set so far.
+         * @return the event
+         * @throws NullPointerException if the action or the outcome is not set
+         */
         public SecretAuditEvent build() {
             Objects.requireNonNull(action, "SecretAuditEvent.action is required");
             Objects.requireNonNull(outcome, "SecretAuditEvent.outcome is required");

@@ -18,21 +18,26 @@
  *******************************************************************************/
 package org.apache.ofbiz.ws.rs.model;
 
+/**
+ * Model of a {@code <mapping>} element of an {@code <api>}: names the class of the elements of a list parameter, so that
+ * the generated OpenAPI document can describe them.
+ */
 public class ModelMapping {
 
     private String name;
     private String className;
 
     /**
-     * @return the name
+     * {@return the name of the list service parameter the mapping applies to, from the {@code name} attribute}
      */
     public String getName() {
         return name;
     }
 
     /**
-     * @param name
-     * @return
+     * Sets the name of the list service parameter the mapping applies to and returns this instance.
+     * @param name the service parameter name
+     * @return this {@link ModelMapping} instance
      */
     public ModelMapping name(String name) {
         this.name = name;
@@ -40,22 +45,24 @@ public class ModelMapping {
     }
 
     /**
-     * @param name the name to set
+     * Sets the name of the list service parameter the mapping applies to.
+     * @param name the service parameter name
      */
     public void setName(String name) {
         this.name = name;
     }
 
     /**
-     * @return the className
+     * {@return the fully qualified name of the list element class, from the {@code className} attribute}
      */
     public String getClassName() {
         return className;
     }
 
     /**
-     * @param className
-     * @return
+     * Sets the class of the list elements and returns this instance.
+     * @param className the fully qualified class name
+     * @return this {@link ModelMapping} instance
      */
     public ModelMapping className(String className) {
         this.className = className;
@@ -63,7 +70,8 @@ public class ModelMapping {
     }
 
     /**
-     * @param className the className to set
+     * Sets the class of the list elements.
+     * @param className the fully qualified class name
      */
     public void setClassName(String className) {
         this.className = className;

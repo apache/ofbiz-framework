@@ -44,7 +44,7 @@ import org.apache.ofbiz.service.group.GroupServiceModel;
 import org.apache.ofbiz.service.group.ServiceGroupReader;
 
 /**
- *
+ * Artifact information about a service and the entities, services and service ECA rules it uses.
  */
 public class ServiceArtifactInfo extends ArtifactInfoBase {
     private static final String MODULE = ServiceArtifactInfo.class.getName();
@@ -56,6 +56,12 @@ public class ServiceArtifactInfo extends ArtifactInfoBase {
     private Set<ServiceArtifactInfo> servicesCalledByThisService = new ConcurrentSkipListSet<>();
     private Set<ServiceEcaArtifactInfo> serviceEcasTriggeredByThisService = new ConcurrentSkipListSet<>();
 
+    /**
+     * Creates the artifact for a service; its references are loaded by {@link #populateAll()}.
+     * @param serviceName the service name
+     * @param aif the factory the artifact belongs to
+     * @throws GeneralException if the service is not defined
+     */
     public ServiceArtifactInfo(String serviceName, ArtifactInfoFactory aif) throws GeneralException {
         super(aif);
         this.modelService = aif.getModelService(serviceName);
@@ -64,7 +70,7 @@ public class ServiceArtifactInfo extends ArtifactInfoBase {
     /**
      * This must be called after creation from the ArtifactInfoFactory after this class has been put into the global Map in order to avoid recursive
      * initialization
-     * @throws GeneralException
+     * @throws GeneralException if an entity, service or service ECA rule used by the service cannot be loaded
      */
     public void populateAll() throws GeneralException {
         this.populateUsedEntities();

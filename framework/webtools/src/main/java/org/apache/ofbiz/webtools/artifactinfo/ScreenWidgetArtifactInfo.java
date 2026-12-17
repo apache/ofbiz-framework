@@ -52,6 +52,13 @@ public class ScreenWidgetArtifactInfo extends ArtifactInfoBase {
     private Set<FormWidgetArtifactInfo> formsIncludedInThisScreen = new ConcurrentSkipListSet<>();
     private Set<ControllerRequestArtifactInfo> requestsLinkedToInScreen = new ConcurrentSkipListSet<>();
 
+    /**
+     * Creates the artifact for a screen; its references are loaded by {@link #populateAll()}.
+     * @param screenName the screen name
+     * @param screenLocation the location of the screen definition file, starting with {@code component://}
+     * @param aif the factory the artifact belongs to
+     * @throws GeneralException if the screen is not defined or its definition file cannot be read or parsed
+     */
     public ScreenWidgetArtifactInfo(String screenName, String screenLocation, ArtifactInfoFactory aif) throws GeneralException {
         super(aif);
         this.screenName = screenName;

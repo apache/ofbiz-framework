@@ -20,10 +20,18 @@ package org.apache.ofbiz.webtools.labelmanager;
 
 import java.io.File;
 
+/**
+ * A UI label XML file and the component it belongs to.
+ */
 public class LabelFile {
     private final File file;
     private final String componentName;
 
+    /**
+     * Creates the description of a label file.
+     * @param file the label file
+     * @param componentName the name of the component that contains it
+     */
     protected LabelFile(File file, String componentName) {
         this.file = file;
         this.componentName = componentName;

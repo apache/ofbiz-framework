@@ -32,8 +32,11 @@ import org.apache.ofbiz.base.util.UtilValidate;
  */
 public final class RestQueryOptions {
 
+    /** Page index used when the request gives none; page indexes start at zero. */
     public static final int DEFAULT_PAGE_INDEX = 0;
+    /** Page size used when the request gives none. */
     public static final int DEFAULT_PAGE_SIZE = 20;
+    /** Largest page size a request may ask for; a larger one is rejected, not reduced. */
     public static final int MAX_PAGE_SIZE = 100;
 
     private static final Set<String> RESERVED_PARAMETERS = Set.of(

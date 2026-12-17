@@ -22,33 +22,58 @@ import java.util.List;
 
 import org.apache.ofbiz.base.model.DomainModel;
 
+/**
+ * Example order used as the {@code Order} parameter of the {@code createRestOrderExample} service, showing how a
+ * {@link DomainModel} describes a nested JSON request body.
+ */
 public final class RestOrderExample extends DomainModel {
 
     private String orderId;
     private String customerName;
     private List<RestOrderItemExample> items;
 
+    /**
+     * {@return the order id, or {@code null} when the request gave none}
+     */
     public String getOrderId() {
         return orderId;
     }
 
+    /**
+     * Sets the order id, which the example service returns unchanged.
+     * @param orderId the order id
+     */
     public void setOrderId(String orderId) {
         this.orderId = orderId;
     }
 
 
+    /**
+     * {@return the customer name}
+     */
     public String getCustomerName() {
         return customerName;
     }
 
+    /**
+     * Sets the customer name.
+     * @param customerName the customer name
+     */
     public void setCustomerName(String customerName) {
         this.customerName = customerName;
     }
 
+    /**
+     * {@return the order items, or {@code null} when the request gave none}
+     */
     public List<RestOrderItemExample> getItems() {
         return items;
     }
 
+    /**
+     * Sets the order items.
+     * @param items the order items
+     */
     public void setItems(List<RestOrderItemExample> items) {
         this.items = items;
     }

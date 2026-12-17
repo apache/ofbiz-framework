@@ -30,6 +30,9 @@ import org.apache.ofbiz.base.util.UtilXml;
 import org.w3c.dom.Element;
 import org.xml.sax.SAXException;
 
+/**
+ * Reads the {@code *.rest.xml} files that define REST resources into {@link ModelApi} objects.
+ */
 public final class ModelApiReader {
     private static final String MODULE = ModelApiReader.class.getName();
 
