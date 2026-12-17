@@ -85,7 +85,6 @@ import org.apache.ofbiz.widget.model.ModelScreenWidget;
 import org.apache.ofbiz.widget.model.ModelScreenWidget.Column;
 import org.apache.ofbiz.widget.model.ModelScreenWidget.ColumnContainer;
 import org.apache.ofbiz.widget.model.ModelScreenWidget.Container;
-import org.apache.ofbiz.widget.model.ModelScreenWidget.Content;
 import org.apache.ofbiz.widget.model.ModelScreenWidget.DecoratorScreen;
 import org.apache.ofbiz.widget.model.ModelScreenWidget.DecoratorSection;
 import org.apache.ofbiz.widget.model.ModelScreenWidget.DecoratorSectionInclude;
@@ -141,14 +140,6 @@ public final class ArtifactInfoGatherer implements ModelWidgetVisitor, ModelActi
     public void visit(Container container) throws Exception {
         for (ModelScreenWidget widget : container.getSubWidgets()) {
             widget.accept(this);
-        }
-    }
-
-    @Override
-    public void visit(Content content) throws Exception {
-        infoContext.addEntityName("Content");
-        if (!content.getDataResourceId().isEmpty()) {
-            infoContext.addEntityName("DataResource");
         }
     }
 
