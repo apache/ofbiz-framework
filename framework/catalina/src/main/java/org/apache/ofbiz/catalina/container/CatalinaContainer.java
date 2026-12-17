@@ -41,7 +41,6 @@ import org.apache.catalina.Globals;
 import org.apache.catalina.Host;
 import org.apache.catalina.LifecycleException;
 import org.apache.catalina.Valve;
-import org.apache.catalina.authenticator.SingleSignOn;
 import org.apache.catalina.connector.Connector;
 import org.apache.catalina.core.StandardContext;
 import org.apache.catalina.core.StandardEngine;
@@ -73,7 +72,6 @@ import org.apache.ofbiz.base.start.Start;
 import org.apache.ofbiz.base.start.StartupCommand;
 import org.apache.ofbiz.base.util.Debug;
 import org.apache.ofbiz.base.util.UtilValidate;
-import org.apache.ofbiz.entity.util.EntityUtilProperties;
 import org.apache.ofbiz.webapp.WebAppUtil;
 import org.apache.tomcat.JarScanner;
 import org.apache.tomcat.util.IntrospectionUtils;
@@ -109,20 +107,6 @@ public class CatalinaContainer implements Container {
         Engine engine = prepareTomcatEngine(tomcat, engineConfig);
         Host host = prepareHost(tomcat, null);
 
-        // add realm and valve for Tomcat SSO
-        if (EntityUtilProperties.propertyValueEquals("security", "security.login.tomcat.sso", "true")) {
-            boolean useEncryption = EntityUtilProperties.propertyValueEquals("security", "password.encrypt", "true");
-            OFBizRealm ofBizRealm = new OFBizRealm();
-            if (useEncryption) {
-                ofBizRealm.setCredentialHandler(new HashedCredentialHandler());
-            } else {
-                ofBizRealm.setCredentialHandler(new SimpleCredentialHandler());
-            }
-            host.setRealm(ofBizRealm);
-            // CHECKSTYLE_OFF: ALMOST_ALL
-            ((StandardHost) host).addValve(new SingleSignOn());
-            // CHECKSTYLE_ON: ALMOST_ALL
-        }
         ErrorReportValve errorReportValve = new ErrorReportValve();
         errorReportValve.setShowServerInfo(false);
         // CHECKSTYLE_OFF: ALMOST_ALL
