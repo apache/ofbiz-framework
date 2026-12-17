@@ -50,6 +50,7 @@ import org.apache.ofbiz.security.SecurityConfigurationException;
 import org.apache.ofbiz.security.SecurityFactory;
 import org.apache.ofbiz.service.LocalDispatcher;
 import org.apache.ofbiz.service.ServiceContainer;
+import org.apache.ofbiz.webapp.control.ControlServlet;
 import org.apache.ofbiz.webapp.event.RequestBodyMapHandlerFactory;
 import org.apache.tomcat.util.descriptor.DigesterFactory;
 import org.apache.tomcat.util.descriptor.web.ServletDef;
@@ -87,18 +88,14 @@ public final class WebAppUtil {
         Assert.notNull("webAppInfo", webAppInfo);
         String servletMapping = null;
         WebXml webXml = getWebXml(webAppInfo);
-        for (ServletDef servletDef : webXml.getServlets().values()) {
-            if ("org.apache.ofbiz.webapp.control.ControlServlet".equals(servletDef.getServletClass())
-                    || "org.apache.ofbiz.product.category.SeoControlServlet".equals(servletDef.getServletClass())) {
-                String servletName = servletDef.getServletName();
-                // Catalina servlet mappings: key = url-pattern, value = servlet-name.
-                for (Entry<String, String> entry : webXml.getServletMappings().entrySet()) {
-                    if (servletName.equals(entry.getValue())) {
-                        servletMapping = entry.getKey();
-                        break;
-                    }
+        String servletName = getControlServletName(webXml);
+        if (servletName != null) {
+            // Catalina servlet mappings: key = url-pattern, value = servlet-name.
+            for (Entry<String, String> entry : webXml.getServletMappings().entrySet()) {
+                if (servletName.equals(entry.getValue())) {
+                    servletMapping = entry.getKey();
+                    break;
                 }
-                break;
             }
         }
         if (servletMapping == null) {
@@ -109,6 +106,41 @@ public final class WebAppUtil {
         servletMapping = servletMapping.replace("*", "");
         String servletPath = webAppInfo.getContextRoot().concat(servletMapping);
         return servletPath;
+    }
+
+    /**
+     * Returns the name of the control servlet of a web application: the {@link ControlServlet} if there is one,
+     * otherwise a servlet whose class extends it.
+     * @param webXml the content of the <code>web.xml</code> file
+     * @return the servlet name, or null if the web application has no control servlet
+     */
+    private static String getControlServletName(WebXml webXml) {
+        for (ServletDef servletDef : webXml.getServlets().values()) {
+            if (ControlServlet.class.getName().equals(servletDef.getServletClass())) {
+                return servletDef.getServletName();
+            }
+        }
+        for (ServletDef servletDef : webXml.getServlets().values()) {
+            if (isControlServlet(servletDef.getServletClass())) {
+                return servletDef.getServletName();
+            }
+        }
+        return null;
+    }
+
+    private static boolean isControlServlet(String className) {
+        // a servlet defined by a JSP file has no class
+        if (className == null) {
+            return false;
+        }
+        try {
+            // the class is not initialized, because the servlet may never be used
+            Class<?> servletClass = Class.forName(className, false, Thread.currentThread().getContextClassLoader());
+            return ControlServlet.class.isAssignableFrom(servletClass);
+        } catch (ClassNotFoundException | LinkageError e) {
+            Debug.logWarning("Could not load the servlet class " + className + ": " + e, MODULE);
+            return false;
+        }
     }
 
     public static boolean isDistributable(WebappInfo appinfo) throws IOException, SAXException {
