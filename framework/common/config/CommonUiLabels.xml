@@ -4237,21 +4237,6 @@
         <value xml:lang="zh">界面上有什么？</value>
         <value xml:lang="zh-TW">螢幕上有什麼？</value>
     </property>
-    <property key="CommonExtHelpTitle">
-        <value xml:lang="ar">شاشة المساعدة</value>
-        <value xml:lang="cs">Obrazovka nápovědy.</value>
-        <value xml:lang="en">Help screen.</value>
-        <value xml:lang="es">Pantalla de ayuda.</value>
-        <value xml:lang="es-CL">Pantalla de Ayuda.</value>
-        <value xml:lang="fr">Ecran d'aide</value>
-        <value xml:lang="it">Videata di aiuto.</value>
-        <value xml:lang="ja">ヘルプ画面</value>
-        <value xml:lang="pt-BR">Tela de Ajuda.</value>
-        <value xml:lang="ru">Помощь экрана.</value>
-        <value xml:lang="vi">Màn hình trợ giúp</value>
-        <value xml:lang="zh">帮助界面。</value>
-        <value xml:lang="zh-TW">說明畫面.</value>
-    </property>
     <property key="CommonExtHelpUsedFor">
         <value xml:lang="ar">لماذا يستخدم؟</value>
         <value xml:lang="cs">K čemu je to použito?</value>
@@ -4265,20 +4250,6 @@
         <value xml:lang="vi">Thông tin này được sử dụng để làm gì</value>
         <value xml:lang="zh">它是用来做什么用的？</value>
         <value xml:lang="zh-TW">它是用來做什麼用的？</value>
-    </property>
-    <property key="CommonExtIndex">
-        <value xml:lang="ar">فهرس</value>
-        <value xml:lang="cs">Obsah</value>
-        <value xml:lang="en">Index</value>
-        <value xml:lang="es">Índice</value>
-        <value xml:lang="fr">Index</value>
-        <value xml:lang="it">Indice</value>
-        <value xml:lang="ja">インデックス</value>
-        <value xml:lang="pt-BR">Índice</value>
-        <value xml:lang="ru">Счетчик</value>
-        <value xml:lang="vi">Chỉ mục</value>
-        <value xml:lang="zh">索引</value>
-        <value xml:lang="zh-TW">索引</value>
     </property>
     <property key="CommonExternalDevice">
         <value xml:lang="ar">جهاز خارجي</value>
@@ -8924,27 +8895,6 @@
         <value xml:lang="nl">Periode</value>
         <value xml:lang="zh">时间段</value>
     </property>
-    <property key="CommonPermissionError">
-        <value xml:lang="ar">خطأ في الصلاحية</value>
-        <value xml:lang="cs">Chyba oprávnění</value>
-        <value xml:lang="de">Berechtigungsfehler</value>
-        <value xml:lang="en">Permission Error</value>
-        <value xml:lang="es">Error de permisos de acceso</value>
-        <value xml:lang="es-CL">Error de Permisos</value>
-        <value xml:lang="fr">Erreur de droits d'accès, autorisations insuffisantes</value>
-        <value xml:lang="hi-IN">अनुमति त्रुटि</value>
-        <value xml:lang="it">Errore permesso</value>
-        <value xml:lang="ja">権限エラー</value>
-        <value xml:lang="nl">Toegangsfout</value>
-        <value xml:lang="pt">Erro de Permissão</value>
-        <value xml:lang="ro">Eroare Permis</value>
-        <value xml:lang="ru">Ошибка разрешения</value>
-        <value xml:lang="th">ผิดพลาดการอนุญาต</value>
-        <value xml:lang="vi">Lỗi phân quyền</value>
-        <value xml:lang="zh">权限错误</value>
-        <value xml:lang="zh-CN">许可检查错误</value>
-        <value xml:lang="zh-TW">權限錯誤</value>
-    </property>
     <property key="CommonPermissionErrorMessage">
         <value xml:lang="ar">خطأ أمني: لتشغيل ${resourceDescription} يجب أن تتوافر لك واحد من الصلاحيات التالية: EXAMPLE_${mainAction} EXAMPLE_ADMIN</value>
         <value xml:lang="cs">Chyba oprávnění: Pro spuštění ${resourceDescription} musíte mít jedno z těchto oprávnění:   EXAMPLE_${mainAction} EXAMPLE_ADMIN</value>
@@ -10812,19 +10762,6 @@
         <value xml:lang="vi">Lựa chọn cổng thông tin...</value>
         <value xml:lang="zh">选择门户页面...</value>
         <value xml:lang="zh-TW">選擇入口網頁...</value>
-    </property>
-    <property key="CommonSelectPortletToHelp">
-        <value xml:lang="ar">إختر مدخل تود أن تتلقى المساعدة فيه ...</value>
-        <value xml:lang="cs">Vyberte požadovaný portlet pro pomoc...</value>
-        <value xml:lang="de">Wählen Sie ein Portlet aus, an dem Sie mitarbeiten wollen....</value>
-        <value xml:lang="en">Select a portlet you would like to have help on....</value>
-        <value xml:lang="es">Seleccione un portlet del que desee obtener ayuda....</value>
-        <value xml:lang="fr">Liste des portlets contenues dans cette page, sélectionnez celle pour laquelle vous souhaitez de l'aide</value>
-        <value xml:lang="ja">ヘルプを参照したいポートレットを選択してください....</value>
-        <value xml:lang="ru">Выберите портлет, который вам может помочь</value>
-        <value xml:lang="vi">Lựa chọn một ứng dụng porlet mà muốn có sự giúp đỡ...</value>
-        <value xml:lang="zh">选择一个你希望有帮助信息的小窗口...</value>
-        <value xml:lang="zh-TW">選擇一個你希望有助益的Portlet...</value>
     </property>
     <property key="CommonSelected">
         <value xml:lang="ar">مختارة</value>

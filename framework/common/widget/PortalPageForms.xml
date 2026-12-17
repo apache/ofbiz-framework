@@ -116,19 +116,6 @@ under the License.
         <field name="description" title="${uiLabelMap.CommonDescription}"><display/></field>
     </form>
 
-    <form name="PortletList" type="list" separate-columns="true" list-name="portlets"
-        odd-row-style="alternate-row" header-row-style="header-row-2" default-table-style="basic-table hover-bar">
-        <actions>
-            <entity-and entity-name="PortalPagePortletView" list="portlets">
-                <field-map field-name="portalPageId" from-field="parameters.portalPageId"/>
-            </entity-and>
-        </actions>
-        <field name="portletName">
-            <hyperlink also-hidden="false" target="showHelp?helpTopic=HELP_${portalPortletId}" description="${portletName}" ></hyperlink>
-        </field>
-        <field name="description"><display/></field>
-    </form>
-
     <form name="FindGenericEntity" type="single" target="list${entity}" title="" focus-field-name="idName">
         <field name="idName" title="${uiLabelMap.FormFieldTitle_${pkIdName}"><text size="16"/></field>
         <field name="idName_op" ><hidden value="contains"/></field>

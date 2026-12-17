@@ -59,7 +59,6 @@ under the License.
         <property name="VT_STYLESHEET['add']" value="/rainbowstone/flag-icon.min.css"/>
         <property name="VT_STYLESHEET['add']" value="/rainbowstone/javascript.css"/>
         <property name="VT_RTL_STYLESHEET['add']" value="/rainbowstone/stylertl.css"/>
-        <property name="VT_HELPSTYLESHEET['add']" value="/rainbowstone/help.css"/>
     </theme-properties>
 
     <templates>
