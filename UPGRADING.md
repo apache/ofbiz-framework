@@ -63,6 +63,15 @@ the same pull request.
   in its `org/apache/ofbiz/<component>/freemarker-whitelist.properties` resource, and all the files are joined at
   startup. Entries you added to the framework file keep working. Entries you removed from it to narrow the whitelist
   come back from the component files: remove them from the file of the component that provides the class.
+* The Tomcat SSO login option is removed ([OFBIZ-13963](https://issues.apache.org/jira/browse/OFBIZ-13963)): the
+  `security.login.tomcat.sso` property no longer has any effect, and `OFBizRealm`, `HashedCredentialHandler`,
+  `SimpleCredentialHandler` and `AuthenticationContext.METHOD_TOMCAT_SSO` are gone. To log users in from an external
+  authentication solution or a reverse proxy, use `security.login.http.servlet.remoteuserlogin.allow`.
+* `security.login.tomcat.sso.mfaTrusted`, which also applied to the remote user login, is renamed to
+  `security.login.http.servlet.remoteuserlogin.mfaTrusted`
+  ([OFBIZ-13963](https://issues.apache.org/jira/browse/OFBIZ-13963)). If you set it to `true`, in `security.properties`
+  or in a `SystemProperty` record, set the new property instead; the old name is ignored, and the remote user login is
+  then not trusted to have performed MFA.
 
 ### Custom code
 

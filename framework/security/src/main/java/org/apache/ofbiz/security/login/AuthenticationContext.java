@@ -43,10 +43,11 @@ public final class AuthenticationContext implements Serializable {
     public static final String METHOD_JWT = "JWT";
     /** Authentication by a trusted HTTP header; MFA is satisfied when {@code security.login.http.header.mfaTrusted} is true. */
     public static final String METHOD_HTTP_HEADER = "HTTP_HEADER";
-    /** Authentication by the servlet remote user; MFA is satisfied when {@code security.login.tomcat.sso.mfaTrusted} is true. */
+    /**
+     * Authentication by the servlet remote user; MFA is satisfied when
+     * {@code security.login.http.servlet.remoteuserlogin.mfaTrusted} is true.
+     */
     public static final String METHOD_REMOTE_USER = "REMOTE_USER";
-    /** Authentication by Tomcat single sign-on; MFA is satisfied when {@code security.login.tomcat.sso.mfaTrusted} is true. */
-    public static final String METHOD_TOMCAT_SSO = "TOMCAT_SSO";
     /** Authentication by X.509 client certificate; MFA is satisfied when {@code security.login.cert.mfaTrusted} is true. */
     public static final String METHOD_X509 = "X509";
     /** Authentication by external login key; MFA is satisfied when the context is marked as upstream trusted. */
@@ -237,8 +238,9 @@ public final class AuthenticationContext implements Serializable {
             return "true".equalsIgnoreCase(getProperty("security", "security.login.http.header.mfaTrusted", "false", delegator));
         }
 
-        if (METHOD_REMOTE_USER.equalsIgnoreCase(authMethod) || METHOD_TOMCAT_SSO.equalsIgnoreCase(authMethod)) {
-            return "true".equalsIgnoreCase(getProperty("security", "security.login.tomcat.sso.mfaTrusted", "false", delegator));
+        if (METHOD_REMOTE_USER.equalsIgnoreCase(authMethod)) {
+            return "true".equalsIgnoreCase(getProperty("security",
+                    "security.login.http.servlet.remoteuserlogin.mfaTrusted", "false", delegator));
         }
 
         if (METHOD_X509.equalsIgnoreCase(authMethod)) {

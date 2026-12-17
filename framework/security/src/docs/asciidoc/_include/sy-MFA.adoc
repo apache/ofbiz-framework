@@ -106,9 +106,9 @@ Append-only security audit entity:
 | **Known limitation, confirmed by live testing:** if assurance is missing, `checkJWTLogin` correctly creates the challenge and returns `authFactorRequired`/`authFactorEnrollmentRequired` -- but this runs as a controller *preprocessor* event, and `RequestHandler`'s preprocessor loop (core OFBiz, unrelated to this PR) only honors a `success` return from preprocessor events; any other value is logged and discarded. The challenge is created server-side but never shown, so the request silently falls through unauthenticated instead of prompting for a second factor.
 | `security.jwt.mfa.amr.trusted` and `security.jwt.mfa.acr.trusted` configure trusted identity providers. Only affects JWT-authenticated users who already have an active factor or are in an MFA-mandated security group; non-MFA users are unaffected.
 
-| *5. HTTP Header, Remote-User/Tomcat SSO & Client Certificate* (Proxy / mTLS)
+| *5. HTTP Header, Remote-User & Client Certificate* (Proxy / mTLS)
 | `LoginWorker.checkRequestHeaderLogin()`, `checkServletRequestRemoteUserLogin()`, `check509CertLogin()` (all preprocessors) -> `loginUserWithUserLoginId()`
-| Reverse proxy, servlet-container SSO, or TLS layer asserts primary identity for `REMOTE_USER`, Tomcat SSO, or an X.509 client certificate.
+| Reverse proxy, external authentication solution, or TLS layer asserts primary identity for `REMOTE_USER` or an X.509 client certificate.
 | **Same known limitation as JWT SSO above, verified by live `curl` testing against this branch:** when MFA is required, `loginUserWithUserLoginId` returns `authFactorRequired`, but since all three entry points above are controller preprocessors, that return value is swallowed by `RequestHandler` the same way, and the challenge is never shown. The user is left effectively anonymous for that request rather than being prompted or rejected.
 | Configurable perimeter trust: `security.login.http.header.mfaTrusted=false` by default. **This is a pre-existing OFBiz `RequestHandler` preprocessor constraint, not something introduced or fixed by this PR; it would need either a core framework change (letting preprocessors render a view) or moving these checks off the preprocessor chain to resolve.** Only affects users who already have an active factor or are in an MFA-mandated security group; non-MFA users authenticate normally through these channels.
 
@@ -184,7 +184,7 @@ security.jwt.mfa.issuers.trusted=
 
 # External perimeter proxy/SSO/client-certificate MFA trust toggles (default: false)
 security.login.http.header.mfaTrusted=false
-security.login.tomcat.sso.mfaTrusted=false
+security.login.http.servlet.remoteuserlogin.mfaTrusted=false
 security.login.cert.mfaTrusted=false
 
 # Security-alert emails on factor enroll/revoke/recovery (and optionally successful MFA login):

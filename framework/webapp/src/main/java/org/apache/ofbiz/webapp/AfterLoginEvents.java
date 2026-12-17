@@ -58,7 +58,7 @@ public class AfterLoginEvents {
             return "success";
         }
 
-        // guard against re-popup while moving to other web application when tomcat SSO is enabled
+        // guard against re-popup while moving to another web application while already logged in
         if (!"login".equals(request.getAttribute("thisRequestUri"))) {
             return "success";
         }
