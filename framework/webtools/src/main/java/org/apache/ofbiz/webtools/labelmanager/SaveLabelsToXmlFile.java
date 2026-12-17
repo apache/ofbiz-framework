@@ -42,11 +42,25 @@ import org.w3c.dom.Document;
 import org.w3c.dom.Element;
 import org.w3c.dom.Node;
 
+/**
+ * Service of the webtools label manager that writes changes to a UI label file.
+ */
 public class SaveLabelsToXmlFile {
 
     private static final String RESOURCE = "WebtoolsUiLabels";
     private static final String MODULE = SaveLabelsToXmlFile.class.getName();
 
+    /**
+     * Implements the {@code saveLabelsToXmlFile} service: removes, updates or adds one label and rewrites its label file with
+     * the Apache license header, then clears the resource bundle cache so that the change is visible at once.
+     * @param dctx the dispatch context
+     * @param context the service context: {@code fileName}, the name of a known label file; {@code key} and
+     *     {@code keyComment}; {@code removeLabel}, which when not empty removes the label; {@code confirm}, which when not
+     *     empty updates the label if {@code update_label} is {@code Y} and adds it otherwise; the parallel lists
+     *     {@code localeNames}, {@code localeValues} and {@code localeComments}; and {@code locale}
+     * @return a success result; an error result when a label to add already exists, has no key or has no value; or a failure
+     *     result when the file is unknown or cannot be read or written
+     */
     public static Map<String, Object> saveLabelsToXmlFile(DispatchContext dctx, Map<String, ? extends Object> context) {
         Locale locale = (Locale) context.get("locale");
         String fileName = (String) context.get("fileName");

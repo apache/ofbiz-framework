@@ -74,6 +74,15 @@ public final class SecretManagerEvents {
 
     private SecretManagerEvents() { }
 
+    /**
+     * Encrypts and stores the secrets of an uploaded CSV file. The whole file is validated first and rejected if any row is
+     * invalid; after that, a row that cannot be stored does not stop the others. Requires the {@code SECRET_MAINT} or
+     * {@code ENTITY_MAINT} permission.
+     * @param request the HTTP request with the file in its {@code uploadedFile} part; it receives the number of stored secrets
+     *     in {@code _EVENT_MESSAGE_} and any problems in {@code _ERROR_MESSAGE_} or {@code _ERROR_MESSAGE_LIST_}
+     * @param response the HTTP response, not used
+     * @return {@code success} when every row was stored, otherwise {@code error}
+     */
     public static String uploadEncryptedSecrets(HttpServletRequest request, HttpServletResponse response) {
         Delegator delegator = (Delegator) request.getAttribute("delegator");
         Security security = (Security) request.getAttribute("security");
@@ -299,6 +308,18 @@ public final class SecretManagerEvents {
     private static final int MAX_EXPORT_ROWS = 50000;
     private static final int MAX_EXPORT_WINDOW_DAYS = 90;
 
+    /**
+     * Writes the {@code SecretAuditLog} records of a date range to the response as a CSV file, oldest first. At most 50000
+     * records are written, with a notice in the first line when there are more. Requires the {@code SECRET_AUDIT_VIEW} or
+     * {@code ENTITY_MAINT} permission.
+     * @param request the HTTP request, read for the required {@code filterDateFrom} and {@code filterDateTo} parameters
+     *     ({@code yyyy-mm-dd}, both inclusive, at most 90 days apart) and the optional exact-match filters
+     *     {@code filterUserLoginId}, {@code filterAction}, {@code filterOutcome}, {@code filterSecretKeyRef},
+     *     {@code filterProviderType} and {@code filterDeploymentMode}; it receives any problem in {@code _ERROR_MESSAGE_}
+     * @param response the HTTP response the file is written to, as an attachment
+     * @return {@code success} when the file was written, or {@code error} when the permission is missing, the dates are not
+     *     valid, or reading or writing the records fails
+     */
     public static String exportSecretAuditLogs(HttpServletRequest request, HttpServletResponse response) {
         Delegator delegator = (Delegator) request.getAttribute("delegator");
         Security security = (Security) request.getAttribute("security");

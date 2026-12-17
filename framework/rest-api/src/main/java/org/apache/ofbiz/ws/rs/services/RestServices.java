@@ -29,6 +29,9 @@ import org.apache.ofbiz.service.DispatchContext;
 import org.apache.ofbiz.service.ServiceUtil;
 import org.apache.ofbiz.webapp.control.JWTManager;
 
+/**
+ * Implements the {@code generateAuthTokenService} service.
+ */
 public final class RestServices {
 
     private static final String MODULE = RestServices.class.getName();

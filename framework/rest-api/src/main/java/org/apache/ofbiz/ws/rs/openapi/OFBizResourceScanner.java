@@ -20,6 +20,10 @@ package org.apache.ofbiz.ws.rs.openapi;
 
 import io.swagger.v3.jaxrs2.integration.JaxrsApplicationAndResourcePackagesAnnotationScanner;
 
+/**
+ * Swagger scanner that limits the generated OpenAPI document to the classes of the configured resource packages, leaving out
+ * the other classes registered with the JAX-RS application.
+ */
 public class OFBizResourceScanner extends JaxrsApplicationAndResourcePackagesAnnotationScanner {
 
     /**

@@ -39,6 +39,10 @@ import org.w3c.dom.Comment;
 import org.w3c.dom.Document;
 import org.w3c.dom.Element;
 
+/**
+ * Event that generates entity model XML from the tables of an existing database, for the webtools "Induce Model from
+ * Database" screen.
+ */
 public class WebToolsDbEvents {
     private static final String RESOURCE = "WebtoolsUiLabels";
     private static Document document;
@@ -60,9 +64,11 @@ public class WebToolsDbEvents {
     /**
      * Indexes the Datasource defined in the entityengine.xml
      *
-     * @param request
-     * @param response
-     * @return
+     * @param request the HTTP request, read for the {@code induceType} ({@code entitymodel} for entity definitions, any other
+     *     value for entity group entries), {@code datasourceName} and {@code packageName} parameters; it receives the generated
+     *     XML in the {@code inducedText} attribute or the problems in {@code errorMessageList}
+     * @param response the HTTP response, not used
+     * @return {@code success}, or {@code error} when a required parameter is missing or no table could be read
      */
     public static String modelInduceFromDb(HttpServletRequest request, HttpServletResponse response) {
         List<String> errorMessageList = new ArrayList<>();

@@ -29,6 +29,10 @@ import org.apache.ofbiz.base.util.UtilValidate;
 import com.fasterxml.jackson.core.JsonProcessingException;
 import com.fasterxml.jackson.databind.ObjectMapper;
 
+/**
+ * Model of an {@code <operation>} element of a {@code *.rest.xml} file: an HTTP verb, with an optional path below that of its
+ * resource, that runs a service.
+ */
 public class ModelOperation {
 
     private String service;
@@ -84,7 +88,7 @@ public class ModelOperation {
     /**
      * Sets the primaryPermission and returns this ModelOperation
      *
-     * @param primaryPermission
+     * @param primaryPermission the permission passed to the service as its {@code primaryPermission} parameter
      * @return this ModelOperation
      */
     public ModelOperation primaryPermission(String primaryPermission) {
@@ -114,7 +118,7 @@ public class ModelOperation {
      * Sets the mainAction (VIEW, CREATE, UPDATE, DELETE, ADMIN)
      * and returns this instance
      *
-     * @param mainAction
+     * @param mainAction the action passed to the service as its {@code mainAction} parameter
      * @return this ModelOperation
      */
     public ModelOperation mainAction(String mainAction) {
@@ -123,21 +127,25 @@ public class ModelOperation {
     }
 
     /**
-     * @return the addApiResponses
+     * {@return the {@code addApiResponses} attribute, a comma-separated list of additional HTTP status codes}
      */
     public String getAddApiResponses() {
         return addApiResponses;
     }
 
     /**
-     * @param addApiResponses the addApiResponses to set
+     * Sets the HTTP status codes that the generated OpenAPI document lists in addition to the standard responses.
+     * @param addApiResponses the comma-separated status codes
      */
     public void setAddApiResponses(String addApiResponses) {
         this.addApiResponses = addApiResponses;
     }
 
     /**
-     * @param addApiResponses the addApiResponses to set
+     * Sets the HTTP status codes that the generated OpenAPI document lists in addition to the standard responses, and
+     * returns this instance.
+     * @param addApiResponses the comma-separated status codes
+     * @return this {@link ModelOperation} instance
      */
     public ModelOperation addApiResponses(String addApiResponses) {
         this.addApiResponses = addApiResponses;
@@ -145,7 +153,7 @@ public class ModelOperation {
     }
 
     /**
-     * @return the addApiResponses as list
+     * {@return the additional HTTP status codes as a list, empty when none are set}
      */
     public List<String> getAddApiResponsesList() {
         if (UtilValidate.isEmpty(addApiResponses)) {
@@ -397,7 +405,7 @@ public class ModelOperation {
     /**
      * Fluent-style setter for adding a queryParam, allowing method chaining when building
      * a {@link ModelOperation}.
-     * @param queryParam
+     * @param queryParam the query parameter to add
      * @return this {@link ModelOperation} instance
      */
     public ModelOperation addQueryParam(ModelQueryParam queryParam) {
@@ -433,8 +441,8 @@ public class ModelOperation {
     /**
      * Retrieves an {@link ModelExample} based on type and code.
      * Returns null if nothings found
-     * @param type
-     * @param code
+     * @param type the kind of example, {@code response} or {@code parameter}
+     * @param code the HTTP status code the example is for
      * @return {@link ModelExample}
      */
     public ModelExample getExample(String type, String code) {
@@ -448,9 +456,9 @@ public class ModelOperation {
     /**
      * Tries to get a HashMap out of a JSON example text, preserving the order of the entries.
      * Returns a simple @String object if this fails.
-     * @param type
-     * @param code
-     * @return
+     * @param type the kind of example, {@code response} or {@code parameter}
+     * @param code the HTTP status code the example is for
+     * @return a map of the JSON object, the example text, or {@code null} when there is no such example
      */
     public Object getExampleObject(String type, String code) {
         ModelExample example = getExample(type, code);

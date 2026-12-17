@@ -50,6 +50,11 @@ import jakarta.ws.rs.core.Response;
 import jakarta.ws.rs.ext.Provider;
 
 
+/**
+ * JAX-RS request filter that authenticates the HTTP Basic credentials sent to the endpoints annotated with
+ * {@link AuthToken} and checks the base permission of the requested API group. On success the {@code userLogin} is stored as
+ * a request attribute; otherwise the request ends with HTTP 401 when there is no Basic header and 403 when access is denied.
+ */
 @AuthToken
 @Provider
 public class HttpBasicAuthFilter implements ContainerRequestFilter {

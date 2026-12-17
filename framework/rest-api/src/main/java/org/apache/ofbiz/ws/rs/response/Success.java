@@ -22,6 +22,9 @@ import com.fasterxml.jackson.annotation.JsonInclude;
 import com.fasterxml.jackson.annotation.JsonInclude.Include;
 import com.fasterxml.jackson.annotation.JsonRootName;
 
+/**
+ * JSON body of the REST API's success responses. Properties that are {@code null} are left out.
+ */
 @JsonRootName(value = "success")
 @JsonInclude(Include.NON_NULL)
 public class Success {
@@ -36,7 +39,7 @@ public class Success {
      * @param statusCode HTTP status code
      * @param statusDescription HTTP status reason phrase or description
      * @param successMessage human-readable success message
-     * @param data
+     * @param data the response payload, or {@code null} for none
      */
     public Success(int statusCode, String statusDescription, String successMessage, Object data) {
         this.statusCode = statusCode;

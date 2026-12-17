@@ -37,6 +37,10 @@ import jakarta.ws.rs.container.ContainerRequestContext;
 import jakarta.ws.rs.core.Response;
 import jakarta.ws.rs.ext.ExceptionMapper;
 
+/**
+ * Request handler that runs the service of a {@code *.rest.xml} operation with the request's arguments and turns its result
+ * into a JSON response.
+ */
 public final class ServiceRequestHandler extends RestRequestHandler {
 
     private static final String MODULE = ServiceRequestHandler.class.getName();
@@ -44,15 +48,31 @@ public final class ServiceRequestHandler extends RestRequestHandler {
     private String primaryPermission;
     private String mainAction;
 
+    /**
+     * Creates a handler without a primary permission or main action.
+     * @param service the name of the service to run
+     */
     public ServiceRequestHandler(String service) {
         this.service = service;
     }
 
+    /**
+     * Creates a handler that passes a primary permission to the service.
+     * @param service the name of the service to run
+     * @param primaryPermission the value of the {@code primaryPermission} service parameter, or {@code null} for none
+     */
     public ServiceRequestHandler(String service, String primaryPermission) {
         this.service = service;
         this.primaryPermission = primaryPermission;
     }
 
+    /**
+     * Creates a handler that passes a primary permission and a main action to the service, which receives them if it declares
+     * those parameters.
+     * @param service the name of the service to run
+     * @param primaryPermission the value of the {@code primaryPermission} service parameter, or {@code null} for none
+     * @param mainAction the value of the {@code mainAction} service parameter, or {@code null} for none
+     */
     public ServiceRequestHandler(String service, String primaryPermission, String mainAction) {
         this.service = service;
         this.primaryPermission = primaryPermission;

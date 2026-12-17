@@ -55,6 +55,10 @@ import io.swagger.v3.oas.models.responses.ApiResponse;
 import jakarta.ws.rs.core.HttpHeaders;
 import jakarta.ws.rs.core.Response;
 
+/**
+ * Builds the schemas and responses of the generated OpenAPI document from service, entity and {@code DomainModel}
+ * definitions.
+ */
 public final class OpenApiUtil {
 
     private static final String MODULE = OpenApiUtil.class.getName();
@@ -204,6 +208,11 @@ public final class OpenApiUtil {
         **/
     }
 
+    /**
+     * Returns the custom response registered in this class for an HTTP status code. None is registered by default.
+     * @param statusCode the HTTP status code, as a string
+     * @return the response, or {@code null} when none is registered
+     */
     public static ApiResponse getCustomApiResponseByStatusCode(String statusCode) {
         return CUSTOM_RESPONSES.get(statusCode);
     }
@@ -345,6 +354,7 @@ public final class OpenApiUtil {
      *
      * @param delegator the {@link Delegator} used to look up entity definitions
      * @param service the {@link ModelService} for which to build the input schema
+     * @param op the operation, whose custom headers are left out of the schema, or {@code null} to leave out none
      * @return an OpenAPI {@link Schema} representing the service request body
      */
     public static Schema<Object> getInSchema(Delegator delegator, ModelService service, ModelOperation op) {
@@ -474,6 +484,12 @@ public final class OpenApiUtil {
         return parentSchema;
     }
 
+    /**
+     * Returns the schema shared by all error responses, with {@code statusCode}, {@code statusDescription}, {@code errorType}
+     * and {@code errorMessage} properties.
+     * @param service not used; may be {@code null}
+     * @return the error schema
+     */
     public static Schema<?> getGenericErrorSchema(ModelService service) {
         return GENERIC_ERROR_SCHEMA;
     }
@@ -585,6 +601,11 @@ public final class OpenApiUtil {
         return fields;
     }
 
+    /**
+     * Returns the classes of the elements of list service parameters, as declared by {@code <mapping>} elements. The map is
+     * shared by all API groups and is the live one: {@link org.apache.ofbiz.ws.rs.openapi.OFBizOpenApiReader} adds to it.
+     * @return the fully qualified class names, keyed by service parameter name
+     */
     public static Map<String, String> getListTypes() {
         return LIST_TYPE_MAP;
     }

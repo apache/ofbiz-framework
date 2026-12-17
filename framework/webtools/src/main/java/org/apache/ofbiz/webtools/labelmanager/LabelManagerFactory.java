@@ -45,9 +45,16 @@ import org.w3c.dom.Element;
 import org.w3c.dom.Node;
 import org.xml.sax.SAXException;
 
+/**
+ * Finds and loads the UI labels of all components for the webtools label manager. The component names and label files
+ * are looked up once and shared; each instance holds the labels loaded by its own searches.
+ */
 public final class LabelManagerFactory {
 
     private static final String MODULE = LabelManagerFactory.class.getName();
+    /**
+     * Separator between the label key and the file name in the keys of {@link #getLabels()}.
+     */
     public static final String KEY_SEPARATOR = "#";
 
     private static Set<String> componentNamesFound = null;
@@ -57,6 +64,11 @@ public final class LabelManagerFactory {
     private Set<String> localesFound = new TreeSet<>();
     private List<LabelInfo> duplicatedLocalesLabelsList = new LinkedList<>();
 
+    /**
+     * Creates an empty factory, first looking up the components and their label files if that has not been done yet.
+     * @return a new factory without labels
+     * @throws IOException if searching for the label files fails
+     */
     public static synchronized LabelManagerFactory getInstance() throws IOException {
         if (componentNamesFound == null) {
             loadComponentNames();
@@ -69,6 +81,9 @@ public final class LabelManagerFactory {
 
     private LabelManagerFactory() { }
 
+    /**
+     * Looks up the names of all loaded components and replaces the shared set of component names.
+     */
     protected static void loadComponentNames() {
         componentNamesFound = new TreeSet<>();
         Collection<ComponentConfig> componentConfigs = ComponentConfig.getAllComponents();
@@ -77,6 +92,12 @@ public final class LabelManagerFactory {
         }
     }
 
+    /**
+     * Looks up the XML files with a {@code resource} root element in the classpath directories of all components and
+     * replaces the shared map of label files. The map is keyed by file name, so of several files with the same name only the
+     * last one found is kept.
+     * @throws IOException if searching for the files fails
+     */
     protected static void loadLabelFiles() throws IOException {
         filesFound = new TreeMap<>();
         List<ClasspathInfo> cpInfos = ComponentConfig.getAllClasspathInfos();
@@ -91,6 +112,22 @@ public final class LabelManagerFactory {
         }
     }
 
+    /**
+     * Loads the labels of the matching label files into this factory, adding to those already loaded. Only the component and
+     * the file name select files; the key and the locale are not used as filters. Nothing is loaded when all four criteria
+     * are empty, as that would load every label of the project.
+     * @param component the component name, or empty for any component
+     * @param fileName the label file name, or empty for any file
+     * @param key a label key; it only counts as a criterion being given
+     * @param locale a locale; it only counts as a criterion being given
+     * @param onlyNotUsedLabels whether to skip labels whose key has a form that is usually built at run time, such as
+     *     entity field descriptions, because a search for references cannot find their use
+     * @throws MalformedURLException if the path of a label file cannot be converted to a URL
+     * @throws SAXException if a label file is not well-formed
+     * @throws ParserConfigurationException if the XML parser cannot be created
+     * @throws IOException if a label file cannot be read
+     * @throws GeneralException if an {@code xml:lang} attribute separates language and country with an underscore
+     */
     public void findMatchingLabels(String component, String fileName, String key, String locale, boolean onlyNotUsedLabels)
             throws MalformedURLException, SAXException, ParserConfigurationException, IOException, GeneralException {
         if (UtilValidate.isEmpty(component) && UtilValidate.isEmpty(fileName) && UtilValidate.isEmpty(key) && UtilValidate.isEmpty(locale)) {
@@ -172,38 +209,78 @@ public final class LabelManagerFactory {
         }
     }
 
+    /**
+     * Returns a label file by name.
+     * @param fileName the file name, without its path
+     * @return the label file, or {@code null} when there is none with that name
+     */
     public LabelFile getLabelFile(String fileName) {
         return filesFound.get(fileName);
     }
 
+    /**
+     * {@return the loaded labels, modifiable, keyed by label key, {@link #KEY_SEPARATOR} and file name}
+     */
     public Map<String, LabelInfo> getLabels() {
         return labels;
     }
 
+    /**
+     * {@return a copy of the set of locales found in the label files loaded so far}
+     */
     public Set<String> getLocalesFound() {
         return new TreeSet<>(localesFound);
     }
 
+    /**
+     * Returns the label files of all components. {@link #getInstance()} must have been called before.
+     * @return the label files, ordered by file name
+     */
     public static Collection<LabelFile> getFilesFound() {
         return filesFound.values();
     }
 
+    /**
+     * {@return the names of all components, or {@code null} before the first call of {@link #getInstance()}}
+     */
     public static Set<String> getComponentNamesFound() {
         return componentNamesFound;
     }
 
+    /**
+     * {@return the keys of {@link #getLabels()}, as a view that follows changes to that map}
+     */
     public Set<String> getLabelsList() {
         return labels.keySet();
     }
 
+    /**
+     * {@return the number of entries in {@link #getDuplicatedLocalesLabelsList()}}
+     */
     public int getDuplicatedLocalesLabels() {
         return duplicatedLocalesLabelsList.size();
     }
 
+    /**
+     * {@return the labels that define a locale more than once, with one entry for each repeated value}
+     */
     public List<LabelInfo> getDuplicatedLocalesLabelsList() {
         return duplicatedLocalesLabelsList;
     }
 
+    /**
+     * Sets the values and comments of a label for several locales, creating the label when none is given. Only the loaded
+     * labels change, not the label file. A locale with neither a value nor a comment is skipped, and one with only a comment
+     * loses its value.
+     * @param localeNames the locales to set
+     * @param localeValues the values, in the order of {@code localeNames}
+     * @param localeComments the comments, in the order of {@code localeNames}, or empty for none
+     * @param label the label to update, or {@code null} to create one
+     * @param key the key of a new label
+     * @param keyComment the comment of the label
+     * @param fileName the label file name of a new label
+     * @return the number of locales that had a value or a comment
+     */
     public int updateLabelValue(List<String> localeNames, List<String> localeValues, List<String> localeComments, LabelInfo label, String key,
                                 String keyComment, String fileName) {
         int notEmptyLabels = 0;

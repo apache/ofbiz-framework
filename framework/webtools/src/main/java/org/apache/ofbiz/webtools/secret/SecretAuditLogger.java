@@ -67,6 +67,8 @@ public final class SecretAuditLogger {
     /**
      * Persists a single audit event in its own independent transaction.
      * Use for all Phase 1 admin-action call sites.
+     * @param delegator the delegator used to write the record
+     * @param event the event to persist
      */
     public static void log(Delegator delegator, SecretAuditEvent event) {
         if ("test".equalsIgnoreCase(delegator.getDelegatorBaseName())) {
@@ -121,6 +123,8 @@ public final class SecretAuditLogger {
      * (CSV upload, auto-sync) where the batch is bounded and a retry is possible on the
      * next scheduled run. It is NOT acceptable for Phase 2 FETCH/CACHE_HIT events —
      * use the async write queue for those instead.</p>
+     * @param delegator the delegator used to write the records
+     * @param events the events to persist; nothing is done when {@code null} or empty
      */
     public static void logBatch(Delegator delegator, List<SecretAuditEvent> events) {
         if (events == null || events.isEmpty()) {

@@ -29,7 +29,7 @@ import org.apache.ofbiz.base.util.UtilValidate;
 import org.apache.ofbiz.webapp.control.ConfigXMLReader;
 
 /**
- *
+ * Artifact information about a view map of a controller file and the screen it renders.
  */
 public class ControllerViewArtifactInfo extends ArtifactInfoBase {
     private final URL controllerXmlUrl;
@@ -37,6 +37,13 @@ public class ControllerViewArtifactInfo extends ArtifactInfoBase {
     private final ConfigXMLReader.ViewMap viewInfoMap;
     private ScreenWidgetArtifactInfo screenCalledByThisView = null;
 
+    /**
+     * Creates the artifact for a view map; the screen it renders is loaded by {@link #populateAll()}.
+     * @param controllerXmlUrl the location of the controller file
+     * @param viewUri the {@code name} of the view map
+     * @param aif the factory the artifact belongs to
+     * @throws GeneralException if the controller file does not define the view or cannot be read
+     */
     public ControllerViewArtifactInfo(URL controllerXmlUrl, String viewUri, ArtifactInfoFactory aif) throws GeneralException {
         super(aif);
         this.controllerXmlUrl = controllerXmlUrl;
@@ -54,7 +61,9 @@ public class ControllerViewArtifactInfo extends ArtifactInfoBase {
     }
 
     /** note this is mean to be called after the object is created and added to the ArtifactInfoFactory.allControllerViewInfos in
-     * ArtifactInfoFactory.getControllerViewArtifactInfo */
+     * ArtifactInfoFactory.getControllerViewArtifactInfo
+     * @throws GeneralException declared but not thrown by this implementation; a screen that cannot be loaded is only logged
+     */
     public void populateAll() throws GeneralException {
         // populate screenCalledByThisView and reverse in aif.allViewInfosReferringToScreen
         if ("screen".equals(this.viewInfoMap.getType()) || "screenfop".equals(this.viewInfoMap.getType())

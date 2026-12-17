@@ -56,9 +56,15 @@ import jakarta.ws.rs.core.Response;
 import jakarta.ws.rs.core.Response.ResponseBuilder;
 import jakarta.ws.rs.core.Response.StatusType;
 
+/**
+ * Static helpers for REST resources and REST-exposed services: JSON responses, request parameters, sorting, filtering and
+ * pagination.
+ */
 public final class RestApiUtil {
 
+    /** Key of the service result entry that holds a custom HTTP status code; it is removed before the response data is written. */
     public static final String RESPONSE_STATUS_KEY = "httpResponseStatus";
+    /** Names of the service parameters filled from the {@code *.rest.xml} definition and left out of the OpenAPI request schema. */
     public static final List<String> SECURITY_PARAMS = UtilMisc.toList("primaryPermission", "mainAction");
     private static final String DEFAULT_MSG_UI_LABEL_RESOURCE = "ApiUiLabels";
     private static final String QUERY_STRING_SEPARATOR = "&";
@@ -759,8 +765,8 @@ public final class RestApiUtil {
     /**
      * Extracts the http status code from the service result to override the default.
      * The parameter is removed from the resultMap to not show in the resulting data.
-     * @param data
-     * @return
+     * @param data the service result or response data, a modifiable map
+     * @return the status, or {@code null} when the map holds no integer status code or an unknown one
      */
     public static StatusType extractResponseCode(Object data) {
         Map<String, ? extends Object> resultMap = UtilGenerics.<String, Object>checkMap(data, String.class, Object.class);
@@ -784,6 +790,11 @@ public final class RestApiUtil {
         return statusType;
     }
 
+    /**
+     * Checks that an API group path is that of a published {@code *.rest.xml} definition.
+     * @param providedApiGroupPath the API group path to check, may be {@code null}
+     * @return the API group path, or {@code null} when it is {@code null} or unknown
+     */
     public static String validateApiGroupPath(String providedApiGroupPath) {
         if (providedApiGroupPath == null) {
             return null;

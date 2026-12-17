@@ -102,6 +102,19 @@ public class WebToolsServices {
     private static final String MODULE = WebToolsServices.class.getName();
     private static final String RESOURCE = "WebtoolsUiLabels";
 
+    /**
+     * Implements the {@code entityImport} service: imports entity XML, given as text or as a file, by calling
+     * {@code parseEntityXmlFile}. When a FreeMarker template is named as well, the XML is first parsed and passed to the
+     * template as {@code doc}, and the template output is imported instead.
+     * @param dctx the dispatch context
+     * @param context the service context: the XML as {@code fulltext}, which takes precedence, or {@code filename}, read as a
+     *     URL or resource location when {@code isUrl} is present; an optional {@code fmfilename} template file; the
+     *     {@code onlyInserts}, {@code maintainTimeStamps}, {@code createDummyFks}, {@code checkDataOnly} and
+     *     {@code disableEeca} flags, {@code placeholderValues} and {@code txTimeout} (seconds, 7200 by default) passed on to
+     *     {@code parseEntityXmlFile}; {@code userLogin} and {@code locale}
+     * @return a map whose {@code messages} lists the number of rows read, or says that no XML was given; an error result when
+     *     the file, the template or the XML cannot be read or is not accepted
+     */
     public static Map<String, Object> entityImport(DispatchContext dctx, Map<String, ? extends Object> context) {
         GenericValue userLogin = (GenericValue) context.get("userLogin");
         LocalDispatcher dispatcher = dctx.getDispatcher();
@@ -240,6 +253,19 @@ public class WebToolsServices {
         return resp;
     }
 
+    /**
+     * Implements the {@code entityImportDir} service: imports every file of a directory whose name ends in {@code xml},
+     * ignoring case, by calling {@code parseEntityXmlFile} for each. Files that fail are tried again in further passes, so
+     * that files depending on each other can load in any order, until a pass imports none of the remaining files.
+     * @param dctx the dispatch context
+     * @param context the service context: {@code path}, the directory; {@code deleteFiles}, which when present deletes each
+     *     imported file; {@code filePause}, the pause after each file in seconds (none by default); the {@code onlyInserts},
+     *     {@code maintainTimeStamps}, {@code createDummyFks}, {@code checkDataOnly} and {@code disableEeca} flags,
+     *     {@code placeholderValues} and {@code txTimeout} (seconds, 7200 by default) passed on to {@code parseEntityXmlFile};
+     *     {@code userLogin} and {@code locale}
+     * @return a map whose {@code messages} reports each file, the totals and the files that failed, or says that the path is
+     *     missing or not readable; {@code null} when the directory cannot be listed
+     */
     public static Map<String, Object> entityImportDir(DispatchContext dctx, Map<String, ? extends Object> context) {
         GenericValue userLogin = (GenericValue) context.get("userLogin");
         LocalDispatcher dispatcher = dctx.getDispatcher();
@@ -354,6 +380,18 @@ public class WebToolsServices {
         return resp;
     }
 
+    /**
+     * Implements the {@code entityImportReaders} service: loads, or only checks, the data files of entity data readers in
+     * the datasource of an entity group. A file that cannot be loaded is logged and the remaining files are still processed.
+     * @param dctx the dispatch context
+     * @param context the service context: {@code readers}, a comma-separated list of reader names, where an empty value means
+     *     the readers configured for the datasource and {@code none} means no files; {@code overrideDelegator} and
+     *     {@code overrideGroup}, which replace the current delegator and the {@code org.apache.ofbiz} group;
+     *     {@code onlyInserts}, {@code maintainTimeStamps}, {@code createDummyFks} and {@code checkDataOnly}, each on when
+     *     {@code "true"}; {@code txTimeout} in seconds; and {@code locale}
+     * @return a success result whose {@code messages} lists the files, the rows changed or checked per file and the errors
+     *     found, or an error result when the entity group has no datasource
+     */
     public static Map<String, Object> entityImportReaders(DispatchContext dctx, Map<String, Object> context) {
         String readers = (String) context.get("readers");
         String overrideDelegator = (String) context.get("overrideDelegator");
@@ -465,6 +503,17 @@ public class WebToolsServices {
         return resultMap;
     }
 
+    /**
+     * Implements the {@code parseEntityXmlFile} service: reads entity XML from a URL or a string with an
+     * {@link EntitySaxReader} and stores its records, or only checks them.
+     * @param dctx the dispatch context
+     * @param context the service context: {@code url}, which takes precedence, or {@code xmltext}; the {@code onlyInserts},
+     *     {@code maintainTimeStamps}, {@code createDummyFks}, {@code checkDataOnly} and {@code disableEeca} flags, each on when
+     *     present with any value; {@code placeholderValues}, the values for placeholders in the XML; {@code txTimeout} in
+     *     seconds (7200 by default); and {@code locale}
+     * @return a map with the {@code rowProcessed} count, or an error result when there is no input or reading or storing it
+     *     fails
+     */
     public static Map<String, Object> parseEntityXmlFile(DispatchContext dctx, Map<String, ? extends Object> context) {
         Delegator delegator = dctx.getDelegator();
         Locale locale = (Locale) context.get("locale");
@@ -510,6 +559,17 @@ public class WebToolsServices {
         return resp;
     }
 
+    /**
+     * Implements the {@code entityExportAll} service: writes the records of every entity to
+     * {@code <entityName>.xml} in a directory, skipping view entities and entities without records. A failing entity is
+     * reported in the results and the export goes on with the next one.
+     * @param dctx the dispatch context
+     * @param context the service context: {@code outpath}, the directory, created when missing; {@code fromDate} and
+     *     {@code thruDate}, optional inclusive limits on {@code createdStamp} that are ignored for entities without automatic
+     *     stamps; {@code txTimeout}, not used; and {@code locale}
+     * @return a map whose {@code results} has a line per entity, or says that the path is missing or not writable; an error
+     *     result when the directory is not an allowed location or the entity names cannot be read
+     */
     public static Map<String, Object> entityExportAll(DispatchContext dctx, Map<String, ? extends Object> context) {
         Delegator delegator = dctx.getDelegator();
         Locale locale = (Locale) context.get("locale");
@@ -664,6 +724,11 @@ public class WebToolsServices {
      * </li>
      * </ul>
      * </li></ul>
+     * @param dctx the dispatch context
+     * @param context the service context: {@code locale}, used for the descriptions, and an optional {@code search} text that
+     *     limits the entities to those whose name contains it, ignoring case
+     * @return a success result with {@code numberOfEntities} and {@code packagesList}, or an error result when the entity
+     *     model cannot be read
      */
     public static Map<String, Object> getEntityRefData(DispatchContext dctx, Map<String, ? extends Object> context) {
         Delegator delegator = dctx.getDelegator();
@@ -877,6 +942,9 @@ public class WebToolsServices {
      * Performs a secret management security check. Returns hasPermission=true if the user has
      * the {@code SECRET_MAINT} permission or the broader {@code ENTITY_MAINT} permission
      * (backward-compatible: existing admins with ENTITY_MAINT are not locked out).
+     * @param dctx the dispatch context
+     * @param context the service context: {@code userLogin} and {@code locale}
+     * @return a success result with {@code hasPermission} true, or a failure result with {@code hasPermission} false
      */
     public static Map<String, Object> secretMaintPermCheck(DispatchContext dctx, Map<String, ? extends Object> context) {
         GenericValue userLogin = (GenericValue) context.get("userLogin");
