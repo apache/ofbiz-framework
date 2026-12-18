@@ -43,6 +43,15 @@ Map duplicatePortalPage() {
  */
 Map setPortalPortletAttributes() {
     if (parameters) {
+        // only the page owner or a user with PORTALPAGE_ADMIN can set portlet attributes,
+        GenericValue portalPage = from('PortalPage').where(portalPageId: parameters.portalPageId).cache().queryOne()
+        if (!portalPage) {
+            return error(label('CommonUiLabels', 'PortalPageNotFound', [parameters: parameters]))
+        }
+        if (portalPage.ownerUserLoginId != userLogin.userLoginId
+                && !security.hasPermission('PORTALPAGE_ADMIN', userLogin)) {
+            return error(label('CommonUiLabels', 'PortalPageNotOwned', [portalPage: portalPage]))
+        }
         delete('PortletAttribute').where([portalPageId: parameters.portalPageId,
                                           portalPortletId: parameters.portalPortletId,
                                           portletSeqId: parameters.portletSeqId])
