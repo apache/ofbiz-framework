@@ -562,11 +562,7 @@ public class FormRenderer {
         Map<String, Integer> fieldCount = new HashMap<>();
         while (innerDisplayHyperlinkFieldsBeginIter.hasNext()) {
             ModelFormField modelFormField = innerDisplayHyperlinkFieldsBeginIter.next();
-            if (fieldCount.containsKey(modelFormField.getFieldName())) {
-                fieldCount.put(modelFormField.getFieldName(), fieldCount.get(modelFormField.getFieldName()) + 1);
-            } else {
-                fieldCount.put(modelFormField.getFieldName(), 1);
-            }
+            fieldCount.merge(modelFormField.getName(), 1, Integer::sum);
         }
 
         if (modelForm.getGroupColumns()) {
