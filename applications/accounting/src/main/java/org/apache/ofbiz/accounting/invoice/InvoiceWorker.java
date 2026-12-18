@@ -124,11 +124,11 @@ public final class InvoiceWorker {
      * 2. if tax associate, resolve the taxAuthorityRateProduct description
      * 3. if product associate, call content wrapper to resolve PRODUCT_NAME or take the brandName
      * 4. take the item Type line description
-     * @param dispatcher
-     * @param invoiceItem
-     * @param locale
+     * @param dispatcher the dispatcher used by the product content wrapper to render the product name
+     * @param invoiceItem the {@code InvoiceItem} to describe
+     * @param locale the locale the descriptions are read and rendered for
      * @return the item description
-     * @throws GenericEntityException
+     * @throws GenericEntityException if the tax rate, product or invoice item type cannot be read
      */
     public static String getInvoiceItemDescription(LocalDispatcher dispatcher, GenericValue invoiceItem, Locale locale)
             throws GenericEntityException {
@@ -164,7 +164,11 @@ public final class InvoiceWorker {
     }
 
     /** Method to get the taxable invoice item types as a List of invoiceItemTypeIds.
-     * These are identified in Enumeration with enumTypeId TAXABLE_INV_ITM_TY. */
+     * These are identified in Enumeration with enumTypeId TAXABLE_INV_ITM_TY.
+     * @param delegator the delegator used to read the {@code Enumeration} records, from the entity cache
+     * @return the {@code enumId} values, which are the tax invoice item types such as {@code ITM_SALES_TAX}
+     * @throws GenericEntityException if the enumerations cannot be read
+     */
     public static List<String> getTaxableInvoiceItemTypeIds(Delegator delegator) throws GenericEntityException {
         List<String> typeIds = new LinkedList<>();
         List<GenericValue> invoiceItemTaxTypes = EntityQuery.use(delegator).from("Enumeration").where("enumTypeId", "TAXABLE_INV_ITM_TY")
@@ -175,6 +179,14 @@ public final class InvoiceWorker {
         return typeIds;
     }
 
+    /**
+     * Returns the tax total of an invoice: the sum of its tax items (those of the types of
+     * {@link #getTaxableInvoiceItemTypeIds(Delegator)}) per tax authority party and geo, plus the tax items without tax authority
+     * party.
+     * @param invoice the {@code Invoice}, not null
+     * @return the tax total, each item scaled with the {@code salestax.calc.decimals} setting and each group with the
+     *     {@code invoice.decimals} setting
+     */
     public static BigDecimal getInvoiceTaxTotal(GenericValue invoice) {
         BigDecimal taxTotal = BigDecimal.ZERO;
         Map<String, Set<String>> taxAuthPartyAndGeos = InvoiceWorker.getInvoiceTaxAuthPartyAndGeos(invoice);
@@ -188,6 +200,11 @@ public final class InvoiceWorker {
         return taxTotal;
     }
 
+    /**
+     * Returns the total of an invoice without its tax, in the invoice's currency.
+     * @param invoice the {@code Invoice}, not null
+     * @return the invoice total minus its tax total
+     */
     public static BigDecimal getInvoiceNoTaxTotal(GenericValue invoice) {
         return getInvoiceTotal(invoice, Boolean.TRUE).subtract(getInvoiceTaxTotal(invoice));
     }
@@ -273,7 +290,10 @@ public final class InvoiceWorker {
         return null;
     }
 
-    /** Convenience method to obtain the bill from party for an invoice. Note that invoice.partyIdFrom is the bill from party. */
+    /** Convenience method to obtain the bill from party for an invoice. Note that invoice.partyIdFrom is the bill from party.
+     * @param invoice the {@code Invoice}
+     * @return the {@code Party} of {@code partyIdFrom}, or null when it is not set or cannot be read
+     */
     public static GenericValue getBillFromParty(GenericValue invoice) {
         try {
             return invoice.getRelatedOne("FromParty", false);
@@ -361,10 +381,27 @@ public final class InvoiceWorker {
         return getInvoiceAddressByType(invoice, "PAYMENT_LOCATION");
     }
 
+    /**
+     * Returns the address of an invoice for a contact mechanism purpose, falling back to the party addresses, as
+     * {@link #getInvoiceAddressByType(GenericValue, String, boolean)} does with {@code fetchPartyAddress} true.
+     * @param invoice the {@code Invoice}, not null
+     * @param contactMechPurposeTypeId the purpose of the address, such as {@code BILLING_LOCATION}
+     * @return the {@code PostalAddress}, the {@code ContactMech} when the first one found is not a postal address, or null
+     */
     public static GenericValue getInvoiceAddressByType(GenericValue invoice, String contactMechPurposeTypeId) {
         return getInvoiceAddressByType(invoice, contactMechPurposeTypeId, true);
     }
 
+    /**
+     * Returns the address of an invoice for a contact mechanism purpose, from the invoice's first {@code InvoiceContactMech} with that
+     * purpose. When there is none and {@code fetchPartyAddress} is true, the current contact mechanisms with that purpose, else with
+     * the {@code GENERAL_LOCATION} purpose, of the invoice's customer are used: the {@code partyId} of a sales invoice or the
+     * {@code partyIdFrom} of a purchase invoice (or of an invoice of a child type). Read failures are logged.
+     * @param invoice the {@code Invoice}, not null
+     * @param contactMechPurposeTypeId the purpose of the address, such as {@code BILLING_LOCATION}
+     * @param fetchPartyAddress true to fall back to the party's contact mechanisms
+     * @return the {@code PostalAddress}, the {@code ContactMech} when the first one found is not a postal address, or null
+     */
     public static GenericValue getInvoiceAddressByType(GenericValue invoice, String contactMechPurposeTypeId, boolean fetchPartyAddress) {
         Delegator delegator = invoice.getDelegator();
         List<GenericValue> locations = null;
@@ -445,12 +482,31 @@ public final class InvoiceWorker {
         return InvoiceWorker.getInvoiceTotal(delegator, invoiceId, actualCurrency).subtract(getInvoiceApplied(delegator,
                 invoiceId, UtilDateTime.nowTimestamp(), actualCurrency));
     }
+    /**
+     * Returns the amount of the invoice with the given id which is not yet applied to a payment, in the invoice's currency.
+     * @param delegator the delegator used to read the invoice and its payment applications, not null
+     * @param invoiceId the id of an existing invoice
+     * @return the invoice total minus the amount applied by payments effective now or earlier
+     * @throws IllegalArgumentException if the delegator is null or the invoice does not exist
+     */
     public static BigDecimal getInvoiceNotApplied(Delegator delegator, String invoiceId) {
         return InvoiceWorker.getInvoiceTotal(delegator, invoiceId).subtract(getInvoiceApplied(delegator, invoiceId));
     }
+    /**
+     * Returns the amount of an invoice which is not yet applied to a payment, in the invoice's currency.
+     * @param invoice the {@code Invoice}, not null
+     * @return the invoice total minus the amount applied by payments effective now or earlier
+     */
     public static BigDecimal getInvoiceNotApplied(GenericValue invoice) {
         return InvoiceWorker.getInvoiceTotal(invoice, Boolean.TRUE).subtract(getInvoiceApplied(invoice));
     }
+    /**
+     * Returns the amount of an invoice which is not yet applied to a payment.
+     * @param invoice the {@code Invoice}, not null
+     * @param actualCurrency true for the invoice's currency, false to convert the amounts with
+     *     {@link #getInvoiceCurrencyConversionRate(GenericValue)}
+     * @return the invoice total minus the amount applied by payments effective now or earlier
+     */
     public static BigDecimal getInvoiceNotApplied(GenericValue invoice, Boolean actualCurrency) {
         return InvoiceWorker.getInvoiceTotal(invoice, actualCurrency).subtract(getInvoiceApplied(invoice, actualCurrency));
     }
@@ -480,6 +536,8 @@ public final class InvoiceWorker {
      * @param delegator the delegator
      * @param invoiceId the invoice id
      * @param asOfDateTime - a Timestamp
+     * @param actualCurrency true for the invoice's currency, false to convert the amount with
+     *     {@link #getInvoiceCurrencyConversionRate(Delegator, String)}
      * @return returns amount applied to invoice before an asOfDateTime
      */
     public static BigDecimal getInvoiceApplied(Delegator delegator, String invoiceId, Timestamp asOfDateTime, Boolean actualCurrency) {
@@ -533,6 +591,13 @@ public final class InvoiceWorker {
     public static BigDecimal getInvoiceApplied(GenericValue invoice, Boolean actualCurrency) {
         return getInvoiceApplied(invoice.getDelegator(), invoice.getString("invoiceId"), UtilDateTime.nowTimestamp(), actualCurrency);
     }
+    /**
+     * Returns the amount applied to an invoice by payments whose {@code effectiveDate} is empty or on or before a date, in the
+     * invoice's currency.
+     * @param invoice the {@code Invoice}, not null
+     * @param asOfDateTime the latest effective date of the payments counted
+     * @return the applied amount, scaled and rounded with the {@code invoice.decimals} and {@code invoice.rounding} settings
+     */
     public static BigDecimal getInvoiceApplied(GenericValue invoice, Timestamp asOfDateTime) {
         return getInvoiceApplied(invoice.getDelegator(), invoice.getString("invoiceId"), asOfDateTime, Boolean.TRUE);
     }
@@ -582,6 +647,16 @@ public final class InvoiceWorker {
         }
         return invoiceItemApplied;
     }
+    /**
+     * Returns the rate that converts the amounts of an invoice from its currency to the base currency of its organization: the
+     * {@code baseCurrencyUomId} of the {@code partyIdFrom}'s {@code PartyAcctgPreference}, or of the {@code partyId}'s when the former
+     * is missing or in the invoice's currency, or else the {@code currency.uom.id.default} setting. The rate is taken from the first
+     * entry of the invoice's posted accounting transaction, else from the payments applied to it (averaged pairwise), else from
+     * the {@code UomConversionDated} valid on the invoice date.
+     * @param invoice the {@code Invoice}, not null
+     * @return the conversion rate, scaled with the {@code invoice.decimals} setting; 1 when the currencies are the same or no rate
+     *     is found
+     */
     public static BigDecimal getInvoiceCurrencyConversionRate(GenericValue invoice) {
         BigDecimal conversionRate = null;
         Delegator delegator = invoice.getDelegator();
@@ -649,6 +724,14 @@ public final class InvoiceWorker {
         return (conversionRate);
     }
 
+    /**
+     * Returns the currency conversion rate of the invoice with the given id, as {@link #getInvoiceCurrencyConversionRate(GenericValue)}
+     * does.
+     * @param delegator the delegator used to read the invoice, not null
+     * @param invoiceId the id of an existing invoice
+     * @return the conversion rate
+     * @throws IllegalArgumentException if the delegator is null or the invoice does not exist
+     */
     public static BigDecimal getInvoiceCurrencyConversionRate(Delegator delegator, String invoiceId) {
         if (delegator == null) {
             throw new IllegalArgumentException("Null delegator is not allowed in this method");
@@ -775,9 +858,10 @@ public final class InvoiceWorker {
     }
 
     /**
+     * Returns the total of the tax items of an invoice for a tax authority party and geo.
      * @param invoice GenericValue object representing the invoice
-     * @param taxAuthPartyId
-     * @param taxAuthGeoId
+     * @param taxAuthPartyId the {@code taxAuthPartyId} of the tax items
+     * @param taxAuthGeoId the {@code taxAuthGeoId} of the tax items
      * @return The invoice tax total for a given tax authority and geo location
      */
     public static BigDecimal getInvoiceTaxTotalForTaxAuthPartyAndGeo(GenericValue invoice, String taxAuthPartyId, String taxAuthGeoId) {

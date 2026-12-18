@@ -69,6 +69,14 @@ public class WorkEffortServices {
     private static final String MODULE = WorkEffortServices.class.getName();
     private static final String RES_ERROR = "WorkEffortUiLabels";
 
+    /**
+     * Implements the {@code getWorkEffortAssignedEventsForRole} service: returns the {@code EVENT} work efforts that the
+     * logged-in user's party is assigned to in a given role, read from {@code WorkEffortAndPartyAssign}, current now and not
+     * declined, delegated, completed or cancelled, ordered by estimated start date and priority.
+     * @param ctx the dispatch context
+     * @param context the service context, read for {@code roleTypeId}, {@code userLogin} and {@code locale}
+     * @return a result with {@code events}, empty when the user has no party; an error result when the query fails
+     */
     public static Map<String, Object> getWorkEffortAssignedEventsForRole(DispatchContext ctx, Map<String, ? extends Object> context) {
         Delegator delegator = ctx.getDelegator();
         GenericValue userLogin = (GenericValue) context.get("userLogin");
@@ -105,6 +113,14 @@ public class WorkEffortServices {
         return result;
     }
 
+    /**
+     * Implements the {@code getWorkEffortAssignedEventsForRoleOfAllParties} service: returns the {@code EVENT} work efforts
+     * that any party is assigned to in a given role, read from {@code WorkEffortAndPartyAssign}, current now and not
+     * declined, delegated, completed or cancelled, ordered by estimated start date and priority.
+     * @param ctx the dispatch context
+     * @param context the service context, read for {@code roleTypeId} and {@code locale}
+     * @return a result with {@code events}; an error result when the query fails
+     */
     public static Map<String, Object> getWorkEffortAssignedEventsForRoleOfAllParties(DispatchContext ctx, Map<String, ? extends Object> context) {
         Delegator delegator = ctx.getDelegator();
         String roleTypeId = (String) context.get("roleTypeId");
@@ -138,6 +154,15 @@ public class WorkEffortServices {
         return result;
     }
 
+    /**
+     * Implements the {@code getWorkEffortAssignedTasks} service: returns the work efforts assigned to the logged-in user's
+     * party, read from {@code WorkEffortAndPartyAssign} and current now. These are the {@code TASK} work efforts not declined,
+     * delegated, completed or cancelled whose assignment is not {@code PRTYASGN_UNASSIGNED}, by priority, followed by the
+     * {@code PROD_ORDER_TASK} work efforts not completed or closed, newest first; each work effort is listed once.
+     * @param ctx the dispatch context
+     * @param context the service context, read for {@code userLogin} and {@code locale}
+     * @return a result with {@code tasks}, empty when the user has no party; an error result when a query fails
+     */
     public static Map<String, Object> getWorkEffortAssignedTasks(DispatchContext ctx, Map<String, ? extends Object> context) {
         Delegator delegator = ctx.getDelegator();
         GenericValue userLogin = (GenericValue) context.get("userLogin");
@@ -183,6 +208,15 @@ public class WorkEffortServices {
         return result;
     }
 
+    /**
+     * Implements the {@code getWorkEffortAssignedActivities} service: returns the {@code ACTIVITY} work efforts assigned to
+     * the logged-in user's party, read from {@code WorkEffortAndPartyAssign} and current now, whose assignment is not
+     * declined, delegated, completed, cancelled or unassigned and whose work effort is not completed, terminated or aborted,
+     * ordered by priority.
+     * @param ctx the dispatch context
+     * @param context the service context, read for {@code userLogin} and {@code locale}
+     * @return a result with {@code activities}, empty when the user has no party; an error result when the query fails
+     */
     public static Map<String, Object> getWorkEffortAssignedActivities(DispatchContext ctx, Map<String, ? extends Object> context) {
         Delegator delegator = ctx.getDelegator();
         GenericValue userLogin = (GenericValue) context.get("userLogin");
@@ -222,6 +256,13 @@ public class WorkEffortServices {
         return result;
     }
 
+    /**
+     * Implements the {@code getWorkEffortAssignedActivitiesByRole} service: returns the same activities as
+     * {@link #getWorkEffortAssignedActivities(DispatchContext, Map)}, read from the {@code WorkEffortPartyAssignByRole} view.
+     * @param ctx the dispatch context
+     * @param context the service context, read for {@code userLogin} and {@code locale}
+     * @return a result with {@code roleActivities}, empty when the user has no party; an error result when the query fails
+     */
     public static Map<String, Object> getWorkEffortAssignedActivitiesByRole(DispatchContext ctx, Map<String, ? extends Object> context) {
         Delegator delegator = ctx.getDelegator();
         GenericValue userLogin = (GenericValue) context.get("userLogin");
@@ -261,6 +302,14 @@ public class WorkEffortServices {
         return result;
     }
 
+    /**
+     * Implements the {@code getWorkEffortAssignedActivitiesByGroup} service: returns the same activities as
+     * {@link #getWorkEffortAssignedActivities(DispatchContext, Map)}, read from the {@code WorkEffortPartyAssignByGroup} view,
+     * which covers the parties related to the user's party by {@code PartyRelationship}.
+     * @param ctx the dispatch context
+     * @param context the service context, read for {@code userLogin} and {@code locale}
+     * @return a result with {@code groupActivities}, empty when the user has no party; an error result when the query fails
+     */
     public static Map<String, Object> getWorkEffortAssignedActivitiesByGroup(DispatchContext ctx, Map<String, ? extends Object> context) {
         Delegator delegator = ctx.getDelegator();
         GenericValue userLogin = (GenericValue) context.get("userLogin");
@@ -300,6 +349,16 @@ public class WorkEffortServices {
         return result;
     }
 
+    /**
+     * Implements the {@code getWorkEffort} service: reads a work effort, its current {@code StatusItem} and the logged-in
+     * user's {@code WorkEffortPartyAssignment} records for it. {@code canView} is true when the user's party is assigned or
+     * the user has the {@code WORKEFFORTMGR_VIEW} permission. When the work effort does not exist, {@code canView} is true,
+     * {@code tryEntity} is false and the status item is the one of {@code currentStatusId}. Read errors are logged.
+     * @param ctx the dispatch context
+     * @param context the service context, read for {@code workEffortId}, {@code currentStatusId} and {@code userLogin}
+     * @return a result with {@code workEffortId}, {@code workEffort}, {@code canView}, {@code partyAssigns},
+     *     {@code tryEntity} and {@code currentStatusItem}, each only when set
+     */
     public static Map<String, Object> getWorkEffort(DispatchContext ctx, Map<String, ? extends Object> context) {
         Delegator delegator = ctx.getDelegator();
         GenericValue userLogin = (GenericValue) context.get("userLogin");
@@ -493,6 +552,11 @@ public class WorkEffortServices {
      *       <li>startOfPeriod - Boolean (true if this is the first occurrence in the period range)</li>
      *   </ul></li>
      * </ul>
+     * @param ctx the dispatch context
+     * @param context the service context of the {@code getWorkEffortEventsByPeriod} service, read for the parameters above
+     *     and {@code calendarType}, {@code workEffortTypeId}, {@code userLogin}, {@code locale} and {@code timeZone}
+     * @return a result with {@code periods} and {@code maxConcurrentEntries}; an error result when {@code partyId} is not the
+     *     user's party and the user lacks the {@code WORKEFFORTMGR_VIEW} permission
      */
 
     public static Map<String, Object> getWorkEffortEventsByPeriod(DispatchContext ctx, Map<String, ? extends Object> context) {
@@ -775,6 +839,16 @@ public class WorkEffortServices {
         return result;
     }
 
+    /**
+     * Implements the {@code getProductManufacturingSummaryByFacility} service: sums, per facility, the quantity of a product
+     * that created, scheduled, printed or running production runs are to produce ({@code PRUN_PROD_DELIV}) and to consume
+     * ({@code PRUNT_PROD_NEEDED}), read from {@code WorkEffortAndGoods}. Each facility map holds {@code facilityId},
+     * {@code estimatedQuantityTotal} and {@code incomingProductionRunList} or {@code outgoingProductionRunList}.
+     * @param ctx the dispatch context
+     * @param context the service context, read for {@code productId}, an optional {@code facilityId} and {@code locale}
+     * @return a success result with {@code summaryInByFacility} and {@code summaryOutByFacility}, keyed by {@code facilityId};
+     *     an error result when a query fails
+     */
     public static Map<String, Object> getProductManufacturingSummaryByFacility(DispatchContext ctx, Map<String, ? extends Object> context) {
         Delegator delegator = ctx.getDelegator();
         String productId = (String) context.get("productId");
@@ -1062,6 +1136,16 @@ public class WorkEffortServices {
         return ServiceUtil.returnSuccess();
     }
 
+    /**
+     * Implements the {@code processWorkEffortEventReminder} service: when the reminder's contact mechanism is an
+     * {@code EMAIL_ADDRESS}, sends the reminder to it asynchronously through {@code sendMailFromTemplateSetting} with the
+     * {@code WEFF_EVENT_REMINDER} email template setting. Other contact mechanisms, a missing template setting and sending
+     * errors are logged.
+     * @param dctx the dispatch context
+     * @param context the service context: the {@code WorkEffortEventReminder} value {@code reminder} and the
+     *     {@code bodyParameters} passed to the email template
+     * @return always a success result
+     */
     public static Map<String, Object> processWorkEffortEventReminder(DispatchContext dctx, Map<String, ? extends Object> context) {
         LocalDispatcher dispatcher = dctx.getDispatcher();
         Delegator delegator = dctx.getDelegator();
@@ -1103,6 +1187,14 @@ public class WorkEffortServices {
         return ServiceUtil.returnSuccess();
     }
 
+    /**
+     * Implements the {@code removeDuplicateWorkEfforts} service: keeps the first value of each {@code workEffortId}, read
+     * from {@code workEffortIterator}, which is closed afterwards, or else from the {@code workEfforts} list, which is changed
+     * in place. A read error on the iterator is logged.
+     * @param ctx the dispatch context
+     * @param context the service context: an {@code EntityListIterator} {@code workEffortIterator} or a {@code workEfforts} list
+     * @return a success result with {@code workEfforts}, null when neither input is given
+     */
     public static Map<String, Object> removeDuplicateWorkEfforts(DispatchContext ctx, Map<String, ? extends Object> context) {
         List<GenericValue> resultList = null;
         try (EntityListIterator eli = (EntityListIterator) context.get("workEffortIterator")) {

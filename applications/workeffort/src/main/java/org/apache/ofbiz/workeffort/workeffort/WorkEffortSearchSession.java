@@ -37,20 +37,39 @@ import org.apache.ofbiz.workeffort.workeffort.WorkEffortSearch.ResultSortOrder;
 import org.apache.ofbiz.workeffort.workeffort.WorkEffortSearch.SortKeywordRelevancy;
 import org.apache.ofbiz.workeffort.workeffort.WorkEffortSearch.WorkEffortSearchConstraint;
 
+/**
+ * Session handling of the work effort search pages: the current search options, kept in the
+ * {@code _WORK_EFFORT_SEARCH_OPTIONS_CURRENT_} session attribute, and the history of earlier ones in
+ * {@code _WORK_EFFORT_SEARCH_OPTIONS_HISTORY_}.
+ */
 public class WorkEffortSearchSession {
 
     private static final String MODULE = WorkEffortSearchSession.class.getName();
 
+    /**
+     * Options of a work effort search kept in the session: the constraints, the sort order and the page shown.
+     */
     @SuppressWarnings("serial")
     public static class WorkEffortSearchOptions implements java.io.Serializable {
+        /** The search constraints, or null when there is none. */
         private List<WorkEffortSearchConstraint> constraintList = null;
+        /** The sort order, or null until one is set or first read. */
         private ResultSortOrder resultSortOrder = null;
+        /** The zero-based index of the page shown, or null for the first page. */
         private Integer viewIndex = null;
+        /** The number of results per page, or null for the default. */
         private Integer viewSize = null;
+        /** Whether the constraints or sort order changed since the options were last saved to the history. */
         private boolean changed = false;
+        /**
+         * Creates empty search options.
+         */
         public WorkEffortSearchOptions() { }
 
-        /** Basic copy constructor */
+        /**
+         * Creates a copy of search options, with its own list of constraints.
+         * @param workEffortSearchOptions the options to copy, not null
+         */
         public WorkEffortSearchOptions(WorkEffortSearchOptions workEffortSearchOptions) {
             this.constraintList = UtilMisc.makeListWritable(workEffortSearchOptions.constraintList);
             this.resultSortOrder = workEffortSearchOptions.resultSortOrder;
@@ -66,9 +85,19 @@ public class WorkEffortSearchSession {
         public List<WorkEffortSearchConstraint> getConstraintList() {
             return this.constraintList;
         }
+        /**
+         * Returns the constraints of the current search options of a session.
+         * @param session the HTTP session, given current search options when it has none
+         * @return the constraints, or {@code null} when there is none
+         */
         public static List<WorkEffortSearchConstraint> getConstraintList(HttpSession session) {
             return getWorkEffortSearchOptions(session).constraintList;
         }
+        /**
+         * Adds a constraint to the current search options of a session, unless an equal one is already there.
+         * @param workEffortSearchConstraint the constraint to add
+         * @param session the HTTP session, given current search options when it has none
+         */
         public static void addConstraint(WorkEffortSearchConstraint workEffortSearchConstraint, HttpSession session) {
             WorkEffortSearchOptions workEffortSearchOptions = getWorkEffortSearchOptions(session);
             if (workEffortSearchOptions.constraintList == null) {
@@ -91,16 +120,30 @@ public class WorkEffortSearchSession {
             }
             return this.resultSortOrder;
         }
+        /**
+         * Returns the sort order of the current search options of a request's session; see {@link #getResultSortOrder()}.
+         * @param request the HTTP request whose session holds the search options
+         * @return the sort order, {@link SortKeywordRelevancy} when none was set
+         */
         public static ResultSortOrder getResultSortOrder(HttpServletRequest request) {
             WorkEffortSearchOptions workEffortSearchOptions = getWorkEffortSearchOptions(request.getSession());
             return workEffortSearchOptions.getResultSortOrder();
         }
+        /**
+         * Sets the sort order of the current search options of a session.
+         * @param resultSortOrder the sort order
+         * @param session the HTTP session, given current search options when it has none
+         */
         public static void setResultSortOrder(ResultSortOrder resultSortOrder, HttpSession session) {
             WorkEffortSearchOptions workEffortSearchOptions = getWorkEffortSearchOptions(session);
             workEffortSearchOptions.resultSortOrder = resultSortOrder;
             workEffortSearchOptions.changed = true;
         }
 
+        /**
+         * Removes the constraints and sort order from the current search options of a session; the page shown is kept.
+         * @param session the HTTP session, given current search options when it has none
+         */
         public static void clearSearchOptions(HttpSession session) {
             WorkEffortSearchOptions workEffortSearchOptions = getWorkEffortSearchOptions(session);
             workEffortSearchOptions.constraintList = null;
@@ -116,24 +159,26 @@ public class WorkEffortSearchSession {
         }
 
         /**
-         * @return Returns the viewIndex.
+         * {@return the zero-based index of the page shown, or null for the first page}
          */
         public Integer getViewIndex() {
             return viewIndex;
         }
         /**
+         * Sets the zero-based index of the page shown.
          * @param viewIndex The viewIndex to set.
          */
         public void setViewIndex(Integer viewIndex) {
             this.viewIndex = viewIndex;
         }
         /**
-         * @return Returns the viewSize.
+         * {@return the number of results per page, or null for the default}
          */
         public Integer getViewSize() {
             return viewSize;
         }
         /**
+         * Sets the number of results per page.
          * @param viewSize The viewSize to set.
          */
         public void setViewSize(Integer viewSize) {
@@ -168,6 +213,11 @@ public class WorkEffortSearchSession {
         }
     }
 
+    /**
+     * Returns the current search options of a session, creating and storing empty ones when there are none.
+     * @param session the HTTP session
+     * @return the search options, not null
+     */
     public static WorkEffortSearchOptions getWorkEffortSearchOptions(HttpSession session) {
         WorkEffortSearchOptions workEffortSearchOptions = (WorkEffortSearchOptions) session.getAttribute("_WORK_EFFORT_SEARCH_OPTIONS_CURRENT_");
         if (workEffortSearchOptions == null) {
@@ -177,6 +227,18 @@ public class WorkEffortSearchSession {
         return workEffortSearchOptions;
     }
 
+    /**
+     * Updates the current search options of a request's session from the search page parameters; runs once per request.
+     * Unless {@code clearSearch} is {@code N}, the constraints are cleared first; otherwise {@code removeConstraint} removes
+     * the constraint at that index. Constraints are then added for {@code SEARCH_STRING_REVIEW_TEXT},
+     * {@code SEARCH_WORK_EFFORT_ID} (with {@code workEffortAssocTypeId} and {@code SEARCH_SUB_WORK_EFFORTS}), {@code partyId}
+     * (with {@code roleTypeId}), {@code productId_1} and {@code productId_2}, {@code fromDate} and {@code thruDate}, and
+     * {@code SEARCH_STRING} (with {@code SEARCH_OPERATOR} and {@code SEARCH_ANYPRESUF}). {@code sortOrder} and
+     * {@code sortAscending} set the sort order, and {@code VIEW_INDEX} and {@code VIEW_SIZE} the page; the page is reset
+     * when the constraints change.
+     * @param parameters the request parameters
+     * @param request the HTTP request, used for its session and to mark that the parameters were processed
+     */
     public static void processSearchParameters(Map<String, Object> parameters, HttpServletRequest request) {
         Boolean alreadyRun = (Boolean) request.getAttribute("processSearchParametersAlreadyRun");
         if (Boolean.TRUE.equals(alreadyRun)) {
@@ -303,12 +365,29 @@ public class WorkEffortSearchSession {
         }
     }
 
+    /**
+     * Adds a constraint to the current search options of a session; see
+     * {@link WorkEffortSearchOptions#addConstraint(WorkEffortSearchConstraint, HttpSession)}.
+     * @param workEffortSearchConstraint the constraint to add
+     * @param session the HTTP session
+     */
     public static void searchAddConstraint(WorkEffortSearchConstraint workEffortSearchConstraint, HttpSession session) {
         WorkEffortSearchOptions.addConstraint(workEffortSearchConstraint, session);
     }
+    /**
+     * Sets the sort order of the current search options of a session.
+     * @param resultSortOrder the sort order
+     * @param session the HTTP session
+     */
     public static void searchSetSortOrder(ResultSortOrder resultSortOrder, HttpSession session) {
         WorkEffortSearchOptions.setResultSortOrder(resultSortOrder, session);
     }
+    /**
+     * Returns the history of search options of a session, most recent first, creating and storing an empty one when there
+     * is none.
+     * @param session the HTTP session
+     * @return the history list, not null
+     */
     public static List<WorkEffortSearchOptions> getSearchOptionsHistoryList(HttpSession session) {
         List<WorkEffortSearchOptions> optionsHistoryList = UtilGenerics.cast(session.getAttribute("_WORK_EFFORT_SEARCH_OPTIONS_HISTORY_"));
         if (optionsHistoryList == null) {
@@ -318,16 +397,34 @@ public class WorkEffortSearchSession {
         return optionsHistoryList;
     }
 
+    /**
+     * Describes the constraints of the current search options of a session, in the session's locale.
+     * @param detailed whether ids are shown next to the names
+     * @param session the HTTP session
+     * @param delegator the delegator used to read the names of the records the constraints refer to
+     * @return one description per constraint, empty when there is none
+     */
     public static List<String> searchGetConstraintStrings(boolean detailed, HttpSession session, Delegator delegator) {
         Locale locale = UtilHttp.getLocale(session);
         WorkEffortSearchOptions workEffortSearchOptions = getWorkEffortSearchOptions(session);
         return workEffortSearchOptions.searchGetConstraintStrings(detailed, delegator, locale);
     }
+    /**
+     * Describes the sort order of the current search options of a request's session, in the request's locale.
+     * @param detailed whether a detailed description is wanted
+     * @param request the HTTP request whose session holds the search options
+     * @return the description of the sort order
+     */
     public static String searchGetSortOrderString(boolean detailed, HttpServletRequest request) {
         Locale locale = UtilHttp.getLocale(request);
         ResultSortOrder resultSortOrder = WorkEffortSearchOptions.getResultSortOrder(request);
         return resultSortOrder.prettyPrintSortOrder(detailed, locale);
     }
+    /**
+     * Adds a copy of the current search options of a session to the start of its history when they changed since the last
+     * time, and marks them unchanged.
+     * @param session the HTTP session
+     */
     public static void checkSaveSearchOptionsHistory(HttpSession session) {
         WorkEffortSearchOptions workEffortSearchOptions = WorkEffortSearchSession.getWorkEffortSearchOptions(session);
         // if the options have changed since the last search, add it to the beginning of the search options history
@@ -337,6 +434,12 @@ public class WorkEffortSearchSession {
             workEffortSearchOptions.changed = false;
         }
     }
+    /**
+     * Removes the constraint at an index from the current search options of a session; nothing is done when there is no
+     * constraint at that index.
+     * @param index the zero-based index of the constraint
+     * @param session the HTTP session
+     */
     public static void searchRemoveConstraint(int index, HttpSession session) {
         List<WorkEffortSearchConstraint> workEffortSearchConstraintList = WorkEffortSearchOptions.getConstraintList(session);
         if (workEffortSearchConstraintList == null) {
@@ -347,6 +450,10 @@ public class WorkEffortSearchSession {
             workEffortSearchConstraintList.remove(index);
         }
     }
+    /**
+     * Removes the constraints and sort order from the current search options of a session.
+     * @param session the HTTP session
+     */
     public static void searchClear(HttpSession session) {
         WorkEffortSearchOptions.clearSearchOptions(session);
     }

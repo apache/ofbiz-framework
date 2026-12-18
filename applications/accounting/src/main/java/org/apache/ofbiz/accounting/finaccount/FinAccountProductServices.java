@@ -53,6 +53,18 @@ public class FinAccountProductServices {
     private static final String RES_ORDER_ERROR = "OrderErrorUiLabels";
     private static final String RES_ERROR = "AccountingErrorUiLabels";
 
+    /**
+     * Implements the {@code createPartyFinAccountFromPurchase} service, the fulfillment of a financial account product: creates an
+     * active financial account for the order's product store and bill-to party with {@code createFinAccountForStore}, gives the party
+     * the {@code OWNER} role on it and deposits the item's unit price times quantity with {@code finAccountDeposit}. The account type
+     * and name come from the {@code idCode} and {@code description} of the product's {@code TYPE} standard feature
+     * ({@code BALANCE_ACCOUNT} and a default name otherwise); for an automatically replenished type, the deposit becomes the
+     * replenish level and the order's last credit card or EFT payment method the replenish payment method.
+     * @param dctx the dispatch context
+     * @param context the service context: {@code orderItem}, {@code userLogin} and {@code locale}
+     * @return a success result with the {@code finAccountId}, or an error result when the order has no product store, a record cannot
+     *     be read or a service fails
+     */
     public static Map<String, Object> createPartyFinAccountFromPurchase(DispatchContext dctx, Map<String, Object> context) {
         // this service should always be called via FULFILLMENT_EXTASYNC
         LocalDispatcher dispatcher = dctx.getDispatcher();

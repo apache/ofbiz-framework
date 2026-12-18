@@ -119,6 +119,14 @@ public class InvoiceServices {
     private static final String RESOURCE = "AccountingUiLabels";
 
     // service to create an invoice for a complete order by the system userid
+    /**
+     * Implements the {@code createInvoiceForOrderAllItems} service: runs {@code createInvoiceForOrder} with all the
+     * {@code OrderItem} records of an order as bill items.
+     * @param dctx the dispatch context
+     * @param context the service context: {@code orderId} and {@code locale}; its {@code billItems} and {@code userLogin} are set
+     * @return the result of {@code createInvoiceForOrder} without its {@code invoiceTypeId}, or an error result when the items cannot
+     *     be read or the invoice cannot be created
+     */
     public static Map<String, Object> createInvoiceForOrderAllItems(DispatchContext dctx, Map<String, Object> context) {
         Delegator delegator = dctx.getDelegator();
         LocalDispatcher dispatcher = dctx.getDispatcher();
@@ -149,7 +157,23 @@ public class InvoiceServices {
         }
     }
 
-    /** Service to create an invoice for an order */
+    /**
+     * Service to create an invoice for an order.
+     * A sales order gives a sales invoice and a purchase order a purchase invoice, created in {@code INVOICE_IN_PROCESS} with the
+     * order's roles, terms (or the billing account's), billing account and bill-to and pay-to addresses. Each bill item gives an
+     * invoice item, an {@code OrderItemBilling} and, for issuances and receipts, a {@code ShipmentItemBilling}; the item and header
+     * adjustments not yet invoiced are added pro rata, shipping by the shippable amount (or all on the first invoice when the store
+     * does not pro-rate shipping) and tax last. Earlier payments of the order are applied, and unless the store's
+     * {@code autoApproveInvoice} is {@code N} the invoice is set to {@code INVOICE_READY}, or {@code INVOICE_IN_PROCESS} for a purchase
+     * invoice, with {@code setInvoiceStatus}.
+     * @param dctx the dispatch context
+     * @param context the service context: {@code orderId}, {@code billItems} ({@code OrderItem}, {@code ItemIssuance} or
+     *     {@code ShipmentReceipt} values), optional {@code invoiceId} and {@code eventDate} (the invoice date, now by default),
+     *     {@code userLogin} and {@code locale}
+     * @return a success result with the {@code invoiceId} and {@code invoiceTypeId} (a success result without invoice when there is
+     *     no bill item), or an error result when the order does not exist, the arithmetic settings are missing or a record or service
+     *     fails
+     */
     public static Map<String, Object> createInvoiceForOrder(DispatchContext dctx, Map<String, Object> context) {
         Delegator delegator = dctx.getDelegator();
         LocalDispatcher dispatcher = dctx.getDispatcher();
@@ -951,6 +975,20 @@ public class InvoiceServices {
     }
 
     // Service for creating commission invoices
+    /**
+     * Implements the {@code createCommissionInvoices} service: creates a {@code COMMISSION_INVOICE}, in {@code INVOICE_IN_PROCESS},
+     * for each pair of commission parties found by {@code getCommissionForProduct} for the product items of sales invoices (amounts
+     * negated for customer return invoices). Only commissions from a {@code BILL_FROM_VENDOR} of the sales invoice to one of its
+     * {@code SALES_REP} parties, restricted to the given parties when any, count. Each commission gives a {@code COMM_INV_ITEM} item,
+     * rounded with the {@code invoice.decimals} setting, associated to the sales invoice item; the commission's {@code days} set
+     * the due date, and the recipient's billing and payment locations are copied to the invoice.
+     * @param dctx the dispatch context
+     * @param context the service context: {@code invoiceIds} (the sales or customer return invoices), optional {@code partyIds}
+     *     (the sales representatives), {@code userLogin} and {@code locale}
+     * @return a success result whose {@code invoicesCreated} lists one map per invoice, with its {@code commissionInvoiceId} and
+     *     sales representative, or an error result when an invoice has a zero total, is of another type or has no sales
+     *     representative, or a record or service fails
+     */
     public static Map<String, Object> createCommissionInvoices(DispatchContext dctx, Map<String, Object> context) {
         Delegator delegator = dctx.getDelegator();
         LocalDispatcher dispatcher = dctx.getDispatcher();
@@ -1189,6 +1227,12 @@ public class InvoiceServices {
         return result;
     }
 
+    /**
+     * Implements the {@code readyInvoices} service: sets each invoice of a list to {@code INVOICE_READY} with {@code setInvoiceStatus}.
+     * @param dctx the dispatch context
+     * @param context the service context: {@code invoicesCreated} (the invoice ids), {@code userLogin} and {@code locale}
+     * @return a success result, or an error result when a status cannot be set
+     */
     public static Map<String, Object> readyInvoices(DispatchContext dctx, Map<String, Object> context) {
         LocalDispatcher dispatcher = dctx.getDispatcher();
         GenericValue userLogin = (GenericValue) context.get("userLogin");
@@ -1214,6 +1258,15 @@ public class InvoiceServices {
         return ServiceUtil.returnSuccess();
     }
 
+    /**
+     * Implements the {@code createInvoicesFromShipment} service: runs {@code createInvoicesFromShipments} for one shipment when the
+     * {@code invoicePerShipment} flag of the shipment's first order, or else the {@code create.invoice.per.shipment} setting of
+     * {@code accounting.properties}, is {@code Y}; otherwise does nothing.
+     * @param dctx the dispatch context
+     * @param context the service context: {@code shipmentId}, an optional {@code eventDate}, {@code userLogin} and {@code locale}
+     * @return a success result with the {@code invoicesCreated} ids when invoices were created, or an error result when the order
+     *     cannot be read or the invoices cannot be created
+     */
     public static Map<String, Object> createInvoicesFromShipment(DispatchContext dctx, Map<String, Object> context) {
         //Delegator delegator = dctx.getDelegator();
         Delegator delegator = dctx.getDelegator();
@@ -1270,6 +1323,14 @@ public class InvoiceServices {
         return response;
     }
 
+    /**
+     * Implements the {@code setInvoicesToReadyFromShipment} service: sets to {@code INVOICE_READY}, with {@code setInvoiceStatus},
+     * the in-process invoice of each order that has items issued on a shipment (the invoice of the order's first
+     * {@code OrderItemBilling}).
+     * @param dctx the dispatch context
+     * @param context the service context: {@code shipmentId}, {@code userLogin} and {@code locale}
+     * @return a success result, or an error result when the shipment does not exist or a record or status change fails
+     */
     public static Map<String, Object> setInvoicesToReadyFromShipment(DispatchContext dctx, Map<String, Object> context) {
         Delegator delegator = dctx.getDelegator();
         LocalDispatcher dispatcher = dctx.getDispatcher();
@@ -1364,6 +1425,13 @@ public class InvoiceServices {
         return ServiceUtil.returnSuccess();
     }
 
+    /**
+     * Implements the {@code createSalesInvoicesFromDropShipment} service: runs {@code createInvoicesFromShipments} for a drop shipment
+     * with {@code createSalesInvoicesForDropShipments} true, so the sales orders linked to its purchase orders are invoiced.
+     * @param dctx the dispatch context
+     * @param context the service context: {@code shipmentId}, {@code userLogin} and {@code locale}
+     * @return the result of {@code createInvoicesFromShipments}, with the {@code invoicesCreated}, or an error result when it fails
+     */
     public static Map<String, Object> createSalesInvoicesFromDropShipment(DispatchContext dctx, Map<String, Object> context) {
         LocalDispatcher dispatcher = dctx.getDispatcher();
         String shipmentId = (String) context.get("shipmentId");
@@ -1390,6 +1458,20 @@ public class InvoiceServices {
         return serviceResult;
     }
 
+    /**
+     * Implements the {@code createInvoicesFromShipments} service: creates one invoice per order for the items of shipments not yet
+     * billed, with {@code createInvoiceForOrder}. The items are the {@code ShipmentReceipt} records owned by an internal organization
+     * for purchase shipments, the {@code ItemIssuance} records for sales shipments, and the order items of the purchase orders, or
+     * of their linked sales orders when {@code createSalesInvoicesForDropShipments} is true, for drop shipments; quantities already
+     * billed on non-cancelled invoices are left out. When the store does not pro-rate shipping, the shipments'
+     * {@code additionalShippingCharge} amounts are added to the order as {@code SHIPPING_CHARGES} adjustments with their tax, and the order's
+     * outstanding credit card authorizations are released and re-authorized with the extra amount.
+     * @param dctx the dispatch context
+     * @param context the service context: {@code shipmentIds}, optional {@code createSalesInvoicesForDropShipments} (false by
+     *     default) and {@code eventDate}, {@code userLogin} and {@code locale}
+     * @return a success result with the {@code invoicesCreated} ids, or an error result when the shipments are of different types,
+     *     or a record or service fails
+     */
     public static Map<String, Object> createInvoicesFromShipments(DispatchContext dctx, Map<String, ? extends Object> context) {
         Delegator delegator = dctx.getDelegator();
         LocalDispatcher dispatcher = dctx.getDispatcher();
@@ -1966,6 +2048,15 @@ public class InvoiceServices {
         return defaultValue;
     }
 
+    /**
+     * Implements the {@code createInvoicesFromReturnShipment} service: runs {@code createInvoiceFromReturn} once per return for the
+     * items of a sales return shipment ({@code ShipmentReceipt} records) or purchase return shipment ({@code ItemIssuance} records)
+     * that have no {@code ReturnItemBilling} yet.
+     * @param dctx the dispatch context
+     * @param context the service context: {@code shipmentId}, {@code userLogin} and {@code locale}
+     * @return a success result with the {@code invoicesCreated} ids, or an error result when the shipment does not exist, is not a
+     *     return shipment, or a record or service fails
+     */
     public static Map<String, Object> createInvoicesFromReturnShipment(DispatchContext dctx, Map<String, Object> context) {
         Delegator delegator = dctx.getDelegator();
         LocalDispatcher dispatcher = dctx.getDispatcher();
@@ -2078,6 +2169,18 @@ public class InvoiceServices {
         return result;
     }
 
+    /**
+     * Implements the {@code createInvoiceFromReturn} service: creates a customer ({@code CUST_RTN_INVOICE}) or vendor
+     * ({@code PURC_RTN_INVOICE}) return invoice from the return's to-party to its from-party, with one item and one
+     * {@code ReturnItemBilling} per bill item at the return price, one item per return item adjustment pro rata of the quantity
+     * returned, and one item per return-wide adjustment pro rata of the returned to promised amounts; then sets it to
+     * {@code INVOICE_READY}. Completed non-physical return items not billed on a non-cancelled invoice are added to the bill items.
+     * @param dctx the dispatch context
+     * @param context the service context: {@code returnId}, optional {@code billItems} ({@code ShipmentReceipt} records for a
+     *     customer return, {@code ItemIssuance} records for a vendor return), {@code userLogin} and {@code locale}
+     * @return a success result with the {@code invoiceId} (none when there is nothing to bill), or an error result when the return
+     *     does not exist, an item type cannot be mapped, or a record or service fails
+     */
     public static Map<String, Object> createInvoiceFromReturn(DispatchContext dctx, Map<String, Object> context) {
         Delegator delegator = dctx.getDelegator();
         LocalDispatcher dispatcher = dctx.getDispatcher();
@@ -2392,6 +2495,15 @@ public class InvoiceServices {
         }
     }
 
+    /**
+     * Implements the {@code checkInvoicePaymentApplications} service: sets a ready invoice to {@code INVOICE_PAID}, with
+     * {@code setInvoiceStatus}, when the amounts applied to it by received receipts and sent disbursements, per payment, reach its
+     * total. The paid date is the latest {@code effectiveDate} of those payments. Invoices in another status are left alone.
+     * @param ctx the dispatch context
+     * @param context the service context: {@code invoiceId}, {@code userLogin} and {@code locale}
+     * @return a success result, or an error result when the arithmetic settings are missing, the payment applications cannot be
+     *     read or the status cannot be set
+     */
     public static Map<String, Object> checkInvoicePaymentApplications(DispatchContext ctx, Map<String, Object> context) {
         Delegator delegator = ctx.getDelegator();
         LocalDispatcher dispatcher = ctx.getDispatcher();
@@ -2657,6 +2769,10 @@ public class InvoiceServices {
      * have been paid/received. For invoice processing, this service works on
      * the invoice level when 'invoiceProcessing' parameter is set to "Y" else
      * it works on the invoice item level.
+     * @param dctx the dispatch context
+     * @param context the service context, as for {@link #updatePaymentApplicationDefBd(DispatchContext, Map)}; a missing
+     *     {@code useHighestAmount} is set to {@code N} and a null {@code amountApplied} to zero
+     * @return the result of {@link #updatePaymentApplicationDefBd(DispatchContext, Map)}
      */
     public static Map<String, Object> updatePaymentApplication(DispatchContext dctx, Map<String, Object> context) {
         if (!context.containsKey("useHighestAmount")) {
@@ -2679,6 +2795,10 @@ public class InvoiceServices {
      * it works on the invoice item level.
      * <p>
      * This version will apply as much as possible when no amountApplied is provided.
+     * @param dctx the dispatch context
+     * @param context the service context, as for {@link #updatePaymentApplicationDefBd(DispatchContext, Map)}; a missing
+     *     {@code useHighestAmount} is set to {@code Y}
+     * @return the result of {@link #updatePaymentApplicationDefBd(DispatchContext, Map)}
      */
     public static Map<String, Object> updatePaymentApplicationDef(DispatchContext dctx, Map<String, Object> context) {
         if (!context.containsKey("useHighestAmount")) {
@@ -2687,6 +2807,22 @@ public class InvoiceServices {
         return updatePaymentApplication(dctx, context);
     }
 
+    /**
+     * Creates or updates the {@code PaymentApplication} records of a payment, applying it to an invoice (and optionally a billing
+     * account), to another payment, to a billing account or to a tax authority geo. The user needs the {@code ACCOUNTING_UPDATE}
+     * permission. The amount is checked against what remains to apply on the payment, invoice or other payment; when it is zero and
+     * {@code useHighestAmount} is {@code Y}, the highest possible amount is used. Without an invoice item, the amount goes to the
+     * whole invoice when invoice processing is on (the {@code invoiceProcessing} setting of {@code accounting.properties}, which
+     * the {@code invoiceProcessing} parameter {@code Y} reverses unless the setting is {@code YY} or {@code NN}), otherwise it is
+     * spread over the invoice items in sequence. An application for the same targets is merged into the existing record.
+     * @param dctx the dispatch context
+     * @param context the service context: {@code paymentId}, an optional {@code paymentApplicationId} (to update that record),
+     *     {@code invoiceId}, {@code invoiceItemSeqId}, {@code toPaymentId}, {@code billingAccountId}, {@code taxAuthGeoId},
+     *     {@code amountApplied}, {@code invoiceProcessing} and {@code useHighestAmount} ({@code Y} by default), {@code userLogin}
+     *     and {@code locale}
+     * @return a success result with a message naming the amount applied, or an error result listing the problems found (missing
+     *     permission, no or several targets, unknown records, amounts too high, different currencies, nothing to apply)
+     */
     public static Map<String, Object> updatePaymentApplicationDefBd(DispatchContext dctx, Map<String, Object> context) {
         Delegator delegator = dctx.getDelegator();
         Locale locale = (Locale) context.get("locale");
@@ -3489,6 +3625,13 @@ public class InvoiceServices {
 
     }
 
+    /**
+     * Implements the {@code calculateInvoicedAdjustmentTotal} service: sums the amounts of the {@code OrderAdjustmentBilling} records
+     * of an order adjustment, each scaled and rounded with the {@code invoice.decimals} and {@code invoice.rounding} settings.
+     * @param dctx the dispatch context
+     * @param context the service context: {@code orderAdjustment} and {@code locale}
+     * @return a success result with the {@code invoicedTotal}, or an error result when the records cannot be read
+     */
     public static Map<String, Object> calculateInvoicedAdjustmentTotal(DispatchContext dctx, Map<String, Object> context) {
         Delegator delegator = dctx.getDelegator();
         Locale locale = (Locale) context.get("locale");
@@ -3636,6 +3779,14 @@ public class InvoiceServices {
         return results;
     }
 
+    /**
+     * Implements the {@code checkPaymentInvoices} service: runs {@code checkInvoicePaymentApplications} for the invoice of each
+     * {@code PaymentApplication} of a payment, so that fully paid invoices are set to {@code INVOICE_PAID}.
+     * @param dctx the dispatch context
+     * @param context the service context: {@code paymentId} and {@code userLogin}
+     * @return a success result, the error result of {@code checkInvoicePaymentApplications}, or an error result when the payment
+     *     does not exist or cannot be read
+     */
     public static Map<String, Object> checkPaymentInvoices(DispatchContext dctx, Map<String, Object> context) {
         Delegator delegator = dctx.getDelegator();
         LocalDispatcher dispatcher = dctx.getDispatcher();
@@ -3672,6 +3823,19 @@ public class InvoiceServices {
         }
     }
 
+    /**
+     * Implements the {@code importInvoice} service: creates invoices and their items from an uploaded CSV file with a header line.
+     * Consecutive lines with the same {@code invoiceId} column form one invoice; the columns give the invoice fields
+     * ({@code invoiceTypeId}, {@code partyIdFrom}, {@code partyId}, {@code invoiceDate}, {@code dueDate}, {@code currencyUomId},
+     * {@code description}, {@code referenceNumber}) and the item fields ({@code invoiceItemSeqId}, {@code invoiceItemTypeId},
+     * {@code productId}, {@code itemDescription}, {@code amount}, {@code quantity}), with {@code partyIdFromTrans},
+     * {@code partyIdTrans} and {@code productIdTrans} replacing the party and product ids when set. The organization must be the
+     * to-party of purchase invoices and the from-party of sales invoices. The file is decoded with the JVM default encoding.
+     * @param dctx the dispatch context
+     * @param context the service context: {@code uploadedFile}, {@code organizationPartyId}, {@code userLogin} and {@code locale}
+     * @return a success result with the number of invoices created in its message and the {@code organizationPartyId}, or an error
+     *     result listing the lines that failed validation, or the error of a failed creation
+     */
     public static Map<String, Object> importInvoice(DispatchContext dctx, Map<String, Object> context) {
         Locale locale = (Locale) context.get("locale");
         Delegator delegator = dctx.getDelegator();

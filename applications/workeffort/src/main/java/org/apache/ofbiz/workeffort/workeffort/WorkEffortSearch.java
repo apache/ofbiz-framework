@@ -79,6 +79,14 @@ public class WorkEffortSearch {
     private static final String MODULE = WorkEffortSearch.class.getName();
     private static final String RESOURCE = "WorkEffortUiLabels";
 
+    /**
+     * Runs a work effort search and returns the ids of the work efforts found; see {@link WorkEffortSearchContext#doSearch()}.
+     * @param workEffortSearchConstraintList the constraints, all of which a work effort must match
+     * @param resultSortOrder the sort order, or null for none
+     * @param delegator the delegator used to run the search and store its result
+     * @param visitId the visit the stored {@code WorkEffortSearchResult} is attached to, may be null
+     * @return the {@code workEffortId} values found, or {@code null} when the query cannot be closed
+     */
     public static ArrayList<String> searchWorkEfforts(List<? extends WorkEffortSearchConstraint> workEffortSearchConstraintList,
                                                       ResultSortOrder resultSortOrder, Delegator delegator, String visitId) {
         WorkEffortSearchContext workEffortSearchContext = new WorkEffortSearchContext(delegator, visitId);
@@ -90,6 +98,16 @@ public class WorkEffortSearch {
         return workEffortIds;
     }
 
+    /**
+     * Adds a work effort and, recursively, all its sub-work efforts to a set. Sub-work efforts are the targets of
+     * {@code WORK_EFF_BREAKDOWN} {@code WorkEffortAssoc} records active at {@code nowTimestamp} and the work efforts whose
+     * {@code workEffortParentId} points to it, both read through the entity cache. A read error is logged and ends the walk
+     * at that level.
+     * @param workEffortId the work effort to start from
+     * @param workEffortIdSet the set the ids are added to; ids already in it are not walked again
+     * @param delegator the delegator used to read {@code WorkEffortAssoc} and {@code WorkEffort}
+     * @param nowTimestamp the date the associations must be active at; now when null
+     */
     public static void getAllSubWorkEffortIds(String workEffortId, Set<String> workEffortIdSet, Delegator delegator, Timestamp nowTimestamp) {
         if (nowTimestamp == null) {
             nowTimestamp = UtilDateTime.nowTimestamp();
@@ -134,6 +152,10 @@ public class WorkEffortSearch {
         }
     }
 
+    /**
+     * State of one work effort search: the dynamic view entity, conditions, sort order and paging built from the
+     * constraints, and the total result count once the search has run.
+     */
     public static class WorkEffortSearchContext {
         private int index = 1;
         private List<EntityCondition> entityConditionList = new LinkedList<>();
@@ -154,6 +176,11 @@ public class WorkEffortSearch {
         private String visitId = null;
         private Integer totalResults = null;
 
+        /**
+         * Creates a search context whose view starts with the {@code WorkEffort} entity under the alias {@code WEFF}.
+         * @param delegator the delegator used to run the search and store its result
+         * @param visitId the visit the stored {@code WorkEffortSearchResult} is attached to, may be null
+         */
         public WorkEffortSearchContext(Delegator delegator, String visitId) {
             this.delegator = delegator;
             this.visitId = visitId;
@@ -326,6 +353,8 @@ public class WorkEffortSearch {
         }
 
         /**
+         * Completes the keyword constraints and the sort order, then opens the search query, limited to the maximum number
+         * of results when one is set. Returns {@code null} when the query cannot be run.
          * @param delegator the delegator
          * @return EntityListIterator representing the result of the query: NOTE THAT THIS MUST BE CLOSED WHEN YOU ARE
          *      DONE WITH IT (preferably in a finally block),
@@ -503,23 +532,56 @@ public class WorkEffortSearch {
     // Search Constraint Classes
     // ======================================================================
 
+    /**
+     * Constraint of a work effort search, kept in the session between requests and stored as a
+     * {@code WorkEffortSearchConstraint} record each time the search runs.
+     */
     @SuppressWarnings("serial")
     public abstract static class WorkEffortSearchConstraint implements java.io.Serializable {
+        /**
+         * Creates a constraint.
+         */
         public WorkEffortSearchConstraint() { }
 
+        /**
+         * Adds this constraint to a search: member entities and conditions on its view, and the
+         * {@code WorkEffortSearchConstraint} value stored with the search result.
+         * @param workEffortSearchContext the search to add the constraint to
+         */
         public abstract void addConstraint(WorkEffortSearchContext workEffortSearchContext);
-        /** pretty print for log messages and even UI stuff */
+        /**
+         * Describes this constraint for log messages and the search pages.
+         * @param delegator the delegator used to read the names of the records the constraint refers to
+         * @param detailed whether ids are shown next to the names
+         * @param locale the locale of the labels
+         * @return the description
+         */
         public abstract String prettyPrintConstraint(Delegator delegator, boolean detailed, Locale locale);
     }
 
 
+    /**
+     * Constraint that keeps the work efforts with a {@code WorkEffortAssoc}, current now and in either direction, to a given
+     * work effort or, optionally, to any of its sub-work efforts.
+     */
     @SuppressWarnings("serial")
     public static class WorkEffortAssocConstraint extends WorkEffortSearchConstraint {
+        /** Name stored in the {@code constraintName} field of {@code WorkEffortSearchConstraint}. */
         public static final String CONSTRAINT_NAME = "WorkEffortAssoc";
+        /** The work effort the associations must lead to or from. */
         private String workEffortId;
+        /** The {@code WorkEffortAssocType} the associations must have; any type when empty. */
         private String workEffortAssocTypeId;
+        /** Whether associations to the sub-work efforts of {@code workEffortId} also count. */
         private boolean includeSubWorkEfforts;
 
+        /**
+         * Creates a work effort association constraint.
+         * @param workEffortId the work effort the associations must lead to or from
+         * @param workEffortAssocTypeId the {@code WorkEffortAssocType} the associations must have; any type when empty
+         * @param includeSubWorkEfforts whether associations to the sub-work efforts of {@code workEffortId} also count, see
+         *     {@link WorkEffortSearch#getAllSubWorkEffortIds(String, Set, Delegator, Timestamp)}
+         */
         public WorkEffortAssocConstraint(String workEffortId, String workEffortAssocTypeId, boolean includeSubWorkEfforts) {
             this.workEffortId = workEffortId;
             this.workEffortAssocTypeId = workEffortAssocTypeId;
@@ -691,11 +753,20 @@ public class WorkEffortSearch {
         }
     }
 
+    /**
+     * Constraint that keeps the work efforts with a {@code WorkEffortReview} whose text contains a given string, ignoring case.
+     */
     @SuppressWarnings("serial")
     public static class WorkEffortReviewConstraint extends WorkEffortSearchConstraint {
+        /** Name stored in the {@code constraintName} field of {@code WorkEffortSearchConstraint}. */
         public static final String CONSTRAINT_NAME = "WorkEffortReview";
+        /** The text the review must contain. */
         private String reviewTextString;
 
+        /**
+         * Creates a review text constraint.
+         * @param reviewTextString the text the {@code reviewText} of a review must contain, ignoring case
+         */
         public WorkEffortReviewConstraint(String reviewTextString) {
             this.reviewTextString = reviewTextString;
         }
@@ -758,12 +829,24 @@ public class WorkEffortSearch {
         }
     }
 
+    /**
+     * Constraint that keeps the work efforts with a {@code WorkEffortPartyAssignment}, current now, of a given party and,
+     * optionally, role.
+     */
     @SuppressWarnings("serial")
     public static class PartyAssignmentConstraint extends WorkEffortSearchConstraint {
+        /** Name stored in the {@code constraintName} field of {@code WorkEffortSearchConstraint}. */
         public static final String CONSTRAINT_NAME = "PartyAssignment";
+        /** The party that must be assigned. */
         private String partyId;
+        /** The role the party must be assigned in; any role when empty. */
         private String roleTypeId;
 
+        /**
+         * Creates a party assignment constraint.
+         * @param partyId the party that must be assigned
+         * @param roleTypeId the role the party must be assigned in; any role when empty
+         */
         public PartyAssignmentConstraint(String partyId, String roleTypeId) {
             this.partyId = partyId;
             this.roleTypeId = roleTypeId;
@@ -883,11 +966,20 @@ public class WorkEffortSearch {
         }
     }
 
+    /**
+     * Constraint that keeps the work efforts with a {@code WorkEffortGoodStandard}, current now, for any of a set of products.
+     */
     @SuppressWarnings("serial")
     public static class ProductSetConstraint extends WorkEffortSearchConstraint {
+        /** Name stored in the {@code constraintName} field of {@code WorkEffortSearchConstraint}. */
         public static final String CONSTRAINT_NAME = "ProductSet";
+        /** The products, in the order given. */
         private Set<String> productIdSet;
 
+        /**
+         * Creates a product set constraint.
+         * @param productIdSet the {@code productId} values, any of which matches; copied, not null
+         */
         public ProductSetConstraint(Collection<String> productIdSet) {
             this.productIdSet = new LinkedHashSet<>(productIdSet);
         }
@@ -985,15 +1077,35 @@ public class WorkEffortSearch {
         }
     }
 
+    /**
+     * Constraint that keeps the work efforts whose {@code WorkEffortKeyword} records match the keywords of a search string,
+     * after thesaurus expansion. A keyword search also provides the {@code totalRelevancy} that {@link SortKeywordRelevancy}
+     * sorts by.
+     */
     @SuppressWarnings("serial")
     public static class KeywordConstraint extends WorkEffortSearchConstraint {
+        /** Name stored in the {@code constraintName} field of {@code WorkEffortSearchConstraint}. */
         public static final String CONSTRAINT_NAME = "Keyword";
+        /** The search string as entered. */
         private String keywordsString;
+        /** Whether a keyword also matches words that end with it. */
         private boolean anyPrefix;
+        /** Whether a keyword also matches words that start with it. */
         private boolean anySuffix;
+        /** Whether every keyword must match, rather than any of them. */
         private boolean isAnd;
+        /** Whether stems are removed from the keywords before matching. */
         private boolean removeStems;
 
+        /**
+         * Creates a keyword constraint.
+         * @param keywordsString the search string, split into keywords
+         * @param anyPrefix whether a keyword also matches words that end with it
+         * @param anySuffix whether a keyword also matches words that start with it
+         * @param removeStems whether stems are removed from the keywords; when null, the {@code remove.stems} property of
+         *     {@code keywordsearch.properties} decides
+         * @param isAnd whether every keyword must match, rather than any of them
+         */
         public KeywordConstraint(String keywordsString, boolean anyPrefix, boolean anySuffix, Boolean removeStems, boolean isAnd) {
             this.keywordsString = keywordsString;
             this.anyPrefix = anyPrefix;
@@ -1128,12 +1240,24 @@ public class WorkEffortSearch {
         }
     }
 
+    /**
+     * Constraint that keeps the work efforts whose {@code lastModifiedDate} lies in a range, bounds included; work efforts
+     * without a {@code lastModifiedDate} are kept too.
+     */
     @SuppressWarnings("serial")
     public static class LastUpdatedRangeConstraint extends WorkEffortSearchConstraint {
+        /** Name stored in the {@code constraintName} field of {@code WorkEffortSearchConstraint}. */
         public static final String CONSTRAINT_NAME = "LastUpdatedRange";
+        /** The start of the range, or null for no lower bound. */
         private Timestamp fromDate;
+        /** The end of the range, or null for no upper bound. */
         private Timestamp thruDate;
 
+        /**
+         * Creates a last-updated range constraint; at least one of the bounds is expected to be set.
+         * @param fromDate the start of the range, or null for no lower bound
+         * @param thruDate the end of the range, or null for no upper bound
+         */
         public LastUpdatedRangeConstraint(Timestamp fromDate, Timestamp thruDate) {
             this.fromDate = fromDate;
             this.thruDate = thruDate;
@@ -1231,19 +1355,47 @@ public class WorkEffortSearch {
     // Result Sort Classes
     // ======================================================================
 
+    /**
+     * Sort order of a work effort search, kept in the session between requests.
+     */
     @SuppressWarnings("serial")
     public abstract static class ResultSortOrder implements java.io.Serializable {
+        /**
+         * Creates a sort order.
+         */
         public ResultSortOrder() {
         }
 
+        /**
+         * Adds this sort order to a search: the order-by entries and the fields they need.
+         * @param workEffortSearchContext the search to sort
+         */
         public abstract void setSortOrder(WorkEffortSearchContext workEffortSearchContext);
+        /**
+         * {@return the name of this sort order, stored in the {@code orderByName} field of {@code WorkEffortSearchResult}}
+         */
         public abstract String getOrderName();
+        /**
+         * Describes this sort order for the search pages.
+         * @param detailed whether a detailed description is wanted
+         * @param locale the locale of the labels
+         * @return the description
+         */
         public abstract String prettyPrintSortOrder(boolean detailed, Locale locale);
+        /**
+         * {@return whether the results are sorted in ascending order}
+         */
         public abstract boolean isAscending();
     }
 
+    /**
+     * Sort order by descending keyword relevancy; it has an effect only when the search includes a {@link KeywordConstraint}.
+     */
     @SuppressWarnings("serial")
     public static class SortKeywordRelevancy extends ResultSortOrder {
+        /**
+         * Creates a keyword relevancy sort order.
+         */
         public SortKeywordRelevancy() {
         }
 
@@ -1272,16 +1424,20 @@ public class WorkEffortSearch {
         }
     }
 
+    /**
+     * Sort order by a field of the {@code WorkEffort} entity.
+     */
     @SuppressWarnings("serial")
     public static class SortWorkEffortField extends ResultSortOrder {
+        /** The field to sort by. */
         private String fieldName;
+        /** Whether the sort is ascending. */
         private boolean ascending;
 
-        /** Some good field names to try might include:
-         * [workEffortName]
-         * [totalQuantityOrdered] for most popular or most purchased
-         * [lastModifiedDate]
-         *  You can also include any other field on the WorkEffort entity.
+        /**
+         * Creates a sort order by a {@code WorkEffort} field, such as {@code workEffortName} or {@code lastModifiedDate}.
+         * @param fieldName the name of the field to sort by
+         * @param ascending whether the sort is ascending
          */
         public SortWorkEffortField(String fieldName, boolean ascending) {
             this.fieldName = fieldName;

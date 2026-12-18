@@ -56,6 +56,21 @@ public class FinAccountPaymentServices {
     private static final String RES_ERROR = "AccountingErrorUiLabels";
 
     // base payment integration services
+    /**
+     * Implements the {@code ofbFaAuthorize} service: authorizes an amount against a financial account by creating a
+     * {@code FinAccountAuth} with {@code createFinAccountAuth}, valid for the store's {@code authValidDays} (30 days by default).
+     * An existing authorization of the payment preference is expired first. The account is found by {@code finAccountId}, the
+     * preference's {@code finAccountId} or {@code finAccountCode}; the store's {@code ProductStoreFinActSetting} for the account type
+     * decides whether a PIN is required and whether the account may go below its available balance, down to {@code minBalance}.
+     * The amount is scaled and rounded with the financial account settings before it is compared.
+     * @param dctx the dispatch context
+     * @param context the service context: {@code orderPaymentPreference}, {@code orderId}, {@code processAmount}, optional
+     *     {@code finAccountId}, {@code finAccountCode} and {@code finAccountPin}, and {@code locale}
+     * @return a success result with {@code authResult}, {@code authRefNum} (the {@code finAccountAuthId}, or {@code "0"} when not
+     *     authorized), {@code processAmount}, {@code authMessage}, {@code authFlag} and {@code authCode}; an expired, frozen, cancelled
+     *     or negative account, a wrong PIN or insufficient funds give a success result with {@code authResult} false. An error result
+     *     is returned when the account cannot be found or a record or service fails
+     */
     public static Map<String, Object> finAccountPreAuth(DispatchContext dctx, Map<String, Object> context) {
         LocalDispatcher dispatcher = dctx.getDispatcher();
         Delegator delegator = dctx.getDelegator();
@@ -304,6 +319,14 @@ public class FinAccountPaymentServices {
         }
     }
 
+    /**
+     * Implements the {@code ofbFaRelease} service: expires the {@code FinAccountAuth} referenced by the authorization transaction of
+     * a payment preference, with {@code expireFinAccountAuth}.
+     * @param dctx the dispatch context
+     * @param context the service context: {@code orderPaymentPreference} and {@code locale}
+     * @return a success result with {@code releaseResult} true and the {@code releaseRefNum} and {@code releaseAmount} of the
+     *     authorization, or an error result when the preference has no authorization or the authorization cannot be expired
+     */
     public static Map<String, Object> finAccountReleaseAuth(DispatchContext dctx, Map<String, Object> context) {
         LocalDispatcher dispatcher = dctx.getDispatcher();
         Delegator delegator = dctx.getDelegator();
@@ -342,6 +365,17 @@ public class FinAccountPaymentServices {
         }
     }
 
+    /**
+     * Implements the {@code ofbFaCapture} service: expires the {@code FinAccountAuth} of the authorization transaction, then withdraws
+     * the amount from the financial account with {@code finAccountWithdraw} (reason {@code FATR_PURCHASE}, without balance check), in
+     * the same transaction. The product store and party are taken from the preference's order.
+     * @param dctx the dispatch context
+     * @param context the service context: {@code orderPaymentPreference}, an optional {@code authTrans} (the preference's
+     *     authorization transaction by default), {@code captureAmount}, {@code currency}, {@code userLogin} and {@code locale}
+     * @return a success result with {@code captureResult}, {@code captureRefNum} (the withdrawal's {@code paymentId}),
+     *     {@code captureAmount}, {@code captureCode} and {@code captureFlag}, or an error result when there is no authorization, the
+     *     authorization or account has expired, or a record or service fails
+     */
     public static Map<String, Object> finAccountCapture(DispatchContext dctx, Map<String, Object> context) {
         LocalDispatcher dispatcher = dctx.getDispatcher();
         Delegator delegator = dctx.getDelegator();
@@ -474,6 +508,16 @@ public class FinAccountPaymentServices {
         return result;
     }
 
+    /**
+     * Implements the {@code ofbFaRefund} service: refunds an amount to a financial account through {@code finAccountDeposit} as an
+     * {@code ADJUSTMENT} with reason {@code FATR_REFUND}. The product store and party are taken from the preference's order.
+     * @param dctx the dispatch context
+     * @param context the service context: an optional {@code orderPaymentPreference}, {@code finAccountId} (the preference's
+     *     {@code finAccountId} by default), {@code refundAmount}, {@code currency}, {@code userLogin} and {@code locale}
+     * @return a success result with {@code refundResult}, {@code refundRefNum} (the deposit's {@code paymentId}),
+     *     {@code refundAmount}, {@code refundCode} and {@code refundFlag}, or an error result when no account is given or the deposit
+     *     fails
+     */
     public static Map<String, Object> finAccountRefund(DispatchContext dctx, Map<String, Object> context) {
         LocalDispatcher dispatcher = dctx.getDispatcher();
         Delegator delegator = dctx.getDelegator();
@@ -548,6 +592,20 @@ public class FinAccountPaymentServices {
     }
 
     // base account transaction services
+    /**
+     * Implements the {@code finAccountWithdraw} service: withdraws an amount from a financial account by creating a
+     * {@code DISBURSEMENT} {@code Payment} from the store's pay-to party to the party, through {@code createPayment}, and a
+     * {@code WITHDRAWAL} {@code FinAccountTrans}, through {@code createFinAccountTrans}. When {@code requireBalance} is true (the
+     * default) and the account's {@code actualBalance} is lower than the amount, nothing is created.
+     * @param dctx the dispatch context
+     * @param context the service context: {@code finAccountId}, {@code amount} (not negative), optional {@code productStoreId},
+     *     {@code partyId} ({@code _NA_} by default), {@code currency} (the {@code currency.uom.id.default} setting by default),
+     *     {@code orderId}, {@code orderItemSeqId}, {@code reasonEnumId} and {@code requireBalance}, {@code userLogin} and
+     *     {@code locale}
+     * @return a success result with the {@code previousBalance} and new {@code balance}, the {@code amount}, {@code processResult}
+     *     (false when the balance is insufficient) and {@code referenceNum} (the {@code paymentId}, or {@code "N/A"}), or an error
+     *     result when the amount is negative, the account does not exist or has expired, or a record cannot be created
+     */
     public static Map<String, Object> finAccountWithdraw(DispatchContext dctx, Map<String, Object> context) {
         LocalDispatcher dispatcher = dctx.getDispatcher();
         Delegator delegator = dctx.getDelegator();
@@ -648,6 +706,20 @@ public class FinAccountPaymentServices {
     }
 
     // base deposit service
+    /**
+     * Implements the {@code finAccountDeposit} service: deposits an amount into a financial account by creating a {@code RECEIPT}
+     * {@code Payment} from the party to the store's pay-to party, through {@code createPayment}, and a {@code DEPOSIT}
+     * {@code FinAccountTrans}, or an {@code ADJUSTMENT} one when {@code isRefund} is true, through {@code createFinAccountTrans}.
+     * A negative adjustment creates a {@code DISBURSEMENT} instead. When the balance is still negative afterwards, an
+     * {@code updateFinAccount} to {@code FNACT_NEGPENDREPL} is registered as a rollback service.
+     * @param dctx the dispatch context
+     * @param context the service context: {@code finAccountId}, {@code amount}, optional {@code productStoreId}, {@code partyId}
+     *     ({@code _NA_} by default), {@code currency} (the {@code currency.uom.id.default} setting by default), {@code orderId},
+     *     {@code orderItemSeqId}, {@code reasonEnumId} and {@code isRefund}, {@code userLogin} and {@code locale}
+     * @return a success result with the {@code previousBalance} and new {@code balance}, the {@code amount}, {@code processResult}
+     *     true and the {@code paymentId} as {@code referenceNum}, or an error result when the account does not exist or has expired,
+     *     or a record cannot be created
+     */
     public static Map<String, Object> finAccountDeposit(DispatchContext dctx, Map<String, Object> context) {
         LocalDispatcher dispatcher = dctx.getDispatcher();
         Delegator delegator = dctx.getDelegator();
@@ -748,6 +820,21 @@ public class FinAccountPaymentServices {
     }
 
     // auto-replenish service (deposit)
+    /**
+     * Implements the {@code finAccountReplenish} service: when the account's type is automatically replenished
+     * ({@code FARP_AUTOMATIC}) and its {@code actualBalance} is below the store's {@code replenishThreshold}, charges the account's
+     * {@code replenishPaymentId} payment method through a {@code createSimpleNonProductSalesOrder} for the owner party, then deposits
+     * the amount with {@code finAccountDeposit} (reason {@code FATR_REPLENISH}) and sets a {@code FNACT_NEGPENDREPL} account back to
+     * {@code FNACT_ACTIVE}. The amount is the account's {@code replenishLevel} minus the balance ({@code FARP_TOP_OFF}, the default
+     * method) or the {@code replenishLevel} itself ({@code FARP_REPLENISH_LEVEL}). Without a product store, the store of the last
+     * order deposit, else the first {@code ProductStore}, is used. Nothing is done, with a success result, when the type is not
+     * automatic, the store has no settings or threshold, the account has no replenish level or owner, or the balance is high enough.
+     * @param dctx the dispatch context
+     * @param context the service context: {@code finAccountId}, an optional {@code productStoreId}, {@code userLogin} and
+     *     {@code locale}
+     * @return a success result, or an error result when the account, its product store or its payment method cannot be found, the
+     *     replenish method is unknown, or a record or service fails
+     */
     public static Map<String, Object> finAccountReplenish(DispatchContext dctx, Map<String, Object> context) {
         LocalDispatcher dispatcher = dctx.getDispatcher();
         Delegator delegator = dctx.getDelegator();

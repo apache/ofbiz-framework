@@ -57,6 +57,7 @@ public final class BillingAccountWorker {
     private static final RoundingMode ROUNDING = UtilNumber.getRoundingMode("order.rounding");
     private static final BigDecimal ZERO = BigDecimal.ZERO.setScale(DECIMALS, ROUNDING);
 
+    /** Constructor of this utility class, whose methods are all static. */
     protected BillingAccountWorker() { }
 
     /**
@@ -77,6 +78,19 @@ public final class BillingAccountWorker {
                 .filterByDate().queryCount() > 0;
     }
 
+    /**
+     * Returns the billing accounts a party may use: those on which the party, or a customer it is an {@code AGENT} of (found with the
+     * {@code getRelatedParties} service), currently holds the {@code BILL_TO_CUSTOMER} role, that have not expired and whose
+     * {@code accountCurrencyUomId} is the given currency. Each account is returned as a copy of its {@code BillingAccount} fields plus
+     * its {@code accountBalance}, sorted by that balance.
+     * @param userLogin the user login passed to the {@code getRelatedParties} service
+     * @param currencyUomId the currency of the accounts to return, not null
+     * @param partyId the party the accounts are looked up for
+     * @param delegator the delegator used to read the billing accounts and their roles
+     * @param dispatcher the dispatcher used to run the {@code getRelatedParties} service
+     * @return the billing accounts, sorted by ascending {@code accountBalance}; empty when there is none
+     * @throws GeneralException if the {@code getRelatedParties} service returns an error or the records cannot be read
+     */
     public static List<Map<String, Object>> makePartyBillingAccountList(GenericValue userLogin, String currencyUomId, String partyId,
              Delegator delegator, LocalDispatcher dispatcher) throws GeneralException {
         List<Map<String, Object>> billingAccountList = new LinkedList<>();
@@ -124,6 +138,11 @@ public final class BillingAccountWorker {
 
     /**
      * Returns list of orders which are currently open against a billing account
+     * @param delegator the delegator used to read the orders
+     * @param billingAccountId the id of the billing account
+     * @return the {@code OrderHeader} records of the account whose status is not {@code ORDER_REJECTED}, {@code ORDER_CANCELLED} or
+     *     {@code ORDER_COMPLETED}
+     * @throws GenericEntityException if the orders cannot be read
      */
     public static List<GenericValue> getBillingAccountOpenOrders(Delegator delegator, String billingAccountId) throws GenericEntityException {
         return EntityQuery.use(delegator).from("OrderHeader")
@@ -139,7 +158,7 @@ public final class BillingAccountWorker {
      * When trying to figure out how much of a billing account can be used to pay for an outstanding order, use this method
      * @param billingAccount GenericValue object of the billing account
      * @return returns the amount which could be charged to a billing account
-     * @throws GenericEntityException
+     * @throws GenericEntityException if the order payment preferences or payment applications of the account cannot be read
      */
     public static BigDecimal getBillingAccountAvailableBalance(GenericValue billingAccount) throws GenericEntityException {
         if ((billingAccount != null) && (billingAccount.get("accountLimit") != null)) {
@@ -152,6 +171,14 @@ public final class BillingAccountWorker {
         return ZERO;
     }
 
+    /**
+     * Returns the amount which could be charged to the billing account with the given id, as
+     * {@link #getBillingAccountAvailableBalance(GenericValue)} does; zero when the account does not exist or has no {@code accountLimit}.
+     * @param delegator the delegator used to read the {@code BillingAccount}
+     * @param billingAccountId the id of the billing account
+     * @return the available balance, scaled and rounded with the {@code order.decimals} and {@code order.rounding} settings
+     * @throws GenericEntityException if the account or its order payment preferences or payment applications cannot be read
+     */
     public static BigDecimal getBillingAccountAvailableBalance(Delegator delegator, String billingAccountId) throws GenericEntityException {
         GenericValue billingAccount = EntityQuery.use(delegator).from("BillingAccount").where("billingAccountId", billingAccountId).queryOne();
         return getBillingAccountAvailableBalance(billingAccount);
@@ -164,7 +191,7 @@ public final class BillingAccountWorker {
      * @param delegator the delegator
      * @param billingAccountId the billing account id
      * @return the amount of the billing account which could be captured
-     * @throws GenericEntityException
+     * @throws GenericEntityException if the {@code PaymentApplication} records or their invoices cannot be read
      */
     public static BigDecimal getBillingAccountNetBalance(Delegator delegator, String billingAccountId) throws GenericEntityException {
         BigDecimal balance = ZERO;
@@ -193,7 +220,7 @@ public final class BillingAccountWorker {
      * Returns the amount of the billing account which could be captured, which is BillingAccount.accountLimit - net balance
      * @param billingAccount GenericValue object of the billing account
      * @return the amount of the billing account which could be captured
-     * @throws GenericEntityException
+     * @throws GenericEntityException if the {@code PaymentApplication} records or their invoices cannot be read
      */
     public static BigDecimal availableToCapture(GenericValue billingAccount) throws GenericEntityException {
         BigDecimal netBalance = getBillingAccountNetBalance(billingAccount.getDelegator(), billingAccount.getString("billingAccountId"));
@@ -202,6 +229,13 @@ public final class BillingAccountWorker {
         return accountLimit.subtract(netBalance).setScale(DECIMALS, ROUNDING);
     }
 
+    /**
+     * Implements the {@code calcBillingAccountBalance} service: computes the balances of a billing account.
+     * @param dctx the dispatch context
+     * @param context the service context: {@code billingAccountId} and {@code locale}
+     * @return a success result with the {@code billingAccount}, its {@code accountBalance}, {@code netAccountBalance},
+     *     {@code availableBalance} and {@code availableToCapture}, or an error result when the account does not exist or cannot be read
+     */
     public static Map<String, Object> calcBillingAccountBalance(DispatchContext dctx, Map<String, ? extends Object> context) {
         Delegator delegator = dctx.getDelegator();
         String billingAccountId = (String) context.get("billingAccountId");
@@ -230,6 +264,7 @@ public final class BillingAccountWorker {
                     UtilMisc.toMap("billingAccountId", billingAccountId), locale));
         }
     }
+    /** Comparator that orders billing account maps by ascending {@code accountBalance}. */
     @SuppressWarnings("serial")
     protected static class BillingAccountComparator implements Comparator<Map<String, Object>>, Serializable {
         @Override

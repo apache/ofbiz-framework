@@ -31,10 +31,24 @@ import org.apache.ofbiz.service.GenericServiceException;
 import org.apache.ofbiz.service.LocalDispatcher;
 import org.apache.ofbiz.service.ServiceUtil;
 
+/**
+ * General ledger services implemented in Java.
+ */
 public class GeneralLedgerServices {
 
     private static final String MODULE = GeneralLedgerServices.class.getName();
 
+    /**
+     * Implements the {@code createUpdateCostCenter} service: sets the share of a GL account in each cost center (GL account category)
+     * by running {@code createGlAcctCatMemFromCostCenters} once per category, with the category's percentage (0 when empty) and the
+     * total of all percentages. That service creates or updates the {@code GlAccountCategoryMember} records only when the total is
+     * 100, and expires them when it is 0.
+     * @param dctx the dispatch context
+     * @param context the service context: {@code glAccountId}, {@code amountPercentageMap} (percentages as strings, keyed by
+     *     {@code glAccountCategoryId}, from the {@code amp_} request parameters) and {@code userLogin}
+     * @return the result of the last {@code createGlAcctCatMemFromCostCenters} call, a success result when the map is empty, or an
+     *     error result when a call fails
+     */
     public static Map<String, Object> createUpdateCostCenter(DispatchContext dctx, Map<String, ? extends Object> context) {
         LocalDispatcher dispatcher = dctx.getDispatcher();
         Map<String, Object> createGlAcctCatMemFromCostCentersMap = null;
@@ -67,6 +81,11 @@ public class GeneralLedgerServices {
         return result;
     }
 
+    /**
+     * Returns the sum of the non-empty percentages of a cost center map.
+     * @param amountPercentageMap the percentages as decimal strings, keyed by {@code glAccountCategoryId}; empty values are skipped
+     * @return the total percentage, 0 when every value is empty
+     */
     public static BigDecimal calculateCostCenterTotal(Map<String, String> amountPercentageMap) {
         BigDecimal totalAmountPercentage = BigDecimal.ZERO;
         for (Map.Entry<String, String> rowEntry : amountPercentageMap.entrySet()) {

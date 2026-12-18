@@ -37,13 +37,23 @@ import org.apache.ofbiz.entity.util.EntityQuery;
 import org.apache.ofbiz.service.DispatchContext;
 import org.apache.ofbiz.service.ServiceUtil;
 
+/**
+ * Services on accounting time periods ({@code CustomTimePeriod}).
+ */
 public class PeriodServices {
 
     private static final String RESOURCE = "AccountingUiLabels";
 
-    /*
-     * find the date of the last closed CustomTimePeriod, or, if none available, the
-     * earliest date available of any CustomTimePeriod
+    /**
+     * Implements the {@code findLastClosedDate} service: finds the date of the last closed CustomTimePeriod, or, if none available, the
+     * earliest date available of any CustomTimePeriod. Only periods of the organization, and of the period type when given, are read;
+     * a closed period counts when its {@code thruDate} is on or before {@code findDate}.
+     * @param dctx the dispatch context
+     * @param context the service context: {@code organizationPartyId}, optional {@code periodTypeId} and {@code findDate} (now by
+     *     default), and {@code locale}
+     * @return a success result with the {@code lastClosedDate} (the closed period's {@code thruDate}, or the earliest
+     *     {@code fromDate}) and the {@code lastClosedTimePeriod}, null when no period is closed; or an error result when the
+     *     organization has no period or the periods cannot be read
      */
     public static Map<String, Object> findLastClosedDate(DispatchContext dctx, Map<String, ?> context) {
         Delegator delegator = dctx.getDelegator();

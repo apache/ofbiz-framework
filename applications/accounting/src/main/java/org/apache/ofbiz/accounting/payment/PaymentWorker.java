@@ -74,10 +74,26 @@ public final class PaymentWorker {
     }
 
     // to be able to use in minilanguage where Boolean cannot be used
+    /**
+     * Returns the currently active payment methods of a party with their details, as
+     * {@link #getPartyPaymentMethodValueMaps(Delegator, String, Boolean)} does with {@code showOld} false.
+     * @param delegator the delegator used to read the payment methods
+     * @param partyId the party whose payment methods are returned
+     * @return one map per payment method; empty when there is none or they cannot be read
+     */
     public static List<Map<String, GenericValue>> getPartyPaymentMethodValueMaps(Delegator delegator, String partyId) {
         return (getPartyPaymentMethodValueMaps(delegator, partyId, false));
     }
 
+    /**
+     * Returns the payment methods of a party with their details. Each map holds the {@code paymentMethod} and, by its type, the
+     * related {@code creditCard}, {@code giftCard}, {@code eftAccount}, {@code companyCheckAccount}, {@code personalCheckAccount} or
+     * {@code certifiedCheckAccount}. A read failure is logged and gives the maps built so far.
+     * @param delegator the delegator used to read the payment methods
+     * @param partyId the party whose payment methods are returned
+     * @param showOld true to include expired payment methods, false for the currently active ones only; not null
+     * @return one map per payment method; empty when there is none
+     */
     public static List<Map<String, GenericValue>> getPartyPaymentMethodValueMaps(Delegator delegator, String partyId, Boolean showOld) {
         List<Map<String, GenericValue>> paymentMethodValueMaps = new LinkedList<>();
         try {
@@ -130,6 +146,18 @@ public final class PaymentWorker {
         return paymentMethodValueMaps;
     }
 
+    /**
+     * Returns the payment method being edited on a payment method screen, with its details. The id is the {@code paymentMethodId}
+     * request attribute (set after a create) or else parameter; the {@code CreditCard}, {@code GiftCard}, {@code EftAccount} and
+     * {@code CheckAccount} with that id are read. {@code tryEntity} is false when the request has an {@code _ERROR_MESSAGE_} or the
+     * payment method does not exist, so the form shows the submitted parameters instead of the stored values.
+     * @param request the HTTP request, read for its {@code delegator} attribute, the {@code paymentMethodId}, {@code DONE_PAGE} and
+     *     {@code contactMechId} parameters and the {@code _ERROR_MESSAGE_} attribute
+     * @param partyId the party of the payment method screen
+     * @return a map with {@code donePage} ({@code viewprofile} by default), {@code paymentMethodId}, {@code tryEntity}, and when found
+     *     {@code paymentMethod}, {@code creditCard}, {@code giftCard}, {@code eftAccount}, {@code checkAccount} and the
+     *     {@code curContactMechId} of the first of those details
+     */
     public static Map<String, Object> getPaymentMethodAndRelated(ServletRequest request, String partyId) {
         Delegator delegator = (Delegator) request.getAttribute("delegator");
         Map<String, Object> results = new HashMap<>();
@@ -210,6 +238,13 @@ public final class PaymentWorker {
         return results;
     }
 
+    /**
+     * Returns the postal address of the party's most recent current {@code PAYMENT_LOCATION} contact mechanism. Read failures are
+     * logged and give null.
+     * @param delegator the delegator used to read the contact mechanisms
+     * @param partyId the party whose payment address is returned
+     * @return the {@code PostalAddress}, or null when the party has none
+     */
     public static GenericValue getPaymentAddress(Delegator delegator, String partyId) {
         GenericValue purpose = null;
         try {
@@ -263,6 +298,15 @@ public final class PaymentWorker {
         return getPaymentApplied(delegator, paymentId, false);
     }
 
+    /**
+     * Returns the total amount of a payment which is applied, as {@link #getPaymentApplied(GenericValue, Boolean)} does for the
+     * {@code Payment} with the given id.
+     * @param delegator the delegator used to read the payment, not null
+     * @param paymentId the id of an existing payment
+     * @param actual false for the currency of the payment, true for the actual currency
+     * @return the applied total, scaled and rounded with the {@code invoice.decimals} and {@code invoice.rounding} settings
+     * @throws IllegalArgumentException if the delegator is null or the payment does not exist
+     */
     public static BigDecimal getPaymentApplied(Delegator delegator, String paymentId, Boolean actual) {
         if (delegator == null) {
             throw new IllegalArgumentException("Null delegator is not allowed in this method");
@@ -283,6 +327,7 @@ public final class PaymentWorker {
     }
     /**
      * Method to return the amount applied converted to the currency of payment
+     * @param delegator the delegator used to read the payment application, its payment and invoice
      * @param paymentApplicationId the payment application id
      * @return appliedAmount the applied amount as BigDecimal
      */
@@ -355,6 +400,12 @@ public final class PaymentWorker {
         return paymentApplied;
     }
 
+    /**
+     * Returns the amount of a payment that is not applied yet: its {@code amount} minus {@link #getPaymentApplied(GenericValue)}.
+     * @param payment the {@code Payment}; may be null
+     * @return the amount not applied, scaled and rounded with the {@code invoice.decimals} and {@code invoice.rounding} settings, or
+     *     zero when the payment is null
+     */
     public static BigDecimal getPaymentNotApplied(GenericValue payment) {
         if (payment != null) {
             return payment.getBigDecimal("amount").subtract(getPaymentApplied(payment)).setScale(DECIMALS, ROUNDING_MODE);
@@ -362,6 +413,13 @@ public final class PaymentWorker {
         return BigDecimal.ZERO;
     }
 
+    /**
+     * Returns the amount of a payment that is not applied yet, in the payment's currency or, when {@code actual} is true and the
+     * payment has an {@code actualCurrencyAmount}, in its actual currency.
+     * @param payment the {@code Payment}, not null
+     * @param actual true for the actual currency, false for the currency of the payment; not null
+     * @return the amount not applied, scaled and rounded with the {@code invoice.decimals} and {@code invoice.rounding} settings
+     */
     public static BigDecimal getPaymentNotApplied(GenericValue payment, Boolean actual) {
         if (actual.equals(Boolean.TRUE) && UtilValidate.isNotEmpty(payment.getBigDecimal("actualCurrencyAmount"))) {
             return payment.getBigDecimal("actualCurrencyAmount").subtract(getPaymentApplied(payment, actual)).setScale(DECIMALS, ROUNDING_MODE);
@@ -369,10 +427,26 @@ public final class PaymentWorker {
         return payment.getBigDecimal("amount").subtract(getPaymentApplied(payment)).setScale(DECIMALS, ROUNDING_MODE);
     }
 
+    /**
+     * Returns the amount of the payment with the given id that is not applied yet, in the currency of the payment.
+     * @param delegator the delegator used to read the payment, not null
+     * @param paymentId the id of an existing payment
+     * @return the amount not applied, scaled and rounded with the {@code invoice.decimals} and {@code invoice.rounding} settings
+     * @throws IllegalArgumentException if the delegator is null or the payment does not exist
+     */
     public static BigDecimal getPaymentNotApplied(Delegator delegator, String paymentId) {
         return getPaymentNotApplied(delegator, paymentId, false);
     }
 
+    /**
+     * Returns the amount of the payment with the given id that is not applied yet: its {@code amount} minus the applied total
+     * computed with {@code actual}.
+     * @param delegator the delegator used to read the payment, not null
+     * @param paymentId the id of an existing payment
+     * @param actual passed to {@link #getPaymentApplied(Delegator, String, Boolean)} for the applied total
+     * @return the amount not applied, scaled and rounded with the {@code invoice.decimals} and {@code invoice.rounding} settings
+     * @throws IllegalArgumentException if the delegator is null or the payment does not exist
+     */
     public static BigDecimal getPaymentNotApplied(Delegator delegator, String paymentId, Boolean actual) {
         if (delegator == null) {
             throw new IllegalArgumentException("Null delegator is not allowed in this method");
