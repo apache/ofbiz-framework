@@ -56,7 +56,7 @@ under the License.
                                         <include-menu name="CategoryTabBar" location="${parameters.mainMenuLocation}"/>
                                         <include-menu name="CategorySubTabBar" location="${parameters.mainMenuLocation}"/>
                                         <container>
-                                            <label style="h1">${uiLabelMap[labelTitleProperty]} ${uiLabelMap.CommonFor}: ${productCategory.categoryName} [${uiLabelMap.CommonId}:${productCategoryId}]  ${${extraFunctionName}}</label>
+                                            <label style="h1">${uiLabelMap[labelTitleProperty]} ${uiLabelMap.CommonFor}: ${productCategory.categoryName} [${uiLabelMap.CommonId}:${productCategoryId}]  ${extraFunctionName}</label>
                                         </container>
                                     </widgets>
                                     <fail-widgets>
@@ -173,7 +173,7 @@ under the License.
                                         <include-menu name="CategoryTabBar" location="${parameters.mainMenuLocation}"/>
                                         <include-menu name="CategorySubTabBar" location="${parameters.mainMenuLocation}"/>
                                         <container>
-                                            <label style="h1">${uiLabelMap[labelTitleProperty]} ${uiLabelMap.CommonFor}: ${productCategory.description} [${uiLabelMap.CommonId}:${productCategoryId}]  ${${extraFunctionName}}</label>
+                                            <label style="h1">${uiLabelMap[labelTitleProperty]} ${uiLabelMap.CommonFor}: ${productCategory.description} [${uiLabelMap.CommonId}:${productCategoryId}]  ${extraFunctionName}</label>
                                         </container>
                                     </widgets>
                                     <fail-widgets>

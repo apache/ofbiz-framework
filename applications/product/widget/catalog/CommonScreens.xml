@@ -154,7 +154,7 @@ under the License.
                                     <widgets>
                                         <container>
                                             <include-menu name="ProductStoreTabBar" location="${parameters.mainMenuLocation}"/>
-                                            <label style="h1">${uiLabelMap[labelTitleProperty]} ${uiLabelMap.CommonFor}: ${productStore.storeName} [${uiLabelMap.CommonId}:${productStoreId}]  ${${extraFunctionName}}</label>
+                                            <label style="h1">${uiLabelMap[labelTitleProperty]} ${uiLabelMap.CommonFor}: ${productStore.storeName} [${uiLabelMap.CommonId}:${productStoreId}]  ${extraFunctionName}</label>
                                         </container>
                                         <section>
                                             <widgets>
@@ -458,7 +458,7 @@ under the License.
                                 <container>
                                     <include-menu name="ProductStoreTabBar" location="${parameters.mainMenuLocation}"/>
                                     <include-menu name="ProductStoreSubTabBar" location="${parameters.mainMenuLocation}"/>
-                                    <label style="h1">${uiLabelMap[labelTitleProperty]} ${uiLabelMap.CommonFor}: ${productStore.storeName} [${uiLabelMap.CommonId}:${productStoreId}]  ${${extraFunctionName}}</label>
+                                    <label style="h1">${uiLabelMap[labelTitleProperty]} ${uiLabelMap.CommonFor}: ${productStore.storeName} [${uiLabelMap.CommonId}:${productStoreId}]  ${extraFunctionName}</label>
                                 </container>
                                 <include-portal-page id="ProductStoreFacility"/>
                             </widgets>

@@ -33,6 +33,7 @@ import java.util.Collection;
 import java.util.HashMap;
 import java.util.Locale;
 import java.util.Map;
+import java.util.Set;
 import java.util.TimeZone;
 
 import javax.el.FunctionMapper;
@@ -48,8 +49,10 @@ import javax.xml.transform.stream.StreamSource;
 import org.apache.ofbiz.base.location.FlexibleLocation;
 import org.apache.ofbiz.base.util.Debug;
 import org.apache.ofbiz.base.util.FileUtil;
+import org.apache.ofbiz.base.util.StringUtil;
 import org.apache.ofbiz.base.util.UtilDateTime;
 import org.apache.ofbiz.base.util.UtilProperties;
+import org.apache.ofbiz.base.util.UtilValidate;
 import org.apache.ofbiz.base.util.UtilXml;
 import org.apache.ofbiz.widget.renderer.ScreenRenderer;
 import org.w3c.dom.Document;
@@ -341,6 +344,14 @@ public class UelFunctions {
     }
 
     public static String label(String ressource, String label, Locale locale) {
+        // Only label resources (properties files whose name ends with "Labels", e.g. CommonUiLabels)
+        // may be resolved from an EL expression: any other resource (security, general, payment...)
+        // can hold secrets such as keys or credentials and must not be readable through util:label.
+        if (UtilValidate.isEmpty(ressource) || !ressource.endsWith("Labels")) {
+            Debug.logWarning("util:label: resource [" + ressource + "] is not a label resource (*Labels),"
+                    + " refusing to resolve key [" + label + "]", MODULE);
+            return label;
+        }
         if (locale == null) {
             locale = Locale.getDefault();
         }
@@ -473,6 +484,12 @@ public class UelFunctions {
     }
 
     protected static class Functions extends FunctionMapper {
+        /** UEL functions with side effects (system, file or network access) that are neutralized
+         *  unless explicitly allowed through the {@code allowedRiskyUelFunctions} property of
+         *  {@code security.properties}. */
+        private static final Set<String> RISKY_FUNCTIONS = Set.of("sys:getenv", "sys:getProperty", "dom:readHtmlDocument",
+                "dom:readXmlDocument", "dom:writeXmlDocument");
+
         private final Map<String, Method> functionMap = new HashMap<>();
 
         public Functions() {
@@ -584,7 +601,18 @@ public class UelFunctions {
         /** resolve function */
         @Override
         public Method resolveFunction(String prefix, String localName) {
-            return functionMap.get(prefix + ":" + localName);
+            String key = prefix + ":" + localName;
+            if (RISKY_FUNCTIONS.contains(key) && !isAllowedRiskyFunction(key)) {
+                Debug.logWarning("UEL function '" + key + "' is risky (side effects) and is neutralized;"
+                        + " to allow it, add it to 'allowedRiskyUelFunctions' in security.properties", MODULE);
+                return null;
+            }
+            return functionMap.get(key);
+        }
+
+        private static boolean isAllowedRiskyFunction(String key) {
+            String allowedFunctions = UtilProperties.getPropertyValue("security", "allowedRiskyUelFunctions");
+            return UtilValidate.isNotEmpty(allowedFunctions) && StringUtil.split(allowedFunctions, ",").contains(key);
         }
     }
 }
