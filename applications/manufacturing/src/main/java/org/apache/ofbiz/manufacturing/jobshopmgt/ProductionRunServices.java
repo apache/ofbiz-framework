@@ -1900,6 +1900,67 @@ public class ProductionRunServices {
     }
 
     /**
+     * Deletes a task from a production run that is not yet printed (created or scheduled),
+     * together with the materials assigned to it, then recalculates the estimated dates of the
+     * remaining tasks and of the production run.
+     * @param ctx the dispatch context
+     * @param context the service context, holding productionRunId and routingTaskId
+     * @return a success map, or an error map if the task cannot be deleted
+     */
+    public static Map<String, Object> deleteProductionRunRoutingTask(DispatchContext ctx, Map<String, ? extends Object> context) {
+        Delegator delegator = ctx.getDelegator();
+        LocalDispatcher dispatcher = ctx.getDispatcher();
+        Locale locale = (Locale) context.get("locale");
+        GenericValue userLogin = (GenericValue) context.get("userLogin");
+        String productionRunId = (String) context.get("productionRunId");
+        String routingTaskId = (String) context.get("routingTaskId");
+
+        ProductionRun productionRun = new ProductionRun(productionRunId, delegator, dispatcher);
+        if (!productionRun.exist()) {
+            return ServiceUtil.returnError(UtilProperties.getMessage(RESOURCE, "ManufacturingProductionRunNotExists", locale));
+        }
+        String currentStatusId = productionRun.getGenericValue().getString("currentStatusId");
+        if (!"PRUN_CREATED".equals(currentStatusId) && !"PRUN_SCHEDULED".equals(currentStatusId)) {
+            return ServiceUtil.returnError(UtilProperties.getMessage(RESOURCE, "ManufacturingProductionRunPrinted", locale));
+        }
+
+        try {
+            GenericValue routingTask = EntityQuery.use(delegator).from("WorkEffort")
+                    .where("workEffortId", routingTaskId, "workEffortParentId", productionRunId, "workEffortTypeId", "PROD_ORDER_TASK")
+                    .queryOne();
+            if (routingTask == null) {
+                return ServiceUtil.returnError(UtilProperties.getMessage(RESOURCE, "ManufacturingRoutingTaskNotExists", locale));
+            }
+            // The materials assigned to the task reference it, so they are removed first
+            delegator.removeByAnd("WorkEffortGoodStandard", UtilMisc.toMap("workEffortId", routingTaskId));
+        } catch (GenericEntityException e) {
+            Debug.logError(e, "Production Run [ID: " + productionRunId + ", Task: " + routingTaskId
+                    + "] - Could not remove task materials", MODULE);
+            return ServiceUtil.returnError(UtilProperties.getMessage(RESOURCE, "ManufacturingProductionRunNotUpdated", locale));
+        }
+
+        try {
+            Map<String, Object> serviceResult = dispatcher.runSync("deleteWorkEffort",
+                    UtilMisc.toMap("workEffortId", routingTaskId, "userLogin", userLogin));
+            if (ServiceUtil.isError(serviceResult)) {
+                return ServiceUtil.returnError(ServiceUtil.getErrorMessage(serviceResult));
+            }
+        } catch (GenericServiceException e) {
+            Debug.logError(e, "Production Run [ID: " + productionRunId + ", Task: " + routingTaskId
+                    + "] - Could not delete task", MODULE);
+            return ServiceUtil.returnError(UtilProperties.getMessage(RESOURCE, "ManufacturingProductionRunNotUpdated", locale));
+        }
+
+        // Reload the production run so that the deleted task is no longer in its task list
+        productionRun = new ProductionRun(productionRunId, delegator, dispatcher);
+        productionRun.setEstimatedCompletionDate(productionRun.recalculateEstimatedCompletionDate());
+        if (!productionRun.store()) {
+            return ServiceUtil.returnError(UtilProperties.getMessage(RESOURCE, "ManufacturingProductionRunNotUpdated", locale));
+        }
+        return ServiceUtil.returnSuccess();
+    }
+
+    /**
      * Implements the {@code productionRunProduce} service: receives into inventory the products of a production run that were
      * declared on its last task and not yet produced, through {@code createInventoryItem}, {@code createInventoryItemDetail} and
      * {@code createWorkEffortInventoryProduced}, then rebalances reservations, giving priority to the order
