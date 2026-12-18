@@ -51,11 +51,27 @@ import org.apache.ofbiz.service.LocalDispatcher;
 import org.apache.ofbiz.service.ModelService;
 import org.apache.ofbiz.service.ServiceUtil;
 
+/**
+ * Services that create, check and refund financial accounts.
+ */
 public class FinAccountServices {
 
     private static final String MODULE = FinAccountServices.class.getName();
     private static final String RES_ERROR = "AccountingErrorUiLabels";
 
+    /**
+     * Implements the {@code createServiceCredit} and {@code createFinAccountAndCredit} services: credits an amount to a financial
+     * account of a party through an {@code ADJUSTMENT} {@code FinAccountTrans}. The account is the one with the given id, else the
+     * most recent active account of the type owned by the party, restricted to the store's pay-to party and the currency when
+     * given; when there is none, one is created with {@code createFinAccountForStore} (with a product store) or
+     * {@code createFinAccount}, and the party gets the {@code OWNER} role on it.
+     * @param dctx the dispatch context
+     * @param context the service context: {@code partyId}, {@code amount}, optional {@code finAccountId}, {@code finAccountTypeId}
+     *     ({@code SVCCRED_ACCOUNT} by default), {@code accountName}, {@code productStoreId}, {@code currencyUomId},
+     *     {@code reasonEnumId} and {@code comments}, the other input parameters of the account creation service, and {@code locale}
+     * @return a success result with the {@code finAccountId} given or created (null when an existing account was looked up), or an
+     *     error result when the account cannot be created or a record or service fails
+     */
     public static Map<String, Object> createAccountAndCredit(DispatchContext dctx, Map<String, Object> context) {
         Delegator delegator = dctx.getDelegator();
         LocalDispatcher dispatcher = dctx.getDispatcher();
@@ -194,6 +210,18 @@ public class FinAccountServices {
         return result;
     }
 
+    /**
+     * Implements the {@code createFinAccountForStore} service: creates a {@code FinAccount} with {@code createFinAccount}, using the
+     * store's {@code ProductStoreFinActSetting} for the account type: a generated account code of {@code accountCodeLength}
+     * characters, a generated PIN of {@code pinCodeLength} characters when {@code requirePinCode} is {@code Y}, and a
+     * {@code thruDate} {@code accountValidDays} after now. The store's pay-to party and default currency become the account's
+     * organization and currency.
+     * @param dctx the dispatch context
+     * @param context the service context: {@code productStoreId}, {@code finAccountTypeId}, the other {@code FinAccount} fields,
+     *     {@code userLogin} and {@code locale}
+     * @return a success result with the {@code finAccountId} and generated {@code finAccountCode}, or an error result when the store
+     *     has no settings for the type or the account cannot be created
+     */
     public static Map<String, Object> createFinAccountForStore(DispatchContext dctx, Map<String, Object> context) {
         Delegator delegator = dctx.getDelegator();
         LocalDispatcher dispatcher = dctx.getDispatcher();
@@ -262,6 +290,14 @@ public class FinAccountServices {
         }
     }
 
+    /**
+     * Implements the {@code checkFinAccountBalance} service: returns the balances and status of a financial account, found by
+     * {@code finAccountId} or, when that is null, by {@code finAccountCode}.
+     * @param dctx the dispatch context
+     * @param context the service context: {@code finAccountId} or {@code finAccountCode}, and {@code locale}
+     * @return a success result with the {@code availableBalance} and {@code balance} (the actual balance), zero when not set, and the
+     *     {@code statusId}, or an error result when the account cannot be found or read
+     */
     public static Map<String, Object> checkFinAccountBalance(DispatchContext dctx, Map<String, Object> context) {
         Delegator delegator = dctx.getDelegator();
         String finAccountId = (String) context.get("finAccountId");
@@ -311,6 +347,14 @@ public class FinAccountServices {
         return result;
     }
 
+    /**
+     * Implements the {@code checkFinAccountStatus} service: freezes an active financial account ({@code FNACT_MANFROZEN}) whose actual
+     * balance is zero or less, and makes a frozen account with a positive balance active again ({@code FNACT_ACTIVE}). The account is
+     * stored in every case; nothing is done when it does not exist.
+     * @param dctx the dispatch context
+     * @param context the service context: {@code finAccountId} and {@code locale}
+     * @return a success result, or an error result when {@code finAccountId} is null or the account cannot be read or stored
+     */
     public static Map<String, Object> checkFinAccountStatus(DispatchContext dctx, Map<String, Object> context) {
         Delegator delegator = dctx.getDelegator();
         String finAccountId = (String) context.get("finAccountId");
@@ -360,6 +404,16 @@ public class FinAccountServices {
         return ServiceUtil.returnSuccess();
     }
 
+    /**
+     * Implements the {@code finAccountRefund} service: refunds the balance of a refundable financial account. For the order items of
+     * the account's {@code DEPOSIT} transactions, newest first, that are not cancelled or returned, the loop creates an accepted and
+     * received {@code CUSTOMER_RETURN} with a refund return item, then a negative {@code ADJUSTMENT} {@code FinAccountTrans} with the
+     * refund's payment. Nothing is done when the account does not exist or has no positive balance.
+     * @param dctx the dispatch context
+     * @param context the service context: {@code finAccountId}, {@code userLogin} and {@code locale}
+     * @return a success result, with a partially-refunded message when a balance remains, or an error result when the account is not
+     *     refundable, has authorizations outstanding (its actual and available balances differ), or a record or service fails
+     */
     public static Map<String, Object> refundFinAccount(DispatchContext dctx, Map<String, Object> context) {
         LocalDispatcher dispatcher = dctx.getDispatcher();
         Delegator delegator = dctx.getDelegator();
@@ -533,6 +587,9 @@ public class FinAccountServices {
      * confidentiality for it in practice. Existing rows still hold ciphertext from before this
      * change; this decrypts them back to plaintext so they remain usable. Safe to run more than
      * once -- a row whose value is already plaintext fails to decrypt and is left untouched.
+     * @param dctx the dispatch context
+     * @param context the service context: {@code userLogin}, who needs the {@code ACCOUNTING_ADMIN} permission, and {@code locale}
+     * @return a success result, or an error result when the permission is missing or the accounts cannot be read or stored
      */
     public static Map<String, Object> decryptFinAccountCodes(DispatchContext dctx, Map<String, Object> context) {
         Delegator delegator = dctx.getDelegator();

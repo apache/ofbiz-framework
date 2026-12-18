@@ -46,6 +46,10 @@ import org.apache.ofbiz.service.LocalDispatcher;
 import org.apache.ofbiz.service.ServiceUtil;
 
 
+/**
+ * Services of the built-in gift certificate payment method, whose certificates are {@code FinAccount} records of the gift certificate
+ * financial account type.
+ */
 public class GiftCertificateServices {
 
     private static final String MODULE = GiftCertificateServices.class.getName();
@@ -55,11 +59,27 @@ public class GiftCertificateServices {
     private static final SecureRandom SECURE_RANDOM = new SecureRandom();
 
     // These are default settings, in case ProductStoreFinActSetting does not have them
+    /** Number of generated digits of a new card number, before its check digit, when the store's settings give no {@code accountCodeLength}. */
     public static final int CARD_NUMBER_LENGTH = 14;
+    /** Number of digits of a new PIN when the store's settings give no {@code pinCodeLength}. */
     public static final int PIN_NUMBER_LENGTH = 6;
 
 
     // Base Gift Certificate Services
+    /**
+     * Implements the {@code createGiftCertificate} service: creates a gift certificate and deposits its initial amount. When the
+     * store's gift certificate {@code ProductStoreFinActSetting} requires a PIN, a new card number (with a Luhn check digit) becomes
+     * the {@code finAccountId} and a new PIN its {@code finAccountCode}, through {@code createFinAccount}; otherwise the account is
+     * created with {@code createFinAccountForStore} and its generated {@code finAccountCode} is the card number. The deposit is a
+     * {@code GC_DEPOSIT} {@code Payment} from the party to the store's pay-to party and a {@code DEPOSIT} {@code FinAccountTrans}.
+     * @param dctx the dispatch context
+     * @param context the service context: {@code productStoreId}, {@code initialAmount}, optional {@code partyId} ({@code _NA_} by
+     *     default), {@code currency} (the {@code currency.uom.id.default} setting by default) and {@code orderId}, {@code userLogin}
+     *     and {@code locale}
+     * @return a success result with the {@code cardNumber}, the {@code pinNumber} (null when no PIN is required), the
+     *     {@code initialAmount}, {@code processResult} true, {@code responseCode} {@code "1"} and the {@code finAccountTransId} as
+     *     {@code referenceNum}; or an error result when the account or transaction cannot be created
+     */
     public static Map<String, Object> createGiftCertificate(DispatchContext dctx, Map<String, ? extends Object> context) {
         LocalDispatcher dispatcher = dctx.getDispatcher();
         Delegator delegator = dctx.getDelegator();
@@ -169,6 +189,18 @@ public class GiftCertificateServices {
         return result;
     }
 
+    /**
+     * Implements the {@code addFundsToGiftCertificate} service: deposits an amount on a gift certificate through a {@code GC_DEPOSIT}
+     * {@code Payment} and a {@code DEPOSIT} {@code FinAccountTrans}. When the store requires a PIN, the card number is the
+     * {@code finAccountId} and the PIN must match its {@code finAccountCode}; otherwise the card number is the account's
+     * {@code finAccountCode}.
+     * @param dctx the dispatch context
+     * @param context the service context: {@code productStoreId}, {@code cardNumber}, {@code pinNumber}, {@code amount}, optional
+     *     {@code partyId} and {@code currency}, {@code userLogin} and {@code locale}
+     * @return a success result with the {@code previousBalance} and new {@code balance} (available balances), the {@code amount},
+     *     {@code processResult} true, {@code responseCode} {@code "1"} and the {@code finAccountTransId} as {@code referenceNum}; or an
+     *     error result when the PIN does not match, the certificate cannot be found or the transaction cannot be created
+     */
     public static Map<String, Object> addFundsToGiftCertificate(DispatchContext dctx, Map<String, ? extends Object> context) {
         LocalDispatcher dispatcher = dctx.getDispatcher();
         Delegator delegator = dctx.getDelegator();
@@ -260,6 +292,18 @@ public class GiftCertificateServices {
         return result;
     }
 
+    /**
+     * Implements the {@code redeemGiftCertificate} service: withdraws an amount from the gift certificate whose {@code finAccountId} is
+     * the card number, through a {@code GC_WITHDRAWAL} {@code Payment} from the store's pay-to party and a {@code WITHDRAWAL}
+     * {@code FinAccountTrans}, when its actual balance covers the amount. The PIN is checked when the store requires one.
+     * @param dctx the dispatch context
+     * @param context the service context: {@code productStoreId}, {@code cardNumber}, {@code pinNumber}, {@code amount} (not
+     *     negative), optional {@code partyId}, {@code currency} and {@code orderId}, {@code userLogin} and {@code locale}
+     * @return a success result with the {@code previousBalance} (actual) and new {@code balance} (available), the {@code amount},
+     *     {@code processResult} (false when the balance is insufficient), {@code responseCode} {@code "2"} and {@code referenceNum}
+     *     (the {@code finAccountTransId}, or {@code "N/A"}); or an error result when the amount is negative, the PIN does not match
+     *     or a record cannot be read or created
+     */
     public static Map<String, Object> redeemGiftCertificate(DispatchContext dctx, Map<String, ? extends Object> context) {
         LocalDispatcher dispatcher = dctx.getDispatcher();
         Delegator delegator = dctx.getDelegator();
@@ -346,6 +390,14 @@ public class GiftCertificateServices {
         return result;
     }
 
+    /**
+     * Implements the {@code checkGiftCertificateBalance} service: returns the available balance of the gift certificate whose
+     * {@code finAccountId} is the card number, after checking the PIN against its {@code finAccountCode}.
+     * @param dctx the dispatch context
+     * @param context the service context: {@code cardNumber}, {@code pinNumber} and {@code locale}
+     * @return a success result with the {@code balance}, zero when not set, or an error result when the PIN does not match or the
+     *     certificate cannot be read
+     */
     public static Map<String, Object> checkGiftCertificateBalance(DispatchContext dctx, Map<String, ? extends Object> context) {
         Delegator delegator = dctx.getDelegator();
         String cardNumber = (String) context.get("cardNumber");
@@ -377,6 +429,18 @@ public class GiftCertificateServices {
     }
 
     // Fullfilment Services
+    /**
+     * Implements the {@code ofbGcProcessor} service, the capture of a gift certificate payment: redeems the amount with
+     * {@code redeemGiftCertificate} from the certificate of the authorization's {@code FinAccountAuth}, then expires that
+     * authorization with {@code expireFinAccountAuth}.
+     * @param dctx the dispatch context
+     * @param context the service context: {@code orderPaymentPreference}, an optional {@code authTrans} (the preference's
+     *     authorization transaction by default), {@code processAmount}, {@code currency} (the {@code currency.uom.id.default} setting
+     *     by default), {@code orderId}, {@code userLogin} and {@code locale}
+     * @return a success result with the {@code processAmount}, {@code captureResult}, {@code captureCode}, the redemption's
+     *     {@code captureRefNum} and the {@code authRefNum}; or an error result when there is no authorization, the authorization or
+     *     certificate has expired, or a record or service fails
+     */
     public static Map<String, Object> giftCertificateProcessor(DispatchContext dctx, Map<String, ? extends Object> context) {
         LocalDispatcher dispatcher = dctx.getDispatcher();
         Delegator delegator = dctx.getDelegator();
@@ -475,6 +539,20 @@ public class GiftCertificateServices {
     }
 
 
+    /**
+     * Implements the {@code ofbGcAuthorize} service: authorizes an amount against a gift certificate by creating a
+     * {@code FinAccountAuth} with {@code createFinAccountAuth}, valid for the store's {@code authValidDays} (without end date
+     * otherwise), when the certificate's available balance covers the amount. When the store requires a PIN, the card number is the
+     * {@code finAccountId} and the PIN must match; otherwise the card number is the account's {@code finAccountCode}. The amount is
+     * scaled and rounded with the financial account settings.
+     * @param dctx the dispatch context
+     * @param context the service context: {@code giftCard}, {@code orderId}, {@code processAmount}, {@code currency} (the
+     *     {@code currency.uom.id.default} setting by default) and {@code locale}
+     * @return a success result with {@code authResult} (false when the balance is insufficient), {@code authRefNum} (the
+     *     {@code finAccountAuthId}, or {@code "N/A"}), {@code processAmount}, {@code authFlag}, {@code authCode} and
+     *     {@code captureCode}; or an error result when the store has no gift certificate settings, the certificate cannot be found,
+     *     the PIN does not match, the certificate has expired, or a record or service fails
+     */
     public static Map<String, Object> giftCertificateAuthorize(DispatchContext dctx, Map<String, ? extends Object> context) {
         LocalDispatcher dispatcher = dctx.getDispatcher();
         Delegator delegator = dctx.getDelegator();
@@ -587,6 +665,15 @@ public class GiftCertificateServices {
         }
     }
 
+    /**
+     * Implements the {@code ofbGcRefund} service: adds the refund amount back to the gift card of the payment preference with
+     * {@code addFundsToGiftCertificate}.
+     * @param dctx the dispatch context
+     * @param context the service context: {@code orderPaymentPreference}, {@code refundAmount}, {@code currency} (the
+     *     {@code currency.uom.id.default} setting by default), {@code userLogin} and {@code locale}
+     * @return a success result with the {@code refundAmount}, {@code refundResult}, {@code refundCode}, {@code refundFlag} and
+     *     {@code refundRefNum}, or an error result when the preference has no gift card or the deposit fails
+     */
     public static Map<String, Object> giftCertificateRefund(DispatchContext dctx, Map<String, ? extends Object> context) {
         GenericValue userLogin = (GenericValue) context.get("userLogin");
         GenericValue paymentPref = (GenericValue) context.get("orderPaymentPreference");
@@ -596,6 +683,14 @@ public class GiftCertificateServices {
         return giftCertificateRestore(dctx, userLogin, paymentPref, amount, currency, "refund", locale);
     }
 
+    /**
+     * Implements the {@code ofbGcRelease} service: expires the {@code FinAccountAuth} referenced by the authorization transaction of
+     * a payment preference, with {@code expireFinAccountAuth}.
+     * @param dctx the dispatch context
+     * @param context the service context: {@code orderPaymentPreference} and {@code locale}
+     * @return a success result with {@code releaseResult} true and the {@code releaseRefNum} and {@code releaseAmount} of the
+     *     authorization, or an error result when the preference has no authorization or it cannot be expired
+     */
     public static Map<String, Object> giftCertificateRelease(DispatchContext dctx, Map<String, ? extends Object> context) {
         LocalDispatcher dispatcher = dctx.getDispatcher();
         Delegator delegator = dctx.getDelegator();
@@ -704,6 +799,18 @@ public class GiftCertificateServices {
         return result;
     }
 
+    /**
+     * Implements the {@code ofbGcPurchase} service, the fulfillment of a purchased gift certificate: for each unit of the order item,
+     * creates a certificate of the item's unit price with {@code createGiftCertificate}, records it with {@code createGcFulFillmentRecord}
+     * ({@code GC_ACTIVATE}) and sends the store's {@code PRDS_GC_PURCHASE} email with {@code sendMailFromScreen}. The recipient
+     * address and the copy-me flag come from the answers to the store's purchase survey, named by the {@code purchSurveySendTo} and
+     * {@code purchSurveyCopyMe} settings; with copy-me, the order's email addresses are added in blind copy. No email is sent when
+     * the store has no such email setting.
+     * @param dctx the dispatch context
+     * @param context the service context: {@code orderItem}, {@code userLogin} and {@code locale}
+     * @return a success result, or an error result when the order has no product store, the item has no product or survey response,
+     *     or a certificate, record or email cannot be created
+     */
     public static Map<String, Object> giftCertificatePurchase(DispatchContext dctx, Map<String, ? extends Object> context) {
         // this service should always be called via FULFILLMENT_EXTASYNC
         LocalDispatcher dispatcher = dctx.getDispatcher();
@@ -950,6 +1057,17 @@ public class GiftCertificateServices {
         return ServiceUtil.returnSuccess();
     }
 
+    /**
+     * Implements the {@code ofbGcReload} service, the fulfillment of a gift certificate reload: adds the item's unit price to the card
+     * named in the item's survey response with {@code addFundsToGiftCertificate}, records it with {@code createGcFulFillmentRecord}
+     * ({@code GC_RELOAD}) and sends the store's {@code PRDS_GC_RELOAD} email to the order's email addresses. The survey and the
+     * questions holding the card number and PIN are named by the {@code payment.giftcert.reload.*} properties of the store's
+     * {@code GIFT_CARD} payment configuration. When the reload fails, {@code refundGcPurchase} is scheduled for the item.
+     * @param dctx the dispatch context
+     * @param context the service context: {@code orderItem}, {@code userLogin} and {@code locale}
+     * @return a success result, or an error result when the order has no product store or payment configuration, the survey
+     *     response cannot be read, the reload fails, or the record or email cannot be created
+     */
     public static Map<String, Object> giftCertificateReload(DispatchContext dctx, Map<String, ? extends Object> context) {
         // this service should always be called via FULFILLMENT_EXTSYNC
         LocalDispatcher dispatcher = dctx.getDispatcher();
@@ -1173,6 +1291,15 @@ public class GiftCertificateServices {
     }
 
     // Tracking Service
+    /**
+     * Implements the {@code createGcFulFillmentRecord} service: creates a {@code GiftCardFulfillment} record, dated now, from the
+     * context fields of the same names.
+     * @param dctx the dispatch context
+     * @param context the service context: {@code typeEnumId}, {@code merchantId}, {@code partyId}, {@code orderId},
+     *     {@code orderItemSeqId}, {@code surveyResponseId}, {@code cardNumber}, {@code pinNumber}, {@code amount},
+     *     {@code responseCode}, {@code referenceNum}, {@code authCode} and {@code locale}
+     * @return a success result, or an error result when the record cannot be created
+     */
     public static Map<String, Object> createFulfillmentRecord(DispatchContext dctx, Map<String, ? extends Object> context) {
         Delegator delegator = dctx.getDelegator();
         Locale locale = (Locale) context.get("locale");
@@ -1205,6 +1332,16 @@ public class GiftCertificateServices {
     }
 
     // Refund Service
+    /**
+     * Implements the {@code refundGcPurchase} service: returns the returnable quantity of a gift certificate order item, at its
+     * returnable price, through a return ({@code RTN_DIG_FILL_FAIL} reason, {@code RTN_REFUND} type) that is set to
+     * {@code RETURN_RECEIVED} so that the refund is processed.
+     * @param dctx the dispatch context
+     * @param context the service context: {@code orderItem}, {@code partyId} (the party the return comes from), {@code userLogin} and
+     *     {@code locale}
+     * @return a success result, or an error result when the returnable quantity cannot be read or the return cannot be created or
+     *     received
+     */
     public static Map<String, Object> refundGcPurchase(DispatchContext dctx, Map<String, ? extends Object> context) {
         LocalDispatcher dispatcher = dctx.getDispatcher();
         Delegator delegator = dctx.getDelegator();

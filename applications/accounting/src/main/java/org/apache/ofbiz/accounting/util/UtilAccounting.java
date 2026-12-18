@@ -35,6 +35,10 @@ import org.apache.ofbiz.entity.condition.EntityJoinOperator;
 import org.apache.ofbiz.entity.util.EntityQuery;
 
 
+/**
+ * Accounting helpers: GL account lookup, and checks of the type of payments and invoices and of the class of GL accounts through their
+ * type and class hierarchies.
+ */
 public final class UtilAccounting {
 
     private UtilAccounting() { }
@@ -47,6 +51,7 @@ public final class UtilAccounting {
      * @param productId           When searching for ProductGlAccounts, specify the productId
      * @param glAccountTypeId     The default glAccountTypeId to look for if no ProductGlAccount is found
      * @param organizationPartyId The organization party of the default account
+     * @param delegator the delegator used to read the accounts, from the entity cache
      * @return The account ID (glAccountId) found
      * @throws AccountingException When the no accounts found or an entity exception occurs
      */
@@ -93,6 +98,7 @@ public final class UtilAccounting {
      * As above, but explicitly looking for default account for given type and organization
      * @param glAccountTypeId     The type of account
      * @param organizationPartyId The organization of the account
+     * @param delegator the delegator used to read {@code GlAccountTypeDefault}, from the entity cache
      * @return The default account ID (glAccountId) for this type
      * @throws AccountingException When the default is not configured
      */
@@ -100,6 +106,13 @@ public final class UtilAccounting {
         return getProductOrgGlAccountId(null, glAccountTypeId, organizationPartyId, delegator);
     }
 
+    /**
+     * Returns the id of a GL account class followed by the ids of all its descendants, depth first, read through the cached
+     * {@code ChildGlAccountClass} relation.
+     * @param glAccountClass the {@code GlAccountClass} to start from, not null
+     * @return the ids of the class and its descendants
+     * @throws GenericEntityException if the child classes cannot be read
+     */
     public static List<String> getDescendantGlAccountClassIds(GenericValue glAccountClass) throws GenericEntityException {
         List<String> glAccountClassIds = new LinkedList<>();
         getGlAccountClassChildren(glAccountClass, glAccountClassIds);
@@ -131,6 +144,10 @@ public final class UtilAccounting {
     /**
      * Checks if a payment is of a specified PaymentType.paymentTypeId.  Return false if payment is null.  It's better to use the
      * more specific calls like isTaxPayment().
+     * @param payment the {@code Payment}; may be null
+     * @param inputTypeId the {@code paymentTypeId} to look for in the payment's type and its ancestors, not null
+     * @return true if the payment's type, or one of its parent types, is the given type
+     * @throws GenericEntityException if the payment's {@code PaymentType} or a parent type cannot be read, or the payment has none
      */
     public static boolean isPaymentType(GenericValue payment, String inputTypeId) throws GenericEntityException {
         if (payment == null) {
@@ -149,14 +166,29 @@ public final class UtilAccounting {
     }
 
 
+    /**
+     * {@return true if the payment is of the {@code TAX_PAYMENT} payment type or one of its subtypes; false when the payment is null}
+     * @param payment the {@code Payment}; may be null
+     * @throws GenericEntityException if the payment's type cannot be read, or the payment has none
+     */
     public static boolean isTaxPayment(GenericValue payment) throws GenericEntityException {
         return isPaymentType(payment, "TAX_PAYMENT");
     }
 
+    /**
+     * {@return true if the payment is of the {@code DISBURSEMENT} payment type or one of its subtypes; false when the payment is null}
+     * @param payment the {@code Payment}; may be null
+     * @throws GenericEntityException if the payment's type cannot be read, or the payment has none
+     */
     public static boolean isDisbursement(GenericValue payment) throws GenericEntityException {
         return isPaymentType(payment, "DISBURSEMENT");
     }
 
+    /**
+     * {@return true if the payment is of the {@code RECEIPT} payment type or one of its subtypes; false when the payment is null}
+     * @param payment the {@code Payment}; may be null
+     * @throws GenericEntityException if the payment's type cannot be read, or the payment has none
+     */
     public static boolean isReceipt(GenericValue payment) throws GenericEntityException {
         return isPaymentType(payment, "RECEIPT");
     }
@@ -164,6 +196,10 @@ public final class UtilAccounting {
 
     /**
      * Determines if a glAccountClass is of a child of a certain parent glAccountClass.
+     * @param glAccountClass the {@code GlAccountClass} to check; may be null
+     * @param parentGlAccountClassId the {@code glAccountClassId} to look for in the class and its ancestors, not null
+     * @return true if the class is the given class or one of its descendants, false when the class is null
+     * @throws GenericEntityException if a parent class cannot be read
      */
     public static boolean isAccountClassClass(GenericValue glAccountClass, String parentGlAccountClassId) throws GenericEntityException {
         if (glAccountClass == null) return false;
@@ -184,6 +220,10 @@ public final class UtilAccounting {
     /**
      * Checks if a GL account is of a specified GlAccountClass.glAccountClassId.  Returns false if account is null.  It's better to use the
      * more specific calls like isDebitAccount().
+     * @param glAccount the {@code GlAccount}; may be null
+     * @param glAccountClassId the {@code glAccountClassId} to look for in the account's class and its ancestors, not null
+     * @return true if the account's class is the given class or one of its descendants
+     * @throws GenericEntityException if the account's {@code GlAccountClass} or a parent class cannot be read, or the account has none
      */
     public static boolean isAccountClass(GenericValue glAccount, String glAccountClassId) throws GenericEntityException {
         if (glAccount == null) {
@@ -199,34 +239,74 @@ public final class UtilAccounting {
     }
 
 
+    /**
+     * {@return true if the GL account's class is {@code DEBIT} or one of its descendants; false when the account is null}
+     * @param account the {@code GlAccount}; may be null
+     * @throws GenericEntityException if the account's class cannot be read, or the account has none
+     */
     public static boolean isDebitAccount(GenericValue account) throws GenericEntityException {
         return isAccountClass(account, "DEBIT");
     }
 
+    /**
+     * {@return true if the GL account's class is {@code CREDIT} or one of its descendants; false when the account is null}
+     * @param account the {@code GlAccount}; may be null
+     * @throws GenericEntityException if the account's class cannot be read, or the account has none
+     */
     public static boolean isCreditAccount(GenericValue account) throws GenericEntityException {
         return isAccountClass(account, "CREDIT");
     }
 
+    /**
+     * {@return true if the GL account's class is {@code ASSET} or one of its descendants; false when the account is null}
+     * @param account the {@code GlAccount}; may be null
+     * @throws GenericEntityException if the account's class cannot be read, or the account has none
+     */
     public static boolean isAssetAccount(GenericValue account) throws GenericEntityException {
         return isAccountClass(account, "ASSET");
     }
 
+    /**
+     * {@return true if the GL account's class is {@code LIABILITY} or one of its descendants; false when the account is null}
+     * @param account the {@code GlAccount}; may be null
+     * @throws GenericEntityException if the account's class cannot be read, or the account has none
+     */
     public static boolean isLiabilityAccount(GenericValue account) throws GenericEntityException {
         return isAccountClass(account, "LIABILITY");
     }
 
+    /**
+     * {@return true if the GL account's class is {@code EQUITY} or one of its descendants; false when the account is null}
+     * @param account the {@code GlAccount}; may be null
+     * @throws GenericEntityException if the account's class cannot be read, or the account has none
+     */
     public static boolean isEquityAccount(GenericValue account) throws GenericEntityException {
         return isAccountClass(account, "EQUITY");
     }
 
+    /**
+     * {@return true if the GL account's class is {@code INCOME} or one of its descendants; false when the account is null}
+     * @param account the {@code GlAccount}; may be null
+     * @throws GenericEntityException if the account's class cannot be read, or the account has none
+     */
     public static boolean isIncomeAccount(GenericValue account) throws GenericEntityException {
         return isAccountClass(account, "INCOME");
     }
 
+    /**
+     * {@return true if the GL account's class is {@code REVENUE} or one of its descendants; false when the account is null}
+     * @param account the {@code GlAccount}; may be null
+     * @throws GenericEntityException if the account's class cannot be read, or the account has none
+     */
     public static boolean isRevenueAccount(GenericValue account) throws GenericEntityException {
         return isAccountClass(account, "REVENUE");
     }
 
+    /**
+     * {@return true if the GL account's class is {@code EXPENSE} or one of its descendants; false when the account is null}
+     * @param account the {@code GlAccount}; may be null
+     * @throws GenericEntityException if the account's class cannot be read, or the account has none
+     */
     public static boolean isExpenseAccount(GenericValue account) throws GenericEntityException {
         return isAccountClass(account, "EXPENSE");
     }
@@ -248,6 +328,10 @@ public final class UtilAccounting {
     /**
      * Checks if a invoice is of a specified InvoiceType.invoiceTypeId. Return false if invoice is null. It's better to use
      * more specific calls like isPurchaseInvoice().
+     * @param invoice the {@code Invoice}; may be null
+     * @param inputTypeId the {@code invoiceTypeId} to look for in the invoice's type and its ancestors, not null
+     * @return true if the invoice's type, or one of its parent types, is the given type
+     * @throws GenericEntityException if the invoice's {@code InvoiceType} or a parent type cannot be read, or the invoice has none
      */
     public static boolean isInvoiceType(GenericValue invoice, String inputTypeId) throws GenericEntityException {
         if (invoice == null) {
@@ -267,18 +351,41 @@ public final class UtilAccounting {
     }
 
 
+    /**
+     * {@return true if the invoice is of the {@code PURCHASE_INVOICE} invoice type or one of its subtypes; false when the invoice is null}
+     * @param invoice the {@code Invoice}; may be null
+     * @throws GenericEntityException if the invoice's type cannot be read, or the invoice has none
+     */
     public static boolean isPurchaseInvoice(GenericValue invoice) throws GenericEntityException {
         return isInvoiceType(invoice, "PURCHASE_INVOICE");
     }
 
+    /**
+     * {@return true if the invoice is of the {@code SALES_INVOICE} invoice type or one of its subtypes; false when the invoice is null}
+     * @param invoice the {@code Invoice}; may be null
+     * @throws GenericEntityException if the invoice's type cannot be read, or the invoice has none
+     */
     public static boolean isSalesInvoice(GenericValue invoice) throws GenericEntityException {
         return isInvoiceType(invoice, "SALES_INVOICE");
     }
 
+    /**
+     * {@return true if the invoice is of the {@code TEMPLATE} invoice type or one of its subtypes; false when the invoice is null}
+     * @param invoice the {@code Invoice}; may be null
+     * @throws GenericEntityException if the invoice's type cannot be read, or the invoice has none
+     */
     public static boolean isTemplate(GenericValue invoice) throws GenericEntityException {
         return isInvoiceType(invoice, "TEMPLATE");
     }
 
+    /**
+     * Returns the exchange rate the purchase invoice of a payment application was posted with: the {@code amount} divided by the
+     * {@code origAmount} of the first credit {@code ACCOUNTS_PAYABLE} entry of its {@code PURCHASE_INVOICE} accounting transaction,
+     * with the {@code ledger.decimals} scale and the {@code invoice.rounding} mode.
+     * @param paymentApplication the {@code PaymentApplication}, whose {@code invoiceId} is used
+     * @return the exchange rate, or 1 when there is no such entry or either amount is missing, zero or the same
+     * @throws GenericEntityException if the accounting entries cannot be read
+     */
     public static BigDecimal getGlExchangeRateOfPurchaseInvoice(GenericValue paymentApplication) throws GenericEntityException {
         BigDecimal exchangeRate = BigDecimal.ONE;
         Delegator delegator = paymentApplication.getDelegator();
@@ -303,6 +410,14 @@ public final class UtilAccounting {
         return exchangeRate;
     }
 
+    /**
+     * Returns the exchange rate the outgoing payment of a payment application was posted with: the {@code amount} divided by the
+     * {@code origAmount} of the first credit {@code CURRENT_ASSET} entry of its {@code OUTGOING_PAYMENT} accounting transaction,
+     * with the {@code ledger.decimals} scale and the {@code invoice.rounding} mode.
+     * @param paymentApplication the {@code PaymentApplication}, whose {@code paymentId} is used
+     * @return the exchange rate, or 1 when there is no such entry or either amount is missing, zero or the same
+     * @throws GenericEntityException if the accounting entries cannot be read
+     */
     public static BigDecimal getGlExchangeRateOfOutgoingPayment(GenericValue paymentApplication) throws GenericEntityException {
         BigDecimal exchangeRate = BigDecimal.ONE;
         Delegator delegator = paymentApplication.getDelegator();

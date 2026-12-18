@@ -111,6 +111,14 @@ public class PaymentGatewayServices {
      * There is also a List "messages" for the authorization response messages and a BigDecimal, "processAmount" as the
      * amount processed.
      * TODO: it might be nice to return the paymentGatewayResponseId
+     * @param dctx the dispatch context
+     * @param context the service context: {@code orderPaymentPreferenceId}, an optional positive {@code overrideAmount} (the
+     *     preference's {@code maxAmount} by default), {@code userLogin} and {@code locale}. Each call increments the preference's
+     *     {@code processAttempt}; an authorized preference is re-authorized. When a declined auto-order may try other cards (the
+     *     store's {@code autoOrderCcTryOtherCards}), the bill-to party's other credit cards are tried
+     * @return a success result with {@code finished}, {@code errors}, the {@code messages} and, when authorized, the
+     *     {@code processAmount} and {@code authCode}; {@code finished} true without processing when the amount is zero. An error
+     *     result is returned when the override amount is not positive or the preference cannot be read or updated
      */
     public static Map<String, Object> authOrderPaymentPreference(DispatchContext dctx, Map<String, ? extends Object> context) {
         Delegator delegator = dctx.getDelegator();
@@ -330,7 +338,14 @@ public class PaymentGatewayServices {
 
     /**
      * Processes payments through service calls to the defined processing service for the ProductStore/PaymentMethodType
-     * @return APPROVED|FAILED|ERROR for complete processing of ALL payment methods.
+     * The order's {@code PAYMENT_NOT_AUTH} preferences, by ascending {@code maxAmount}, and with {@code reAuth} its
+     * {@code PAYMENT_AUTHORIZED} ones whose authorization is no longer valid, are authorized one by one with
+     * {@code authOrderPaymentPreference}.
+     * @param dctx the dispatch context
+     * @param context the service context: {@code orderId}, an optional {@code reAuth} (false by default) and {@code locale}
+     * @return APPROVED|FAILED|ERROR for complete processing of ALL payment methods, as {@code processResult}, with the
+     *     {@code authResultMsgs} and the last {@code authCode}; an error result when the order does not exist or a preference
+     *     service returns an error
      */
     public static Map<String, Object> authOrderPayments(DispatchContext dctx, Map<String, ? extends Object> context) {
         Delegator delegator = dctx.getDelegator();
@@ -752,7 +767,13 @@ public class PaymentGatewayServices {
 
     /**
      * Releases authorizations through service calls to the defined processing service for the ProductStore/PaymentMethodType
-     * @return COMPLETE|FAILED|ERROR for complete processing of ALL payments.
+     * The order's authorized preferences, and its settled EFT account, gift card and financial account preferences, are released
+     * one by one with {@code releaseOrderPaymentPreference}.
+     * @param dctx the dispatch context
+     * @param context the service context: {@code orderId}, or an {@code orderPaymentPreferenceId} whose order is used, and
+     *     {@code locale}
+     * @return COMPLETE|FAILED|ERROR for complete processing of ALL payments, as {@code processResult} ({@code COMPLETE} when there is
+     *     nothing to release); an error result when the preferences cannot be read or a release service returns an error
      */
     public static Map<String, Object> releaseOrderPayments(DispatchContext dctx, Map<String, ? extends Object> context) {
         Delegator delegator = dctx.getDelegator();
@@ -848,6 +869,16 @@ public class PaymentGatewayServices {
         return result;
     }
 
+    /**
+     * Implements the {@code processCreditResult} service: saves the result of a gateway credit as a {@code PaymentGatewayResponse}
+     * of type {@code PRDS_PAY_CREDIT}, with its internal messages. On a successful credit, the order payment preference is set to
+     * {@code PAYMENT_CANCELLED} and its payments to {@code PMNT_CANCELLED}.
+     * @param dctx the dispatch context
+     * @param context the service context: {@code orderPaymentPreference}, {@code creditResult}, {@code creditAmount},
+     *     {@code creditRefNum}, {@code creditAltRefNum}, {@code creditCode}, {@code creditFlag}, {@code creditMessage},
+     *     {@code internalRespMsgs}, {@code currencyUomId}, {@code userLogin} and {@code locale}
+     * @return a success result, or a failure result when the credit was not successful
+     */
     public static Map<String, Object> processCreditResult(DispatchContext dctx, Map<String, ? extends Object> context) {
         Delegator delegator = dctx.getDelegator();
         LocalDispatcher dispatcher = dctx.getDispatcher();
@@ -932,7 +963,12 @@ public class PaymentGatewayServices {
     /**
      * Releases authorization for a single OrderPaymentPreference through service calls to the defined processing service for the
      * ProductStore/PaymentMethodType
-     * @return SUCCESS|FAILED|ERROR for complete processing of payment.
+     * The release service and its configuration come from the store's payment settings for {@code PRDS_PAY_RELEASE}; it releases
+     * the amount of the authorization transaction, and its result is passed to {@code processReleaseResult}.
+     * @param dctx the dispatch context
+     * @param context the service context: {@code orderPaymentPreferenceId}, {@code userLogin} and {@code locale}
+     * @return SUCCESS|FAILED|ERROR for complete processing of payment; an error result also when the preference, the order or the
+     *     release settings are not found, or when the release or its processing fails
      */
     public static Map<String, Object> releaseOrderPaymentPreference(DispatchContext dctx, Map<String, ? extends Object> context) {
         Delegator delegator = dctx.getDelegator();
@@ -1053,6 +1089,16 @@ public class PaymentGatewayServices {
         return result;
     }
 
+    /**
+     * Implements the {@code processReleaseResult} service: saves the result of a gateway release as a
+     * {@code PaymentGatewayResponse} of type {@code PRDS_PAY_RELEASE}, with its internal messages. On a successful release, the
+     * order payment preference is set to {@code PAYMENT_CANCELLED} and its payments to {@code PMNT_CANCELLED}.
+     * @param dctx the dispatch context
+     * @param context the service context: {@code orderPaymentPreference}, {@code releaseResult}, {@code releaseAmount},
+     *     {@code releaseRefNum}, {@code releaseAltRefNum}, {@code releaseCode}, {@code releaseFlag}, {@code releaseMessage},
+     *     {@code internalRespMsgs}, {@code currencyUomId}, {@code userLogin} and {@code locale}
+     * @return a success result, or a failure result when the release was not successful
+     */
     public static Map<String, Object> processReleaseResult(DispatchContext dctx, Map<String, ? extends Object> context) {
         Delegator delegator = dctx.getDelegator();
         LocalDispatcher dispatcher = dctx.getDispatcher();
@@ -1137,7 +1183,13 @@ public class PaymentGatewayServices {
 
     /**
      * Captures payments through service calls to the defined processing service for the ProductStore/PaymentMethodType
-     * @return COMPLETE|FAILED|ERROR for complete processing of ALL payment methods.
+     * The invoice must bill items of exactly one order; that order is captured with {@code captureOrderPayments} for the amount
+     * of the invoice not yet applied, through the invoice's billing account when it has one.
+     * @param dctx the dispatch context
+     * @param context the service context: {@code invoiceId}, {@code userLogin} and {@code locale}
+     * @return COMPLETE|FAILED|ERROR for complete processing of ALL payment methods, as the result of {@code captureOrderPayments};
+     *     an error result when the invoice is not found or the capture cannot run, and a failure result when the invoice bills
+     *     no order or several orders
      */
     public static Map<String, Object> capturePaymentsByInvoice(DispatchContext dctx, Map<String, ? extends Object> context) {
         Delegator delegator = dctx.getDelegator();
@@ -1229,7 +1281,15 @@ public class PaymentGatewayServices {
 
     /**
      * Captures payments through service calls to the defined processing service for the ProductStore/PaymentMethodType
-     * @return COMPLETE|FAILED|ERROR for complete processing of ALL payment methods.
+     * The amount, at most the order total not yet paid, is taken first from the unapplied payments of the given billing account,
+     * then from the order's authorized preferences by descending {@code maxAmount}. A preference captured for less than its
+     * authorization is split with {@code processCaptureSplitPayment} after the commit.
+     * @param dctx the dispatch context
+     * @param context the service context: {@code orderId}, {@code captureAmount}, an optional {@code invoiceId} and
+     *     {@code billingAccountId}, {@code userLogin} and {@code locale}
+     * @return COMPLETE|FAILED|ERROR for complete processing of ALL payment methods, as {@code processResult}; an error result when
+     *     the order is not found, a capture result cannot be processed, or an amount is left and the store's
+     *     {@code shipIfCaptureFails} is {@code N}
      */
     public static Map<String, Object> captureOrderPayments(DispatchContext dctx, Map<String, ? extends Object> context) {
         Delegator delegator = dctx.getDelegator();
@@ -1518,6 +1578,15 @@ public class PaymentGatewayServices {
         }
     }
 
+    /**
+     * Implements the {@code processCaptureSplitPayment} service: creates a new order payment preference, with the same payment
+     * method, for the part of an authorization that was not captured. A billing account preference starts as
+     * {@code PAYMENT_NOT_RECEIVED}; a PayPal one gets a copy of the existing authorization for the remaining amount; any other is
+     * authorized again. Problems are logged and do not fail the service.
+     * @param dctx the dispatch context
+     * @param context the service context: {@code orderPaymentPreference}, {@code splitAmount}, {@code userLogin} and {@code locale}
+     * @return a success result
+     */
     public static Map<String, Object> processCaptureSplitPayment(DispatchContext dctx, Map<String, ? extends Object> context) {
         LocalDispatcher dispatcher = dctx.getDispatcher();
         Delegator delegator = dctx.getDelegator();
@@ -1591,6 +1660,15 @@ public class PaymentGatewayServices {
         }
         return ServiceUtil.returnSuccess();
     }
+    /**
+     * Implements the {@code captureBillingAccountPayments} service: applies to an invoice the payment applications of a billing
+     * account that have no invoice yet, largest first, until the amount is reached; an application larger than the rest is split
+     * in two. Payments reserved for an order payment preference are skipped.
+     * @param dctx the dispatch context
+     * @param context the service context: {@code invoiceId}, {@code billingAccountId} and {@code captureAmount}
+     * @return a success result with the {@code captureAmount} applied, or an error result when the applications cannot be read or
+     *     stored
+     */
     public static Map<String, Object> captureBillingAccountPayments(DispatchContext dctx, Map<String, ? extends Object> context) {
         Delegator delegator = dctx.getDelegator();
         String invoiceId = (String) context.get("invoiceId");
@@ -1819,6 +1897,14 @@ public class PaymentGatewayServices {
         }
     }
 
+    /**
+     * Implements the {@code processPaymentServiceError} service: records the error of a payment service call as a
+     * {@code PaymentGatewayResponse} with the reference number {@code ERROR} and the error message, cut to 255 characters.
+     * @param dctx the dispatch context
+     * @param context the service context: {@code orderPaymentPreference}, {@code paymentServiceTypeEnumId},
+     *     {@code transCodeEnumId}, {@code serviceResultMap} (the error result) and {@code locale}
+     * @return a success result, or an error result when the response cannot be created
+     */
     public static Map<String, Object> storePaymentErrorMessage(DispatchContext dctx, Map<String, ? extends Object> context) {
         Delegator delegator = dctx.getDelegator();
         GenericValue paymentPref = (GenericValue) context.get("orderPaymentPreference");
@@ -1900,6 +1986,18 @@ public class PaymentGatewayServices {
         }
     }
 
+    /**
+     * Implements the {@code processAuthResult} service: saves the result of a gateway authorization as a
+     * {@code PaymentGatewayResponse}, with its internal messages, and sets the order payment preference to
+     * {@code PAYMENT_AUTHORIZED} or {@code PAYMENT_DECLINED}, with its {@code needsNsfRetry} flag. For a credit card, the counts and
+     * dates of failed authorizations are updated on the {@code CreditCard}. The type is {@code PRDS_PAY_AUTH} or
+     * {@code PRDS_PAY_REAUTH}, from the preference's status, unless {@code serviceTypeEnum} gives it.
+     * @param dctx the dispatch context
+     * @param context the service context: {@code orderPaymentPreference}, {@code authResult}, {@code processAmount}, the
+     *     {@code auth*} reference, code, flag and message fields, {@code avsCode}, {@code cvCode}, {@code scoreCode}, the
+     *     {@code result*} decline flags, {@code internalRespMsgs}, {@code serviceTypeEnum}, {@code currencyUomId} and {@code locale}
+     * @return a success result, or an error result when {@code authResult} is missing or the records cannot be read or stored
+     */
     public static Map<String, Object> processAuthResult(DispatchContext dctx, Map<String, ? extends Object> context) {
         Delegator delegator = dctx.getDelegator();
         GenericValue orderPaymentPreference = (GenericValue) context.get("orderPaymentPreference");
@@ -2219,6 +2317,19 @@ public class PaymentGatewayServices {
         }
     }
 
+    /**
+     * Implements the {@code processCaptureResult} service: sets the order payment preference to {@code PAYMENT_SETTLED} (or
+     * {@code PAYMENT_RECEIVED} for a billing account) with the captured amount as {@code maxAmount}, or to {@code PAYMENT_DECLINED}.
+     * On success it saves the capture as a {@code PaymentGatewayResponse}, with its internal messages, creates a received
+     * {@code Payment} from the invoice's bill-to party (or the order's) to the pay-to party, and applies it to the invoice when one
+     * is given.
+     * @param dctx the dispatch context
+     * @param context the service context: {@code orderPaymentPreference}, {@code captureResult}, {@code captureAmount}, the
+     *     {@code capture*} and {@code auth*} reference fields, {@code internalRespMsgs}, {@code invoiceId}, {@code payToPartyId},
+     *     {@code serviceTypeEnum}, {@code currencyUomId}, {@code userLogin} and {@code locale}
+     * @return a success result, or an error result when the preference cannot be read or stored, or the payment or its application
+     *     cannot be created
+     */
     public static Map<String, Object> processCaptureResult(DispatchContext dctx, Map<String, ? extends Object> context) {
         Delegator delegator = dctx.getDelegator();
         LocalDispatcher dispatcher = dctx.getDispatcher();
@@ -2405,6 +2516,14 @@ public class PaymentGatewayServices {
         return ServiceUtil.returnSuccess();
     }
 
+    /**
+     * Implements the {@code refundOrderPaymentPreference} service: refunds an amount of an order payment preference with
+     * {@code refundPayment}.
+     * @param dctx the dispatch context
+     * @param context the service context: {@code orderPaymentPreferenceId}, {@code amount}, {@code userLogin} and {@code locale}
+     * @return the result of {@code refundPayment} with a success message, or an error result when the preference cannot be read or
+     *     the refund fails
+     */
     public static Map<String, Object> refundOrderPaymentPreference(DispatchContext dctx, Map<String, ? extends Object> context) {
         Delegator delegator = dctx.getDelegator();
         LocalDispatcher dispatcher = dctx.getDispatcher();
@@ -2443,6 +2562,15 @@ public class PaymentGatewayServices {
         return refundResponse;
     }
 
+    /**
+     * Implements the {@code refundPayment} service: runs the refund service of the store's payment settings for
+     * {@code PRDS_PAY_REFUND}, and passes its result, with the amount the gateway actually refunded, to {@code processRefundResult}.
+     * @param dctx the dispatch context
+     * @param context the service context: {@code orderPaymentPreference}, {@code refundAmount}, {@code userLogin} and
+     *     {@code locale}
+     * @return the result of {@code processRefundResult}, an error result when the order cannot be read, no refund service is
+     *     defined or the refund fails, or a failure result when the store has no refund settings
+     */
     public static Map<String, Object> refundPayment(DispatchContext dctx, Map<String, ? extends Object> context) {
         LocalDispatcher dispatcher = dctx.getDispatcher();
         GenericValue userLogin = (GenericValue) context.get("userLogin");
@@ -2554,6 +2682,18 @@ public class PaymentGatewayServices {
         }
     }
 
+    /**
+     * Implements the {@code processRefundResult} service: saves the result of a gateway refund as a {@code PaymentGatewayResponse}
+     * of type {@code PRDS_PAY_REFUND}, with its internal messages. On a successful refund it sets the order payment preference to
+     * {@code PAYMENT_REFUNDED} and creates a sent {@code CUSTOMER_REFUND} payment.
+     * @param dctx the dispatch context
+     * @param context the service context: {@code orderPaymentPreference}, {@code refundResult}, {@code refundAmount},
+     *     {@code refundRefNum}, {@code refundAltRefNum}, {@code refundCode}, {@code refundFlag}, {@code refundMessage},
+     *     {@code internalRespMsgs}, {@code payToPartyId}, {@code payFromPartyId}, {@code currencyUomId}, {@code userLogin} and
+     *     {@code locale}
+     * @return a success result with the {@code paymentId} and {@code refundAmount}, or an error result when the refund was not
+     *     successful or the payment cannot be created
+     */
     public static Map<String, Object> processRefundResult(DispatchContext dctx, Map<String, ? extends Object> context) {
         LocalDispatcher dispatcher = dctx.getDispatcher();
         Delegator delegator = dctx.getDelegator();
@@ -2659,6 +2799,15 @@ public class PaymentGatewayServices {
         }
     }
 
+    /**
+     * Implements the {@code retryFailedOrderAuth} service: runs {@code authOrderPayments} again for an order still in
+     * {@code ORDER_CREATED}, then approves the order when the authorizations are approved and rejects it when they fail. Orders in
+     * another status are skipped, and a processor error leaves the status unchanged.
+     * @param dctx the dispatch context
+     * @param context the service context: {@code orderId}, {@code userLogin} and {@code locale}
+     * @return a success result with the {@code processResult} of the authorization, or an error result when the order is not
+     *     found or the authorization service fails
+     */
     public static Map<String, Object> retryFailedOrderAuth(DispatchContext dctx, Map<String, ? extends Object> context) {
         Delegator delegator = dctx.getDelegator();
         LocalDispatcher dispatcher = dctx.getDispatcher();
@@ -2726,6 +2875,13 @@ public class PaymentGatewayServices {
     }
 
 
+    /**
+     * Implements the {@code retryFailedAuths} service: schedules {@code retryFailedOrderAuth}, asynchronously and once per order,
+     * for each order with a payment preference still in {@code PAYMENT_NOT_AUTH} after at least one processing attempt.
+     * @param dctx the dispatch context
+     * @param context the service context: {@code userLogin}
+     * @return a success result; problems are logged
+     */
     public static Map<String, Object> retryFailedAuths(DispatchContext dctx, Map<String, ? extends Object> context) {
         Delegator delegator = dctx.getDelegator();
         LocalDispatcher dispatcher = dctx.getDispatcher();
@@ -2761,6 +2917,13 @@ public class PaymentGatewayServices {
         return ServiceUtil.returnSuccess();
     }
 
+    /**
+     * Implements the {@code retryFailedAuthNsfs} service: schedules {@code retryFailedOrderAuth}, asynchronously and once per
+     * order, for each order with a payment preference flagged {@code needsNsfRetry} and not updated for at least a week.
+     * @param dctx the dispatch context
+     * @param context the service context: {@code userLogin}
+     * @return a success result; problems are logged
+     */
     public static Map<String, Object> retryFailedAuthNsfs(DispatchContext dctx, Map<String, ? extends Object> context) {
         Delegator delegator = dctx.getDelegator();
         LocalDispatcher dispatcher = dctx.getDispatcher();
@@ -2801,6 +2964,12 @@ public class PaymentGatewayServices {
         return ServiceUtil.returnSuccess();
     }
 
+    /**
+     * Returns the latest capture {@code PaymentGatewayResponse} (of type {@code PRDS_PAY_CAPTURE}) of an order payment preference,
+     * ignoring responses whose reference number is {@code ERROR}.
+     * @param orderPaymentPreference the order payment preference
+     * @return the latest capture response, or {@code null} when there is none or it cannot be read
+     */
     public static GenericValue getCaptureTransaction(GenericValue orderPaymentPreference) {
         GenericValue capTrans = null;
         try {
@@ -2849,6 +3018,11 @@ public class PaymentGatewayServices {
         return authTransactions;
     }
 
+    /**
+     * Returns the transaction date of the latest authorization of an order payment preference.
+     * @param orderPaymentPreference the order payment preference
+     * @return the date of the latest authorization, or {@code null} when there is none
+     */
     public static Timestamp getAuthTime(GenericValue orderPaymentPreference) {
         GenericValue authTrans = PaymentGatewayServices.getAuthTransaction(orderPaymentPreference);
         Timestamp authTime = null;
@@ -2860,6 +3034,14 @@ public class PaymentGatewayServices {
         return authTime;
     }
 
+    /**
+     * Tells whether the latest authorization of an order payment preference is still valid. A credit card authorization is valid
+     * for the number of days that the {@code payment.general.reauth.*.days} properties give for its card type, and a PayPal one for
+     * {@code payment.general.reauth.paypal.days}; other payment methods do not expire.
+     * @param orderPaymentPreference the order payment preference
+     * @param paymentConfig the name of the payment properties resource
+     * @return {@code true} when the preference has an authorization that has not expired
+     */
     public static boolean checkAuthValidity(GenericValue orderPaymentPreference, String paymentConfig) {
         Delegator delegator = orderPaymentPreference.getDelegator();
         Timestamp authTime = PaymentGatewayServices.getAuthTime(orderPaymentPreference);
@@ -2961,6 +3143,15 @@ public class PaymentGatewayServices {
         }
     }
 
+    /**
+     * Implements the {@code savePaymentGatewayResponse} service, registered as a rollback service so that a gateway response or
+     * response message is kept when the transaction that saved it is rolled back. A response's {@code gatewayMessage} is cut to
+     * 255 characters.
+     * @param dctx the dispatch context
+     * @param context the service context: {@code paymentGatewayResponse}, a {@code PaymentGatewayResponse} or
+     *     {@code PaymentGatewayRespMsg} value
+     * @return a success result; a failure to create the value is logged
+     */
     public static Map<String, Object> savePaymentGatewayResponse(DispatchContext dctx, Map<String, ? extends Object> context) {
         Delegator delegator = dctx.getDelegator();
         GenericValue pgr = (GenericValue) context.get("paymentGatewayResponse");
@@ -2980,6 +3171,14 @@ public class PaymentGatewayServices {
         return ServiceUtil.returnSuccess();
     }
 
+    /**
+     * Implements the {@code savePaymentGatewayResponseAndMessages} service, registered as a rollback service so that a gateway
+     * response and its messages are kept when the transaction that saved them is rolled back. The {@code gatewayMessage} is cut to
+     * 255 characters.
+     * @param dctx the dispatch context
+     * @param context the service context: {@code paymentGatewayResponse} and its {@code messages}
+     * @return a success result; a failure to create the values is logged
+     */
     public static Map<String, Object> savePaymentGatewayResponseAndMessages(DispatchContext dctx, Map<String, ? extends Object> context) {
         Delegator delegator = dctx.getDelegator();
         GenericValue pgr = (GenericValue) context.get("paymentGatewayResponse");
@@ -3003,6 +3202,16 @@ public class PaymentGatewayServices {
     }
 
     // manual auth service
+    /**
+     * Implements the {@code manualForcedCcAuthTransaction} service: authorizes an amount on a stored credit card, outside of any
+     * order, with the store's credit card authorization service and the default currency. The user needs the
+     * {@code MANUAL_PAYMENT} or {@code ACCOUNTING_CREATE} permission.
+     * @param dctx the dispatch context
+     * @param context the service context: {@code paymentMethodId}, {@code productStoreId}, {@code amount}, an optional
+     *     {@code securityCode}, {@code userLogin} and {@code locale}
+     * @return a success result when the authorization is approved, or an error result when the permission is missing, the payment
+     *     method is not a credit card, the store has no authorization settings, or the authorization fails or is declined
+     */
     public static Map<String, Object> processManualCcAuth(DispatchContext dctx, Map<String, ? extends Object> context) {
         GenericValue userLogin = (GenericValue) context.get("userLogin");
         Locale locale = (Locale) context.get("locale");
@@ -3141,6 +3350,20 @@ public class PaymentGatewayServices {
     }
 
     // manual processing service
+    /**
+     * Implements the {@code manualForcedCcTransaction} service: runs a manual transaction for an order payment preference with the
+     * card, billing address and email given in the context, through the store's payment settings for the transaction type. Only
+     * credit card credits ({@code PRDS_PAY_CREDIT}) are supported; their result is passed to {@code processCreditResult}. The user
+     * needs the {@code MANUAL_PAYMENT} or {@code ACCOUNTING_CREATE} permission.
+     * @param dctx the dispatch context
+     * @param context the service context: {@code orderPaymentPreferenceId}, {@code paymentMethodTypeId}, {@code productStoreId},
+     *     {@code transactionType}, an optional {@code referenceCode}, {@code amount}, the {@code CreditCard} fields with
+     *     {@code expMonth}, {@code expYear} and {@code cardSecurityCode}, the {@code PostalAddress} fields, {@code infoString} (the
+     *     email address), {@code userLogin} and {@code locale}
+     * @return a success result with the gateway's {@code referenceNum}, or an error result when the permission is missing, the
+     *     preference, order or settings are not found, the type is not supported, a mandatory field is missing, or the transaction
+     *     fails
+     */
     public static Map<String, Object> processManualCcTx(DispatchContext dctx, Map<String, ? extends Object> context) {
         GenericValue userLogin = (GenericValue) context.get("userLogin");
         Locale locale = (Locale) context.get("locale");
@@ -3327,6 +3550,16 @@ public class PaymentGatewayServices {
     }
 
     // Verify Credit Card (Manually) Service
+    /**
+     * Implements the {@code verifyCreditCard} service: verifies a credit card with a manual authorization
+     * ({@code manualForcedCcAuthTransaction}) of the amount that the store's payment properties give for the mode,
+     * {@code payment.general.cc_create.auth} or {@code payment.general.cc_update.auth}. Nothing is done when no positive amount is
+     * configured.
+     * @param dctx the dispatch context
+     * @param context the service context: {@code paymentMethodId}, {@code productStoreId}, {@code mode} ({@code CREATE} or
+     *     {@code UPDATE}), {@code userLogin} and {@code locale}
+     * @return a success result, or an error result when the authorization fails
+     */
     public static Map<String, Object> verifyCreditCard(DispatchContext dctx, Map<String, ? extends Object> context) {
         LocalDispatcher dispatcher = dctx.getDispatcher();
         Delegator delegator = dctx.getDelegator();
@@ -3392,6 +3625,9 @@ public class PaymentGatewayServices {
 
     /**
      * Simple test processor; declines all orders &lt; 100.00; approves all orders &gt;= 100.00
+     * @param dctx the dispatch context
+     * @param context the service context: {@code processAmount} and {@code locale}
+     * @return a result with {@code authResult} (none when there is no amount), the {@code processAmount}, test reference numbers and messages
      */
     public static Map<String, Object> testProcessor(DispatchContext dctx, Map<String, ? extends Object> context) {
         Locale locale = (Locale) context.get("locale");
@@ -3425,6 +3661,10 @@ public class PaymentGatewayServices {
 
     /**
      * Simple test processor; declines all orders &lt; 100.00; approves all orders &gt; 100.00
+     * @param dctx the dispatch context
+     * @param context the service context: {@code processAmount} and {@code locale}
+     * @return a result with {@code authResult} (none when there is no amount), {@code captureResult}, the {@code processAmount}, test
+     *     reference numbers, codes and messages
      */
     public static Map<String, Object> testProcessorWithCapture(DispatchContext dctx, Map<String, ? extends Object> context) {
         Locale locale = (Locale) context.get("locale");
@@ -3464,6 +3704,9 @@ public class PaymentGatewayServices {
 
     /**
      *  Test authorize - does random declines
+     * @param dctx the dispatch context
+     * @param context the service context: {@code processAmount} and {@code locale}
+     * @return a success result with a random {@code authResult}, the {@code processAmount}, test reference numbers and a message
      */
     public static Map<String, Object> testRandomAuthorize(DispatchContext dctx, Map<String, ? extends Object> context) {
         Locale locale = (Locale) context.get("locale");
@@ -3490,6 +3733,9 @@ public class PaymentGatewayServices {
 
     /**
      * Always approve processor.
+     * @param dctx the dispatch context
+     * @param context the service context: {@code processAmount} and {@code locale}
+     * @return a result with {@code authResult} true, the {@code processAmount}, test reference numbers and a message
      */
     public static Map<String, Object> alwaysApproveProcessor(DispatchContext dctx, Map<String, ? extends Object> context) {
         Locale locale = (Locale) context.get("locale");
@@ -3509,6 +3755,13 @@ public class PaymentGatewayServices {
         return result;
     }
 
+    /**
+     * Always approve processor that also captures: it approves the authorization and the capture of any amount.
+     * @param dctx the dispatch context
+     * @param context the service context: {@code processAmount} and {@code locale}
+     * @return a result with {@code authResult} and {@code captureResult} true, the {@code processAmount}, test reference numbers, codes
+     *     and a message
+     */
     public static Map<String, Object> alwaysApproveWithCapture(DispatchContext dctx, Map<String, ? extends Object> context) {
         Locale locale = (Locale) context.get("locale");
         Map<String, Object> result = new HashMap<>();
@@ -3533,6 +3786,9 @@ public class PaymentGatewayServices {
 
     /**
      * Always decline processor
+     * @param dctx the dispatch context
+     * @param context the service context: {@code processAmount} and {@code locale}
+     * @return a success result with {@code authResult} false, the {@code processAmount}, test reference numbers and a message
      */
     public static Map<String, Object> alwaysDeclineProcessor(DispatchContext dctx, Map<String, ? extends Object> context) {
         Locale locale = (Locale) context.get("locale");
@@ -3554,6 +3810,10 @@ public class PaymentGatewayServices {
 
     /**
      * Always NSF (not sufficient funds) processor
+     * @param dctx the dispatch context
+     * @param context the service context: {@code processAmount} and {@code locale}
+     * @return a success result with {@code authResult} false, {@code resultNsf} true, the {@code processAmount}, test reference numbers
+     *     and a message
      */
     public static Map<String, Object> alwaysNsfProcessor(DispatchContext dctx, Map<String, ? extends Object> context) {
         Locale locale = (Locale) context.get("locale");
@@ -3576,6 +3836,10 @@ public class PaymentGatewayServices {
 
     /**
      * Always fail/bad expire date processor
+     * @param dctx the dispatch context
+     * @param context the service context: {@code processAmount} and {@code locale}
+     * @return a success result with {@code authResult} false, {@code resultBadExpire} true, the {@code processAmount}, test reference
+     *     numbers and a message
      */
     public static Map<String, Object> alwaysBadExpireProcessor(DispatchContext dctx, Map<String, ? extends Object> context) {
         Locale locale = (Locale) context.get("locale");
@@ -3598,6 +3862,11 @@ public class PaymentGatewayServices {
 
     /**
      * Fail/bad expire date when year is even processor
+     * @param dctx the dispatch context
+     * @param context the service context: {@code creditCard}, whose {@code expireDate} ends with the year, {@code processAmount} and
+     *     {@code locale}
+     * @return the result of {@link #alwaysBadExpireProcessor(DispatchContext, Map)} when the last digit of the expiry year is even,
+     *     otherwise that of {@link #alwaysApproveProcessor(DispatchContext, Map)}
      */
     public static Map<String, Object> badExpireEvenProcessor(DispatchContext dctx, Map<String, ? extends Object> context) {
         GenericValue creditCard = (GenericValue) context.get("creditCard");
@@ -3614,6 +3883,10 @@ public class PaymentGatewayServices {
 
     /**
      * Always bad card number processor
+     * @param dctx the dispatch context
+     * @param context the service context: {@code processAmount} and {@code locale}
+     * @return a success result with {@code authResult} false, {@code resultBadCardNumber} true, the {@code processAmount}, test
+     *     reference numbers and a message
      */
     public static Map<String, Object> alwaysBadCardNumberProcessor(DispatchContext dctx, Map<String, ? extends Object> context) {
         Locale locale = (Locale) context.get("locale");
@@ -3635,6 +3908,9 @@ public class PaymentGatewayServices {
 
     /**
      * Always fail (error) processor
+     * @param dctx the dispatch context
+     * @param context the service context: {@code locale}
+     * @return an error result
      */
     public static Map<String, Object> alwaysFailProcessor(DispatchContext dctx, Map<String, ? extends Object> context) {
         Locale locale = (Locale) context.get("locale");
@@ -3642,6 +3918,12 @@ public class PaymentGatewayServices {
                 "AccountingPaymentTestAuthorizationAlwaysFailed", locale));
     }
 
+    /**
+     * Test release processor: it releases any authorization.
+     * @param dctx the dispatch context
+     * @param context the service context: {@code releaseAmount} and {@code locale}
+     * @return a success result with {@code releaseResult} true, the {@code releaseAmount}, test reference numbers and a message
+     */
     public static Map<String, Object> testRelease(DispatchContext dctx, Map<String, ? extends Object> context) {
         Locale locale = (Locale) context.get("locale");
         Map<String, Object> result = ServiceUtil.returnSuccess();
@@ -3659,6 +3941,9 @@ public class PaymentGatewayServices {
 
     /**
      * Test capture service (returns true)
+     * @param dctx the dispatch context
+     * @param context the service context: {@code captureAmount} and {@code locale}
+     * @return a success result with {@code captureResult} true, the {@code captureAmount}, test reference numbers and a message
      */
     public static Map<String, Object> testCapture(DispatchContext dctx, Map<String, ? extends Object> context) {
         Locale locale = (Locale) context.get("locale");
@@ -3678,6 +3963,9 @@ public class PaymentGatewayServices {
 
     /**
      * Always decline processor
+     * @param dctx the dispatch context
+     * @param context the service context: {@code captureAmount} and {@code locale}
+     * @return a success result with {@code captureResult} false, the {@code captureAmount}, test reference numbers and a message
      */
     public static Map<String, Object> testCCProcessorCaptureAlwaysDecline(DispatchContext dctx, Map<String, ? extends Object> context) {
         Locale locale = (Locale) context.get("locale");
@@ -3696,6 +3984,15 @@ public class PaymentGatewayServices {
         return result;
     }
 
+    /**
+     * Test capture processor that requires a recent authorization: it declines the capture when the authorization is more than
+     * two minutes old, so that the caller authorizes again.
+     * @param dctx the dispatch context
+     * @param context the service context: {@code orderPaymentPreference}, an optional {@code authTrans} (the latest authorization of the
+     *     preference by default), {@code captureAmount} and {@code locale}
+     * @return a success result with {@code captureResult}, the {@code captureAmount} and a test reference number, or an error result
+     *     when the preference has no authorization
+     */
     public static Map<String, Object> testCaptureWithReAuth(DispatchContext dctx, Map<String, ? extends Object> context) {
         Locale locale = (Locale) context.get("locale");
         GenericValue orderPaymentPreference = (GenericValue) context.get("orderPaymentPreference");
@@ -3738,6 +4035,9 @@ public class PaymentGatewayServices {
 
     /**
      * Test refund service (returns true)
+     * @param dctx the dispatch context
+     * @param context the service context: {@code refundAmount} and {@code locale}
+     * @return a success result with {@code refundResult} true, the {@code refundAmount}, a test reference number and a message
      */
     public static Map<String, Object> testRefund(DispatchContext dctx, Map<String, ? extends Object> context) {
         Locale locale = (Locale) context.get("locale");
@@ -3752,6 +4052,12 @@ public class PaymentGatewayServices {
         return result;
     }
 
+    /**
+     * Test refund processor that always fails: it declines the refund of any amount.
+     * @param dctx the dispatch context
+     * @param context the service context: {@code refundAmount} and {@code locale}
+     * @return a success result with {@code refundResult} false, the {@code refundAmount}, a test reference number and a message
+     */
     public static Map<String, Object> testRefundFailure(DispatchContext dctx, Map<String, ? extends Object> context) {
         Locale locale = (Locale) context.get("locale");
         Map<String, Object> result = ServiceUtil.returnSuccess();

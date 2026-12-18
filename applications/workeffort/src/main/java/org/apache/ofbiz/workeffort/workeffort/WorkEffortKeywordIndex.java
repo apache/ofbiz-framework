@@ -40,8 +40,20 @@ import org.apache.ofbiz.entity.util.EntityQuery;
 import org.apache.ofbiz.entity.util.EntityUtil;
 import org.apache.ofbiz.entity.util.EntityUtilProperties;
 
+/**
+ * Keyword indexer for work efforts, which fills the {@code WorkEffortKeyword} entity read by {@link WorkEffortSearch}.
+ */
 public class WorkEffortKeywordIndex {
     private static final String MODULE = WorkEffortKeywordIndex.class.getName();
+    /**
+     * Indexes the keywords of a work effort and stores them as {@code WorkEffortKeyword} records. The keywords come from the
+     * work effort id, name, type and status, its {@code WorkEffortNoteAndData} notes, {@code WorkEffortAttribute} names and
+     * values, and the content of the types listed in {@code index.include.WorkEffortContentTypes}, with alternate-locale
+     * versions. Each source counts as often as its {@code index.weight.*} property in {@code workeffort.properties} says.
+     * Keywords of 60 characters or more are skipped; existing keywords are updated but none is removed.
+     * @param workEffort the {@code WorkEffort} value; nothing is done when it or its delegator is null
+     * @throws GenericEntityException if reading the sources or storing the keywords fails
+     */
     public static void indexKeywords(GenericValue workEffort) throws GenericEntityException {
         if (workEffort == null) {
             return;
@@ -134,6 +146,15 @@ public class WorkEffortKeywordIndex {
 
     }
 
+    /**
+     * Renders a data resource as text, with {@code workEffort} in the rendering context, and adds the text to
+     * {@code strings} {@code weight} times. A rendering error is logged and nothing is added.
+     * @param dataResource a value with a {@code dataResourceId} field, such as a {@code WorkEffortContentAndInfo}
+     * @param weight how many times the text is added
+     * @param strings the list the text is added to
+     * @param delegator the delegator used to read the data resource
+     * @param workEffort the {@code WorkEffort} value passed to the rendering context
+     */
     public static void addWeightedDataResourceString(GenericValue dataResource, int weight, List<String> strings, Delegator delegator,
                                                      GenericValue workEffort) {
         Map<String, Object> workEffortCtx = UtilMisc.<String, Object>toMap("workEffort", workEffort);
@@ -147,6 +168,14 @@ public class WorkEffortKeywordIndex {
             Debug.logError(e, "Error getting content text to index", MODULE);
         }
     }
+    /**
+     * Adds the value of a field to {@code strings} as many times as the {@code index.weight.<entity>.<field>} property of
+     * {@code workeffort.properties} says, once when the property is missing or not a number. Nothing is added when the
+     * field is null.
+     * @param value the entity value to read the field from
+     * @param fieldName the name of the field
+     * @param strings the list the field value is added to
+     */
     public static void addWeightedKeywordSourceString(GenericValue value, String fieldName, List<String> strings) {
         if (value.getString(fieldName) != null) {
             int weight = 1;
