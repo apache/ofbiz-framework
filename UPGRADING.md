@@ -58,6 +58,11 @@ the same pull request.
   `entityengine.xml` that selects `JNDITransactionFactory`, no longer loads; use the default
   `GeronimoTransactionFactory` with an `<inline-jdbc>` connection pool. LDAP authentication and Tomcat's own naming
   context are unaffected.
+* `freemarker-whitelist.properties` now lists only the Java and framework classes that templates may use through
+  `Static` ([OFBIZ-13960](https://issues.apache.org/jira/browse/OFBIZ-13960)). Each component lists its own classes
+  in its `org/apache/ofbiz/<component>/freemarker-whitelist.properties` resource, and all the files are joined at
+  startup. Entries you added to the framework file keep working. Entries you removed from it to narrow the whitelist
+  come back from the component files: remove them from the file of the component that provides the class.
 
 ### Custom code
 
