@@ -44,7 +44,10 @@ under the License.
             ${uiLabelMap.CommonPassword}
           </span>
           <input type="password" name="PASSWORD" autocomplete="off" value="" tabindex="0" required/>
+            <#-- the forgotten password request is provided by an application component, so link to it only when this webapp has it -->
+            <#if (request.getAttribute("requestMapMap")!{})["forgotPassword"]??>
             <a href="<@ofbizUrl>forgotPassword</@ofbizUrl>">${uiLabelMap.CommonForgotYourPassword}</a>
+            </#if>
         </label>
 
         <#if ("Y" == useMultitenant) >

@@ -156,13 +156,6 @@ under the License.
         <response name="success" type="request-redirect" value="main"/>
         <response name="error" type="view" value="main"/>
     </request-map>
-    <request-map uri="forgotPassword">
-        <security https="true" auth="false"/>
-        <event type="java" path="org.apache.ofbiz.securityext.login.LoginEvents" invoke="forgotPassword"/>
-        <response name="success" type="view" value="forgotPassword"/>
-        <response name="error" type="view" value="forgotPassword"/>
-        <response name="auth" type="request-redirect" value="main" />
-    </request-map>
     <request-map uri="passwordChange">
         <security https="true" auth="true"/>
         <response name="success" type="view" value="requirePasswordChange"/>

@@ -88,6 +88,14 @@ the same pull request.
   `WidgetDataResourceWorker`, `ModelWidgetVisitor.visit` for `Content`, and the `renderContent...` and
   `renderSubContent...` methods of `ScreenStringRenderer` and macros of the screen macro libraries. Update the
   applications together with the framework, and remove these methods from a custom renderer or visitor.
+* Moved: the `forgotPassword` request, from `common-controller.xml` to the controller of the commonext application
+  component ([OFBIZ-13960](https://issues.apache.org/jira/browse/OFBIZ-13960)), as it needs the party and product
+  store data of the applications. The login pages of the themes link to it only when the webapp has the request, so
+  webtools and the webapps that do not include `component://commonext/webapp/WEB-INF/controller.xml`, directly or
+  through another controller, no longer offer it. A custom webapp can include that controller or define its own
+  `forgotPassword` request, and a custom login template should check for the request in the same way. Removed: the
+  `forgotPasswordReset` request, which no longer worked, as the reset email links to `passwordChange`, and the unused
+  `GetSecurityQuestion.ftl` of the themes.
 
 ## Upgrading from 24.09 to 26.11
 
