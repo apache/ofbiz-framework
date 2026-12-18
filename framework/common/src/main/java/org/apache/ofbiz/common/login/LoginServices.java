@@ -31,7 +31,6 @@ import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 import java.util.stream.Collectors;
 
-import jakarta.servlet.ServletException;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpSession;
 import jakarta.transaction.Transaction;
@@ -65,7 +64,6 @@ import org.apache.ofbiz.service.LocalDispatcher;
 import org.apache.ofbiz.service.ModelService;
 import org.apache.ofbiz.service.ServiceUtil;
 import org.apache.ofbiz.webapp.control.LoginWorker;
-import org.apache.tomcat.util.res.StringManager;
 
 /**
  * <b>Title:</b> Login Services
@@ -333,12 +331,6 @@ public class LoginServices {
 
                         }
 
-                        // check whether to sign in with Tomcat SSO
-                        boolean useTomcatSSO = EntityUtilProperties.propertyValueEquals("security", "security.login.tomcat.sso", "true");
-                        HttpServletRequest request = (jakarta.servlet.http.HttpServletRequest) context.get("request");
-                        // when request is not supplied, as in a service call, SSO is not required
-                        useTomcatSSO = useTomcatSSO && (request != null);
-
                         // resolve the key for decrypt the token and control the validity
                         boolean jwtTokenValid = SecurityUtil.authenticateUserLoginByJWT(delegator, username, jwtToken);
                         // a password-reset token must never grant a full login session; it is only accepted here,
@@ -349,7 +341,7 @@ public class LoginServices {
                         // if the password.accept.encrypted.and.plain property in security is set to true allow plain or encrypted passwords
                         // if this is a system account don't bother checking the passwords
                         // if externalAuth passed; this is run as well
-                        if ((!authFatalError && externalAuth) || (useTomcatSSO && tomcatSSOLogin(request, username, password, usernameToLowerCase))
+                        if ((!authFatalError && externalAuth)
                                 || (jwtToken != null && jwtTokenValid)
                                 || jwtPasswordResetTokenValid
                                 || (password != null && checkPassword(userLogin.getString("currentPassword"), useEncryption, password))) {
@@ -1390,27 +1382,5 @@ public class LoginServices {
             passwordMatches = currentPassword.equals(oldPassword);
         }
         return passwordMatches;
-    }
-
-    private static boolean tomcatSSOLogin(HttpServletRequest request, String userName, String currentPassword,
-            boolean lowercaseUserName) {
-        try {
-            request.login(userName, currentPassword);
-        } catch (ServletException e) {
-
-            StringManager sm = StringManager.getManager("org.apache.catalina.connector");
-            if (sm.getString("coyoteRequest.alreadyAuthenticated").equals(e.getMessage())) {
-                String remoteUser = request.getRemoteUser();
-                if (remoteUser != null && lowercaseUserName) {
-                    remoteUser = remoteUser.toLowerCase(Locale.getDefault());
-                }
-                // Only complete the login as the user the container already authenticated.
-                return userName != null && userName.equals(remoteUser);
-            } else {
-                Debug.logError(e, MODULE);
-                return false;
-            }
-        }
-        return true;
     }
 }
