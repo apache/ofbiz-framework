@@ -39,6 +39,15 @@ public class WorkEffortPartyAssignmentServices {
 
     private static final String MODULE = WorkEffortPartyAssignmentServices.class.getName();
 
+    /**
+     * Passes the status of a party assignment to an {@code ACTIVITY} work effort on to the workflow services:
+     * {@code CAL_ACCEPTED} runs {@code wfAcceptAssignment}, {@code CAL_COMPLETED} runs {@code wfCompleteAssignment} and
+     * {@code CAL_DECLINED} runs {@code wfDeclineAssignment}. Errors are logged, not returned; other work effort types and
+     * statuses are ignored.
+     * @param wepa the {@code WorkEffortPartyAssignment} value, read for its key fields and {@code statusId}
+     * @param userLogin the user login passed to the workflow services
+     * @param dispatcher the dispatcher used to run the workflow services
+     */
     public static void updateWorkflowEngine(GenericValue wepa, GenericValue userLogin, LocalDispatcher dispatcher) {
         // if the WorkEffort is an ACTIVITY, check for accept or complete new status...
         Delegator delegator = wepa.getDelegator();

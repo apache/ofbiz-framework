@@ -64,6 +64,20 @@ public class TaxAuthorityServices {
     private static final int TAX_SCALE = UtilNumber.getBigDecimalScale("salestax.calc.decimals");
     private static final RoundingMode TAX_ROUNDING = UtilNumber.getRoundingMode("salestax.rounding");
 
+    /**
+     * Implements the {@code calcTaxForDisplay} service: computes the VAT of a product for display, when the product store shows
+     * prices with VAT ({@code showPricesWithVatTax} is {@code Y}), from the {@code TaxAuthority} records of the store's
+     * {@code vatTaxAuthGeoId} (and {@code vatTaxAuthPartyId} when set). Only {@code SALES_TAX} adjustments count. The tax total and
+     * price are scaled with the {@code salestax.final.decimals} and {@code salestax.rounding} settings; the per-unit tax added to the
+     * price is divided with {@code salestax.calc.decimals}. An unknown store or a store without tax authority throws an
+     * {@link IllegalArgumentException}.
+     * @param dctx the dispatch context
+     * @param context the service context: {@code productStoreId}, {@code productId}, {@code basePrice}, optional
+     *     {@code billToPartyId}, {@code quantity} (1 by default) and {@code shippingPrice}, and {@code locale}
+     * @return a success result with the {@code taxTotal} for the quantity, the summed {@code taxPercentage} and the unit
+     *     {@code priceWithTax}, which includes the shipping price; zero tax and the base price when the store does not show VAT. An
+     *     error result is returned when the tax settings cannot be read
+     */
     public static Map<String, Object> rateProductTaxCalcForDisplay(DispatchContext dctx, Map<String, ? extends Object> context) {
         Delegator delegator = dctx.getDelegator();
         String productStoreId = (String) context.get("productStoreId");
@@ -164,6 +178,21 @@ public class TaxAuthorityServices {
         return result;
     }
 
+    /**
+     * Implements the {@code calcTax} service: computes the sales tax adjustments of the items of an order from the
+     * {@code TaxAuthority} records that cover the shipping address (or, without one, the address of the facility for a face-to-face
+     * sale), including their parent regions. Order-level shipping is taxed per product, weighted by the product's share of the
+     * items' amounts, and order promotions are taxed once. Without a product store and pay-to party an
+     * {@link IllegalArgumentException} is thrown.
+     * @param dctx the dispatch context
+     * @param context the service context: {@code itemProductList}, {@code itemAmountList} and {@code itemPriceList}, optional
+     *     {@code itemQuantityList} and {@code itemShippingList} (one entry per item), {@code productStoreId}, {@code payToPartyId},
+     *     {@code billToPartyId}, {@code facilityId}, {@code shippingAddress}, {@code orderShippingAmount} and
+     *     {@code orderPromotionsAmount}, and {@code locale}
+     * @return a success result with the {@code itemAdjustments}, one list of {@code OrderAdjustment} values per item, and the
+     *     order-level {@code orderAdjustments}; or an error result when there is no address with a country, state or postal code, or
+     *     the tax settings cannot be read
+     */
     public static Map<String, Object> rateProductTaxCalc(DispatchContext dctx, Map<String, ? extends Object> context) {
         Delegator delegator = dctx.getDelegator();
         String productStoreId = (String) context.get("productStoreId");

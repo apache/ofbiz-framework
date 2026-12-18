@@ -62,6 +62,13 @@ public class WorkEffortContentWrapper implements ContentWrapper {
     private Locale locale;
     private String mimeTypeId;
 
+    /**
+     * Creates a wrapper that renders the content of a work effort.
+     * @param dispatcher the dispatcher used to render the content
+     * @param workEffort the {@code WorkEffort} value whose content is rendered
+     * @param locale the locale the content is rendered for
+     * @param mimeTypeId the MIME type the content is rendered as, such as {@code text/html}
+     */
     public WorkEffortContentWrapper(LocalDispatcher dispatcher, GenericValue workEffort, Locale locale, String mimeTypeId) {
         this.dispatcher = dispatcher;
         this.workEffort = workEffort;
@@ -69,6 +76,12 @@ public class WorkEffortContentWrapper implements ContentWrapper {
         this.mimeTypeId = mimeTypeId;
     }
 
+    /**
+     * Creates a wrapper that renders the content of a work effort for a web request, using the request's locale and the
+     * {@code defaultMimeType} of {@code content.properties}.
+     * @param workEffort the {@code WorkEffort} value whose content is rendered
+     * @param request the HTTP request, read for its {@code delegator} attribute and its locale
+     */
     public WorkEffortContentWrapper(GenericValue workEffort, HttpServletRequest request) {
         this.workEffort = workEffort;
         this.locale = UtilHttp.getLocale(request);
@@ -76,7 +89,13 @@ public class WorkEffortContentWrapper implements ContentWrapper {
                 (Delegator) request.getAttribute("delegator"));
     }
 
-    /** interface implementation(s) */
+    /**
+     * Renders the most recent content of a given type of the wrapped work effort as text.
+     * @param workEffortContentId the {@code WorkEffortContentType} to render
+     * @param useCache whether the rendered result is read from the {@code workeffort.content.rendered} cache
+     * @param encoderType the encoder applied to the result: {@code html}, {@code xml}, {@code url} or {@code string}
+     * @return the rendered and encoded content, possibly empty, or {@code null} when the wrapper has no work effort
+     */
     public String get(String workEffortContentId, boolean useCache, String encoderType) {
         return getWorkEffortContentAsText(workEffort, workEffortContentId, locale, mimeTypeId, workEffort.getDelegator(), dispatcher, useCache,
                 encoderType);
@@ -241,6 +260,16 @@ public class WorkEffortContentWrapper implements ContentWrapper {
     }
 
     // static method helpers
+    /**
+     * Renders the most recent content of a given type of a work effort as text for a web request, using the request's
+     * dispatcher and locale, the {@code defaultMimeType} of {@code content.properties} and the rendered-content cache.
+     * @param workEffort the {@code WorkEffort} value, not null
+     * @param workEffortContentTypeId the {@code WorkEffortContentType} to render
+     * @param request the HTTP request, read for its {@code dispatcher} attribute and its locale
+     * @param encoderType the encoder applied to the result: {@code html}, {@code xml}, {@code url} or {@code string}
+     * @return the rendered and encoded content; see
+     *     {@link #getWorkEffortContentAsText(GenericValue, String, String, Locale, String, Delegator, LocalDispatcher, boolean, String)}
+     */
     public static String getWorkEffortContentAsText(GenericValue workEffort, String workEffortContentTypeId, HttpServletRequest request,
                                                     String encoderType) {
         LocalDispatcher dispatcher = (LocalDispatcher) request.getAttribute("dispatcher");
@@ -250,17 +279,57 @@ public class WorkEffortContentWrapper implements ContentWrapper {
                 dispatcher, true, encoderType);
     }
 
+    /**
+     * Renders the most recent content of a given type of a work effort as text with the default MIME type and the
+     * work effort's delegator, using the rendered-content cache.
+     * @param workEffort the {@code WorkEffort} value, may be null
+     * @param workEffortContentTypeId the {@code WorkEffortContentType} to render
+     * @param locale the locale the content is rendered for
+     * @param dispatcher the dispatcher used to render the content
+     * @param encoderType the encoder applied to the result: {@code html}, {@code xml}, {@code url} or {@code string}
+     * @return the rendered and encoded content, or {@code null} when {@code workEffort} is null
+     */
     public static String getWorkEffortContentAsText(GenericValue workEffort, String workEffortContentTypeId, Locale locale,
                                                     LocalDispatcher dispatcher, String encoderType) {
         return getWorkEffortContentAsText(workEffort, workEffortContentTypeId, locale, null, null, dispatcher, true, encoderType);
     }
 
+    /**
+     * Renders the most recent content of a given type of a work effort as text; see
+     * {@link #getWorkEffortContentAsText(GenericValue, String, String, Locale, String, Delegator, LocalDispatcher, boolean, String)}.
+     * @param workEffort the {@code WorkEffort} value, may be null
+     * @param workEffortContentTypeId the {@code WorkEffortContentType} to render, such as {@code DESCRIPTION}
+     * @param locale the locale the content is rendered for
+     * @param mimeTypeId the MIME type the content is rendered as; the default one when empty
+     * @param delegator the delegator used to read the content; the work effort's delegator when null
+     * @param dispatcher the dispatcher used to render the content
+     * @param useCache whether the rendered result is read from the {@code workeffort.content.rendered} cache
+     * @param encoderType the encoder applied to the result: {@code html}, {@code xml}, {@code url} or {@code string}
+     * @return the rendered and encoded content, or {@code null} when {@code workEffort} is null
+     */
     public static String getWorkEffortContentAsText(GenericValue workEffort, String workEffortContentTypeId,
             Locale locale, String mimeTypeId, Delegator delegator, LocalDispatcher dispatcher, boolean useCache, String encoderType) {
         return getWorkEffortContentAsText(workEffort, null, workEffortContentTypeId, locale, mimeTypeId, delegator, dispatcher, useCache,
                 encoderType);
     }
 
+    /**
+     * Renders a content of a work effort as text, selected by {@code contentId} or else as the most recent current
+     * {@code WorkEffortContent} of the given type. When nothing is rendered, the value of the work effort's field named after
+     * the content type is used instead. The result is encoded and stored in the {@code workeffort.content.rendered} cache
+     * under the content id or type, locale, MIME type and work effort id; when rendering fails, the field value is returned
+     * and nothing is cached.
+     * @param workEffort the {@code WorkEffort} value, may be null
+     * @param contentId the {@code contentId} to render; null to select by {@code workEffortContentTypeId}
+     * @param workEffortContentTypeId the {@code WorkEffortContentType} to render when {@code contentId} is null
+     * @param locale the locale the content is rendered for
+     * @param mimeTypeId the MIME type the content is rendered as; the default one when empty
+     * @param delegator the delegator used to read the content; the work effort's delegator when null
+     * @param dispatcher the dispatcher used to render the content
+     * @param useCache whether the rendered result is read from the cache; it is stored there either way
+     * @param encoderType the encoder applied to the result: {@code html}, {@code xml}, {@code url} or {@code string}
+     * @return the rendered and encoded content, possibly empty, or {@code null} when {@code workEffort} is null
+     */
     public static String getWorkEffortContentAsText(GenericValue workEffort, String contentId, String workEffortContentTypeId,
             Locale locale, String mimeTypeId, Delegator delegator, LocalDispatcher dispatcher, boolean useCache, String encoderType) {
         if (workEffort == null) {
@@ -308,12 +377,46 @@ public class WorkEffortContentWrapper implements ContentWrapper {
         }
     }
 
+    /**
+     * Renders a content of a work effort to a writer, reading the content records through the entity cache; see
+     * {@link #getWorkEffortContentAsText(String, String, GenericValue, String, Locale, String, Delegator, LocalDispatcher, Writer, boolean)}.
+     * @param contentId the {@code contentId} to render; null to select by {@code workEffortContentTypeId}
+     * @param workEffortId the work effort id; this overload renders the content of {@code workEffort}
+     * @param workEffort the {@code WorkEffort} value
+     * @param workEffortContentTypeId the {@code WorkEffortContentType} to render when {@code contentId} is null
+     * @param locale the locale the content is rendered for
+     * @param mimeTypeId the MIME type the content is rendered as; the default one when empty
+     * @param delegator the delegator used to read the content; the work effort's delegator when null
+     * @param dispatcher the dispatcher used to render the content
+     * @param outWriter the writer the rendered content is written to
+     * @throws GeneralException if the content cannot be read or rendered
+     * @throws IOException if writing to {@code outWriter} fails
+     */
     public static void getWorkEffortContentAsText(String contentId, String workEffortId, GenericValue workEffort, String workEffortContentTypeId,
                                                   Locale locale, String mimeTypeId, Delegator delegator, LocalDispatcher dispatcher,
                                                   Writer outWriter) throws GeneralException, IOException {
         getWorkEffortContentAsText(contentId, null, workEffort, workEffortContentTypeId, locale, mimeTypeId, delegator, dispatcher, outWriter, true);
     }
 
+    /**
+     * Renders a content of a work effort to a writer. The content is the {@code WorkEffortContent} record with the given
+     * {@code contentId}, else the most recent current one of the given type, and is rendered with {@code workEffort} and
+     * {@code workEffortContent} in its context. Without such a record, the {@code WorkEffort} field named after the content
+     * type is written when not empty.
+     * @param contentId the {@code contentId} to render; null to select by {@code workEffortContentTypeId}
+     * @param workEffortId the work effort; taken from {@code workEffort} when null
+     * @param workEffort the {@code WorkEffort} value, may be null when {@code workEffortId} and {@code delegator} are given
+     * @param workEffortContentTypeId the {@code WorkEffortContentType} to render when {@code contentId} is null
+     * @param locale the locale the content is rendered for
+     * @param mimeTypeId the MIME type the content is rendered as; the default one when empty
+     * @param delegator the delegator used to read the content; the work effort's delegator when null
+     * @param dispatcher the dispatcher used to render the content
+     * @param outWriter the writer the rendered content is written to
+     * @param cache whether the content records are read through the entity cache
+     * @throws GeneralException if the content cannot be read or rendered
+     * @throws IOException if writing to {@code outWriter} fails
+     * @throws GeneralRuntimeException if both {@code delegator} and {@code workEffort} are null
+     */
     public static void getWorkEffortContentAsText(String contentId, String workEffortId, GenericValue workEffort, String workEffortContentTypeId,
             Locale locale, String mimeTypeId, Delegator delegator, LocalDispatcher dispatcher, Writer outWriter, boolean cache)
             throws GeneralException, IOException {
@@ -366,6 +469,19 @@ public class WorkEffortContentWrapper implements ContentWrapper {
             }
         }
     }
+    /**
+     * Renders every current {@code WorkEffortContent} record of a given type of a work effort, most recent first, reading the
+     * records through the entity cache and without the rendered-content cache.
+     * @param workEffort the {@code WorkEffort} value, not null
+     * @param workEffortContentTypeId the {@code WorkEffortContentType} to render
+     * @param locale the locale the content is rendered for
+     * @param mimeTypeId the MIME type the content is rendered as
+     * @param delegator the delegator used to read the {@code WorkEffortContent} records
+     * @param dispatcher the dispatcher used to render the content
+     * @return the rendered texts, empty when there is no such content
+     * @throws GeneralException if the records cannot be read or a content cannot be rendered
+     * @throws IOException if rendering a content fails to write its output
+     */
     public static List<String> getWorkEffortContentTextList(GenericValue workEffort, String workEffortContentTypeId, Locale locale,
             String mimeTypeId, Delegator delegator, LocalDispatcher dispatcher) throws GeneralException, IOException {
         List<GenericValue> partyContentList = EntityQuery.use(delegator).from("WorkEffortContent")
@@ -391,6 +507,16 @@ public class WorkEffortContentWrapper implements ContentWrapper {
         return contentList;
     }
 
+    /**
+     * Returns the most recent {@code WorkEffortContent} record of a given type of a work effort that is current now.
+     * @param workEffortId the work effort; taken from {@code workEffort} when null
+     * @param workEffort the {@code WorkEffort} value, may be null when {@code workEffortId} and {@code delegator} are given
+     * @param workEffortContentTypeId the {@code WorkEffortContentType} to look for
+     * @param delegator the delegator used to read {@code WorkEffortContent}; the work effort's delegator when null
+     * @param cache whether the record is read through the entity cache
+     * @return the {@code WorkEffortContent} value, or {@code null} when there is none or it cannot be read
+     * @throws IllegalArgumentException if both {@code delegator} and {@code workEffort} are null
+     */
     public static GenericValue getFirstWorkEffortContentByType(String workEffortId, GenericValue workEffort, String workEffortContentTypeId,
                                                                Delegator delegator, boolean cache) {
         if (workEffortId == null && workEffort != null) {
@@ -419,6 +545,12 @@ public class WorkEffortContentWrapper implements ContentWrapper {
         return workEffortContent;
     }
 
+    /**
+     * Creates a content wrapper for a work effort and a web request; see {@link #WorkEffortContentWrapper(GenericValue, HttpServletRequest)}.
+     * @param workEffort the {@code WorkEffort} value whose content is rendered
+     * @param request the HTTP request, read for its {@code delegator} attribute and its locale
+     * @return the new wrapper
+     */
     public static WorkEffortContentWrapper makeWorkEffortContentWrapper(GenericValue workEffort, HttpServletRequest request) {
         return new WorkEffortContentWrapper(workEffort, request);
     }

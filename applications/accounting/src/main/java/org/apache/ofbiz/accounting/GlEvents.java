@@ -36,10 +36,23 @@ import org.apache.ofbiz.service.GenericServiceException;
 import org.apache.ofbiz.service.LocalDispatcher;
 import org.apache.ofbiz.service.ServiceUtil;
 
+/**
+ * Controller events of the general ledger screens.
+ */
 public class GlEvents {
 
     private static final String MODULE = GlEvents.class.getName();
 
+    /**
+     * Reconciles the selected rows of a multi-form of {@code AcctgTransEntry} records: runs the {@code createGlReconciliation} service
+     * with the sum of the entries' amounts (debits added, credits subtracted), then {@code createGlReconciliationEntry} for each entry.
+     * The GL account and organization are taken from the last selected row.
+     * @param request the HTTP request, read for its {@code dispatcher} and {@code delegator} attributes, the session's {@code userLogin}
+     *     and the rows' {@code acctgTransId}, {@code acctgTransEntrySeqId}, {@code glAccountId} and {@code organizationPartyId};
+     *     the new {@code glReconciliationId} is set as a request attribute
+     * @param response the HTTP response
+     * @return {@code "error"} when an entry cannot be read or a service fails, otherwise {@code "success"}
+     */
     public static String createReconcileAccount(HttpServletRequest request, HttpServletResponse response) {
         LocalDispatcher dispatcher = (LocalDispatcher) request.getAttribute("dispatcher");
         final Delegator delegator = (Delegator) request.getAttribute("delegator");

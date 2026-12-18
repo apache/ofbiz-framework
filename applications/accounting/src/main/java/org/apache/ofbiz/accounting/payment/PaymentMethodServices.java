@@ -130,6 +130,12 @@ public class PaymentMethodServices {
         return result;
     }
 
+    /**
+     * Implements the {@code buildCcExpireDate} service: joins a credit card expiry month and year into an expiry date.
+     * @param ctx the dispatch context
+     * @param context the service context: {@code expMonth} and {@code expYear}, used as given
+     * @return a success result with the {@code expireDate}, the month and year separated by {@code /} (for example {@code 01/2030})
+     */
     public static Map<String, Object> makeExpireDate(DispatchContext ctx, Map<String, ? extends Object> context) {
         Map<String, Object> result = new HashMap<>();
         String expMonth = (String) context.get("expMonth");
@@ -476,6 +482,14 @@ public class PaymentMethodServices {
         return result;
     }
 
+    /**
+     * Implements the {@code clearCreditCardDataAndExpire} service: replaces the card number and expiry date of a {@code CreditCard}
+     * with placeholder values ({@code 0000000000000000} and {@code 01/1970}), then expires its payment method with
+     * {@code deletePaymentMethod}.
+     * @param dctx the dispatch context
+     * @param context the service context: {@code paymentMethodId} and {@code userLogin}
+     * @return a success result, or an error result when the card cannot be read or stored or {@code deletePaymentMethod} fails
+     */
     public static Map<String, Object> clearCreditCardData(DispatchContext dctx, Map<String, ? extends Object> context) {
         GenericValue userLogin = (GenericValue) context.get("userLogin");
         String paymentMethodId = (String) context.get("paymentMethodId");
@@ -518,6 +532,17 @@ public class PaymentMethodServices {
         return ServiceUtil.returnSuccess();
     }
 
+    /**
+     * Creates GiftCard and PaymentMethod entities according to the parameters passed in the context, with a {@code fromDate} of now
+     * by default. The party is the user's own unless the user has the {@code PAY_INFO_CREATE} or {@code ACCOUNTING_CREATE}
+     * permission; a given {@code paymentMethodId} must not belong to another party.
+     * @param ctx the dispatch context
+     * @param context the service context: optional {@code partyId} and {@code paymentMethodId}, {@code cardNumber},
+     *     {@code pinNumber}, {@code expireDate}, {@code description}, {@code fromDate}, {@code thruDate}, {@code userLogin} and
+     *     {@code locale}
+     * @return a success result with the {@code paymentMethodId}, or an error result when the party or payment method check fails or
+     *     the records cannot be stored
+     */
     public static Map<String, Object> createGiftCard(DispatchContext ctx, Map<String, ? extends Object> context) {
         Map<String, Object> result = new HashMap<>();
         Delegator delegator = ctx.getDelegator();
@@ -581,6 +606,19 @@ public class PaymentMethodServices {
         return result;
     }
 
+    /**
+     * Updates a gift card by expiring its PaymentMethod and creating new PaymentMethod and GiftCard entities with a new
+     * {@code paymentMethodId}, when any field changed. A card number starting with {@code *} that equals the stored number masked to
+     * its last four digits keeps the stored number. The party is the user's own unless the user has the {@code PAY_INFO_UPDATE} or
+     * {@code ACCOUNTING_UPDATE} permission.
+     * @param ctx the dispatch context
+     * @param context the service context: {@code paymentMethodId}, an optional {@code partyId}, {@code cardNumber},
+     *     {@code pinNumber}, {@code expireDate}, {@code description}, {@code fromDate}, {@code thruDate}, {@code userLogin} and
+     *     {@code locale}; its {@code cardNumber} is replaced by the stored number
+     * @return a success result with the new {@code paymentMethodId} (the same one when nothing changed) and the
+     *     {@code oldPaymentMethodId}, or an error result when the gift card does not exist, belongs to another party without
+     *     permission, or cannot be stored
+     */
     public static Map<String, Object> updateGiftCard(DispatchContext ctx, Map<String, Object> context) {
         Map<String, Object> result = new HashMap<>();
         Delegator delegator = ctx.getDelegator();
@@ -964,6 +1002,18 @@ public class PaymentMethodServices {
         return result;
     }
 
+    /**
+     * Creates CheckAccount and PaymentMethod entities according to the parameters passed in the context, with a {@code fromDate} of
+     * now, and gives the contact mechanism a {@code BILLING_LOCATION} purpose for the party when it has no current one. The party is
+     * the user's own unless the user has the {@code PAY_INFO_CREATE} or {@code ACCOUNTING_CREATE} permission; a given
+     * {@code paymentMethodId} must not belong to another party.
+     * @param ctx the dispatch context
+     * @param context the service context: {@code paymentMethodTypeId}, {@code bankName}, optional {@code partyId},
+     *     {@code paymentMethodId}, {@code description}, {@code routingNumber}, {@code accountType}, {@code accountNumber},
+     *     {@code nameOnAccount}, {@code companyNameOnAccount} and {@code contactMechId}, {@code userLogin} and {@code locale}
+     * @return a success result with the {@code paymentMethodId}, or an error result when the party or payment method check fails or
+     *     the records cannot be stored
+     */
     public static Map<String, Object> createCheckAccount(DispatchContext ctx, Map<String, ? extends Object> context) {
         Map<String, Object> result = new HashMap<>();
         Delegator delegator = ctx.getDelegator();
@@ -1058,6 +1108,20 @@ public class PaymentMethodServices {
         return result;
     }
 
+    /**
+     * Updates a check account by expiring its PaymentMethod and creating new PaymentMethod and CheckAccount entities with a new
+     * {@code paymentMethodId}, when any field changed; the contact mechanism then gets a {@code BILLING_LOCATION} purpose for the
+     * party when it has no current one. The party is the user's own unless the user has the {@code PAY_INFO_UPDATE} or
+     * {@code ACCOUNTING_UPDATE} permission.
+     * @param ctx the dispatch context
+     * @param context the service context: {@code paymentMethodId}, {@code paymentMethodTypeId}, optional {@code partyId},
+     *     {@code fromDate}, {@code description}, {@code bankName}, {@code routingNumber}, {@code accountType},
+     *     {@code accountNumber}, {@code nameOnAccount}, {@code companyNameOnAccount} and {@code contactMechId}, {@code userLogin} and
+     *     {@code locale}
+     * @return a success result with the new {@code paymentMethodId} (the same one when nothing changed) and the
+     *     {@code oldPaymentMethodId}, or an error result when the check account does not exist, belongs to another party without
+     *     permission, or cannot be stored
+     */
     public static Map<String, Object> updateCheckAccount(DispatchContext ctx, Map<String, ? extends Object> context) {
         Map<String, Object> result = new HashMap<>();
         Delegator delegator = ctx.getDelegator();

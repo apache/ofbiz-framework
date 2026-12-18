@@ -31,18 +31,34 @@ import org.apache.ofbiz.service.GenericServiceException;
 @SuppressWarnings("serial")
 public class AccountingException extends GenericServiceException {
 
+    /**
+     * Creates an exception without message or cause.
+     */
     public AccountingException() {
         super();
     }
 
+    /**
+     * Creates an exception wrapping a cause.
+     * @param throwable the cause
+     */
     public AccountingException(Throwable throwable) {
         super(throwable);
     }
 
+    /**
+     * Creates an exception with a message.
+     * @param string the message
+     */
     public AccountingException(String string) {
         super(string);
     }
 
+    /**
+     * Creates an exception with a message and a cause.
+     * @param string the message
+     * @param throwable the cause
+     */
     public AccountingException(String string, Throwable throwable) {
         super(string, throwable);
     }

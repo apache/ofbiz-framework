@@ -35,8 +35,20 @@ import org.apache.ofbiz.workeffort.workeffort.WorkEffortSearch.WorkEffortSearchC
 import org.apache.ofbiz.workeffort.workeffort.WorkEffortSearchSession.WorkEffortSearchOptions;
 
 
+/**
+ * Runs the work effort search of the search result page.
+ */
 public class WorkEffortSearchEvents {
 
+    /**
+     * Runs the work effort search held in the session's search options for the page they select, 20 results per page by
+     * default, and saves the options to the history when they changed. No search is run when there is no constraint.
+     * @param request the HTTP request, used for its session, visit and locale
+     * @param delegator the delegator used to run the search and read the constraint descriptions
+     * @return a map with {@code workEffortIds} (null when no search was run), {@code viewIndex}, {@code viewSize},
+     *     {@code listSize}, {@code lowIndex}, {@code highIndex}, {@code searchConstraintStrings} and
+     *     {@code searchSortOrderString}
+     */
     public static Map<String, Object> getWorkEffortSearchResult(HttpServletRequest request, Delegator delegator) {
 
         // ========== Create View Indexes
