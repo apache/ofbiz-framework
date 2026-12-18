@@ -18,6 +18,7 @@
  *******************************************************************************/
 package org.apache.ofbiz.base.test.uel
 
+import org.apache.ofbiz.base.util.UtilProperties
 import org.apache.ofbiz.base.util.string.FlexibleStringExpander
 import org.apache.ofbiz.base.util.string.UelFunctions
 
@@ -36,9 +37,43 @@ class MiscUelTest {
     }
 
     @Test
-    void systemEnvAndPropertyUelFunctionsWork() { // codenarc-disable JUnitTestMethodWithoutAssert
-        doUelSystemTest('${sys:getenv("foo")}', 'foo', { String prop -> UelFunctions.sysGetEnv(prop) })
-        doUelSystemTest('${sys:getProperty("bar")}', 'bar', { String prop -> UelFunctions.sysGetProp(prop) })
+    void riskyUelFunctionsAreNeutralizedByDefault() {
+        // sys:*, dom:read* and dom:write* have side effects: they are neutralized (not resolved)
+        // unless listed in 'allowedRiskyUelFunctions' in security.properties
+        assert UelFunctions.getFunctionMapper().resolveFunction('sys', 'getenv') == null
+        assert UelFunctions.getFunctionMapper().resolveFunction('sys', 'getProperty') == null
+        assert UelFunctions.getFunctionMapper().resolveFunction('dom', 'readHtmlDocument') == null
+        assert UelFunctions.getFunctionMapper().resolveFunction('dom', 'readXmlDocument') == null
+        assert UelFunctions.getFunctionMapper().resolveFunction('dom', 'writeXmlDocument') == null
+        // safe functions are still resolved
+        assert UelFunctions.getFunctionMapper().resolveFunction('util', 'size') != null
+        // the underlying methods still work when called directly
+        assert UelFunctions.sysGetProp('java.version') != null
+    }
+
+    @Test
+    void riskyUelFunctionEvaluationIsNeutralizedWhenNotAllowed() {
+        // a neutralized risky function does not execute: the expression evaluates to null/empty
+        // (the EL error is logged, not propagated) instead of returning the system property
+        FlexibleStringExpander fse = FlexibleStringExpander.getInstance('${sys:getProperty("java.version")}')
+        assert fse.expand([:]) == null
+        assert fse.expandString([:]) == ''
+        assert UelFunctions.getFunctionMapper().resolveFunction('sys', 'getProperty') == null
+    }
+
+    @Test
+    void riskyUelFunctionWorksWhenExplicitlyAllowed() {
+        UtilProperties.setPropertyValueInMemory('security', 'allowedRiskyUelFunctions', 'sys:getProperty')
+        try {
+            assert UelFunctions.getFunctionMapper().resolveFunction('sys', 'getProperty') != null
+            FlexibleStringExpander fse = FlexibleStringExpander.getInstance('${sys:getProperty("java.version")}')
+            assert fse.expand([:]) == System.getProperty('java.version')
+            // functions not in the allow-list stay neutralized
+            assert UelFunctions.getFunctionMapper().resolveFunction('sys', 'getenv') == null
+            assert UelFunctions.getFunctionMapper().resolveFunction('dom', 'writeXmlDocument') == null
+        } finally {
+            UtilProperties.setPropertyValueInMemory('security', 'allowedRiskyUelFunctions', '')
+        }
     }
 
     @Test
@@ -62,11 +97,6 @@ class MiscUelTest {
         FlexibleStringExpander fse = FlexibleStringExpander.getInstance(
                 '${util:label(\'CommonEntityLabels\',\'VisualTheme.description.RAINBOWSTONE_AMBER\', locale)}')
         assert fse.expand([locale: Locale.getDefault()]) == UelFunctions.label(labelFile, labelKey, Locale.getDefault())
-    }
-
-    private void doUelSystemTest(String uelInput, String param, Closure uelFunction) {
-        FlexibleStringExpander fse = FlexibleStringExpander.getInstance(uelInput)
-        assert fse.expand([:]) == uelFunction(param)
     }
 
 //     TODO: Some day

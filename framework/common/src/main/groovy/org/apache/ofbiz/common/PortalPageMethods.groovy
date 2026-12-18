@@ -21,6 +21,7 @@ package org.apache.ofbiz.common
 import org.apache.ofbiz.base.util.UtilHttp
 import org.apache.ofbiz.entity.GenericValue
 import org.apache.ofbiz.security.CsrfUtil
+import org.apache.ofbiz.security.SecuredUel
 
 /** Duplicate content of portalPage, portalPageColumn, portalPagePortlet, portletAttribute,
  *        this method should be call with portalpageId and portalPage in context-->
@@ -42,14 +43,33 @@ Map duplicatePortalPage() {
  */
 Map setPortalPortletAttributes() {
     if (parameters) {
+        // only the page owner or a user with PORTALPAGE_ADMIN can set portlet attributes,
+        GenericValue portalPage = from('PortalPage').where(portalPageId: parameters.portalPageId).cache().queryOne()
+        if (!portalPage) {
+            return error(label('CommonUiLabels', 'PortalPageNotFound', [parameters: parameters]))
+        }
+        if (portalPage.ownerUserLoginId != userLogin.userLoginId
+                && !security.hasPermission('PORTALPAGE_ADMIN', userLogin)) {
+            return error(label('CommonUiLabels', 'PortalPageNotOwned', [portalPage: portalPage]))
+        }
         delete('PortletAttribute').where([portalPageId: parameters.portalPageId,
                                           portalPortletId: parameters.portalPortletId,
                                           portletSeqId: parameters.portletSeqId])
         List skipField = ['portalPageId', 'portalPortletId', 'portletSeqId', CsrfUtil.getTokenNameNonAjax()]
+
+        // users with COMMON_ADMIN are trusted administrators (see SECURITY.md) and may store risky
+        // attribute values; other users are restricted to safe ones
+        boolean allowUnsafeAttribute = security.hasPermission('COMMON_ADMIN', userLogin)
+
         // for an event, parameters also holds the request, session and servlet-context attributes:
         // only the submitted form fields are portlet attributes
         UtilHttp.getParameterMap(request).each {
             if (skipField.contains(it.key) || !it.value) {
+                return
+            }
+            if (!allowUnsafeAttribute && (!SecuredUel.isSafeVariableName(it.key)
+                    || SecuredUel.containsElInterpolation(it.value.toString()))) {
+                logWarning("Rejected portlet attribute with unsafe name or value: $it.key")
                 return
             }
             GenericValue porletAttr = from('PortletAttribute')
