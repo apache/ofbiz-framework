@@ -33,6 +33,7 @@ import java.util.Collection;
 import java.util.HashMap;
 import java.util.Locale;
 import java.util.Map;
+import java.util.Set;
 import java.util.TimeZone;
 
 import javax.el.FunctionMapper;
@@ -48,8 +49,10 @@ import javax.xml.transform.stream.StreamSource;
 import org.apache.ofbiz.base.location.FlexibleLocation;
 import org.apache.ofbiz.base.util.Debug;
 import org.apache.ofbiz.base.util.FileUtil;
+import org.apache.ofbiz.base.util.StringUtil;
 import org.apache.ofbiz.base.util.UtilDateTime;
 import org.apache.ofbiz.base.util.UtilProperties;
+import org.apache.ofbiz.base.util.UtilValidate;
 import org.apache.ofbiz.base.util.UtilXml;
 import org.apache.ofbiz.widget.renderer.ScreenRenderer;
 import org.w3c.dom.Document;
@@ -473,6 +476,12 @@ public class UelFunctions {
     }
 
     protected static class Functions extends FunctionMapper {
+        /** UEL functions with side effects (system, file or network access) that are neutralized
+         *  unless explicitly allowed through the {@code allowedRiskyUelFunctions} property of
+         *  {@code security.properties}. */
+        private static final Set<String> RISKY_FUNCTIONS = Set.of("sys:getenv", "sys:getProperty", "dom:readHtmlDocument",
+                "dom:readXmlDocument", "dom:writeXmlDocument");
+
         private final Map<String, Method> functionMap = new HashMap<>();
 
         public Functions() {
@@ -584,7 +593,18 @@ public class UelFunctions {
         /** resolve function */
         @Override
         public Method resolveFunction(String prefix, String localName) {
-            return functionMap.get(prefix + ":" + localName);
+            String key = prefix + ":" + localName;
+            if (RISKY_FUNCTIONS.contains(key) && !isAllowedRiskyFunction(key)) {
+                Debug.logWarning("UEL function '" + key + "' is risky (side effects) and is neutralized;"
+                        + " to allow it, add it to 'allowedRiskyUelFunctions' in security.properties", MODULE);
+                return null;
+            }
+            return functionMap.get(key);
+        }
+
+        private static boolean isAllowedRiskyFunction(String key) {
+            String allowedFunctions = UtilProperties.getPropertyValue("security", "allowedRiskyUelFunctions");
+            return UtilValidate.isNotEmpty(allowedFunctions) && StringUtil.split(allowedFunctions, ",").contains(key);
         }
     }
 }
