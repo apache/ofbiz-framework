@@ -32,38 +32,17 @@ under the License.
         <h3>${messageTitle}</h3>
         <div class="screenlet-body">
             <p>${uiLabelMap.CommonReceivePasswordEmail}
-            <form method="post" action="<@ofbizUrl>${forgotPasswordTarget?default("forgotPassword")}</@ofbizUrl>" name="forgotpassword">
+            <form method="post" action="<@ofbizUrl>forgotPassword</@ofbizUrl>" name="forgotpassword">
                 <label>
                     ${uiLabelMap.CommonUsername}
                     <input type="text" name="USERNAME" value="${userLoginId!}"/>
                 </label>
         
-                <#if requestParameters.token??>
-                    <input type="hidden" name="token" value="${requestParameters.token}"/>
-                <label>
-                    ${uiLabelMap.CommonNewPassword}
-                    <input type="password" name="newPassword" autocomplete="off" value=""/>
-                </label>
-
-                <label>
-                    ${uiLabelMap.CommonNewPassword}
-                    <input type="password" name="newPassword" autocomplete="off" value=""/>
-                </label>
-
-                <label>
-                    ${uiLabelMap.CommonNewPasswordVerify}
-                    <input type="password" name="newPasswordVerify" autocomplete="off" value=""/>
-                </label>
-
-                <input type="submit" class="smallSubmit" value="${uiLabelMap.CommonContinue}"/>
-
-                <#else>
                 <div class="button-group">
                     <a href='#' class="buttontext" onclick="window.history.back();">${uiLabelMap.CommonGoBack}</a>
                     <input type="submit" name="EMAIL_PASSWORD" class="smallSubmit" value="${uiLabelMap.CommonSend}" />
                 </div>                
                 <input type="submit" name="GET_PASSWORD_HINT" value="${uiLabelMap.CommonGetPasswordHint}" class="link" />
-                </#if>
                 <input type="hidden" name="JavaScriptEnabled" value="N" />
             </form>
         </div>

@@ -31,28 +31,12 @@ under the License.
             <h3>${messageTitle}</h3>
         </div>
         <div class="screenlet-body">
-            <form method="post" action="<@ofbizUrl>${forgotPasswordTarget?default("forgotPassword")}</@ofbizUrl>" name="forgotpassword">
+            <form method="post" action="<@ofbizUrl>forgotPassword</@ofbizUrl>" name="forgotpassword">
                 <table class="basic-table" cellspacing="0">
                     <tr>
                         <td class="label">${uiLabelMap.CommonUsername}</td>
                         <td><input type="text" size="20" name="USERNAME" value="${userLoginId!}"/></td>
                     </tr>
-                  <#if requestParameters.token??>
-                      <input type="hidden" name="token" value="${requestParameters.token}"/>
-                      <tr>
-                          <td class="label">${uiLabelMap.CommonNewPassword}</td>
-                          <td><input type="password" name="newPassword" autocomplete="off" value="" size="20"/></td>
-                      </tr>
-                      <tr>
-                          <td class="label">${uiLabelMap.CommonNewPasswordVerify}</td>
-                          <td><input type="password" name="newPasswordVerify" autocomplete="off" value="" size="20"/></td>
-                      </tr>
-                      <tr>
-                          <td colspan="2" align="center">
-                              <input type="submit" class="smallSubmit" value="${uiLabelMap.CommonContinue}"/>
-                          </td>
-                      </tr>
-                  <#else>
                     <tr>
                         <td colspan="2" align="center">
                             <input type="submit" name="GET_PASSWORD_HINT" class="smallSubmit" value="${uiLabelMap.CommonGetPasswordHint}" />&nbsp;
@@ -64,7 +48,6 @@ under the License.
                             <a href='#' class="buttontext" onclick="window.history.back();">${uiLabelMap.CommonGoBack}</a>
                         </td>
                     </tr>
-                  </#if>
                 </table>
                 <input type="hidden" name="JavaScriptEnabled" value="N" />
             </form>

@@ -636,7 +636,6 @@ under the License.
                         <section>
                             <actions>
                                 <set field="forgotPasswordTemplateLocation" from-field="layoutSettings.VT_FGPWD_TMPLT_LOC" default-value="component://common-theme/template/ForgotPassword.ftl"/>
-                                <set field="forgotPasswordTarget" value="${groovy: 'forgotPassword' + (parameters.token?'Reset':'')}"/>
                             </actions>
                             <widgets>
                                 <section>
