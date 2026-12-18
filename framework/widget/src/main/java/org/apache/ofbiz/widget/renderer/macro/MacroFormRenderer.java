@@ -353,7 +353,7 @@ public final class MacroFormRenderer implements FormStringRenderer {
         sr.append("\" conditionGroup=\"");
         sr.append(conditionGroup);
         sr.append("\" currentValue=\"");
-        sr.append(currentValue);
+        sr.append(MacroCommonRenderer.escapeFtlString(currentValue));
         sr.append("\" name=\"");
         sr.append(name);
         sr.append("\" event=\"");
@@ -414,7 +414,7 @@ public final class MacroFormRenderer implements FormStringRenderer {
         sr.append("\" alert=\"");
         sr.append(alert);
         sr.append("\" currentValue=\"");
-        sr.append(currentValue);
+        sr.append(MacroCommonRenderer.escapeFtlString(currentValue));
         sr.append("\" noCurrentSelectedKey=\"");
         sr.append(noCurrentSelectedKey);
         sr.append("\" name=\"");
@@ -1236,9 +1236,9 @@ public final class MacroFormRenderer implements FormStringRenderer {
         sr.append(" name=\"");
         sr.append(name);
         sr.append("\" value=\"");
-        sr.append(value);
+        sr.append(MacroCommonRenderer.escapeFtlString(value));
         sr.append("\" defaultOption=\"");
-        sr.append(defaultOption);
+        sr.append(MacroCommonRenderer.escapeFtlString(defaultOption));
         sr.append("\" opEquals=\"");
         sr.append(opEquals);
         sr.append("\" opBeginsWith=\"");
@@ -1330,7 +1330,7 @@ public final class MacroFormRenderer implements FormStringRenderer {
         sr.append("\" name=\"");
         sr.append(name);
         sr.append("\" value=\"");
-        sr.append(value);
+        sr.append(MacroCommonRenderer.escapeFtlString(value));
         sr.append("\" size=\"");
         sr.append(size);
         sr.append("\" maxlength=\"");
@@ -1354,7 +1354,7 @@ public final class MacroFormRenderer implements FormStringRenderer {
         sr.append("\" opLessThanEquals=\"");
         sr.append(opLessThanEquals);
         sr.append("\" value2=\"");
-        sr.append(value2);
+        sr.append(MacroCommonRenderer.escapeFtlString(value2));
         sr.append("\" defaultOptionThru=\"");
         sr.append(defaultOptionThru);
         sr.append("\" conditionGroup=\"");
@@ -1496,7 +1496,7 @@ public final class MacroFormRenderer implements FormStringRenderer {
         sr.append("\" name=\"");
         sr.append(name);
         sr.append("\" value=\"");
-        sr.append(value);
+        sr.append(MacroCommonRenderer.escapeFtlString(value));
         sr.append("\" size=\"");
         sr.append(size);
         sr.append("\" maxlength=\"");
@@ -1846,7 +1846,7 @@ public final class MacroFormRenderer implements FormStringRenderer {
         sr.append("\" name=\"");
         sr.append(name);
         sr.append("\" value=\"");
-        sr.append(value);
+        sr.append(MacroCommonRenderer.escapeFtlString(value));
         sr.append("\" size=\"");
         sr.append(size);
         sr.append("\" maxlength=\"");
@@ -1917,7 +1917,7 @@ public final class MacroFormRenderer implements FormStringRenderer {
         sr.append("\" name=\"");
         sr.append(name);
         sr.append("\" value=\"");
-        sr.append(value);
+        sr.append(MacroCommonRenderer.escapeFtlString(value));
         sr.append("\" size=\"");
         sr.append(size);
         sr.append("\" maxlength=\"");
@@ -1965,7 +1965,7 @@ public final class MacroFormRenderer implements FormStringRenderer {
         StringWriter sr = new StringWriter();
         sr.append("<@renderImageField ");
         sr.append(" value=\"");
-        sr.append(value);
+        sr.append(MacroCommonRenderer.escapeFtlString(value));
         sr.append("\" description=\"");
         sr.append(encode(description, modelFormField, context));
         sr.append("\" alternate=\"");
