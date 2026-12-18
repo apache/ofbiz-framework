@@ -105,7 +105,7 @@ Map getProductCost() {
         productCost += costComponent.cost
         // set field="productCost" value="${costComponent.cost + productCost}" type="BigDecimal"/
     }
-    productCost = productCost.setScale(6)
+    productCost = productCost.setScale(6, RoundingMode.HALF_EVEN)
     // if the cost is zero, and the product is a variant, get the cost of the virtual
     if (productCost == (BigDecimal) 0) {
         GenericValue product = from('Product').where(parameters).queryOne()
@@ -189,9 +189,10 @@ Map getTaskCost() {
     inputMap.taskId = parameters.workEffortId
     Map serviceResult = run service: 'getEstimatedTaskTime', with: inputMap
     Long totalEstimatedTaskTime = serviceResult.estimatedTaskTime
-    BigDecimal setupTime = serviceResult.setupTime
+    // the setup time is only returned when the task has one
+    BigDecimal setupTime = serviceResult.setupTime ?: BigDecimal.ZERO
     BigDecimal estimatedTaskTime = totalEstimatedTaskTime - setupTime
-    estimatedTaskTime = estimatedTaskTime.setScale(6)
+    estimatedTaskTime = estimatedTaskTime.setScale(6, RoundingMode.HALF_EVEN)
 
     GenericValue task = from('WorkEffort').where(parameters).queryOne()
     if (task) {
@@ -200,18 +201,18 @@ Map getTaskCost() {
         List setupCosts = delegator.getRelated('FixedAssetStdCost', costsAndMap, null, fixedAsset, false)
         setupCosts = EntityUtil.filterByDate(setupCosts)
         // <filter-list-by-and list-name="costs" map-name="costsAndMap"/>
-        setupCost = setupCosts.get(0)
+        setupCost = EntityUtil.getFirst(setupCosts)
         costsAndMap.fixedAssetStdCostTypeId = 'USAGE_COST'
         List usageCosts = delegator.getRelated('FixedAssetStdCost', costsAndMap, null, fixedAsset, false)
         usageCosts = EntityUtil.filterByDate(usageCosts)
-        usageCost = usageCosts.get(0)
+        usageCost = EntityUtil.getFirst(usageCosts)
     }
     BigDecimal taskCost = (estimatedTaskTime * (usageCost ? usageCost.amount : 0)) + (setupTime * (setupCost ? setupCost.amount : 0))
-    taskCost = taskCost.setScale(6)
+    taskCost = taskCost.setScale(6, RoundingMode.HALF_EVEN)
 
     // Time is converted from milliseconds to hours
     taskCost /= 3600000
-    taskCost = taskCost.setScale(6)
+    taskCost = taskCost.setScale(6, RoundingMode.HALF_EVEN)
 
     // Now compute the costs derived from CostComponentCalc records associated with the task
     List weccs = delegator.getRelated('WorkEffortCostCalc', null, null, task, false)
@@ -223,10 +224,10 @@ Map getTaskCost() {
             if (costComponentCalc.perMilliSecond) {
                 if (costComponentCalc.perMilliSecond != (BigDecimal) 0) {
                     BigDecimal totalCostComponentTime = totalEstimatedTaskTime / costComponentCalc.perMilliSecond
-                    totalCostComponentTime = totalCostComponentTime.setScale(6)
+                    totalCostComponentTime = totalCostComponentTime.setScale(6, RoundingMode.HALF_EVEN)
                     BigDecimal totalCostComponentCost = totalCostComponentTime * costComponentCalc.variableCost
                     totalCostComponentCost += costComponentCalc.fixedCost
-                    totalCostComponentCost = totalCostComponentCost.setScale(6)
+                    totalCostComponentCost = totalCostComponentCost.setScale(6, RoundingMode.HALF_EVEN)
                     costsByType."${wecc.costComponentTypeId}" = totalCostComponentCost
                 }
             }
@@ -280,7 +281,7 @@ Map calculateProductCosts() {
             Map serviceResultGPC = run service: 'getProductCost', with: inputMap
             BigDecimal productCost = serviceResultGPC.productCost
             totalProductCost += componentMap.quantity * productCost
-            totalProductCost = totalProductCost.setScale(6)
+            totalProductCost = totalProductCost.setScale(6, RoundingMode.HALF_EVEN)
         }
     } else {
         Map inputMap = [productId: parameters.productId, currencyUomId: parameters.currencyUomId,
@@ -288,7 +289,7 @@ Map calculateProductCosts() {
         Map serviceResultGPC = run service: 'getProductCost', with: inputMap
         BigDecimal productCost = serviceResultGPC.productCost
         totalProductCost += productCost
-        totalProductCost = totalProductCost.setScale(6)
+        totalProductCost = totalProductCost.setScale(6, RoundingMode.HALF_EVEN)
     }
     // calculate the total tasks' cost
     callSvcMap.ignoreDefaultRouting = 'Y'
@@ -302,7 +303,7 @@ Map calculateProductCosts() {
         BigDecimal taskCost = serviceResultGTC.taskCost
         Map costsByType = serviceResultGTC.costsByType
         totalTaskCost += taskCost
-        totalTaskCost = totalTaskCost.setScale(6)
+        totalTaskCost = totalTaskCost.setScale(6, RoundingMode.HALF_EVEN)
         costsByType.entrySet().each { Map.Entry entry ->
             if (totalCostsByType."${entry.key}") {
                 totalCostsByType."${entry.key}" = entry.value + totalCostsByType."${entry.key}"
@@ -310,12 +311,12 @@ Map calculateProductCosts() {
                 totalCostsByType."${entry.key}" = entry.value
             }
             totalOtherTaskCost += entry.value
-            totalOtherTaskCost = totalOtherTaskCost.setScale(6)
-            totalCostsByType."${entry.key}" = (totalCostsByType."${entry.key}").setScale(6)
+            totalOtherTaskCost = totalOtherTaskCost.setScale(6, RoundingMode.HALF_EVEN)
+            totalCostsByType."${entry.key}" = (totalCostsByType."${entry.key}").setScale(6, RoundingMode.HALF_EVEN)
         }
     }
     BigDecimal totalCost = totalTaskCost + totalProductCost + totalOtherTaskCost
-    totalCost = totalCost.setScale(6)
+    totalCost = totalCost.setScale(6, RoundingMode.HALF_EVEN)
 
     // The CostComponent records are created.
     if (totalTaskCost > (BigDecimal) 0) {
@@ -352,7 +353,7 @@ Map calculateProductCosts() {
             run service: 'recreateCostComponent', with: callSvcMap
             // set field="totalCost" value="${totalCost + productCostAdjustment}" type="BigDecimal"/
             totalCost += productCostAdjustment
-            totalCost = totalCost.setScale(6)
+            totalCost = totalCost.setScale(6, RoundingMode.HALF_EVEN)
         } else {
             // TODO: not supported for CostComponentCalc entries directly associated to a product
             logWarning("Unable to create cost component for cost component calc with id [${costComponentCalc.costComponentCalcId}]" +
@@ -513,7 +514,7 @@ Map productCostPercentageFormula() {
     run service: 'getProductCost', with: inputMap
     // set field="productCostAdjustment" value="${parameters.baseCost * costComponentCalc.fixedCost}" type="BigDecimal"/
     BigDecimal productCostAdjustment = costComponentCalc.fixedCost * parameters.baseCost
-    productCostAdjustment = productCostAdjustment.setScale(6)
+    productCostAdjustment = productCostAdjustment.setScale(6, RoundingMode.HALF_EVEN)
     result.productCostAdjustment = productCostAdjustment
     return result
 }
