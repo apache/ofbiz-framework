@@ -72,6 +72,8 @@ import freemarker.template.Version;
 public final class FreeMarkerWorker {
     /** The template used to retrieved Freemarker transforms from multiple component classpaths. */
     private static final String TRANSFORMS_PROPERTIES = "org/apache/ofbiz/%s/freemarkerTransforms.properties";
+    /** The template used to retrieve the whitelists of static members from multiple component classpaths. */
+    private static final String WHITELIST_PROPERTIES = "org/apache/ofbiz/%s/freemarker-whitelist.properties";
     private static final String MODULE = FreeMarkerWorker.class.getName();
     public static final Version VERSION = Configuration.VERSION_2_3_35;
 
@@ -160,7 +162,7 @@ public final class FreeMarkerWorker {
         }
         // Transforms properties file set up as key=transform name, property=transform class name
         ClassLoader loader = Thread.currentThread().getContextClassLoader();
-        transformsURL(loader).forEach(url -> {
+        componentResources(TRANSFORMS_PROPERTIES, loader).forEach(url -> {
             Properties props = UtilProperties.getProperties(url);
             if (props == null) {
                 Debug.logError("Unable to load properties file " + url, MODULE);
@@ -189,18 +191,23 @@ public final class FreeMarkerWorker {
             staticModels = wrapper.getStaticModels();
         }
         if (UtilProperties.getPropertyAsBoolean("security", "freemarker.use-restricted-static-models", true)) {
-            staticModels = RestrictedStaticModels.fromConfig(staticModels, "freemarker-whitelist");
+            ClassLoader loader = Thread.currentThread().getContextClassLoader();
+            staticModels = RestrictedStaticModels.fromConfig(staticModels, "freemarker-whitelist",
+                    componentResources(WHITELIST_PROPERTIES, loader).toList());
         }
         return staticModels;
     }
 
     /**
-     * Provides the sequence of existing {@code freemarkerTransforms.properties} files.
+     * Provides the resources of a name that the components provide, such as their {@code freemarkerTransforms.properties}
+     * files.
+     * @param pathTemplate the path of the resource, where {@code %s} stands for the name of the component
+     * @param loader the class loader to find the resources with
      * @return a stream of resource location.
      */
-    private static Stream<URL> transformsURL(ClassLoader loader) {
+    private static Stream<URL> componentResources(String pathTemplate, ClassLoader loader) {
         return ComponentConfig.components()
-                .map(cc -> String.format(TRANSFORMS_PROPERTIES, cc.getComponentName()))
+                .map(cc -> String.format(pathTemplate, cc.getComponentName()))
                 .map(loader::getResource)
                 .filter(Objects::nonNull);
     }

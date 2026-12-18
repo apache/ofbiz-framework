@@ -18,6 +18,8 @@
  */
 package org.apache.ofbiz.base.util.template;
 
+import java.net.URL;
+import java.util.Collection;
 import java.util.Collections;
 import java.util.LinkedHashMap;
 import java.util.LinkedHashSet;
@@ -42,7 +44,10 @@ import freemarker.template.TemplateModelException;
  * a {@link TemplateModelException} for anything not present in the whitelist.
  *
  * <p>The whitelist is loaded from a properties file via
- * {@link UtilProperties#getProperties(String)}. Each entry has the form:
+ * {@link UtilProperties#getProperties(String)}, to which the components can add their own
+ * {@code org/apache/ofbiz/<component>/freemarker-whitelist.properties} files, usually listing
+ * their own classes. When several files list the same class, their members are joined.
+ * Each entry has the form:
  * <pre>
  *   fully.qualified.ClassName = member1,member2,FIELD_NAME
  * </pre>
@@ -80,6 +85,24 @@ public final class RestrictedStaticModels implements TemplateHashModel {
      * @return an immutable {@code RestrictedStaticModels} instance
      */
     public static RestrictedStaticModels fromConfig(TemplateHashModel delegate, String configResource) {
+        return fromConfig(delegate, configResource, Collections.emptyList());
+    }
+
+    /**
+     * Builds a {@code RestrictedStaticModels} by loading the whitelist from the named
+     * properties resource and adding the entries of the whitelists of the components.
+     *
+     * <p>If the named resource is not found, the returned instance denies all access and an
+     * error is logged.
+     *
+     * @param delegate           the underlying {@code StaticModels} from the BeansWrapper
+     * @param configResource     the properties resource name (without the {@code .properties}
+     *                           extension), e.g. {@code "freemarker-whitelist"}
+     * @param componentResources the whitelists of the components
+     * @return an immutable {@code RestrictedStaticModels} instance
+     */
+    public static RestrictedStaticModels fromConfig(TemplateHashModel delegate, String configResource,
+            Collection<URL> componentResources) {
         Properties props = UtilProperties.getProperties(configResource);
         if (props == null) {
             Debug.logError("FreeMarker static-member whitelist configuration not found: ["
@@ -88,29 +111,39 @@ public final class RestrictedStaticModels implements TemplateHashModel {
         }
 
         Map<String, Set<String>> whitelist = new LinkedHashMap<>();
+        addEntries(whitelist, props);
+        int componentFiles = 0;
+        for (URL componentResource : componentResources) {
+            Properties componentProps = UtilProperties.getProperties(componentResource);
+            if (componentProps == null) {
+                Debug.logError("FreeMarker static-member whitelist could not be loaded: [" + componentResource + "]", MODULE);
+            } else {
+                addEntries(whitelist, componentProps);
+                componentFiles++;
+            }
+        }
+        whitelist.replaceAll((className, members) -> Collections.unmodifiableSet(members));
+
+        Debug.logInfo("FreeMarker static-member whitelist loaded from [" + configResource
+                + ".properties] and " + componentFiles + " component file(s): " + whitelist.size()
+                + " class(es) allowed.", MODULE);
+        return new RestrictedStaticModels(delegate, Collections.unmodifiableMap(whitelist));
+    }
+
+    private static void addEntries(Map<String, Set<String>> whitelist, Properties props) {
         for (String rawClassName : props.stringPropertyNames()) {
             String className = rawClassName.trim();
             if (className.isEmpty()) {
                 continue;
             }
-            String rawValue = props.getProperty(rawClassName, "").trim();
-            if (rawValue.isEmpty()) {
-                whitelist.put(className, Collections.emptySet());
-            } else {
-                Set<String> members = new LinkedHashSet<>();
-                for (String token : rawValue.split(",")) {
-                    String member = token.trim();
-                    if (!member.isEmpty()) {
-                        members.add(member);
-                    }
+            Set<String> members = whitelist.computeIfAbsent(className, name -> new LinkedHashSet<>());
+            for (String token : props.getProperty(rawClassName, "").split(",")) {
+                String member = token.trim();
+                if (!member.isEmpty()) {
+                    members.add(member);
                 }
-                whitelist.put(className, Collections.unmodifiableSet(members));
             }
         }
-
-        Debug.logInfo("FreeMarker static-member whitelist loaded from [" + configResource
-                + ".properties]: " + whitelist.size() + " class(es) allowed.", MODULE);
-        return new RestrictedStaticModels(delegate, Collections.unmodifiableMap(whitelist));
     }
 
     /**
@@ -130,7 +163,8 @@ public final class RestrictedStaticModels implements TemplateHashModel {
         if (!whitelist.containsKey(className)) {
             throw new TemplateModelException(
                     "FreeMarker static access denied: class [" + className + "] is not in the"
-                    + " whitelist. To allow access, add an entry to freemarker-whitelist.properties.");
+                    + " whitelist. To allow access, add an entry to a freemarker-whitelist.properties"
+                    + " file, usually the one of the component that provides the class.");
         }
         TemplateModel model = delegate.get(className);
         Set<String> allowedMembers = whitelist.get(className);
@@ -164,8 +198,8 @@ public final class RestrictedStaticModels implements TemplateHashModel {
             if (!allowedMembers.contains(memberName)) {
                 throw new TemplateModelException(
                         "FreeMarker static access denied: member [" + className + "." + memberName
-                        + "] is not in the whitelist. To allow access, add it to"
-                        + " freemarker-whitelist.properties.");
+                        + "] is not in the whitelist. To allow access, add it to a"
+                        + " freemarker-whitelist.properties file, usually the one of the component that provides the class.");
             }
             return delegate.get(memberName);
         }
