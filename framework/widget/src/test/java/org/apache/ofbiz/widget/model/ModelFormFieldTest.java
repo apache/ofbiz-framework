@@ -26,9 +26,11 @@ import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.mockito.Mockito.when;
 
+import java.math.BigDecimal;
 import java.util.Arrays;
 import java.util.HashMap;
 import java.util.List;
+import java.util.Locale;
 import java.util.stream.Collectors;
 
 import com.google.common.collect.ImmutableMap;
@@ -212,6 +214,85 @@ public final class ModelFormFieldTest {
             assertFalse(System.getProperty(marker) != null, "The embedded Groovy statement must not execute as code");
         } finally {
             System.clearProperty(marker);
+        }
+    }
+
+    @Test
+    public void numberInputEntryFormatsWithoutGroupingAcrossLocales() {
+        ModelForm modelForm = Mockito.mock(ModelForm.class);
+        when(modelForm.getName()).thenReturn("TestForm");
+        when(modelForm.getDefaultMap(Mockito.any())).thenReturn(null);
+
+        ModelFormField numberField = from(b -> b.setModelForm(modelForm)
+                .setName("price")
+                .setFieldInfo(new ModelFormField.TextField(FieldInfo.SOURCE_AUTO_SERVICE, 6, null, "number", null)));
+        ModelFormField rangeField = from(b -> b.setModelForm(modelForm)
+                .setName("price")
+                .setFieldInfo(new ModelFormField.TextField(FieldInfo.SOURCE_AUTO_SERVICE, 6, null, "range", null)));
+
+        Locale previousDefault = Locale.getDefault();
+        try {
+            for (Locale loc : Arrays.asList(Locale.KOREA, Locale.US, Locale.GERMANY)) {
+                Locale.setDefault(loc);
+                HashMap<String, Object> ctx = new HashMap<>();
+                ctx.put("locale", loc);
+
+                ctx.put("price", new BigDecimal("23000.000"));
+                assertThat(numberField.getEntry(ctx), equalTo("23000"));
+                assertThat(rangeField.getEntry(ctx), equalTo("23000"));
+
+                ctx.put("price", new BigDecimal("1234.56"));
+                assertThat(numberField.getEntry(ctx), equalTo("1234.56"));
+                assertThat(rangeField.getEntry(ctx), equalTo("1234.56"));
+
+                ctx.put("price", new BigDecimal("-1500.5"));
+                assertThat(numberField.getEntry(ctx), equalTo("-1500.5"));
+
+                ctx.put("price", Double.valueOf(12345.67));
+                assertThat(numberField.getEntry(ctx), equalTo("12345.67"));
+
+                ctx.put("price", Float.valueOf(1000.5f));
+                assertThat(numberField.getEntry(ctx), equalTo("1000.5"));
+            }
+        } finally {
+            Locale.setDefault(previousDefault);
+        }
+    }
+
+    @Test
+    public void nonNumericFieldsKeepLocaleFormattedNumbers() {
+        ModelForm modelForm = Mockito.mock(ModelForm.class);
+        when(modelForm.getName()).thenReturn("TestForm");
+        when(modelForm.getDefaultMap(Mockito.any())).thenReturn(null);
+
+        ModelFormField textField = from(b -> b.setModelForm(modelForm)
+                .setName("price")
+                .setFieldInfo(new ModelFormField.TextField(FieldInfo.SOURCE_AUTO_SERVICE, 6, null, "text", null)));
+        ModelFormField displayField = from(b -> b.setModelForm(modelForm)
+                .setName("price")
+                .setFieldInfo(new ModelFormField.DisplayField(FieldInfo.SOURCE_AUTO_SERVICE, null)));
+
+        Locale previousDefault = Locale.getDefault();
+        try {
+            Locale.setDefault(Locale.US);
+            HashMap<String, Object> usCtx = new HashMap<>();
+            usCtx.put("locale", Locale.US);
+            usCtx.put("price", new BigDecimal("23000.000"));
+            assertThat(textField.getEntry(usCtx), equalTo("23,000"));
+            assertThat(displayField.getEntry(usCtx), equalTo("23,000"));
+
+            usCtx.put("price", new BigDecimal("1234.56"));
+            assertThat(textField.getEntry(usCtx), equalTo("1,234.56"));
+            assertThat(displayField.getEntry(usCtx), equalTo("1,234.56"));
+
+            Locale.setDefault(Locale.GERMANY);
+            HashMap<String, Object> deCtx = new HashMap<>();
+            deCtx.put("locale", Locale.GERMANY);
+            deCtx.put("price", new BigDecimal("1234.56"));
+            assertThat(textField.getEntry(deCtx), equalTo("1.234,56"));
+            assertThat(displayField.getEntry(deCtx), equalTo("1.234,56"));
+        } finally {
+            Locale.setDefault(previousDefault);
         }
     }
 }
