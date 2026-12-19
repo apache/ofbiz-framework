@@ -1369,12 +1369,25 @@ function showjGrowlMessage(errMessage, classEvent, stickyValue, showAllLabel, co
             if (jGrowlHeight !== null && jGrowlHeight !== undefined) $(e).height(jGrowlHeight + 'px');
         },
         afterOpen: function (e, m) {
-            jQuery(".jGrowl-message").readmore({
+            // readmore-js 3.x is no longer a jQuery plugin: use its Readmore constructor,
+            // fall back to the legacy jQuery plugin, and never let a missing library break the toast.
+            var readmoreOptions = {
                 moreLink: '<a href="#" style="display: block; width: auto; padding: 0px;text-align: right; margin-top: 10px; color: #ffffff; font-size: 0.8em">' + showAllLabel + '</a>',
                 lessLink: '<a href="#" style="display: block; width: auto; padding: 0px;text-align: right; margin-top: 10px; color: #ffffff; font-size: 0.8em">' + collapseLabel + '</a>',
 
                 collapsedHeight: 75
-            });
+            };
+            try {
+                if (typeof Readmore === "function") {
+                    new Readmore(".jGrowl-message", readmoreOptions);
+                } else if (typeof jQuery.fn.readmore === "function") {
+                    jQuery(".jGrowl-message").readmore(readmoreOptions);
+                }
+            } catch (readmoreError) {
+                if (window.console && console.warn) {
+                    console.warn("readmore could not be applied to jGrowl message", readmoreError);
+                }
+            }
         },
         speed: jGrowlSpeed
     });
