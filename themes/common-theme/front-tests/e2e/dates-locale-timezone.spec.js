@@ -38,7 +38,8 @@ import { GALLERY_PATH, pickDay, dateTextInput } from './selectors.js';
  * The dates do not depend on the visual theme: the tests run for the first theme of OFBIZ_THEMES only.
  *
  * Side effect: the locale and the time zone of the test user are changed (the framework stores them in the user
- * login, there is no way to set them for the session only). They are put back at the end of every test.
+ * login, there is no way to set them for the session only). They are put back to English and the time zone of the
+ * server at the end of every test, and before the first one.
  */
 
 const FIRST_THEME = (process.env.OFBIZ_THEMES || 'HELVETICUS_EMERALD').split(',')[0].trim();
@@ -79,23 +80,26 @@ function wallClockToEpoch(text, timeZone) {
 
 const unescapeHtml = (html) => html.replace(/&#x([0-9a-f]+);/gi, (_, hex) => String.fromCharCode(parseInt(hex, 16)));
 
-/** Puts the user's preferences in place for the session of the page, remembering how to restore them. */
-const initialSession = {};
+/*
+ * Puts the user's preferences in place for the session of the page. The preferences are stored in the user login: they
+ * are always put back to what the other tests expect (English, time zone of the server), not to "what they were", so
+ * that a run that was interrupted cannot leave the next one with another language.
+ */
+async function resetSession(page) {
+    const api = page.context().request;
+    const answer = await api.get('/webtools/control/getServerTimeZone');
+    const serverTimeZone = JSON.parse((await answer.text()).replace(/^\/\//, '')).serverTimeZone;
+    await api.post('/webtools/control/setSessionLocale', { form: { newLocale: 'en_US' } });
+    await api.post('/webtools/control/setSessionTimeZone', { form: { tzId: serverTimeZone } });
+}
+
 async function setSession(page, { locale, timeZone }) {
     const api = page.context().request;
-    if (!initialSession.locale) {
-        Object.assign(initialSession, await readEcho(page, {}));
-    }
     await api.post('/webtools/control/setSessionLocale', { form: { newLocale: locale } });
     await api.post('/webtools/control/setSessionTimeZone', { form: { tzId: timeZone } });
 }
 
-async function restoreSession(page) {
-    if (!initialSession.locale) return;
-    const api = page.context().request;
-    await api.post('/webtools/control/setSessionLocale', { form: { newLocale: initialSession.locale } });
-    await api.post('/webtools/control/setSessionTimeZone', { form: { tzId: initialSession.timeZone } });
-}
+const restoreSession = resetSession;
 
 /** What the server understands of the given fields; `ok` is false when a conversion failed (the page is then an error page). */
 async function readEcho(page, fields) {
@@ -170,11 +174,13 @@ for (const combo of SESSIONS_AND_BROWSERS) {
 
         test('a day picked in the calendar posts that day, and the calendar speaks the language of the session', async ({ page }) => {
             await pickDay(page, 'dateField', 20);
-            const posted = await submitDatesForm(page);
-            expect(posted.dateField).toBe('2024-03-20');
-            // the pick closed the calendar: open it again to read its title
+            await expect(page.locator('input[name="dateField"]')).toHaveValue('2024-03-20');
+            // the pick closed the calendar: open it again to read its title (before the post, which reloads the page)
             await page.locator('input[name="dateField"]').locator('xpath=following-sibling::button[contains(@class,"ui-datepicker-trigger")]').click();
             await expect(page.locator('#ui-datepicker-div .ui-datepicker-title')).toHaveText(combo.session.month);
+            await page.keyboard.press('Escape');
+            const posted = await submitDatesForm(page);
+            expect(posted.dateField).toBe('2024-03-20');
         });
 
         // CURRENT BEHAVIOUR: the display format of the date-range-picker is hard-coded (DD/MM/YYYY), whatever the locale.
