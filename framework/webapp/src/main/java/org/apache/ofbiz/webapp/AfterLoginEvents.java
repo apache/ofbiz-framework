@@ -19,7 +19,6 @@
 package org.apache.ofbiz.webapp;
 
 import java.sql.Timestamp;
-import java.text.SimpleDateFormat;
 import java.util.Locale;
 
 import jakarta.servlet.http.HttpServletRequest;
@@ -27,9 +26,9 @@ import jakarta.servlet.http.HttpServletResponse;
 import jakarta.servlet.http.HttpSession;
 
 import org.apache.ofbiz.base.util.Debug;
+import org.apache.ofbiz.base.util.UtilDateTime;
 import org.apache.ofbiz.base.util.UtilHttp;
 import org.apache.ofbiz.base.util.UtilProperties;
-import org.apache.ofbiz.common.JsLanguageFilesMappingUtil;
 import org.apache.ofbiz.entity.Delegator;
 import org.apache.ofbiz.entity.GenericEntityException;
 import org.apache.ofbiz.entity.GenericValue;
@@ -39,17 +38,6 @@ import org.apache.ofbiz.entity.util.EntityQuery;
 public class AfterLoginEvents {
 
     private static final String MODULE = AfterLoginEvents.class.getName();
-    private static final String SCRIPT_SHOW_LAST_VISIT_DATE;
-
-    static {
-        SCRIPT_SHOW_LAST_VISIT_DATE = "<span id='showLastVisit'></span><script>"
-                + "importLibrary(%s, function () {\n"
-                + "var dateFormat = Date.CultureInfo.formatPatterns.shortDate + ' ' + Date.CultureInfo.formatPatterns.longTime;\n"
-                + "var jsLastVisit = new Date('%s').toString(dateFormat);\n"
-                + "var message = `%s`;\n"
-                + "$('#showLastVisit').replaceWith(message);\n"
-                + "});\n</script>";
-    }
 
     public static String showLastVisit(HttpServletRequest request, HttpServletResponse response) {
 
@@ -83,11 +71,11 @@ public class AfterLoginEvents {
                     if (count == 1) {
                         Timestamp fromDate = visit.getTimestamp("fromDate");
                         Locale locale = UtilHttp.getLocale(request);
-                        String libJs = "['" + JsLanguageFilesMappingUtil.getFile("datejs", locale.toString()) + "']";
-                        SimpleDateFormat formatter = new SimpleDateFormat("EE MMM d y H:m:s ZZZ");
-                        String dateString = formatter.format(fromDate);
-                        String lastVisitedOn = UtilProperties.getMessage("SecurityUiLabels", "LastVisitOn", locale);
-                        request.setAttribute("_UNSAFE_EVENT_MESSAGE_", String.format(SCRIPT_SHOW_LAST_VISIT_DATE, libJs, dateString, lastVisitedOn));
+                        // the date is formatted here, in the locale and the time zone of the user: no script is needed
+                        String lastVisit = UtilDateTime.timeStampToString(fromDate, UtilHttp.getTimeZone(request), locale);
+                        String lastVisitedOn = UtilProperties.getMessage("SecurityUiLabels", "LastVisitOn", locale)
+                                .replace("${jsLastVisit}", lastVisit);
+                        request.setAttribute("_EVENT_MESSAGE_", lastVisitedOn);
                     }
                     count++;
                 }
