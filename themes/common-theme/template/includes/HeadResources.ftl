@@ -24,12 +24,13 @@ Order of the resources, from the most general to the most specific:
   1. layoutSettings.VT_HDR_JAVASCRIPT : the scripts of the theme (Theme.xml), loaded on every page. The libraries that
                                         a form field needs (date pickers, rich text, multiple select...) belong here: a
                                         developer must not have to think about them when a form uses such a field.
-  2. layoutSettings.javaScripts       : the scripts declared by the screens (<set field="layoutSettings.javaScripts[]" .../>),
+  2. the files of the language of the user for the libraries above (calendar, time picker, select2)
+  3. layoutSettings.javaScripts       : the scripts declared by the screens (<set field="layoutSettings.javaScripts[]" .../>),
                                         for the components that only some screens use (map, tree, chart...).
-  3. layoutSettings.styleSheets       : the style sheets declared by the screens
-  4. layoutSettings.VT_STYLESHEET     : the style sheets of the theme (Theme.xml)
-  5. the right-to-left style sheets (only when the language is written from right to left, langDir = "rtl")
-  6. layoutSettings.VT_EXTRA_HEAD, layoutSettings.WEB_ANALYTICS
+  4. layoutSettings.styleSheets       : the style sheets declared by the screens
+  5. layoutSettings.VT_STYLESHEET     : the style sheets of the theme (Theme.xml)
+  6. the right-to-left style sheets (only when the language is written from right to left, langDir = "rtl")
+  7. layoutSettings.VT_EXTRA_HEAD, layoutSettings.WEB_ANALYTICS
 
 Expects the variable langDir ("ltr" or "rtl") to be set by the including template.
 -->
@@ -46,6 +47,13 @@ Expects the variable langDir ("ltr" or "rtl") to be set by the including templat
         <@headScript javaScript/>
     </#list>
 </#if>
+<#-- the files of the language of the user for the libraries above: calendar, time picker, select2 -->
+<#list ["jquery", "dateTime", "select2"] as library>
+    <#assign languageFile = Static["org.apache.ofbiz.common.JsLanguageFilesMappingUtil"].getFile(library, .locale)!""/>
+    <#if languageFile?has_content>
+        <@headScript languageFile/>
+    </#if>
+</#list>
 <#if layoutSettings.javaScripts?has_content>
     <#list layoutSettings.javaScripts as javaScript>
         <@headScript javaScript/>
