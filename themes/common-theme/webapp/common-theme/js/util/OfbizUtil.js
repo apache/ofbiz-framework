@@ -195,19 +195,104 @@ function initializeEvents() {
 
 }
 
-/* bindObservers function contains the code of adding observers and it can be called for specific section as well
-   when we need to add observer on section which is updated by Ajax.
-   Example: bindObservers("sectionSelector");
-   sectionSelector can be Id, Class and Element name.
-*/
-function bindObservers(bind_element) {
+/* OfbizUI: the registry of the initialisers of the widgets.
+   An initialiser enhances the elements of a part of the page that match a selector (date pickers, lookups, masks,
+   rich text...). OfbizUI.init(root) runs all of them on `root` (a selector, an element or a jQuery object): at page load,
+   and after every injection of HTML (ajax areas, modal, drawer...), also on the event "ofbiz:content-loaded".
+   Every initialiser is isolated: one that throws is reported in the console, the others still run.
 
-    // If parent checkbox is already checked on DOM ready then check its child checkboxes also.
-    if (jQuery(".selectAll").is(":checked")) {
-        jQuery(".selectAll").removeAttr("checked").trigger("click");
+   OfbizUI.register(name, { selector, init }) : init is called for each element found below `root`, `this` is the element
+   OfbizUI.register(name, { run })            : run(root) is called once by every init(root)
+   OfbizUI.override(name, definition)         : replaces an initialiser (a theme, a plugin), same signature as register
+   OfbizUI.unregister(name)                   : removes an initialiser
+   OfbizUI.names()                            : the names of the initialisers, in the order they run
+*/
+var OfbizUI = (function () {
+    var initialisers = [];
+
+    function indexOf(name) {
+        for (var i = 0; i < initialisers.length; i++) {
+            if (initialisers[i].name === name) {
+                return i;
+            }
+        }
+        return -1;
     }
 
-    jQuery(bind_element).find("[data-mask]").each(function () {
+    function report(name, error) {
+        if (window.console && console.error) {
+            console.error('OfbizUI: the initialiser "' + name + '" failed', error);
+        }
+    }
+
+    function register(name, definition) {
+        var entry = { name: name, selector: definition.selector, init: definition.init, run: definition.run };
+        var index = indexOf(name);
+        if (index >= 0) {
+            initialisers[index] = entry;
+        } else {
+            initialisers.push(entry);
+        }
+    }
+
+    function unregister(name) {
+        var index = indexOf(name);
+        if (index >= 0) {
+            initialisers.splice(index, 1);
+        }
+    }
+
+    function init(root) {
+        var $root = jQuery(root || 'body');
+        initialisers.slice().forEach(function (entry) {
+            try {
+                if (entry.run) {
+                    entry.run($root);
+                }
+                if (entry.selector && entry.init) {
+                    $root.find(entry.selector).each(function () {
+                        try {
+                            entry.init.call(this, this);
+                        } catch (error) {
+                            report(entry.name, error);
+                        }
+                    });
+                }
+            } catch (error) {
+                report(entry.name, error);
+            }
+        });
+    }
+
+    return {
+        register: register,
+        override: register,
+        unregister: unregister,
+        init: init,
+        names: function () {
+            return initialisers.map(function (entry) { return entry.name; });
+        }
+    };
+}());
+
+// an area that was filled by something else than the helpers of this file can ask for its widgets to be initialised:
+//   element.dispatchEvent(new CustomEvent('ofbiz:content-loaded', { bubbles: true }));
+document.addEventListener('ofbiz:content-loaded', function (event) {
+    OfbizUI.init(event.target);
+});
+
+// If parent checkbox is already checked on DOM ready then check its child checkboxes also.
+OfbizUI.register('select-all-initial', {
+    run: function () {
+        if (jQuery(".selectAll").is(":checked")) {
+            jQuery(".selectAll").removeAttr("checked").trigger("click");
+        }
+    }
+});
+
+OfbizUI.register('mask', {
+    selector: "[data-mask]",
+    init: function () {
         var self = this;
         var libraryFiles = ["/common/js/node_modules/inputmask/dist/jquery.inputmask.min.js"];
         importLibrary(libraryFiles, function () {
@@ -215,11 +300,17 @@ function bindObservers(bind_element) {
             var mask = element.data('mask');
             element.inputmask(mask);
         });
-    });
-    jQuery(bind_element).find('.autoCompleteDropDown').each(function () {
+    }
+});
+OfbizUI.register('combobox', {
+    selector: '.autoCompleteDropDown',
+    init: function () {
         jQuery(this).combobox();
-    });
-    jQuery(bind_element).find('[data-other-field-name]').each(function () {
+    }
+});
+OfbizUI.register('other-field', {
+    selector: '[data-other-field-name]',
+    init: function () {
         var element = jQuery(this);
         var otherFieldName = element.data("other-field-name");
         var otherFieldValue = element.data("other-field-value");
@@ -239,8 +330,11 @@ function bindObservers(bind_element) {
         element.on("change", function (e) {
             process_choice(element[0], $input);
         })
-    });
-    jQuery(bind_element).find(".visual-editor").each(function () {
+    }
+});
+OfbizUI.register('visual-editor', {
+    selector: ".visual-editor",
+    init: function () {
         const element = $(this);
         const lang = element.data('language');
         const toolbarAttr = element.data('toolbar');
@@ -259,24 +353,33 @@ function bindObservers(bind_element) {
             resetCss: true,
             linkTargets: ['_blank']
         });
-    });
-    jQuery(bind_element).find(".ajaxAutoCompleter").each(function () {
+    }
+});
+OfbizUI.register('ajax-autocompleter', {
+    selector: ".ajaxAutoCompleter",
+    init: function () {
         var element = jQuery(this);
         var ajaxUrl = element.data("ajax-url");
         var showDescription = element.data("show-description");
         var defaultMinLength = element.data("default-minlength");
         var defaultDelay = element.data("default-delay");
         ajaxAutoCompleter(ajaxUrl, showDescription, defaultMinLength, defaultDelay);
-    });
-    jQuery(bind_element).find("[data-inplace-editor-url]").each(function () {
+    }
+});
+OfbizUI.register('inplace-editor', {
+    selector: "[data-inplace-editor-url]",
+    init: function () {
         var element = jQuery(this);
         var id = element.attr("id");
         var url = element.data("inplace-editor-url");
         var params = element.data("inplace-editor-params");
         ajaxInPlaceEditDisplayField(id, url, (new Function("return " + params + ";")()));
-    });
+    }
+});
 
-    jQuery(bind_element).find("[data-lookup-presentation]").each(function () {
+OfbizUI.register('lookup', {
+    selector: "[data-lookup-presentation]",
+    init: function () {
         var element = jQuery(this);
         var form = getForm(this);
         var formName = form.attr("name");
@@ -370,21 +473,38 @@ function bindObservers(bind_element) {
         if (ajaxEnabled && presentation && presentation == "window") {
             ajaxAutoCompleter(ajaxUrl, showDescription, defaultMinLength, defaultDelay);
         }
-    });
-    jQuery(bind_element).find("[data-focus-field]").each(function () {
+    }
+});
+OfbizUI.register('focus-field', {
+    selector: "[data-focus-field]",
+    init: function () {
         var element = jQuery(this);
         var focusField = element.data("focus-field");
         element.find("[name=" + focusField + "]").focus();
-    });
-    jQuery(bind_element).find(".date-time-picker").each(function () {
+    }
+});
+OfbizUI.register('date-time-picker', {
+    selector: ".date-time-picker",
+    init: function () {
         initDateTimePicker(this);
-    });
-    jQuery(bind_element).find('.fieldgroup  li.collapsed, .fieldgroup  li.expanded').each(function (_) {
+    }
+});
+OfbizUI.register('collapsible-fieldgroup', {
+    selector: '.fieldgroup  li.collapsed, .fieldgroup  li.expanded',
+    init: function (_) {
         const el = jQuery(this);
         el.on('click', function (_) {
             toggleCollapsiblePanel(el, el.data('collapsible-area-id'), el.data('expand-tooltip'), el.data('collapse-tooltip'));
         });
-    });
+    }
+});
+
+/* bindObservers: historical name of OfbizUI.init, kept for the code that calls it (modal, drawer, applications).
+   bindObservers("sectionSelector") initialises the widgets of a section that was updated by ajax.
+   sectionSelector can be Id, Class and Element name.
+*/
+function bindObservers(bind_element) {
+    OfbizUI.init(bind_element);
 }
 
 function initDateTimePicker(self) {

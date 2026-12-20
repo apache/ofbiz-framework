@@ -1,0 +1,170 @@
+/*
+ * Licensed to the Apache Software Foundation (ASF) under one
+ * or more contributor license agreements.  See the NOTICE file
+ * distributed with this work for additional information
+ * regarding copyright ownership.  The ASF licenses this file
+ * to you under the Apache License, Version 2.0 (the
+ * "License"); you may not use this file except in compliance
+ * with the License.  You may obtain a copy of the License at
+ *
+ * http://www.apache.org/licenses/LICENSE-2.0
+ *
+ * Unless required by applicable law or agreed to in writing,
+ * software distributed under the License is distributed on an
+ * "AS IS" BASIS, WITHOUT WARRANTIES OR CONDITIONS OF ANY
+ * KIND, either express or implied.  See the License for the
+ * specific language governing permissions and limitations
+ * under the License.
+ */
+
+/*
+ * The registry of the initialisers of the widgets (OfbizUI): registration, isolation of a failing initialiser,
+ * override by a theme, re-initialisation after an injection of HTML.
+ */
+import { describe, it, expect, beforeAll, beforeEach, afterEach, vi } from 'vitest';
+import { loadOfbizUtil } from './load-ofbiz-util.js';
+
+beforeAll(async () => {
+    await loadOfbizUtil();
+});
+
+const added = [];
+function register(name, definition) {
+    added.push(name);
+    OfbizUI.register(name, definition);
+}
+
+beforeEach(() => {
+    document.body.innerHTML = '';
+});
+
+afterEach(() => {
+    added.splice(0).forEach((name) => OfbizUI.unregister(name));
+    vi.restoreAllMocks();
+});
+
+describe('the initialisers of the widgets of the common theme', () => {
+    it('are registered, in the order in which they ran before the registry existed', () => {
+        expect(OfbizUI.names()).toEqual([
+            'select-all-initial', 'mask', 'combobox', 'other-field', 'visual-editor', 'ajax-autocompleter',
+            'inplace-editor', 'lookup', 'focus-field', 'date-time-picker', 'collapsible-fieldgroup',
+        ]);
+    });
+});
+
+describe('OfbizUI.init', () => {
+    it('calls the initialiser for every matching element below the root, with the element as `this` and as argument', () => {
+        document.body.innerHTML = '<div id="root"><span class="probe" id="a"></span><p><span class="probe" id="b"></span></p></div><span class="probe" id="outside"></span>';
+        const seen = [];
+        register('probe', { selector: '.probe', init: function (el) { seen.push([this.id, el.id]); } });
+        OfbizUI.init('#root');
+        expect(seen).toEqual([['a', 'a'], ['b', 'b']]);
+    });
+
+    it('does not initialise the root itself, only what is below it (as bindObservers always did)', () => {
+        document.body.innerHTML = '<div id="root" class="probe"></div>';
+        const init = vi.fn();
+        register('probe', { selector: '.probe', init });
+        OfbizUI.init('#root');
+        expect(init).not.toHaveBeenCalled();
+    });
+
+    it('accepts a selector, an element or a jQuery object, and defaults to the body', () => {
+        document.body.innerHTML = '<div id="root"><i class="probe"></i></div>';
+        const init = vi.fn();
+        register('probe', { selector: '.probe', init });
+        OfbizUI.init('#root');
+        OfbizUI.init(document.getElementById('root'));
+        OfbizUI.init(jQuery('#root'));
+        OfbizUI.init();
+        expect(init).toHaveBeenCalledTimes(4);
+    });
+
+    it('runs the `run` initialisers once per call', () => {
+        const run = vi.fn();
+        register('once', { run });
+        document.body.innerHTML = '<div id="root"><b></b><b></b></div>';
+        OfbizUI.init('#root');
+        expect(run).toHaveBeenCalledTimes(1);
+    });
+
+    it('isolates a failing initialiser: it is reported and the other initialisers and elements still run', () => {
+        const error = vi.spyOn(console, 'error').mockImplementation(() => {});
+        document.body.innerHTML = '<div id="root"><i class="boom"></i><i class="boom"></i><i class="fine"></i></div>';
+        const fine = vi.fn();
+        const afterBoom = vi.fn();
+        register('boom', { selector: '.boom', init() { throw new Error('broken widget'); } });
+        register('fine', { selector: '.fine', init: fine });
+        register('after-boom', { selector: '.boom', init: afterBoom });
+        OfbizUI.init('#root');
+        expect(fine).toHaveBeenCalledTimes(1);
+        expect(afterBoom).toHaveBeenCalledTimes(2);
+        expect(error).toHaveBeenCalledTimes(2);
+        expect(error.mock.calls[0][0]).toContain('"boom"');
+    });
+
+    it('isolates a failing `run` initialiser', () => {
+        const error = vi.spyOn(console, 'error').mockImplementation(() => {});
+        const after = vi.fn();
+        register('failing-run', { run() { throw new Error('nope'); } });
+        register('after-run', { run: after });
+        OfbizUI.init(document.body);
+        expect(after).toHaveBeenCalledTimes(1);
+        expect(error).toHaveBeenCalledTimes(1);
+    });
+});
+
+describe('override and unregister', () => {
+    it('override replaces an initialiser and keeps its place in the order', () => {
+        document.body.innerHTML = '<div id="root"><i class="probe"></i></div>';
+        const first = vi.fn();
+        const second = vi.fn();
+        register('probe', { selector: '.probe', init: first });
+        register('probe-after', { selector: '.probe', init() {} });
+        OfbizUI.override('probe', { selector: '.probe', init: second });
+        OfbizUI.init('#root');
+        expect(first).not.toHaveBeenCalled();
+        expect(second).toHaveBeenCalledTimes(1);
+        const names = OfbizUI.names();
+        expect(names.indexOf('probe')).toBeLessThan(names.indexOf('probe-after'));
+        expect(names.filter((n) => n === 'probe')).toHaveLength(1);
+    });
+
+    it('a theme can replace the date picker initialiser of the common theme', () => {
+        const original = OfbizUI.names().indexOf('date-time-picker');
+        const replacement = vi.fn();
+        document.body.innerHTML = '<div id="root"><input class="date-time-picker"></div>';
+        OfbizUI.override('date-time-picker', { selector: '.date-time-picker', init: replacement });
+        OfbizUI.init('#root');
+        expect(replacement).toHaveBeenCalledTimes(1);
+        expect(OfbizUI.names().indexOf('date-time-picker')).toBe(original);
+    });
+
+    it('unregister removes an initialiser', () => {
+        const init = vi.fn();
+        register('probe', { selector: '.probe', init });
+        OfbizUI.unregister('probe');
+        document.body.innerHTML = '<i class="probe"></i>';
+        OfbizUI.init();
+        expect(init).not.toHaveBeenCalled();
+    });
+});
+
+describe('re-initialisation after an injection of HTML', () => {
+    it('bindObservers (historical name) is OfbizUI.init', () => {
+        document.body.innerHTML = '<div id="root"><i class="probe"></i></div>';
+        const init = vi.fn();
+        register('probe', { selector: '.probe', init });
+        bindObservers('#root');
+        expect(init).toHaveBeenCalledTimes(1);
+    });
+
+    it('the event ofbiz:content-loaded initialises the part of the page it comes from', () => {
+        document.body.innerHTML = '<div id="area"><i class="probe"></i></div><div id="other"><i class="probe"></i></div>';
+        const init = vi.fn();
+        register('probe', { selector: '.probe', init });
+        document.getElementById('area').dispatchEvent(new CustomEvent('ofbiz:content-loaded', { bubbles: true }));
+        expect(init).toHaveBeenCalledTimes(1);
+        expect(init.mock.contexts[0].parentElement.id).toBe('area');
+    });
+});
