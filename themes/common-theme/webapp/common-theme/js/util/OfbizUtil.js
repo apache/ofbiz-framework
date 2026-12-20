@@ -207,11 +207,12 @@ function initializeEvents() {
    OfbizUI.unregister(name)                   : removes an initialiser
    OfbizUI.names()                            : the names of the initialisers, in the order they run
 */
+// window.OfbizUI is called by the themes, the plugins and the tests: a global declared with var, not a const
 var OfbizUI = (function () {
-    var initialisers = [];
+    const initialisers = [];
 
     function indexOf(name) {
-        for (var i = 0; i < initialisers.length; i++) {
+        for (let i = 0; i < initialisers.length; i++) {
             if (initialisers[i].name === name) {
                 return i;
             }
@@ -226,8 +227,8 @@ var OfbizUI = (function () {
     }
 
     function register(name, definition) {
-        var entry = { name: name, selector: definition.selector, init: definition.init, run: definition.run };
-        var index = indexOf(name);
+        const entry = { name: name, selector: definition.selector, init: definition.init, run: definition.run };
+        const index = indexOf(name);
         if (index >= 0) {
             initialisers[index] = entry;
         } else {
@@ -236,15 +237,15 @@ var OfbizUI = (function () {
     }
 
     function unregister(name) {
-        var index = indexOf(name);
+        const index = indexOf(name);
         if (index >= 0) {
             initialisers.splice(index, 1);
         }
     }
 
     function init(root) {
-        var $root = jQuery(root || 'body');
-        initialisers.slice().forEach(function (entry) {
+        const $root = jQuery(root || 'body');
+        initialisers.slice().forEach((entry) => {
             try {
                 if (entry.run) {
                     entry.run($root);
@@ -269,15 +270,13 @@ var OfbizUI = (function () {
         override: register,
         unregister: unregister,
         init: init,
-        names: function () {
-            return initialisers.map(function (entry) { return entry.name; });
-        }
+        names: () => initialisers.map((entry) => entry.name)
     };
 }());
 
 // an area that was filled by something else than the helpers of this file can ask for its widgets to be initialised:
 //   element.dispatchEvent(new CustomEvent('ofbiz:content-loaded', { bubbles: true }));
-document.addEventListener('ofbiz:content-loaded', function (event) {
+document.addEventListener('ofbiz:content-loaded', (event) => {
     OfbizUI.init(event.target);
 });
 
@@ -293,7 +292,7 @@ OfbizUI.register('select-all-initial', {
 OfbizUI.register('mask', {
     selector: "[data-mask]",
     init: function () {
-        var element = jQuery(this);
+        const element = jQuery(this);
         element.inputmask(element.data('mask'));
     }
 });
@@ -306,23 +305,23 @@ OfbizUI.register('combobox', {
 OfbizUI.register('other-field', {
     selector: '[data-other-field-name]',
     init: function () {
-        var element = jQuery(this);
-        var otherFieldName = element.data("other-field-name");
-        var otherFieldValue = element.data("other-field-value");
-        var otherFieldSize = element.data("other-field-size");
-        var disabled = true;
+        const element = jQuery(this);
+        const otherFieldName = element.data("other-field-name");
+        const otherFieldValue = element.data("other-field-value");
+        const otherFieldSize = element.data("other-field-size");
+        let disabled = true;
         if (other_choice(this))
             disabled = false;
-        var $input = jQuery("<input>", { type: "text", name: otherFieldName })
+        const $input = jQuery("<input>", { type: "text", name: otherFieldName })
             .attr("size", otherFieldSize)
             .val(otherFieldValue)
-            .on("focus", function (e) {
+            .on("focus", (e) => {
                 check_choice(element);
             })
             .css('visibility', 'hidden');
         $input.prop("disabled", disabled);
         $input.insertAfter(element.closest(".ui-widget"));
-        element.on("change", function (e) {
+        element.on("change", (e) => {
             process_choice(element[0], $input);
         })
     }
@@ -353,21 +352,21 @@ OfbizUI.register('visual-editor', {
 OfbizUI.register('ajax-autocompleter', {
     selector: ".ajaxAutoCompleter",
     init: function () {
-        var element = jQuery(this);
-        var ajaxUrl = element.data("ajax-url");
-        var showDescription = element.data("show-description");
-        var defaultMinLength = element.data("default-minlength");
-        var defaultDelay = element.data("default-delay");
+        const element = jQuery(this);
+        const ajaxUrl = element.data("ajax-url");
+        const showDescription = element.data("show-description");
+        const defaultMinLength = element.data("default-minlength");
+        const defaultDelay = element.data("default-delay");
         ajaxAutoCompleter(ajaxUrl, showDescription, defaultMinLength, defaultDelay);
     }
 });
 OfbizUI.register('inplace-editor', {
     selector: "[data-inplace-editor-url]",
     init: function () {
-        var element = jQuery(this);
-        var id = element.attr("id");
-        var url = element.data("inplace-editor-url");
-        var params = element.data("inplace-editor-params");
+        const element = jQuery(this);
+        const id = element.attr("id");
+        const url = element.data("inplace-editor-url");
+        const params = element.data("inplace-editor-params");
         ajaxInPlaceEditDisplayField(id, url, (new Function("return " + params + ";")()));
     }
 });
@@ -375,73 +374,71 @@ OfbizUI.register('inplace-editor', {
 OfbizUI.register('lookup', {
     selector: "[data-lookup-presentation]",
     init: function () {
-        var element = jQuery(this);
-        var form = getForm(this);
-        var formName = form.attr("name");
+        const element = jQuery(this);
+        const form = getForm(this);
+        const formName = form.attr("name");
         if (!formName) {
             console.log("Developer: For lookups to work you must provide a form name!");
             return;
         }
-        var presentation = element.data("lookup-presentation");
-        var ajaxEnabled = element.data("lookup-ajax-enabled");
-        var ajaxUrl = element.data("lookup-ajax-url");
-        var showDescription = element.data("lookup-show-description");
+        const presentation = element.data("lookup-presentation");
+        const ajaxEnabled = element.data("lookup-ajax-enabled");
+        const ajaxUrl = element.data("lookup-ajax-url");
+        const showDescription = element.data("lookup-show-description");
 
-        var defaultMinLength = element.data("lookup-default-minlength");
-        var defaultDelay = element.data("lookup-default-delay");
-        var descriptionFieldName = element.data("lookup-description-field");
+        const defaultMinLength = element.data("lookup-default-minlength");
+        const defaultDelay = element.data("lookup-default-delay");
+        const descriptionFieldName = element.data("lookup-description-field");
 
         if (presentation && presentation === "window" && descriptionFieldName) {
-            var descriptionField = form.find("input[name=" + descriptionFieldName + "]").get(0);
-            var fieldFormname = element.data("lookup-field-formname");
-            var lookupArgs = element.data("lookup-args");
-            var args = [];
+            const descriptionField = form.find("input[name=" + descriptionFieldName + "]").get(0);
+            const fieldFormname = element.data("lookup-field-formname");
+            const lookupArgs = element.data("lookup-args");
+            const args = [];
             if (lookupArgs) {
-                jQuery.each(lookupArgs.split(', '), function (index, value) {
-                    var argValue = form.find("input[name=" + value + "]").get(0).value;
+                jQuery.each(lookupArgs.split(', '), (index, value) => {
+                    const argValue = form.find("input[name=" + value + "]").get(0).value;
                     args.push(argValue);
                 });
             }
 
-            var argList = [this, descriptionField, fieldFormname, presentation];
-            argList = argList.concat(args);
-            var $a = jQuery("<a/>").on("click", function () {
+            const argList = [this, descriptionField, fieldFormname, presentation].concat(args);
+            const $a = jQuery("<a/>").on("click", () => {
                 call_fieldlookup3.apply(null, argList);
             });
             element.parent().append($a);
 
         } else if (presentation && presentation === "window") {
-            var fieldFormname = element.data("lookup-field-formname");
-            var lookupArgs = element.data("lookup-args");
-            var args = [];
+            const fieldFormname = element.data("lookup-field-formname");
+            const lookupArgs = element.data("lookup-args");
+            const args = [];
             if (lookupArgs) {
-                jQuery.each(lookupArgs.split(', '), function (index, value) {
-                    var argValue = form.find("input[name=" + value + "]").get(0).value;
+                jQuery.each(lookupArgs.split(', '), (index, value) => {
+                    const argValue = form.find("input[name=" + value + "]").get(0).value;
                     args.push(argValue);
                 });
             }
 
-            var argList = [this, fieldFormname, presentation];
-            argList = argList.concat(args);
-            var $a = jQuery("<a/>").on("click", function () {
+            const argList = [this, fieldFormname, presentation].concat(args);
+            const $a = jQuery("<a/>").on("click", () => {
                 call_fieldlookup2.apply(null, argList);
             });
             element.parent(".field-lookup").append($a);
         } else {
-            var lookupOptionalTarget = element.data("lookup-optional-target");
-            var dialogOptionalTarget = undefined;
+            const lookupOptionalTarget = element.data("lookup-optional-target");
+            let dialogOptionalTarget;
             if (lookupOptionalTarget)
                 dialogOptionalTarget = form.find("input[name=" + element.data("lookup-optional-target") + "]").get(0);
-            var lookupArgs = element.data("lookup-args");
-            var args = [];
+            const lookupArgs = element.data("lookup-args");
+            const args = [];
             if (lookupArgs) {
-                jQuery.each(lookupArgs.split(', '), function (index, value) {
-                    var argElement = form.find("input[name=" + value + "]").get(0);
+                jQuery.each(lookupArgs.split(', '), (index, value) => {
+                    const argElement = form.find("input[name=" + value + "]").get(0);
                     args.push(argElement);
                 });
             }
 
-            var options = {
+            const options = {
                 requestUrl: element.data("lookup-request-url"),
                 inputFieldId: this.id,
                 dialogTarget: this,
@@ -460,7 +457,7 @@ OfbizUI.register('lookup', {
             };
             new Lookup(options).init();
         }
-        element.siblings(".clearField").on("click", function () {
+        element.siblings(".clearField").on("click", () => {
             element.val("");
             jQuery('#' + element.attr('id') + '_lookupDescription').html('');
         });
@@ -473,8 +470,8 @@ OfbizUI.register('lookup', {
 OfbizUI.register('focus-field', {
     selector: "[data-focus-field]",
     init: function () {
-        var element = jQuery(this);
-        var focusField = element.data("focus-field");
+        const element = jQuery(this);
+        const focusField = element.data("focus-field");
         element.find("[name=" + focusField + "]").focus();
     }
 });
@@ -488,7 +485,7 @@ OfbizUI.register('collapsible-fieldgroup', {
     selector: '.fieldgroup  li.collapsed, .fieldgroup  li.expanded',
     init: function (_) {
         const el = jQuery(this);
-        el.on('click', function (_) {
+        el.on('click', (_) => {
             toggleCollapsiblePanel(el, el.data('collapsible-area-id'), el.data('expand-tooltip'), el.data('collapse-tooltip'));
         });
     }
@@ -509,17 +506,17 @@ function bindObservers(bind_element) {
    zone play no part (see front-tests/e2e/dates-locale-timezone.spec.js). The language of the calendar comes from the
    files that HeadResources.ftl loads for the language of the user. */
 function initDateTimePicker(self) {
-    var element = jQuery(self);
-    var id = element.attr("id");
-    var element_i18n = jQuery("#" + id + "_i18n");
-    var shortDate = element.data("shortdate");
-    var ofbizFormat = shortDate ? /^\d{4}-\d{2}-\d{2}$/ : /^\d{4}-\d{2}-\d{2} \d{2}:\d{2}:\d{2}(\.\d{1,3})?$/;
+    const element = jQuery(self);
+    const id = element.attr("id");
+    const element_i18n = jQuery("#" + id + "_i18n");
+    const shortDate = element.data("shortdate");
+    const ofbizFormat = shortDate ? /^\d{4}-\d{2}-\d{2}$/ : /^\d{4}-\d{2}-\d{2} \d{2}:\d{2}:\d{2}(\.\d{1,3})?$/;
 
-    element.change(function () {
+    element.change(() => {
         element_i18n.val(element.val());
     });
-    element_i18n.change(function () {
-        var value = jQuery.trim(element_i18n.val());
+    element_i18n.change(() => {
+        const value = jQuery.trim(element_i18n.val());
         if (value === "" || ofbizFormat.test(value)) {
             element.val(value);
         } else {
