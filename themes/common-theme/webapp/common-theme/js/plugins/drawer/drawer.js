@@ -52,6 +52,8 @@
             method: 'GET',
             success: function (html) {
                 $body.html(html);
+                // initialise the widgets of the loaded content (date pickers, lookups, drop-downs...), as the modal does
+                bindObservers($body);
             },
             error: function () {
                 $body.html('<p class="drawer-error">Erreur lors du chargement.</p>');
