@@ -168,3 +168,47 @@ describe('re-initialisation after an injection of HTML', () => {
         expect(init.mock.contexts[0].parentElement.id).toBe('area');
     });
 });
+
+describe('setLookDescription and the options of a theme', () => {
+    const lookup = '<div class="field-lookup"><input id="partyId" type="text"></div>';
+    const original = () => OfbizUI.options.formatLookupDescription;
+    let saved;
+
+    beforeEach(() => {
+        saved = original();
+    });
+    afterEach(() => {
+        OfbizUI.options.formatLookupDescription = saved;
+    });
+
+    it('shows the description as it is, in a span with the class tooltip, next to the field', () => {
+        document.body.innerHTML = lookup;
+        setLookDescription('partyId', 'Some Company [DemoParty]', '', '', true);
+        expect(document.querySelector('.field-lookup span.tooltip#partyId_lookupDescription').innerHTML).toBe('Some Company');
+    });
+
+    it('updates the description element that already exists', () => {
+        document.body.innerHTML = lookup;
+        setLookDescription('partyId', 'First [1]', '', '', true);
+        setLookDescription('partyId', 'Second [2]', '', '', true);
+        expect(document.querySelectorAll('#partyId_lookupDescription')).toHaveLength(1);
+        expect(document.getElementById('partyId_lookupDescription').innerHTML).toBe('Second');
+    });
+
+    it('a theme formats the description with OfbizUI.options.formatLookupDescription (helveticus: in a paragraph)', () => {
+        OfbizUI.options.formatLookupDescription = (description) => '<p>' + description + '</p>';
+        document.body.innerHTML = lookup;
+        setLookDescription('partyId', 'Some Company [DemoParty]', '', '', true);
+        expect(document.getElementById('partyId_lookupDescription').innerHTML).toBe('<p>Some Company</p>');
+        setLookDescription('partyId', 'Other [X]', '', '', true);
+        expect(document.getElementById('partyId_lookupDescription').innerHTML).toBe('<p>Other</p>');
+    });
+
+    it('does nothing without a field id or a description, and outside a lookup', () => {
+        document.body.innerHTML = '<input id="plain">';
+        setLookDescription('', 'x [1]', '', '', true);
+        setLookDescription('plain', '', '', '', true);
+        setLookDescription('plain', 'x [1]', '', '', true);
+        expect(document.querySelector('.tooltip')).toBeNull();
+    });
+});

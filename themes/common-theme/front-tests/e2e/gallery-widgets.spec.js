@@ -174,6 +174,14 @@ test.describe('periodic refresh', () => {
     });
 });
 
+test.describe('theme options', () => {
+    // helveticus used to replace setLookDescription by a copy of it that adds a paragraph: it is an option of OfbizUI now
+    test('the description of a lookup is shown in a paragraph in helveticus only', async ({ page, theme }) => {
+        const formatted = await page.evaluate(() => OfbizUI.options.formatLookupDescription('Some Company'));
+        expect(formatted).toBe(theme === 'HELVETICUS_EMERALD' ? '<p>Some Company</p>' : 'Some Company');
+    });
+});
+
 test.describe('lookups and autocompletion', () => {
     test('lookup (layer): search in the dialog and pick a result', async ({ page }) => {
         await lookupButton(page, 'userLoginId').click();

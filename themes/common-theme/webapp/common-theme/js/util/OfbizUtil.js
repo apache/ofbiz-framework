@@ -265,7 +265,14 @@ var OfbizUI = (function () {
         });
     }
 
+    // what a theme can set (after OfbizUtil.js, for instance in its own script of VT_FTR_JAVASCRIPT) to adapt the widgets
+    const options = {
+        // the HTML of the description that a lookup shows next to its field, from the text of the description
+        formatLookupDescription: (description) => description
+    };
+
     return {
+        options: options,
         register: register,
         override: register,
         unregister: unregister,
@@ -1101,32 +1108,32 @@ function setLookDescription(textFieldId, description, params, formName, showDesc
         return;
     }
     if (description) {
-        var start = description.lastIndexOf(' [');
+        let start = description.lastIndexOf(' [');
         if (start != -1) {
             description = description.substring(0, start);
 
             // This sets a (possibly hidden) dependent field if a description-field-name is provided
-            var dependentField = params.substring(params.indexOf("searchValueFieldName"));
+            let dependentField = params.substring(params.indexOf("searchValueFieldName"));
             dependentField = jQuery("#" + formName + "_" + dependentField.substring(dependentField.indexOf("=") + 1));
-            var dependentFieldValue = description.substring(0, description.lastIndexOf(' '))
+            const dependentFieldValue = description.substring(0, description.lastIndexOf(' '));
             if (dependentField.length) {
                 dependentField.val(dependentFieldValue);
                 dependentField.trigger("change"); // let the 'hidden' field know its been changed
             }
         }
-        var lookupWrapperEl = jQuery("#" + textFieldId).closest('.field-lookup');
+        const lookupWrapperEl = jQuery("#" + textFieldId).closest('.field-lookup');
         if (lookupWrapperEl.length) {
             if (start == -1 && showDescription) {
-                var start = description.indexOf(' ');
+                start = description.indexOf(' ');
                 if (start != -1 && description.indexOf('<script type="text/javascript">') == -1) {
                     description = description.substring(start);
                 }
             }
-            tooltipElement = jQuery("#" + textFieldId + '_lookupDescription')
+            let tooltipElement = jQuery("#" + textFieldId + '_lookupDescription');
             if (!tooltipElement.length) {
                 tooltipElement = jQuery("<span id='" + textFieldId + "_lookupDescription' class='tooltip'></span>");
             }
-            tooltipElement.html(description);
+            tooltipElement.html(OfbizUI.options.formatLookupDescription(description));
             lookupWrapperEl.append(tooltipElement);
         }
     }
