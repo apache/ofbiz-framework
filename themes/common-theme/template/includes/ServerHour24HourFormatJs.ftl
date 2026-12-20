@@ -18,25 +18,27 @@ under the License.
 -->
 <script type="text/javascript">
     jQuery(document).ready(function () {
-        window.setInterval(function () {
-            clock()
-        }, 1000);
-        var serverTimestamp = 0;
-        var date;
+        var formatter, offset;
 
+        // Server wall-clock time, "yyyy-MM-dd HH:mm:ss", in the server time zone (Intl, no library needed)
         function clock() {
-            if (jQuery("#${clockField}").text() === "${uiLabelMap.CommonServerHour}:") {
+            if (!formatter) {
                 waitSpinnerShow();
-                serverTimestamp = getServiceResult("getServerTimestampAsLong")['serverTimestamp'];
-                serverTimeZone = getServiceResult("getServerTimeZone")['serverTimeZone'];
-                ;
-                initTimeZone();
-                date = new timezoneJS.Date(serverTimestamp, serverTimeZone);
+                var serverTimestamp = getServiceResult("getServerTimestampAsLong")['serverTimestamp'];
+                var serverTimeZone = getServiceResult("getServerTimeZone")['serverTimeZone'];
+                offset = serverTimestamp - Date.now();
+                var options = {year: 'numeric', month: '2-digit', day: '2-digit',
+                    hour: '2-digit', minute: '2-digit', second: '2-digit', hourCycle: 'h23'};
+                try {
+                    formatter = new Intl.DateTimeFormat('sv-SE', Object.assign({timeZone: serverTimeZone}, options));
+                } catch (e) {
+                    // time zone id unknown to the browser: fall back on the browser time zone
+                    formatter = new Intl.DateTimeFormat('sv-SE', options);
+                }
                 waitSpinnerHide();
-            } else {
-                date.setSeconds(date.getSeconds() + 1);
             }
-            jQuery("#${clockField}").text("${uiLabelMap.CommonServerHour}: " + date.toString());
+            jQuery("#${clockField}").text("${uiLabelMap.CommonServerHour}: " + formatter.format(new Date(Date.now() + offset)));
         }
+        window.setInterval(clock, 1000);
     })
 </script>
