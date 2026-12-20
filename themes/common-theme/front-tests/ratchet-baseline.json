@@ -16,10 +16,10 @@
     "vendoredBytes": 1281260
   },
   "applications": {
-    "importLibrary": 6,
-    "hardcodedLibPath": 22,
+    "importLibrary": 0,
+    "hardcodedLibPath": 17,
     "generatedLangMapping": 0,
-    "layoutSettingsJavaScripts": 20,
+    "layoutSettingsJavaScripts": 23,
     "scriptTagInFtl": 106,
     "inlineHandlerInFtl": 523,
     "javascriptInXml": 139,
@@ -32,10 +32,10 @@
     "vendoredBytes": 0
   },
   "plugins": {
-    "importLibrary": 1,
+    "importLibrary": 0,
     "hardcodedLibPath": 7,
     "generatedLangMapping": 0,
-    "layoutSettingsJavaScripts": 18,
+    "layoutSettingsJavaScripts": 19,
     "scriptTagInFtl": 45,
     "inlineHandlerInFtl": 242,
     "javascriptInXml": 12,
