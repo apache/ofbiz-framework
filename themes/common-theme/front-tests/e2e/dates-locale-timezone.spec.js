@@ -233,14 +233,32 @@ test.describe('what the server accepts and does with the hours of the time zone 
         expect(echoDate.ok).toBe(false);
     });
 
-    // KNOWN DEFECT (to be fixed with the date widgets): the visible text field is not wired to the value that is posted,
-    // what a user types is lost silently (initDateTimePicker, fallback branch: `self` is the value input itself).
-    test.fail('a date typed in the visible text field is what gets posted', async ({ page }) => {
+    // The visible text field is wired to the value that is posted (it was not: what a user typed was lost silently).
+    test('a date typed in the visible text field is what gets posted, and the server reads it', async ({ page }) => {
         const visible = dateTextInput(page, 'tsField');
         await visible.fill('2024-05-02 14:45:00');
         await visible.blur();
         const posted = await submitDatesForm(page);
-        expect(posted.tsField).toMatch(/^2024-05-02 14:45:00/);
+        expect(posted.tsField).toBe('2024-05-02 14:45:00');
+        const echo = await readEcho(page, { tsField: posted.tsField, dateField: posted.dateField, timeField: posted.timeField });
+        expect(echo.epoch).toBe(wallClockToEpoch('2024-05-02 14:45:00', 'Europe/Paris'));
+    });
+
+    test('a text that is not in the OFBiz format is not posted: the field goes back to its last valid value', async ({ page }) => {
+        const visible = dateTextInput(page, 'dateField');
+        await visible.fill('15/03/2024');
+        await visible.blur();
+        await expect(visible).toHaveValue('2024-03-15');
+        const posted = await submitDatesForm(page);
+        expect(posted.dateField).toBe('2024-03-15');
+    });
+
+    test('an emptied date field posts an empty value', async ({ page }) => {
+        const visible = dateTextInput(page, 'dateField');
+        await visible.fill('');
+        await visible.blur();
+        const posted = await submitDatesForm(page);
+        expect(posted.dateField).toBe('');
     });
 });
 

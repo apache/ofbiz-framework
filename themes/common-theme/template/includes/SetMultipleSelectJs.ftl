@@ -22,41 +22,33 @@ jQuery(document).ready(function () {
     <#if asm_multipleSelectForm?? && asm_formSize??>
     jQuery("#${asm_multipleSelectForm}").css({"width": "${asm_formSize!700}px", "position": "relative"});
     </#if>
-    var libraryFiles = ["/common/js/node_modules/select2/dist/js/select2.full.min.js",
-        "/common/js/node_modules/select2/dist/css/select2.min.css"];
-    importLibrary(libraryFiles, function(){
+    // select2 and the file of the language of the user are loaded with the scripts of the theme (HeadResources.ftl)
+    multiple = jQuery("#${asm_multipleSelect!}");
 
-        var langFile = ["<@jsLangFilesMap>select2</@jsLangFilesMap>"];
-        importLibrary(langFile, function(){
+    <#if asm_title??>
+    // set the dropdown "title" if??
+    multiple.attr('title', '${asm_title}');
+    </#if>
 
-            multiple = jQuery("#${asm_multipleSelect!}");
-
-            <#if asm_title??>
-            // set the dropdown "title" if??
-            multiple.attr('title', '${asm_title}');
-            </#if>
-
-            multiple.select2({
-                tags: true,
-                multiple: true,
-                lang: <#if userLogin??>'${userLogin.lastLocale!"en"}'<#else>"en"</#if>,
-                width: "50%"
-            });
-
-            <#if asm_relatedField??> <#-- can be used without related field -->
-            // track possible relatedField changes
-            // on initial focus (focus-field-name must be asm_relatedField) or if the field value changes, select related multi values.
-            typeValue = jQuery('#${asm_typeField}').val();
-            jQuery("#${asm_relatedField}").one('focus', function () {
-                selectMultipleRelatedValues('${asm_requestName}', '${asm_paramKey}', '${asm_relatedField}', '${asm_multipleSelect}', '${asm_type}', typeValue, '${asm_responseName}');
-            });
-            jQuery("#${asm_relatedField}").change(function () {
-                selectMultipleRelatedValues('${asm_requestName}', '${asm_paramKey}', '${asm_relatedField}', '${asm_multipleSelect}', '${asm_type}', typeValue, '${asm_responseName}');
-            });
-            selectMultipleRelatedValues('${asm_requestName}', '${asm_paramKey}', '${asm_relatedField}', '${asm_multipleSelect}', '${asm_type}', typeValue, '${asm_responseName}');
-            </#if>
-        });
+    multiple.select2({
+        tags: true,
+        multiple: true,
+        lang: <#if userLogin??>'${userLogin.lastLocale!"en"}'<#else>"en"</#if>,
+        width: "50%"
     });
+
+    <#if asm_relatedField??> <#-- can be used without related field -->
+    // track possible relatedField changes
+    // on initial focus (focus-field-name must be asm_relatedField) or if the field value changes, select related multi values.
+    typeValue = jQuery('#${asm_typeField}').val();
+    jQuery("#${asm_relatedField}").one('focus', function () {
+        selectMultipleRelatedValues('${asm_requestName}', '${asm_paramKey}', '${asm_relatedField}', '${asm_multipleSelect}', '${asm_type}', typeValue, '${asm_responseName}');
+    });
+    jQuery("#${asm_relatedField}").change(function () {
+        selectMultipleRelatedValues('${asm_requestName}', '${asm_paramKey}', '${asm_relatedField}', '${asm_multipleSelect}', '${asm_type}', typeValue, '${asm_responseName}');
+    });
+    selectMultipleRelatedValues('${asm_requestName}', '${asm_paramKey}', '${asm_relatedField}', '${asm_multipleSelect}', '${asm_type}', typeValue, '${asm_responseName}');
+    </#if>
 });
 </script>
 </#if>

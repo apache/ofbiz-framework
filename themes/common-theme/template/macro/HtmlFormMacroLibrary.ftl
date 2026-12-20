@@ -97,10 +97,6 @@ under the License.
 
 <#macro renderDateTimeField name className timeDropdownParamName defaultDateTimeString localizedIconTitle timeHourName timeMinutesName ampmName compositeType alert=false isTimeType=false isDateType=false amSelected=false pmSelected=false timeDropdown="" classString="" isTwelveHour=false hour1="" hour2="" minutes=0 shortDateInput="" title="" value="" size="" maxlength="" id="" formName="" mask="" event="" action="" step="" timeValues="" tabindex="" disabled=false isXMLHttpRequest=false>
   <span class="view-calendar">
-    <#local cultureInfo = Static["org.apache.ofbiz.common.JsLanguageFilesMappingUtil"].getFile("datejs", .locale)/>
-    <#local datePickerLang = Static["org.apache.ofbiz.common.JsLanguageFilesMappingUtil"].getFile("jquery", .locale)/>
-    <#local timePicker = "/common/js/node_modules/@chinchilla-software/jquery-ui-timepicker-addon/dist/jquery-ui-timepicker-addon.min.js,/common/js/node_modules/@chinchilla-software/jquery-ui-timepicker-addon/dist/jquery-ui-timepicker-addon.css"/>
-    <#local timePickerLang = Static["org.apache.ofbiz.common.JsLanguageFilesMappingUtil"].getFile("dateTime", .locale)/>
     <#if !isTimeType >
       <input type="text" name="${name}_i18n" <@renderClass className alert?c /> <@renderDisabled disabled />
         <#if tabindex?has_content> tabindex="${tabindex}"</#if>
@@ -119,10 +115,6 @@ under the License.
       <#if size?has_content> size="${size}"</#if><#rt/>
       <#if maxlength?has_content> maxlength="${maxlength}"</#if>
       <#if mask?has_content> data-mask="${mask}"</#if><#rt/>
-      <#if cultureInfo?has_content> data-cultureinfo="${cultureInfo}"</#if><#rt/>
-      <#if datePickerLang?has_content> data-datepickerlang="${datePickerLang}"</#if><#rt/>
-      <#if timePicker?has_content> data-timepicker="${timePicker}"</#if><#rt/>
-      <#if timePickerLang?has_content> data-timepickerlang="${timePickerLang}"</#if><#rt/>
       data-shortdate="${shortDateInput?string}"
       <#if id?has_content> id="${id}"</#if>/><#rt/>
     <#if timeDropdown?has_content && timeDropdown=="time-dropdown">
@@ -500,10 +492,6 @@ under the License.
     <#local className = className + " date-time-picker"/>
   </#if>
   <#local shortDateInput = isDateType/>
-  <#local cultureInfo = Static["org.apache.ofbiz.common.JsLanguageFilesMappingUtil"].getFile("datejs", .locale)/>
-  <#local datePickerLang = Static["org.apache.ofbiz.common.JsLanguageFilesMappingUtil"].getFile("jquery", .locale)/>
-  <#local timePicker = "/common/js/node_modules/@chinchilla-software/jquery-ui-timepicker-addon/dist/jquery-ui-timepicker-addon.min.js,/common/js/node_modules/@chinchilla-software/jquery-ui-timepicker-addon/dist/jquery-ui-timepicker-addon.css"/>
-  <#local timePickerLang = Static["org.apache.ofbiz.common.JsLanguageFilesMappingUtil"].getFile("dateTime", .locale)/>
   <span class="view-calendar">
     <#if language?matches("fr.*")>
       <select <@renderDisabled disabled /> <#if name?has_content> name="${name}_fld0_op"</#if> class="selectBox"><#rt/>
@@ -520,10 +508,6 @@ under the License.
         <#if size?has_content> size="${size}"</#if>
         <#if maxlength?has_content> maxlength="${maxlength}"</#if>
         <#if tabindex?has_content> tabindex="${tabindex}"</#if><#rt/>
-        <#if cultureInfo?has_content> data-cultureinfo="${cultureInfo}"</#if><#rt/>
-        <#if datePickerLang?has_content> data-datepickerlang="${datePickerLang}"</#if><#rt/>
-        <#if timePicker?has_content> data-timepicker="${timePicker}"</#if><#rt/>
-        <#if timePickerLang?has_content> data-timepickerlang="${timePickerLang}"</#if><#rt/>
          data-shortdate="${shortDateInput?string}"
     />
     <#if titleStyle?has_content>
@@ -555,10 +539,6 @@ under the License.
         <#if value2?has_content> value="${value2}"</#if>
         <#if size?has_content> size="${size}"</#if>
         <#if maxlength?has_content> maxlength="${maxlength}"</#if>
-        <#if cultureInfo?has_content> data-cultureinfo="${cultureInfo}"</#if><#rt/>
-        <#if datePickerLang?has_content> data-datepickerlang="${datePickerLang}"</#if><#rt/>
-        <#if timePicker?has_content> data-timePicker="${timePicker}"</#if><#rt/>
-        <#if timePickerLang?has_content> data-timepickerlang="${timePickerLang}"</#if><#rt/>
         data-shortdate="${shortDateInput?string}"
     /><#rt/>
     <#if titleStyle?has_content>

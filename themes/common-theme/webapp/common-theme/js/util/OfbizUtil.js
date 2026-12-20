@@ -293,13 +293,8 @@ OfbizUI.register('select-all-initial', {
 OfbizUI.register('mask', {
     selector: "[data-mask]",
     init: function () {
-        var self = this;
-        var libraryFiles = ["/common/js/node_modules/inputmask/dist/jquery.inputmask.min.js"];
-        importLibrary(libraryFiles, function () {
-            var element = jQuery(self);
-            var mask = element.data('mask');
-            element.inputmask(mask);
-        });
+        var element = jQuery(this);
+        element.inputmask(element.data('mask'));
     }
 });
 OfbizUI.register('combobox', {
@@ -507,103 +502,54 @@ function bindObservers(bind_element) {
     OfbizUI.init(bind_element);
 }
 
+/* Date and date-time fields: the value that is posted is in the hidden input (name), in the OFBiz format that the server
+   reads in the time zone of the user: "yyyy-MM-dd HH:mm:ss[.SSS]" or "yyyy-MM-dd" (shortdate). The visible input
+   (name_i18n) shows that same text: it is kept in sync both ways and a text that is not in the OFBiz format is not
+   posted, the field goes back to its last valid value. No Date object is involved, so the browser language and time
+   zone play no part (see front-tests/e2e/dates-locale-timezone.spec.js). The language of the calendar comes from the
+   files that HeadResources.ftl loads for the language of the user. */
 function initDateTimePicker(self) {
     var element = jQuery(self);
     var id = element.attr("id");
     var element_i18n = jQuery("#" + id + "_i18n");
     var shortDate = element.data("shortdate");
-    var libCultureInfo = [element.data("cultureinfo")];
-    importLibrary(libCultureInfo, function () {
-        //If language specific lib is found, use date / time converter else just copy the value fields
-        if (Date.CultureInfo != undefined) {
-            var dateFormat;
-            var ofbizTime;
-            if (shortDate) {
-                dateFormat = Date.CultureInfo.formatPatterns.shortDate;
-                ofbizTime = "yyyy-MM-dd";
-            } else {
-                dateFormat = Date.CultureInfo.formatPatterns.shortDate + " " + Date.CultureInfo.formatPatterns.longTime;
-                ofbizTime = "yyyy-MM-dd HH:mm:ss"
-            }
-            element_i18n.attr('title', dateFormat);
-            var initDate = element.val();
-            if (initDate != "") {
-                // The JS date parser doesn't understand the dot before ms in the date/time string. The ms here should be always 000
-                if (initDate.indexOf('.') != -1) {
-                    initDate = initDate.substring(0, initDate.indexOf('.'));
-                }
-                element.val(initDate);
-                var dateObj = Date.parseExact(initDate, ofbizTime);
-                var formatedObj = dateObj.toString(dateFormat);
-                element_i18n.val(formatedObj);
-            }
+    var ofbizFormat = shortDate ? /^\d{4}-\d{2}-\d{2}$/ : /^\d{4}-\d{2}-\d{2} \d{2}:\d{2}:\d{2}(\.\d{1,3})?$/;
 
-            element.change(function () {
-                var value = element.val();
-                var newValue = ""
-                if (value != "") {
-                    var dateObj = Date.parseExact(value, ofbizTime);
-                    newValue = dateObj.toString(dateFormat);
-                }
-                element_i18n.val(newValue);
-            });
-
-            element_i18n.change(function () {
-                var value = element_i18n.val();
-                var newValue = "";
-                var dateObj = Date.parseExact(value, dateFormat);
-                if (value != "" && dateObj !== null) {
-                    newValue = dateObj.toString(ofbizTime);
-                } else { // invalid input
-                    element_i18n.val("");
-                }
-                element.val(newValue);
-            });
+    element.change(function () {
+        element_i18n.val(element.val());
+    });
+    element_i18n.change(function () {
+        var value = jQuery.trim(element_i18n.val());
+        if (value === "" || ofbizFormat.test(value)) {
+            element.val(value);
         } else {
-            //fallback if no language specific js date file is found
-            element.change(function () {
-                element_i18n.val(self.value);
-            });
-            element_i18n.change(function () {
-                element.val(self.value);
-            });
+            element_i18n.val(element.val());
         }
     });
-    var libDatePickerLang = [element.data("datepickerlang")];
+
     if (shortDate) {
-        importLibrary(libDatePickerLang, function () {
-            element.datepicker({
-                showWeek: true,
-                showOn: 'button',
-                buttonImage: '',
-                buttonText: '',
-                buttonImageOnly: false,
-                dateFormat: 'yy-mm-dd'
-            })
+        element.datepicker({
+            showWeek: true,
+            showOn: 'button',
+            buttonImage: '',
+            buttonText: '',
+            buttonImageOnly: false,
+            dateFormat: 'yy-mm-dd'
         });
-    } else {
-        var libTimePicker = element.data("timepicker");
-        if (libTimePicker) {
-            libTimePicker = libTimePicker.split(",");
-            importLibrary(libTimePicker, function () {
-                var libDateTimePickerLang = libDatePickerLang.concat([element.data("timepickerlang")]);
-                importLibrary(libDateTimePickerLang, function () {
-                    element.datetimepicker({
-                        showSecond: true,
-                        // showMillisec: true,
-                        timeFormat: 'HH:mm:ss',
-                        stepHour: 1,
-                        stepMinute: 1,
-                        stepSecond: 1,
-                        showOn: 'button',
-                        buttonImage: '',
-                        buttonText: '',
-                        buttonImageOnly: false,
-                        dateFormat: 'yy-mm-dd'
-                    })
-                });
-            });
-        }
+    } else if (jQuery.fn.datetimepicker) {
+        element.datetimepicker({
+            showSecond: true,
+            // showMillisec: true,
+            timeFormat: 'HH:mm:ss',
+            stepHour: 1,
+            stepMinute: 1,
+            stepSecond: 1,
+            showOn: 'button',
+            buttonImage: '',
+            buttonText: '',
+            buttonImageOnly: false,
+            dateFormat: 'yy-mm-dd'
+        });
     }
 }
 
@@ -1379,26 +1325,24 @@ function ajaxInPlaceEditDisplayField(element, url, options) {
         jQuery(this).css('background-color', 'transparent');
     });
 
-    importLibrary(["/common/js/node_modules/jquery-jeditable/dist/jquery.jeditable.min.js"], function () {
-        jElement.editable(function (value, settings) {
-            // removes all line breaks from the value param, because the parseJSON Function can't work with line breaks
-            value = value.replace(/\n/g, " ");
-            value = value.replace(/\"/g, "&quot;");
+    jElement.editable(function (value, settings) {
+        // removes all line breaks from the value param, because the parseJSON Function can't work with line breaks
+        value = value.replace(/\n/g, " ");
+        value = value.replace(/\"/g, "&quot;");
 
-            var resultField = JSON.parse('{"' + settings.name + '":"' + value + '"}');
-            // merge both parameter objects together
-            jQuery.extend(settings.submitdata, resultField);
-            jQuery.ajax({
-                type: settings.method,
-                url: url,
-                data: settings.submitdata,
-                success: function (data) {
-                    // adding the new value to the field and make the modified field 'blink' a little bit to show the user that somethink have changed
-                    jElement.text(value).fadeOut(500).fadeIn(500).fadeOut(500).fadeIn(500).css('background-color', 'transparent');
-                }
-            });
-        }, options);
-    });
+        var resultField = JSON.parse('{"' + settings.name + '":"' + value + '"}');
+        // merge both parameter objects together
+        jQuery.extend(settings.submitdata, resultField);
+        jQuery.ajax({
+            type: settings.method,
+            url: url,
+            data: settings.submitdata,
+            success: function (data) {
+                // adding the new value to the field and make the modified field 'blink' a little bit to show the user that somethink have changed
+                jElement.text(value).fadeOut(500).fadeIn(500).fadeOut(500).fadeIn(500).css('background-color', 'transparent');
+            }
+        });
+    }, options);
 }
 
 // ===== End of Ajax Functions ===== //
