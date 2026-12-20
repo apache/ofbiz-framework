@@ -177,6 +177,13 @@ for (const combo of SESSIONS_AND_BROWSERS) {
             await expect(page.locator('#ui-datepicker-div .ui-datepicker-title')).toHaveText(combo.session.month);
         });
 
+        // CURRENT BEHAVIOUR: the display format of the date-range-picker is hard-coded (DD/MM/YYYY), whatever the locale.
+        test('date-range-picker: hard-coded display format, OFBiz format posted', async ({ page }) => {
+            await expect(dateTextInput(page, 'drpSingle')).toHaveValue('15/03/2024');
+            const posted = await submitDatesForm(page);
+            expect(posted.drpSingle).toBe('2024-03-15');
+        });
+
         // CURRENT BEHAVIOUR: the localized display (datejs) has never worked since the move to NPM, the visible text is a
         // copy of the posted one in every locale, while its tooltip (rendered by the server) announces a localized format.
         test('visible text of a date field (current: the OFBiz format, in every locale)', async ({ page }) => {
@@ -230,3 +237,36 @@ test.describe('what the server accepts and does with the hours of the time zone 
         expect(posted.tsField).toMatch(/^2024-05-02 14:45:00/);
     });
 });
+
+/*
+ * The date-range-picker goes through moment, i.e. through a Date of the BROWSER time zone. An hour that does not exist
+ * in the time zone of the browser (summer time change) is therefore moved forward by the browser before the post,
+ * whatever the time zone of the user: the wall clock the user typed is not what gets posted.
+ */
+async function pasteInto(page, name, text) {
+    await page.locator(`input[name="${name}_i18n"]`).evaluate((el, value) => {
+        const data = new DataTransfer();
+        data.setData('text/plain', value);
+        el.dispatchEvent(new ClipboardEvent('paste', { clipboardData: data, bubbles: true, cancelable: true }));
+    }, text);
+}
+
+for (const [label, browser, mustKeep] of [
+    ['browser in UTC (no summer time)', { locale: 'en-US', timezoneId: 'UTC' }, true],
+    ['browser in Europe/Paris', { locale: 'fr-FR', timezoneId: 'Europe/Paris' }, false],
+]) {
+    test.describe(`date-range-picker with an hour that does not exist in the browser time zone: ${label}`, () => {
+        test.use(browser);
+
+        test(mustKeep ? 'the wall clock typed is the one posted' : 'the wall clock typed is the one posted (KNOWN DEFECT)', async ({ page }) => {
+            test.fail(!mustKeep, 'moment moves 02:30 to 03:30 on 2024-03-31 in the browser time zone');
+            await setSession(page, { locale: 'en_US', timeZone: 'UTC' });
+            await page.goto(GALLERY_PATH);
+            await expect(page.locator('#gallery-dates')).toBeVisible();
+            await page.waitForLoadState('networkidle');
+            await pasteInto(page, 'drpSingleTime', '31/03/2024 02:30:00');
+            const posted = await submitDatesForm(page);
+            expect(posted.drpSingleTime).toBe('2024-03-31 02:30:00');
+        });
+    });
+}
