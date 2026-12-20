@@ -19,7 +19,7 @@
 
 import { test, expect, expectCleanDiagnostics } from './fixtures.js';
 import {
-    GALLERY_PATH, toast, modal, drawer, isDatePickerInitialized, pickDay, lookupButton, suggestions,
+    GALLERY_PATH, toast, modal, drawer, isDatePickerInitialized, pickDay, lookupButton, suggestions, dateTextInput,
     fieldGroupToggle, screenletToggle,
 } from './selectors.js';
 
@@ -137,6 +137,21 @@ test.describe('ajax areas: widgets are initialised after a DOM update', () => {
         await page.locator('#galleryAjaxOk').click();
         await expect(toast(page).filter({ hasText: 'Gallery: ajax success message' })).toBeVisible();
         await expect.poll(() => isDatePickerInitialized(page, 'areaTimestamp')).toBe(true);
+    });
+});
+
+test.describe('HTML that the page itself did not load through the helpers', () => {
+    // an application that fills an area with its own ajax call, or a script: the widgets are initialised all the same
+    test('a date field added to the page gets its date picker', async ({ page }) => {
+        await page.evaluate(() => {
+            const area = document.createElement('div');
+            area.id = 'observed-area';
+            area.innerHTML = '<span class="view-calendar"><input type="text" name="obsDate_i18n" id="obsDate_i18n" value="2024-03-15">'
+                + '<input type="hidden" name="obsDate" id="obsDate" class="date-time-picker" data-shortdate="true" value="2024-03-15"></span>';
+            document.querySelector('#gallery-ajax-area').appendChild(area);
+        });
+        await expect.poll(() => isDatePickerInitialized(page, 'obsDate')).toBe(true);
+        await expect(dateTextInput(page, 'obsDate')).toHaveValue('2024-03-15');
     });
 });
 

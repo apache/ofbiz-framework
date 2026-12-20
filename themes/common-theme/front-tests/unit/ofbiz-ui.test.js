@@ -247,3 +247,34 @@ describe('an element is initialised once', () => {
         expect(second).toHaveBeenCalledTimes(1);
     });
 });
+
+describe('OfbizUI.observe: HTML that something else puts in the page', () => {
+    const tick = () => new Promise((resolve) => setTimeout(resolve, 0));
+
+    it('initialises the added elements, including an added element that matches itself, once', async () => {
+        document.body.innerHTML = '<div id="area"></div>';
+        const seen = [];
+        register('probe', { selector: '.probe', init(el) { seen.push(el.id); } });
+        OfbizUI.observe(document.body);
+        document.getElementById('area').insertAdjacentHTML('beforeend', '<i class="probe" id="self"></i><p><i class="probe" id="inner"></i></p>');
+        await tick();
+        expect(seen.sort()).toEqual(['inner', 'self']);
+        document.getElementById('area').insertAdjacentHTML('beforeend', '<b></b>');
+        await tick();
+        expect(seen).toHaveLength(2);
+    });
+
+    it('does not run the initialisers of what is already initialised, and ignores removed nodes', async () => {
+        document.body.innerHTML = '<div id="area"><i class="probe" id="old"></i></div>';
+        const init = vi.fn();
+        register('probe', { selector: '.probe', init });
+        OfbizUI.init();
+        OfbizUI.observe(document.body);
+        const gone = document.createElement('i');
+        gone.className = 'probe';
+        document.getElementById('area').appendChild(gone);
+        gone.remove();
+        await tick();
+        expect(init).toHaveBeenCalledTimes(1);
+    });
+});

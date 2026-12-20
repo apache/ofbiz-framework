@@ -70,6 +70,8 @@ $(document).ready(function () {
     initializeEvents();
     // bindObservers will add observer on passed html section when DOM is ready.
     bindObservers("body");
+    // and the widgets of the HTML that is added to the page afterwards (ajax of the applications...)
+    OfbizUI.observe();
 
     let count = 1;
 
@@ -206,6 +208,7 @@ function initializeEvents() {
    OfbizUI.register(name, { run })            : run(root) is called once by every init(root)
    OfbizUI.override(name, definition)         : replaces an initialiser (a theme, a plugin), same signature as register
    OfbizUI.unregister(name)                   : removes an initialiser
+   OfbizUI.observe()                          : also initialise the HTML that is added to the page by something else
    OfbizUI.names()                            : the names of the initialisers, in the order they run
 */
 // window.OfbizUI is called by the themes, the plugins and the tests: a global declared with var, not a const
@@ -248,7 +251,9 @@ var OfbizUI = (function () {
     // (the page load, an ajax update, the modal, the observer of the DOM) and however many times
     const done = new WeakMap();
 
-    function init(root) {
+    // init(root): the widgets below root; init(root, { includeRoot: true }): root itself too
+    function init(root, settings) {
+        const includeRoot = !!(settings && settings.includeRoot);
         const $root = jQuery(root || 'body');
         initialisers.slice().forEach((entry) => {
             try {
@@ -256,7 +261,8 @@ var OfbizUI = (function () {
                     entry.run($root);
                 }
                 if (entry.selector && entry.init) {
-                    $root.find(entry.selector).each(function () {
+                    const found = includeRoot ? $root.find(entry.selector).addBack(entry.selector) : $root.find(entry.selector);
+                    found.each(function () {
                         const ran = done.get(this) || new Set();
                         if (ran.has(entry.name)) {
                             return;
@@ -276,6 +282,34 @@ var OfbizUI = (function () {
         });
     }
 
+    // The widgets of the HTML that something else than the helpers of this file puts in the page (an application's own
+    // ajax call, a script) are initialised too: the added nodes are collected and initialised together, in a microtask.
+    let observer = null;
+    function observe(target) {
+        if (observer || !window.MutationObserver) {
+            return;
+        }
+        const added = new Set();
+        let scheduled = false;
+        observer = new MutationObserver((mutations) => {
+            mutations.forEach((mutation) => mutation.addedNodes.forEach((node) => {
+                if (node.nodeType === 1) {
+                    added.add(node);
+                }
+            }));
+            if (added.size && !scheduled) {
+                scheduled = true;
+                Promise.resolve().then(() => {
+                    scheduled = false;
+                    const nodes = Array.from(added);
+                    added.clear();
+                    nodes.filter((node) => node.isConnected).forEach((node) => init(node, { includeRoot: true }));
+                });
+            }
+        });
+        observer.observe(target || document.body, { childList: true, subtree: true });
+    }
+
     // what a theme can set (after OfbizUtil.js, for instance in its own script of VT_FTR_JAVASCRIPT) to adapt the widgets
     const options = {
         // the HTML of the description that a lookup shows next to its field, from the text of the description
@@ -288,6 +322,7 @@ var OfbizUI = (function () {
         override: register,
         unregister: unregister,
         init: init,
+        observe: observe,
         names: () => initialisers.map((entry) => entry.name)
     };
 }());
