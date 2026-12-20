@@ -36,7 +36,8 @@ test.beforeEach(async ({ page }) => {
 });
 
 function postedForm(page, urlPart) {
-    return page.waitForRequest((req) => req.method() === 'POST' && req.url().includes(urlPart));
+    // exact request name: the periodically refreshed container also POSTs to WebtoolsWidgetGalleryTick
+    return page.waitForRequest((req) => req.method() === 'POST' && new URL(req.url()).pathname.endsWith(`/${urlPart}`));
 }
 
 test.describe('dates', () => {
