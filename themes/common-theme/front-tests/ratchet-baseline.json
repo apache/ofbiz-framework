@@ -1,7 +1,7 @@
 {
   "framework": {
     "importLibrary": 14,
-    "hardcodedLibPath": 61,
+    "hardcodedLibPath": 60,
     "generatedLangMapping": 4306,
     "layoutSettingsJavaScripts": 37,
     "scriptTagInFtl": 70,
@@ -13,7 +13,7 @@
     "legacyBrowserSniffing": 0,
     "synchronousXhr": 7,
     "dynamicCodeEval": 8,
-    "vendoredBytes": 1340490
+    "vendoredBytes": 1281260
   },
   "applications": {
     "importLibrary": 6,
