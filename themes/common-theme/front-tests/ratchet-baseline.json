@@ -11,7 +11,7 @@
     "jqueryUiWidgetCalls": 20,
     "jqueryValidationCalls": 1,
     "legacyBrowserSniffing": 0,
-    "synchronousXhr": 7,
+    "synchronousXhr": 3,
     "dynamicCodeEval": 8,
     "vendoredBytes": 1281260
   },
