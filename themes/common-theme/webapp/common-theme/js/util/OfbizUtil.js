@@ -743,28 +743,20 @@ function ajaxUpdateAreas(areaCsvString) {
  * @param interval The update interval, in seconds.
  */
 function ajaxUpdateAreaPeriodic(areaId, target, targetParams, interval) {
-    importLibrary(["/common/js/jquery/plugins/fjTimer/jquerytimer-min.js"], function () {
-        var intervalMillis = interval * 1000;
-        jQuery.fjTimer({
-            interval: intervalMillis,
-            repeat: true,
-            tick: function (container, timerId) {
-                jQuery.ajax({
-                    url: target,
-                    type: "POST",
-                    data: targetParams,
-                    success: function (data) {
-                        jQuery("#" + areaId).html(data);
-                        waitSpinnerHide();
-                    },
-                    error: function (data) {
-                        waitSpinnerHide()
-                    }
-                });
-
+    return window.setInterval(function () {
+        jQuery.ajax({
+            url: target,
+            type: "POST",
+            data: targetParams,
+            success: function (data) {
+                jQuery("#" + areaId).html(data);
+                waitSpinnerHide();
+            },
+            error: function () {
+                waitSpinnerHide();
             }
         });
-    });
+    }, interval * 1000);
 }
 
 /** Submit request, update multiple areas (HTML container elements).
@@ -774,14 +766,14 @@ function ajaxUpdateAreaPeriodic(areaId, target, targetParams, interval) {
  * form of: areaId, target, target parameters [, areaId, target, target parameters...].
  */
 function ajaxSubmitRequestUpdateAreas(target, targetParams, areaCsvString) {
-    updateFunction = function (transport) {
+    const updateFunction = function () {
         ajaxUpdateAreas(areaCsvString);
-    }
+    };
     jQuery.ajax({
         url: target,
         type: "POST",
         data: targetParams,
-        success: updateFunction()
+        success: updateFunction
     });
 }
 
@@ -792,13 +784,13 @@ function ajaxSubmitRequestUpdateAreas(target, targetParams, areaCsvString) {
  */
 function submitFormInBackground(form, areaId, submitUrl) {
     submitFormDisableSubmits(form);
-    updateFunction = function () {
+    const updateFunction = function () {
         jQuery("#" + areaId).load(submitUrl);
-    }
+    };
     jQuery.ajax({
         url: jQuery(form).attr("action"),
         data: jQuery(form).serialize(),
-        success: updateFunction()
+        success: updateFunction
     });
 }
 
@@ -878,7 +870,7 @@ function ajaxSubmitFormUpdateAreas(formName, areaCsvString, close) {
     hideErrorContainer = function () {
         clearErrorMessages()
     }
-    updateFunction = function (data, status, response) {
+    const updateFunction = function (data, status, response) {
         if (response.getResponseHeader("content-type").indexOf("application/json") === -1) {
             var areaId = areaCsvString.substring(0, areaCsvString.indexOf(','));
             if (areaId === "") {
@@ -1240,8 +1232,7 @@ function toggleScreenlet(link, areaId, saveCollapsed, expandTxt, collapseTxt) {
                 //FIXME: Not able to understand the purpose of below line, as href is not valid attribute of select element.
                 //if (childElements[i].href.indexOf("location.href") >= 0) {
                 if (childElements[i].value.indexOf("location.href") >= 0) {
-                    Element.extend(childElements[i]);
-                    childElements[i].writeAttribute("onchange", replaceQueryParam(childElements[i].readAttribute("onchange"), currentParam, newParam));
+                    jQuery(childElements[i]).attr("onchange", replaceQueryParam(jQuery(childElements[i]).attr("onchange"), currentParam, newParam));
                 }
             }
         }

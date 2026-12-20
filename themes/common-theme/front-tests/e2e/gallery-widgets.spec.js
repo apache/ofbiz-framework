@@ -164,6 +164,15 @@ test.describe('modal and drawer', () => {
     });
 });
 
+test.describe('periodic refresh', () => {
+    test('a container with auto-update is refreshed periodically', async ({ page }) => {
+        const area = page.locator('#gallery-periodic-area');
+        await expect(area).toContainText('Gallery: refreshed at', { timeout: 10_000 });
+        const first = await area.innerText();
+        await expect.poll(() => area.innerText(), { timeout: 10_000 }).not.toBe(first);
+    });
+});
+
 test.describe('lookups and autocompletion', () => {
     test('lookup (layer): search in the dialog and pick a result', async ({ page }) => {
         await lookupButton(page, 'userLoginId').click();

@@ -100,6 +100,11 @@ under the License.
                                 <screenlet id="gallery-screenlet-collapsible" title="Collapsible screenlet" collapsible="true">
                                     <label text="Collapsible screenlet body"/>
                                 </screenlet>
+                                <screenlet id="gallery-periodic" title="Container with auto-update (periodic refresh)">
+                                    <container id="gallery-periodic-area" auto-update-target="WebtoolsWidgetGalleryTick" auto-update-interval="1">
+                                        <label text="Gallery: not refreshed yet"/>
+                                    </container>
+                                </screenlet>
                                 <screenlet id="gallery-ajax" title="Ajax: update areas, messages, modal, drawer, confirmation">
                                     <container style="button-bar">
                                         <link id="gallery-modal-link" target="WebtoolsWidgetGalleryArea" link-type="layered-modal" text="Open modal"/>
@@ -132,6 +137,18 @@ under the License.
             </actions>
             <widgets>
                 <include-form name="WidgetGalleryAreaForm" location="component://webtools/widget/WidgetGalleryForms.xml"/>
+            </widgets>
+        </section>
+    </screen>
+
+    <!-- Content of the periodically refreshed container: changes at every call -->
+    <screen name="WebtoolsWidgetGalleryTick">
+        <section>
+            <actions>
+                <set field="tickValue" value="${groovy: org.apache.ofbiz.base.util.UtilDateTime.nowTimestamp().toString()}"/>
+            </actions>
+            <widgets>
+                <label text="Gallery: refreshed at ${tickValue}"/>
             </widgets>
         </section>
     </screen>
