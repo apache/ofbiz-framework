@@ -152,4 +152,30 @@ under the License.
             </widgets>
         </section>
     </screen>
+
+    <!-- What the server makes of the date fields it receives, with the locale and time zone of the session: the
+         conversion is done by the widget engine (same converters as for the services and the entities). Used by the
+         front-end tests to check that what the date widgets post is understood by the framework in every locale and
+         time zone, whatever the settings of the browser. -->
+    <screen name="WebtoolsWidgetGalleryDateEcho">
+        <section>
+            <actions>
+                <set field="parsedTs" from-field="parameters.tsField" type="Timestamp"/>
+                <set field="parsedDate" from-field="parameters.dateField" type="Date"/>
+                <set field="parsedTime" from-field="parameters.timeField" type="Time"/>
+                <set field="sessionLocale" value="${groovy: locale.toString()}"/>
+                <set field="sessionTimeZone" value="${groovy: timeZone.getID()}"/>
+                <set field="tsEpoch" value="${groovy: parsedTs == null ? '' : parsedTs.getTime()}"/>
+                <set field="tsLocalized" value="${groovy: parsedTs == null ? '' : org.apache.ofbiz.base.util.UtilDateTime.timeStampToString(parsedTs, timeZone, locale)}"/>
+            </actions>
+            <widgets>
+                <container id="echo-locale"><label text="${sessionLocale}"/></container>
+                <container id="echo-timezone"><label text="${sessionTimeZone}"/></container>
+                <container id="echo-ts-epoch"><label text="${tsEpoch}"/></container>
+                <container id="echo-ts-localized"><label text="${tsLocalized}"/></container>
+                <container id="echo-date"><label text="${parsedDate}"/></container>
+                <container id="echo-time"><label text="${parsedTime}"/></container>
+            </widgets>
+        </section>
+    </screen>
 </screens>
