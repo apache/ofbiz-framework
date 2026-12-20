@@ -70,13 +70,14 @@ describe('OfbizUI.init', () => {
     });
 
     it('accepts a selector, an element or a jQuery object, and defaults to the body', () => {
-        document.body.innerHTML = '<div id="root"><i class="probe"></i></div>';
         const init = vi.fn();
         register('probe', { selector: '.probe', init });
-        OfbizUI.init('#root');
-        OfbizUI.init(document.getElementById('root'));
-        OfbizUI.init(jQuery('#root'));
-        OfbizUI.init();
+        const forms = [() => '#root', () => document.getElementById('root'), () => jQuery('#root'), () => undefined];
+        forms.forEach((form) => {
+            // a fresh element each time: an element is initialised once
+            document.body.innerHTML = '<div id="root"><i class="probe"></i></div>';
+            OfbizUI.init(form());
+        });
         expect(init).toHaveBeenCalledTimes(4);
     });
 
@@ -210,5 +211,39 @@ describe('setLookDescription and the options of a theme', () => {
         setLookDescription('plain', '', '', '', true);
         setLookDescription('plain', 'x [1]', '', '', true);
         expect(document.querySelector('.tooltip')).toBeNull();
+    });
+});
+
+describe('an element is initialised once', () => {
+    it('init can be called again on an area that was already initialised', () => {
+        document.body.innerHTML = '<div id="root"><i class="probe"></i></div>';
+        const init = vi.fn();
+        register('probe', { selector: '.probe', init });
+        OfbizUI.init('#root');
+        OfbizUI.init('#root');
+        OfbizUI.init();
+        expect(init).toHaveBeenCalledTimes(1);
+    });
+
+    it('a new element of an area that was initialised is initialised, the old ones are not', () => {
+        document.body.innerHTML = '<div id="root"><i class="probe" id="a"></i></div>';
+        const seen = [];
+        register('probe', { selector: '.probe', init(el) { seen.push(el.id); } });
+        OfbizUI.init('#root');
+        document.getElementById('root').insertAdjacentHTML('beforeend', '<i class="probe" id="b"></i>');
+        OfbizUI.init('#root');
+        expect(seen).toEqual(['a', 'b']);
+    });
+
+    it('two initialisers each run once for the same element', () => {
+        document.body.innerHTML = '<div id="root"><i class="probe"></i></div>';
+        const first = vi.fn();
+        const second = vi.fn();
+        register('probe-one', { selector: '.probe', init: first });
+        register('probe-two', { selector: '.probe', init: second });
+        OfbizUI.init('#root');
+        OfbizUI.init('#root');
+        expect(first).toHaveBeenCalledTimes(1);
+        expect(second).toHaveBeenCalledTimes(1);
     });
 });

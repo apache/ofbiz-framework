@@ -200,6 +200,7 @@ function initializeEvents() {
    rich text...). OfbizUI.init(root) runs all of them on `root` (a selector, an element or a jQuery object): at page load,
    and after every injection of HTML (ajax areas, modal, drawer...), also on the event "ofbiz:content-loaded".
    Every initialiser is isolated: one that throws is reported in the console, the others still run.
+   An element is initialised once by a given initialiser: init can be called on an area that was already initialised.
 
    OfbizUI.register(name, { selector, init }) : init is called for each element found below `root`, `this` is the element
    OfbizUI.register(name, { run })            : run(root) is called once by every init(root)
@@ -243,6 +244,10 @@ var OfbizUI = (function () {
         }
     }
 
+    // the names of the initialisers that already ran for an element: an element is initialised once, whoever asks
+    // (the page load, an ajax update, the modal, the observer of the DOM) and however many times
+    const done = new WeakMap();
+
     function init(root) {
         const $root = jQuery(root || 'body');
         initialisers.slice().forEach((entry) => {
@@ -252,6 +257,12 @@ var OfbizUI = (function () {
                 }
                 if (entry.selector && entry.init) {
                     $root.find(entry.selector).each(function () {
+                        const ran = done.get(this) || new Set();
+                        if (ran.has(entry.name)) {
+                            return;
+                        }
+                        ran.add(entry.name);
+                        done.set(this, ran);
                         try {
                             entry.init.call(this, this);
                         } catch (error) {
@@ -514,6 +525,10 @@ function bindObservers(bind_element) {
    files that HeadResources.ftl loads for the language of the user. */
 function initDateTimePicker(self) {
     const element = jQuery(self);
+    if (element.data("ofbizDateInitialised")) {
+        return;
+    }
+    element.data("ofbizDateInitialised", true);
     const id = element.attr("id");
     const element_i18n = jQuery("#" + id + "_i18n");
     const shortDate = element.data("shortdate");
