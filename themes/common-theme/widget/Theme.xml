@@ -58,33 +58,43 @@ under the License.
         <property name="VT_FTR_TMPLT_LOC" value="component://flatgrey/template/Footer.ftl"/>
         <property name="VT_NAV_TMPLT_LOC" value="component://flatgrey/template/AppBar.ftl"/>
         <property name="VT_MSG_TMPLT_LOC" value="component://common-theme/template/includes/Messages.ftl"/>
+        <!--
+            Scripts and style sheets of every page (full pages, lookups, simple pages), rendered by HeadResources.ftl.
+            Rule: a library that a form field or a widget needs (date pickers, rich text, multiple select, notifications...)
+            is declared here, so that nobody has to think about it when a form uses the field. A heavy library that only
+            some screens use (map, tree, chart) is declared by those screens (layoutSettings.javaScripts in the screen XML).
+            Every entry has an id: a theme that extends this one replaces an entry by declaring the same id with another
+            value, or removes it with an empty value:
+              <property name="VT_HDR_JAVASCRIPT['add']" id="readmore" value="/mytheme/js/my-readmore.js"/>
+              <property name="VT_HDR_JAVASCRIPT['add']" id="jgrowl" value=""/>
+        -->
         <!--javascript libs-->
-        <property name="VT_HDR_JAVASCRIPT['add']" value="/common/js/node_modules/jquery/dist/jquery.min.js"/>
-        <property name="VT_HDR_JAVASCRIPT['add']" value="/common/js/node_modules/jquery-migrate/dist/jquery-migrate.min.js"/>
-        <property name="VT_HDR_JAVASCRIPT['add']" value="/common/js/node_modules/jquery-ui-dist/jquery-ui.min.js"/>
-        <property name="VT_HDR_JAVASCRIPT['add']" value="/common/js/node_modules/jquery-validation/dist/jquery.validate.min.js"/>
-        <property name="VT_HDR_JAVASCRIPT['add']" value="/common/js/node_modules/dompurify/dist/purify.min.js"/>
-        <property name="VT_HDR_JAVASCRIPT['add']" value="/common/js/node_modules/moment/min/moment-with-locales.js"/>
-        <property name="VT_HDR_JAVASCRIPT['add']" value="/common/js/node_modules/moment-timezone/builds/moment-timezone-with-data.js"/>
-        <property name="VT_HDR_JAVASCRIPT['add']" value="/common/js/node_modules/daterangepicker/daterangepicker.js"/>
-        <property name="VT_HDR_JAVASCRIPT['add']" value="/common/js/node_modules/trumbowyg/dist/trumbowyg.min.js"/>
-        <property name="VT_HDR_JAVASCRIPT['add']" value="/common/js/node_modules/trumbowyg/dist/plugins/indent/trumbowyg.indent.min.js"/>
-        <property name="VT_HDR_JAVASCRIPT['add']" value="/common/js/node_modules/jgrowl/jquery.jgrowl.min.js"/>
-        <property name="VT_HDR_JAVASCRIPT['add']" value="/common/js/node_modules/readmore-js/dist/readmore.js"/>
-        <property name="VT_HDR_JAVASCRIPT['add']" value="/common/js/util/OfbizUtil.js"/>
-        <property name="VT_HDR_JAVASCRIPT['add']" value="/common/js/util/fieldlookup.js"/>
-        <property name="VT_HDR_JAVASCRIPT['add']" value="/common/js/util/combobox.js"/>
-        <property name="VT_HDR_JAVASCRIPT['add']" value="/common/js/util/miscAjaxFunctions.js"/>
-        <property name="VT_HDR_JAVASCRIPT['add']" value="/common/js/util/selectMultipleRelatedValues.js"/>
-        <property name="VT_HDR_JAVASCRIPT['add']" value="/common/js/util/util.js"/>
-        <property name="VT_HDR_JAVASCRIPT['add']" value="/common/js/plugins/date/FromThruDateCheck.js"/>
-        <property name="VT_HDR_JAVASCRIPT['add']" value="/common/js/plugins/drawer/drawer.js"/>
+        <property name="VT_HDR_JAVASCRIPT['add']" value="/common/js/node_modules/jquery/dist/jquery.min.js" id="jquery"/>
+        <property name="VT_HDR_JAVASCRIPT['add']" value="/common/js/node_modules/jquery-migrate/dist/jquery-migrate.min.js" id="jquery-migrate"/>
+        <property name="VT_HDR_JAVASCRIPT['add']" value="/common/js/node_modules/jquery-ui-dist/jquery-ui.min.js" id="jquery-ui"/>
+        <property name="VT_HDR_JAVASCRIPT['add']" value="/common/js/node_modules/jquery-validation/dist/jquery.validate.min.js" id="jquery-validation"/>
+        <property name="VT_HDR_JAVASCRIPT['add']" value="/common/js/node_modules/dompurify/dist/purify.min.js" id="dompurify"/>
+        <property name="VT_HDR_JAVASCRIPT['add']" value="/common/js/node_modules/moment/min/moment-with-locales.js" id="moment"/>
+        <property name="VT_HDR_JAVASCRIPT['add']" value="/common/js/node_modules/moment-timezone/builds/moment-timezone-with-data.js" id="moment-timezone"/>
+        <property name="VT_HDR_JAVASCRIPT['add']" value="/common/js/node_modules/daterangepicker/daterangepicker.js" id="daterangepicker"/>
+        <property name="VT_HDR_JAVASCRIPT['add']" value="/common/js/node_modules/trumbowyg/dist/trumbowyg.min.js" id="trumbowyg"/>
+        <property name="VT_HDR_JAVASCRIPT['add']" value="/common/js/node_modules/trumbowyg/dist/plugins/indent/trumbowyg.indent.min.js" id="trumbowyg-indent"/>
+        <property name="VT_HDR_JAVASCRIPT['add']" value="/common/js/node_modules/jgrowl/jquery.jgrowl.min.js" id="jgrowl"/>
+        <property name="VT_HDR_JAVASCRIPT['add']" value="/common/js/node_modules/readmore-js/dist/readmore.js" id="readmore"/>
+        <property name="VT_HDR_JAVASCRIPT['add']" value="/common/js/util/OfbizUtil.js" id="ofbiz-util"/>
+        <property name="VT_HDR_JAVASCRIPT['add']" value="/common/js/util/fieldlookup.js" id="fieldlookup"/>
+        <property name="VT_HDR_JAVASCRIPT['add']" value="/common/js/util/combobox.js" id="combobox"/>
+        <property name="VT_HDR_JAVASCRIPT['add']" value="/common/js/util/miscAjaxFunctions.js" id="misc-ajax-functions"/>
+        <property name="VT_HDR_JAVASCRIPT['add']" value="/common/js/util/selectMultipleRelatedValues.js" id="select-multiple-related-values"/>
+        <property name="VT_HDR_JAVASCRIPT['add']" value="/common/js/util/util.js" id="util"/>
+        <property name="VT_HDR_JAVASCRIPT['add']" value="/common/js/plugins/date/FromThruDateCheck.js" id="from-thru-date-check"/>
+        <property name="VT_HDR_JAVASCRIPT['add']" value="/common/js/plugins/drawer/drawer.js" id="drawer"/>
         <!--Css styles: don't load them since they differ depending on theme -->
-        <property name="VT_STYLESHEET['add']" value="/common/js/node_modules/jquery-ui-dist/jquery-ui.min.css"/>
-        <property name="VT_STYLESHEET['add']" value="/common/css/info.css"/>
-        <property name="VT_STYLESHEET['add']" value="/common/js/node_modules/daterangepicker/daterangepicker.css"/>
-        <property name="VT_STYLESHEET['add']" value="/common/js/node_modules/trumbowyg/dist/ui/trumbowyg.min.css"/>
-        <property name="VT_STYLESHEET['add']" value="/common/js/plugins/drawer/drawer.css"/>
+        <property name="VT_STYLESHEET['add']" value="/common/js/node_modules/jquery-ui-dist/jquery-ui.min.css" id="jquery-ui"/>
+        <property name="VT_STYLESHEET['add']" value="/common/css/info.css" id="info"/>
+        <property name="VT_STYLESHEET['add']" value="/common/js/node_modules/daterangepicker/daterangepicker.css" id="daterangepicker"/>
+        <property name="VT_STYLESHEET['add']" value="/common/js/node_modules/trumbowyg/dist/ui/trumbowyg.min.css" id="trumbowyg"/>
+        <property name="VT_STYLESHEET['add']" value="/common/js/plugins/drawer/drawer.css" id="drawer"/>
     </theme-properties>
 
     <templates><!-- Freemarker template use by this theme to render widget model-->

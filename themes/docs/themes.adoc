@@ -251,6 +251,37 @@ Now indicate to your theme that you want use this library
 ```
 and check the result when you select your theme. The result isn't really interesting but it's to understand how it works.
 
+=== Add, replace or remove a script or a style sheet
+The scripts (`VT_HDR_JAVASCRIPT`) and the style sheets (`VT_STYLESHEET`) of a theme are lists, rendered in the `<head>`
+of every page (full pages, lookups and simple pages) by `common-theme/template/includes/HeadResources.ftl`: first the
+scripts of the theme, then the ones that the screens declare (`layoutSettings.javaScripts`), then the style sheets.
+A script that the theme and a screen both declare is loaded once.
+
+A theme that extends another one **adds** to the lists:
+```xml
+    <theme-properties>
+        <property name="VT_HDR_JAVASCRIPT['add']" value="/mytheme/js/mytheme.js"/>
+        <property name="VT_STYLESHEET['add']" value="/mytheme/style.css"/>
+    </theme-properties>
+```
+Every entry of the common-theme has an `id`. To **replace** an inherited entry, declare the same `id` with another value
+(the entry keeps its place in the list); to **remove** it, declare the same `id` with an empty value:
+```xml
+    <theme-properties>
+        <property name="VT_HDR_JAVASCRIPT['add']" id="readmore" value="/mytheme/js/my-readmore.js"/>
+        <property name="VT_HDR_JAVASCRIPT['add']" id="jgrowl" value=""/>
+    </theme-properties>
+```
+The ids are given by the theme that declares the entry (see the `Theme.xml` of the common-theme). The `id` is only
+supported on the properties that add to a list (`name['add']`); the ids of a theme are unique per list.
+
+Where to declare a library:
+
+* a library that a form field or a widget needs (date pickers, rich text, multiple select, notifications...) is declared
+  in the `Theme.xml`, so that nobody has to think about it when a form uses the field;
+* a heavy library that only some screens use (map, tree, chart) is declared by those screens, in the screen XML
+  (`<set field="layoutSettings.javaScripts[]" value="..."/>`), never in a template.
+
 === create from scratch
 TODO...
 
