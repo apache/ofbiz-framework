@@ -62,7 +62,7 @@ under the License.
             Scripts and style sheets of every page (full pages, lookups, simple pages), rendered by HeadResources.ftl.
             Rule: a library that a form field or a widget needs (date pickers, rich text, multiple select, notifications...)
             is declared here, so that nobody has to think about it when a form uses the field. A heavy library that only
-            some screens use (map, tree, chart) is declared by those screens (layoutSettings.javaScripts in the screen XML).
+            some screens use (map, tree, chart) is declared by those screens, in their XML (see themes.adoc).
             Every entry has an id: a theme that extends this one replaces an entry by declaring the same id with another
             value, or removes it with an empty value:
               <property name="VT_HDR_JAVASCRIPT['add']" id="readmore" value="/mytheme/js/my-readmore.js"/>
