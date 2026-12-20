@@ -61,7 +61,6 @@ under the License.
         <!--javascript libs-->
         <property name="VT_HDR_JAVASCRIPT['add']" value="/common/js/node_modules/jquery/dist/jquery.min.js"/>
         <property name="VT_HDR_JAVASCRIPT['add']" value="/common/js/node_modules/jquery-migrate/dist/jquery-migrate.min.js"/>
-        <property name="VT_HDR_JAVASCRIPT['add']" value="/common/js/node_modules/jquery.browser/dist/jquery.browser.min.js"/>
         <property name="VT_HDR_JAVASCRIPT['add']" value="/common/js/node_modules/jquery-ui-dist/jquery-ui.min.js"/>
         <property name="VT_HDR_JAVASCRIPT['add']" value="/common/js/node_modules/jquery-validation/dist/jquery.validate.min.js"/>
         <property name="VT_HDR_JAVASCRIPT['add']" value="/common/js/node_modules/dompurify/dist/purify.min.js"/>
