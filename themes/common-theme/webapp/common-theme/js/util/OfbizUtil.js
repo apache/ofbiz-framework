@@ -1555,30 +1555,12 @@ function getJSONuiLabels(requiredLabels, callback) {
 }
 
 /**
- * Read the required uiLabel from the uiLabelXml Resource
- * @param uiResource String
- * @param errUiLabel String
- * @returns String with Label
+ * DEPRECATED, it never worked: the request getJSONuiLabel does not exist (the server answers with an error), so it
+ * returned no label, and it blocked the page. Use getJSONuiLabels(["Label1", ...], callback).
+ * @returns undefined
  */
 function getJSONuiLabel(uiResource, errUiLabel) {
-    requiredLabel = {};
-    requiredLabel[uiResource] = errUiLabel;
-
-    var returnVal = "";
-    var requiredLabelStr = JSON.stringify(requiredLabel)
-
-    if (requiredLabel != null && requiredLabel != "") {
-        jQuery.ajax({
-            url: "getJSONuiLabel",
-            type: "POST",
-            async: false,
-            data: { "requiredLabel": requiredLabelStr },
-            success: function (data) {
-                returnVal = data;
-            }
-        });
-    }
-    return returnVal[arguments[0]];
+    console.warn('getJSONuiLabel is deprecated and does not return any label, use getJSONuiLabels(["Label"], callback)');
 }
 
 /**
