@@ -1225,7 +1225,8 @@ textarea:active {
     z-index: 1;
 }
 
-.is_webkit select {
+/* was ".is_webkit select": the class was added by application.js (FORMALIZE) in every current browser; :root keeps the specificity */
+:root select {
     /* Tweaks for Safari + Chrome. */
     background-image: url(images/select_arrow.gif);
     background-repeat: no-repeat;
@@ -1239,7 +1240,7 @@ select[multiple] {
 }
 
 select[multiple],
-.is_webkit select[multiple] {
+:root select[multiple] {
     background-image: none;
     padding: 0;
 }
