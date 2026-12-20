@@ -96,6 +96,11 @@ jobs:
     - name: Initialize Gradle wrapper
       run: ./gradle/init-gradle-wrapper.sh
 
+    # The front-end patterns that the revamp removes (importLibrary, hard-coded library paths, inline JavaScript...)
+    # can only decrease. After an improvement, run `npm run ratchet:update` in themes/common-theme/front-tests.
+    - name: Check that the legacy front-end patterns do not increase
+      run: node themes/common-theme/front-tests/scripts/ratchet.mjs --check --roots=framework
+
     # The code style is checked by the build job.
     - name: Build and run unit tests with Gradle
       run: ./gradlew jar test

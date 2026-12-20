@@ -1,0 +1,6 @@
+# Playwright output, reports and reference screenshots (taken locally, see e2e/gallery-visual.spec.js)
+e2e-results/
+e2e-report/
+e2e/__screenshots__/
+playwright-report/
+test-results/

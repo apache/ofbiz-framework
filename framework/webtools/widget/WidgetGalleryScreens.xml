@@ -1,0 +1,138 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+Licensed to the Apache Software Foundation (ASF) under one
+or more contributor license agreements.  See the NOTICE file
+distributed with this work for additional information
+regarding copyright ownership.  The ASF licenses this file
+to you under the Apache License, Version 2.0 (the
+"License"); you may not use this file except in compliance
+with the License.  You may obtain a copy of the License at
+
+http://www.apache.org/licenses/LICENSE-2.0
+
+Unless required by applicable law or agreed to in writing,
+software distributed under the License is distributed on an
+"AS IS" BASIS, WITHOUT WARRANTIES OR CONDITIONS OF ANY
+KIND, either express or implied.  See the License for the
+specific language governing permissions and limitations
+under the License.
+-->
+<!--
+    Widget gallery: renders one example of every front-end widget. It is the fixture of the front-end
+    non-regression tests (themes/common-theme/front-tests, "npm run e2e"): the ids of the screenlets and of the
+    links below are used by the tests, keep them stable.
+
+    Optional parameter: galleryMessages=event|error|both renders an event message and/or an error message with the
+    page, to exercise the notification layer on a full page load.
+-->
+<screens xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+        xmlns="http://ofbiz.apache.org/Widget-Screen" xsi:schemaLocation="http://ofbiz.apache.org/Widget-Screen http://ofbiz.apache.org/dtds/widget-screen.xsd">
+
+    <screen name="WebtoolsWidgetGallery">
+        <section>
+            <actions>
+                <property-map resource="WebtoolsUiLabels" map-name="uiLabelMap" global="true"/>
+                <set field="titleProperty" value="WebtoolsWidgetGallery"/>
+                <set field="headerItem" value="WidgetGallery"/>
+
+                <!-- deterministic default values (dates are fixed on purpose) -->
+                <set field="galleryMap.tsField" value="2024-03-15 10:30:00.000"/>
+                <set field="galleryMap.dateField" value="2024-03-15"/>
+                <set field="galleryMap.timeField" value="10:30:00"/>
+                <set field="galleryMap.ddField" value="2024-03-15 10:30:00.000"/>
+                <set field="galleryMap.drpSingle" value="2024-03-15"/>
+                <set field="galleryMap.dropDown" value="B"/>
+                <set field="galleryMap.maskField" value="5551234567"/>
+                <set field="galleryMap.patternField" value="ABC12"/>
+                <set field="galleryMap.richText" value="&lt;p&gt;Gallery &lt;strong&gt;rich&lt;/strong&gt; text&lt;/p&gt;"/>
+                <set field="galleryMap.inPlaceName" value="Click to edit me"/>
+                <set field="galleryMap.areaTimestamp" value="2024-03-15 10:30:00.000"/>
+
+                <set field="row1.rowName" value="Row 1"/>
+                <set field="row1.quantity" value="1"/>
+                <set field="galleryList[]" from-field="row1"/>
+                <set field="row2.rowName" value="Row 2"/>
+                <set field="row2.quantity" value="2"/>
+                <set field="galleryList[]" from-field="row2"/>
+                <set field="row3.rowName" value="Row 3"/>
+                <set field="row3.quantity" value="3"/>
+                <set field="galleryList[]" from-field="row3"/>
+
+                <!-- contract of SetMultipleSelectJs.ftl (select2), as the applications use it -->
+                <set field="asm_multipleSelect" value="WidgetGallerySelects_multiSelect"/>
+
+                <!-- messages rendered with the page, on demand -->
+                <set field="eventMessage" value="${groovy: ['event', 'both'].contains(parameters.galleryMessages) ? 'Gallery: event message on page load' : ''}" global="true"/>
+                <set field="errorMessage" value="${groovy: ['error', 'both'].contains(parameters.galleryMessages) ? 'Gallery: error message on page load' : ''}" global="true"/>
+            </actions>
+            <widgets>
+                <decorator-screen name="main-decorator" location="${parameters.mainDecoratorLocation}">
+                    <decorator-section name="body">
+                        <section>
+                            <condition>
+                                <if-has-permission permission="OFBTOOLS" action="_VIEW"/>
+                            </condition>
+                            <widgets>
+                                <container style="page-title">
+                                    <label style="h1" text="${uiLabelMap.WebtoolsWidgetGallery}"/>
+                                </container>
+                                <screenlet id="gallery-dates" title="Dates">
+                                    <include-form name="WidgetGalleryDates" location="component://webtools/widget/WidgetGalleryForms.xml"/>
+                                </screenlet>
+                                <screenlet id="gallery-inputs" title="Inputs, masks, rich text">
+                                    <include-form name="WidgetGalleryInputs" location="component://webtools/widget/WidgetGalleryForms.xml"/>
+                                </screenlet>
+                                <screenlet id="gallery-selects" title="Drop-downs and lookups">
+                                    <include-form name="WidgetGallerySelects" location="component://webtools/widget/WidgetGalleryForms.xml"/>
+                                    <platform-specific>
+                                        <html><html-template location="component://common-theme/template/includes/SetMultipleSelectJs.ftl"/></html>
+                                    </platform-specific>
+                                </screenlet>
+                                <screenlet id="gallery-groups" title="Field group">
+                                    <include-form name="WidgetGalleryGroups" location="component://webtools/widget/WidgetGalleryForms.xml"/>
+                                </screenlet>
+                                <screenlet id="gallery-multi" title="Multi-row form (select all, row submit)">
+                                    <include-form name="WidgetGalleryMulti" location="component://webtools/widget/WidgetGalleryForms.xml"/>
+                                </screenlet>
+                                <screenlet id="gallery-inplace" title="In-place editor">
+                                    <include-form name="WidgetGalleryInPlace" location="component://webtools/widget/WidgetGalleryForms.xml"/>
+                                </screenlet>
+                                <screenlet id="gallery-screenlet-collapsible" title="Collapsible screenlet" collapsible="true">
+                                    <label text="Collapsible screenlet body"/>
+                                </screenlet>
+                                <screenlet id="gallery-ajax" title="Ajax: update areas, messages, modal, drawer, confirmation">
+                                    <container style="button-bar">
+                                        <link id="gallery-modal-link" target="WebtoolsWidgetGalleryArea" link-type="layered-modal" text="Open modal"/>
+                                        <link id="gallery-drawer-link" target="WebtoolsWidgetGalleryArea" link-type="layered-drawer" text="Open drawer"/>
+                                    </container>
+                                    <include-form name="WidgetGalleryActions" location="component://webtools/widget/WidgetGalleryForms.xml"/>
+                                    <include-form name="WidgetGalleryAjaxOk" location="component://webtools/widget/WidgetGalleryForms.xml"/>
+                                    <include-form name="WidgetGalleryAjaxError" location="component://webtools/widget/WidgetGalleryForms.xml"/>
+                                    <container id="gallery-ajax-area">
+                                        <include-form name="WidgetGalleryAreaForm" location="component://webtools/widget/WidgetGalleryForms.xml"/>
+                                    </container>
+                                </screenlet>
+                            </widgets>
+                            <fail-widgets>
+                                <label style="h3">${uiLabelMap.WebtoolsViewPermissionError}</label>
+                            </fail-widgets>
+                        </section>
+                    </decorator-section>
+                </decorator-screen>
+            </widgets>
+        </section>
+    </screen>
+
+    <!-- Content of the ajax area: no decorator, as for any area refreshed through ajaxUpdateArea -->
+    <screen name="WebtoolsWidgetGalleryArea">
+        <section>
+            <actions>
+                <property-map resource="WebtoolsUiLabels" map-name="uiLabelMap" global="true"/>
+                <set field="galleryMap.areaTimestamp" value="2024-03-15 10:30:00.000"/>
+            </actions>
+            <widgets>
+                <include-form name="WidgetGalleryAreaForm" location="component://webtools/widget/WidgetGalleryForms.xml"/>
+            </widgets>
+        </section>
+    </screen>
+</screens>

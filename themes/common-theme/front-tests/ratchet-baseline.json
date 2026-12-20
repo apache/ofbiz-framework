@@ -1,0 +1,18 @@
+{
+  "framework": {
+    "importLibrary": 15,
+    "hardcodedLibPath": 63,
+    "generatedLangMapping": 4306,
+    "layoutSettingsJavaScripts": 38,
+    "scriptTagInFtl": 70,
+    "inlineHandlerInFtl": 116,
+    "javascriptInXml": 10,
+    "javaGeneratedJs": 15,
+    "jqueryUiWidgetCalls": 20,
+    "jqueryValidationCalls": 1,
+    "legacyBrowserSniffing": 4,
+    "synchronousXhr": 7,
+    "dynamicCodeEval": 8,
+    "vendoredBytes": 1340490
+  }
+}

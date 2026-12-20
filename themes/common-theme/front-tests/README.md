@@ -1,0 +1,81 @@
+# Front-end safety net for the common-theme
+
+Tests that let the front-end revamp (library clean-up, unified loading and initialisation of the widget libraries,
+native widgets) change the implementation **without changing the behaviour**. Nothing here is served by the
+webapp: this folder is deliberately outside `webapp/`.
+
+| Layer | What it checks | Needs a server? | Command |
+|---|---|---|---|
+| **Ratchet** (`scripts/ratchet.mjs`) | Counts of the legacy patterns to remove (`importLibrary`, hard-coded `/common/js/…` paths, inline `<script>` / `onclick=`, `javascript:` targets, jQuery UI widget calls, synchronous XHR, `eval`…), in the framework and, when checked out next to it, in `applications/` and `plugins/`. A counter can only go **down**. | no | `npm run ratchet:check` |
+| **Unit** (`unit/`, Vitest + jsdom) | The real `OfbizUtil.js` loaded with jQuery / jQuery UI / DOMPurify: pure helpers, DOM helpers, the public global API. Characterization tests: they pin today's behaviour. | no | `npm test` |
+| **E2E behaviour** (`e2e/gallery-*.spec.js`, Playwright) | Every widget of the *Widget Gallery* page works in a real browser: dates, lookups, drop-downs, masks, rich text, notifications, ajax areas (including re-initialisation after a DOM update), modal, drawer, collapsible panels, row selection, in-place editor. Console, network and CSP are recorded. | yes | `npm run e2e:functional` |
+| **E2E visual** (`e2e/gallery-visual.spec.js`) | Screenshots of the gallery sections and of the interactive states (calendar, modal, drawer, notification), per theme. | yes | `npm run e2e:baseline`, then `npm run e2e:visual` |
+
+## Prerequisites
+
+* `./gradlew npmInstall` (installs the libraries of the theme, which the unit tests load).
+* Java 25, `./gradlew loadAll` (demo data, `admin` / `ofbiz`), `./gradlew ofbiz` running on <https://localhost:8443>.
+* In this folder: `npm install` then `npx playwright install chromium`.
+
+## The widget gallery
+
+`/webtools/control/WebtoolsWidgetGallery` (menu *Web Tools* → *Widget Gallery*, sources in
+`framework/webtools/widget/WidgetGallery{Screens,Forms}.xml`) renders one example of every front-end widget with
+deterministic values. It lives in the framework, so the framework CI job (which starts OFBiz) can run the tests
+without the applications. The ids of the screenlets and of the fields are used by the tests: keep them stable.
+
+* `?galleryMessages=event|error|both` renders event / error messages with the page.
+* `WebtoolsWidgetGalleryEcho` / `WebtoolsWidgetGalleryError` answer ajax submissions with a JSON event / error message.
+* To cover a new widget: add a field (or a form) to the gallery, then a test in `gallery-widgets.spec.js`.
+
+## Running the e2e tests
+
+```
+OFBIZ_URL=https://localhost:8443   # default
+OFBIZ_USER=admin OFBIZ_PASS=ofbiz  # defaults
+OFBIZ_THEMES=COMMON,FLAT_GREY,BLUELIGHT,HELVETICUS_EMERALD,TOMAHAWK,RAINBOWSTONE_SAPHIR   # default: HELVETICUS_EMERALD
+npm run e2e:functional
+```
+
+The visual theme is a **user preference** of the test user: the tests run one theme after the other (a single worker)
+and set the preference before each project. It stays set to the last theme afterwards.
+
+Reports: `e2e-report/` (HTML) and `e2e-results/metrics-<theme>.json` (scripts, stylesheets, duplicated resources,
+console warnings, **CSP violations**) — the figures to compare before / after a change.
+
+### Implementation-specific selectors
+
+Everything that depends on *which library* renders a widget (jGrowl toasts, jQuery UI dialog / datepicker,
+select2…) is in `e2e/selectors.js`. Replacing a library means updating that file; the behaviour tests stay as they are.
+
+### Known problems of the current code
+
+Tests that describe a behaviour the current code does **not** have are written with `test.fail(true, reason)`: they
+pass while the problem exists and **fail when it is fixed**, as a reminder to remove the annotation.
+Problems seen in the page's network / console are listed in `KNOWN_ISSUES` (`e2e/fixtures.js`); an entry that no longer
+occurs fails the smoke test and must be removed. These lists only shrink.
+
+### Visual baseline
+
+Reference screenshots are not committed (size, fonts and browser build make them machine specific). Take them on the
+revision you consider correct (trunk) **before** starting a change, on the machine that runs the comparison:
+
+```
+git switch trunk
+npm run e2e:baseline      # writes e2e/__screenshots__/<theme>/…
+git switch <your branch>
+npm run e2e:visual
+```
+
+## The ratchet
+
+```
+npm run ratchet                       # report
+npm run ratchet -- --details          # where each pattern is
+npm run ratchet:check                 # fails when a counter went up (used by CI, framework only)
+npm run ratchet:update                # after an improvement: lock the new, lower numbers in
+```
+
+`ratchet-baseline.json` holds the counters of the three repositories as of the start of the revamp. The CI job of the
+framework checks `--roots=framework`. `applications/` and `plugins/` are checked locally while they are checked out
+next to the framework. The tests and the gallery are not counted.
