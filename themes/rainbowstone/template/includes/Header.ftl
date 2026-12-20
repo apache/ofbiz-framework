@@ -47,56 +47,6 @@ under the License.
     </#list>
 </#if>
 <link rel="stylesheet/less" href="<@ofbizContentUrl>/rainbowstone/${visualTheme.visualThemeId}.less</@ofbizContentUrl>" type="text/css"/>
-<#if layoutSettings.VT_HDR_JAVASCRIPT?has_content>
-    <#list layoutSettings.VT_HDR_JAVASCRIPT as javaScript>
-        <script src="<@ofbizContentUrl>${StringUtil.wrapString(javaScript)}</@ofbizContentUrl>" type="text/javascript"></script>
-    </#list>
-</#if>
-<#if layoutSettings.javaScripts?has_content>
-<#--layoutSettings.javaScripts is a list of java scripts. -->
-<#-- use a Set to make sure each javascript is declared only once, but iterate the list to maintain the correct order -->
-    <#assign javaScriptsSet = Static["org.apache.ofbiz.base.util.UtilMisc"].toSet(layoutSettings.javaScripts)/>
-    <#list layoutSettings.javaScripts as javaScript>
-        <#if javaScriptsSet.contains(javaScript)>
-            <#assign nothing = javaScriptsSet.remove(javaScript)/>
-            <script src="<@ofbizContentUrl>${StringUtil.wrapString(javaScript)}</@ofbizContentUrl>" type="text/javascript"></script>
-        </#if>
-    </#list>
-</#if>
-
-<#if layoutSettings.styleSheets?has_content>
-<#--layoutSettings.styleSheets is a list of style sheets. So, you can have a user-specified "main" style sheet, AND a component style sheet.-->
-    <#list layoutSettings.styleSheets as styleSheet>
-        <link rel="stylesheet" href="<@ofbizContentUrl>${StringUtil.wrapString(styleSheet)}</@ofbizContentUrl>" type="text/css"/>
-    </#list>
-</#if>
-<#if layoutSettings.VT_STYLESHEET?has_content>
-    <#list layoutSettings.VT_STYLESHEET as styleSheet>
-        <link rel="stylesheet" href="<@ofbizContentUrl>${StringUtil.wrapString(styleSheet)}</@ofbizContentUrl>" type="text/css"/>
-    </#list>
-</#if>
-<#if layoutSettings.rtlStyleSheets?has_content && "rtl" == langDir>
-<#--layoutSettings.rtlStyleSheets is a list of rtl style sheets.-->
-    <#list layoutSettings.rtlStyleSheets as styleSheet>
-        <link rel="stylesheet" href="<@ofbizContentUrl>${StringUtil.wrapString(styleSheet)}</@ofbizContentUrl>" type="text/css"/>
-    </#list>
-</#if>
-<#if layoutSettings.VT_RTL_STYLESHEET?has_content && "rtl" == langDir>
-    <#list layoutSettings.VT_RTL_STYLESHEET as styleSheet>
-        <link rel="stylesheet" href="<@ofbizContentUrl>${StringUtil.wrapString(styleSheet)}</@ofbizContentUrl>" type="text/css"/>
-    </#list>
-</#if>
-<#if layoutSettings.VT_EXTRA_HEAD?has_content>
-    <#list layoutSettings.VT_EXTRA_HEAD as extraHead>
-    ${extraHead}
-    </#list>
-</#if>
 <#if lastParameters??><#assign parametersURL = "&amp;" + lastParameters></#if>
-<#if layoutSettings.WEB_ANALYTICS?has_content>
-    <script type="text/javascript">
-        <#list layoutSettings.WEB_ANALYTICS as webAnalyticsConfig>
-    ${StringUtil.wrapString(webAnalyticsConfig.webAnalyticsCode!)}
-    </#list>
-      </script>
-</#if>
+<#include "component://common-theme/template/includes/HeadResources.ftl"/>
 </head>
