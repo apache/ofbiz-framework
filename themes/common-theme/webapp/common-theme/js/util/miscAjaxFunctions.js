@@ -139,9 +139,22 @@ function getDependentDropdownValues(request, paramKey, paramField, targetField, 
     });
 }
 
-//*** calls any service already mounted as an event
-// arguments must be either a request only (1st argument) or a request followed by {name;value} pair/s parameters 
+//*** calls any service already mounted as an event, without blocking the page: returns the promise of the answer
+// arguments must be either a request only (1st argument) or a request followed by {name;value} pair/s parameters
+function fetchServiceResult(...args) {
+    return jQuery.ajax({
+        type: 'POST',
+        url: '/common-js/control/' + args[0],
+        data: prepareAjaxData(args),
+        cache: false
+    });
+}
+
+//*** DEPRECATED, it blocks the page until the server answers: use fetchServiceResult
+// calls any service already mounted as an event
+// arguments must be either a request only (1st argument) or a request followed by {name;value} pair/s parameters
 function getServiceResult(){
+    console.warn('getServiceResult blocks the page, use fetchServiceResult');
     var request = arguments[0];
     var params =  new Array();
     var data;

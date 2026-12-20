@@ -18,14 +18,13 @@ under the License.
 */
 
 // Only once by session (ref https://developer.mozilla.org/en-US/docs/Web/API/Window/sessionStorage)
-if (sessionStorage.getItem("SetTimeZoneFromBrowser") === null || sessionStorage.getItem("SetTimeZoneFromBrowser") !== "done") {
-    const timezone = moment.tz.guess();
+if (sessionStorage.getItem("SetTimeZoneFromBrowser") !== "done") {
+    const timezone = Intl.DateTimeFormat().resolvedOptions().timeZone;
     $.ajax({
         url: "/common-js/control/SetTimeZoneFromBrowser",
         type: "POST",
-        async: false,
         data: "localeName=" + timezone,
-        success: function (success) {
+        success: (success) => {
             if (success._ERROR_MESSAGE_ === undefined && success._ERROR_MESSAGE_LIST_ === undefined) {
                 sessionStorage.setItem("SetTimeZoneFromBrowser", "done");
             }

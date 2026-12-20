@@ -17,28 +17,32 @@ specific language governing permissions and limitations
 under the License.
 -->
 <script type="text/javascript">
-    jQuery(document).ready(function () {
-        var formatter, offset;
+    jQuery(document).ready(() => {
+        let formatter;
+        let offset;
+        const options = {year: 'numeric', month: '2-digit', day: '2-digit',
+            hour: '2-digit', minute: '2-digit', second: '2-digit', hourCycle: 'h23'};
 
         // Server wall-clock time, "yyyy-MM-dd HH:mm:ss", in the server time zone (Intl, no library needed)
-        function clock() {
-            if (!formatter) {
-                waitSpinnerShow();
-                var serverTimestamp = getServiceResult("getServerTimestampAsLong")['serverTimestamp'];
-                var serverTimeZone = getServiceResult("getServerTimeZone")['serverTimeZone'];
-                offset = serverTimestamp - Date.now();
-                var options = {year: 'numeric', month: '2-digit', day: '2-digit',
-                    hour: '2-digit', minute: '2-digit', second: '2-digit', hourCycle: 'h23'};
+        const showClock = () => {
+            if (formatter) {
+                jQuery("#${clockField}").text("${uiLabelMap.CommonServerHour}: " + formatter.format(new Date(Date.now() + offset)));
+            }
+        };
+
+        waitSpinnerShow();
+        jQuery.when(fetchServiceResult("getServerTimestampAsLong"), fetchServiceResult("getServerTimeZone"))
+            .done((timestampAnswer, zoneAnswer) => {
+                offset = timestampAnswer[0].serverTimestamp - Date.now();
                 try {
-                    formatter = new Intl.DateTimeFormat('sv-SE', Object.assign({timeZone: serverTimeZone}, options));
+                    formatter = new Intl.DateTimeFormat('sv-SE', Object.assign({timeZone: zoneAnswer[0].serverTimeZone}, options));
                 } catch (e) {
                     // time zone id unknown to the browser: fall back on the browser time zone
                     formatter = new Intl.DateTimeFormat('sv-SE', options);
                 }
-                waitSpinnerHide();
-            }
-            jQuery("#${clockField}").text("${uiLabelMap.CommonServerHour}: " + formatter.format(new Date(Date.now() + offset)));
-        }
-        window.setInterval(clock, 1000);
+                showClock();
+            })
+            .always(() => waitSpinnerHide());
+        window.setInterval(showClock, 1000);
     })
 </script>

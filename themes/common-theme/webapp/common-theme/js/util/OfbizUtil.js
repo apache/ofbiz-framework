@@ -1402,16 +1402,18 @@ function showjGrowl(showAllLabel, collapseLabel, hideAllLabel, jGrowlPosition, j
 
 function showjGrowlMessage(errMessage, classEvent, stickyValue, showAllLabel, collapseLabel, hideAllLabel, jGrowlPosition, jGrowlWidth, jGrowlHeight, jGrowlSpeed) {
     if (!showAllLabel || !collapseLabel || !hideAllLabel) {
-        var jGrowlLabelObject = ["CommonHideAllNotifications", "CommonShowAll", "CommonCollapse"];
-        getJSONuiLabels(jGrowlLabelObject, function (result) {
-            jGrowlLabelObject = result.responseJSON;
+        // the labels that the caller did not give are read from the server, the message is shown when they are known
+        getJSONuiLabels(["CommonHideAllNotifications", "CommonShowAll", "CommonCollapse"], (result) => {
+            const labels = result.responseJSON || [];
+            displayjGrowlMessage(errMessage, classEvent, stickyValue, showAllLabel || labels[2] || '', collapseLabel || labels[1] || '',
+                hideAllLabel || labels[0] || '', jGrowlPosition, jGrowlWidth, jGrowlHeight, jGrowlSpeed);
         });
-
-        if (!showAllLabel) showAllLabel = jGrowlLabelObject[2];
-        if (!collapseLabel) collapseLabel = jGrowlLabelObject[1];
-        if (!hideAllLabel) hideAllLabel = jGrowlLabelObject[0];
+        return;
     }
+    displayjGrowlMessage(errMessage, classEvent, stickyValue, showAllLabel, collapseLabel, hideAllLabel, jGrowlPosition, jGrowlWidth, jGrowlHeight, jGrowlSpeed);
+}
 
+function displayjGrowlMessage(errMessage, classEvent, stickyValue, showAllLabel, collapseLabel, hideAllLabel, jGrowlPosition, jGrowlWidth, jGrowlHeight, jGrowlSpeed) {
     $.jGrowl.defaults.closerTemplate = '<div class="closeAllJGrowl">' + hideAllLabel + '</div>';
     if (jGrowlPosition !== null && jGrowlPosition !== undefined) $.jGrowl.defaults.position = jGrowlPosition;
     $.jGrowl(errMessage, {
@@ -1544,7 +1546,6 @@ function getJSONuiLabels(requiredLabels, callback) {
         jQuery.ajax({
             url: "/common-js/control/getUiLabels",
             type: "POST",
-            async: false,
             data: { "requiredLabels": requiredLabelsStr, "widgetVerbose": false },
             complete: function (data) {
                 callback(data);
@@ -1649,38 +1650,31 @@ function submitPagination(obj, url) {
     }
 }
 
+/* The JSON Web Token of the user, as a promise of a string. */
 function loadJWT() {
-    var JwtToken = "";
-    jQuery.ajax({
+    return jQuery.ajax({
         url: "/common-js/control/loadJWT",
         type: "POST",
-        async: false,
-        dataType: "text",
-        success: function (response) {
-            JwtToken = response;
-        },
-        error: function (textStatus, errorThrown) {
-            alert('Failure, errorThrown: ' + errorThrown);
-        }
+        dataType: "text"
+    }).fail((xhr, textStatus, errorThrown) => {
+        alert('Failure, errorThrown: ' + errorThrown);
     });
-    return JwtToken;
 }
 
 function sendJWT(targetUrl) {
-    var redirectUrl = targetUrl;
-    var jwtToken = loadJWT();
-    if (jwtToken != null && jwtToken != "") {
-        jQuery.ajax({
-            url: targetUrl,
-            async: false,
-            type: 'POST',
-            xhrFields: { withCredentials: true },
-            headers: { "Authorization": "Bearer " + jwtToken },
-            success: function () {
-                window.location.assign(redirectUrl);
-            }
-        });
-    }
+    loadJWT().done((jwtToken) => {
+        if (jwtToken != null && jwtToken != "") {
+            jQuery.ajax({
+                url: targetUrl,
+                type: 'POST',
+                xhrFields: { withCredentials: true },
+                headers: { "Authorization": "Bearer " + jwtToken },
+                success: () => {
+                    window.location.assign(targetUrl);
+                }
+            });
+        }
+    });
 }
 
 /**
