@@ -146,11 +146,7 @@ under the License.
       </#if>
     </#if>
     <input type="hidden" name="${compositeType}" value="Timestamp"/>
-    <#if isXMLHttpRequest>
-        <script>
-          initDateTimePicker(document.getElementById("${id}"));
-        </script>
-    </#if>
+    <#-- the date picker of a field that an ajax call brings is initialised by OfbizUI (see OfbizUtil.js), no script is needed -->
   </span>
 </#macro>
 
