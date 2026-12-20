@@ -43,12 +43,6 @@ under the License.
                         <set field="messagesTemplateLocation" from-field="layoutSettings.VT_MSG_TMPLT_LOC" default-value="component://common-theme/template/includes/Messages.ftl"/>
                         <set field="layoutSettings.styleSheets[]" value="/common/js/node_modules/featherlight/release/featherlight.min.css" global="true"/>
                         <set field="layoutSettings.javaScripts[+0]" value="/common/js/node_modules/featherlight/release/featherlight.min.js" global="true"/>
-                        <set field="layoutSettings.javaScripts[+0]" value="/common/js/node_modules/jquery-ui-dist/jquery-ui.min.js" global="true"/>
-                        <set field="layoutSettings.javaScripts[+0]" value="/common/js/node_modules/jquery-validation/dist/jquery.validate.min.js"/>
-                        <set field="layoutSettings.javaScripts[+0]" value="/common/js/node_modules/jquery-migrate/dist/jquery-migrate.min.js" global="true"/>
-                        <set field="layoutSettings.javaScripts[+0]" value="/common/js/node_modules/jquery/dist/jquery.min.js" global="true"/>
-                        <set field="layoutSettings.javaScripts[+0]" value="/common/js/node_modules/dompurify/dist/purify.min.js" global="true"/>
-                        <set field="layoutSettings.javaScripts[]" value="/common/js/util/OfbizUtil.js" global="true"/>
                     </actions>
                     <widgets>
                         <section>

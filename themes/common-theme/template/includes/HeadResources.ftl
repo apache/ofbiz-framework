@@ -33,19 +33,22 @@ Order of the resources, from the most general to the most specific:
 
 Expects the variable langDir ("ltr" or "rtl") to be set by the including template.
 -->
+<#-- a script declared by the theme AND by a screen is loaded once, at its first position -->
+<#assign emittedScripts = []/>
+<#macro headScript javaScript>
+    <#if !emittedScripts?seq_contains(javaScript)>
+        <#assign emittedScripts = emittedScripts + [javaScript]/>
+    <script src="<@ofbizContentUrl>${StringUtil.wrapString(javaScript)}</@ofbizContentUrl>" type="text/javascript"></script>
+    </#if>
+</#macro>
 <#if layoutSettings.VT_HDR_JAVASCRIPT?has_content>
     <#list layoutSettings.VT_HDR_JAVASCRIPT as javaScript>
-    <script src="<@ofbizContentUrl>${StringUtil.wrapString(javaScript)}</@ofbizContentUrl>" type="text/javascript"></script>
+        <@headScript javaScript/>
     </#list>
 </#if>
 <#if layoutSettings.javaScripts?has_content>
-    <#-- use a Set to make sure each javascript is declared only once, but iterate the list to maintain the correct order -->
-    <#assign javaScriptsSet = Static["org.apache.ofbiz.base.util.UtilMisc"].toSet(layoutSettings.javaScripts)/>
     <#list layoutSettings.javaScripts as javaScript>
-        <#if javaScriptsSet.contains(javaScript)>
-            <#assign nothing = javaScriptsSet.remove(javaScript)/>
-    <script src="<@ofbizContentUrl>${StringUtil.wrapString(javaScript)}</@ofbizContentUrl>" type="text/javascript"></script>
-        </#if>
+        <@headScript javaScript/>
     </#list>
 </#if>
 <#if layoutSettings.styleSheets?has_content>
