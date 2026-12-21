@@ -93,6 +93,14 @@ the same pull request.
   HttpServletResponse, String)` no longer checks the URI alone when it contains `ecomseo`: a filter that serves SEO
   URIs has to call `containsFreemarkerInterpolation(HttpServletResponse, String)` with the URI, as `SeoContextFilter`
   does.
+* The keyword thesaurus services, `createKeywordThesaurus`, `updateKeywordThesaurus` and `deleteKeywordThesaurus`,
+  check the common permission (`COMMON_CREATE`, `COMMON_UPDATE`, `COMMON_DELETE`) instead of the catalog permission
+  of the applications ([OFBIZ-13960](https://issues.apache.org/jira/browse/OFBIZ-13960)).
+* `sendMailFromTemplateSetting` no longer takes `partyIdTo` and needs `sendTo`, as looking up the email address of a
+  party belongs to the applications ([OFBIZ-13960](https://issues.apache.org/jira/browse/OFBIZ-13960)). The
+  `CommonEmailShouldBeSpecified` label is removed.
+* `createNote` no longer takes or returns `partyId` and no longer sets `NoteData.noteParty`, which the applications
+  add to the entity ([OFBIZ-13960](https://issues.apache.org/jira/browse/OFBIZ-13960)).
 * Removed: the old help screens that displayed help stored as content, which the link to the user manual replaced in
   22.01 ([OFBIZ-13960](https://issues.apache.org/jira/browse/OFBIZ-13960)). The `showHelp` and `showHelpPublic`
   requests, the `showHelp` and `ShowDocument` views, `HelpScreens.xml`, `HelpLink.ftl`, the `PortletList` form, the
