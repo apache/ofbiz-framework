@@ -86,6 +86,13 @@ under the License.
     <test-suite loader="main" location="testdef/PerformFindTests.xml"/>
     <test-suite loader="main" location="testdef/EmailServicesInjectionTests.xml"/>
 
+    <webapp name="common-js"
+        title="common-js"
+        server="default-server"
+        location="webapp/common-js"
+        mount-point="/common-js"
+        app-bar-display="false"/>
+
     <!-- Cache settings, see the cache element in ofbiz-component.xsd -->
     <cache name="smtp.oauth2.accessToken" policy="local"/>
 </ofbiz-component>
