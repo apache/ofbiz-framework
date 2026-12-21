@@ -76,6 +76,14 @@ the same pull request.
   `TransactionFactory.getUserTransactionJndi()` and `TransactionFactory.getTransactionManagerJndi()`, and the
   base-layer `org.apache.ofbiz.base.util.JNDIContextFactory` and `org.apache.ofbiz.base.config.JNDIConfigUtil`
   ([OFBIZ-13943](https://issues.apache.org/jira/browse/OFBIZ-13943)).
+* Moved to the applications, as only they use them ([OFBIZ-13960](https://issues.apache.org/jira/browse/OFBIZ-13960)):
+  `UrlServletHelper.checkPathAlias`, now `org.apache.ofbiz.content.webapp.WebSitePathAliasWorker.checkPathAlias`, and
+  `org.apache.ofbiz.webapp.SeoConfigUtil`, now `org.apache.ofbiz.product.category.SeoConfigUtil`.
+  `HtmlWidgetRenderer.beginNamedBorder` now takes the request instead of the context path, and links to the source
+  file through the control path of the request. `SecuredFreemarker.containsFreemarkerInterpolation(HttpServletRequest,
+  HttpServletResponse, String)` no longer checks the URI alone when it contains `ecomseo`: a filter that serves SEO
+  URIs has to call `containsFreemarkerInterpolation(HttpServletResponse, String)` with the URI, as `SeoContextFilter`
+  does.
 * Removed: the old help screens that displayed help stored as content, which the link to the user manual replaced in
   22.01 ([OFBIZ-13960](https://issues.apache.org/jira/browse/OFBIZ-13960)). The `showHelp` and `showHelpPublic`
   requests, the `showHelp` and `ShowDocument` views, `HelpScreens.xml`, `HelpLink.ftl`, the `PortletList` form, the

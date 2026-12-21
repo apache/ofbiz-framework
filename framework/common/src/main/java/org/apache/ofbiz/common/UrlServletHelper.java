@@ -18,7 +18,6 @@
  *******************************************************************************/
 package org.apache.ofbiz.common;
 
-import java.io.IOException;
 import java.util.List;
 
 import org.apache.ofbiz.base.util.Debug;
@@ -31,15 +30,10 @@ import org.apache.ofbiz.entity.GenericValue;
 import org.apache.ofbiz.entity.util.EntityQuery;
 import org.apache.ofbiz.entity.util.EntityUtil;
 import org.apache.ofbiz.webapp.WebAppUtil;
-import org.apache.ofbiz.webapp.website.WebSiteWorker;
 
-import jakarta.servlet.RequestDispatcher;
 import jakarta.servlet.ServletContext;
-import jakarta.servlet.ServletException;
 import jakarta.servlet.ServletRequest;
-import jakarta.servlet.ServletResponse;
 import jakarta.servlet.http.HttpServletRequest;
-import jakarta.servlet.http.HttpServletResponse;
 
 public final class UrlServletHelper {
 
@@ -172,54 +166,6 @@ public final class UrlServletHelper {
             return null;
         }
         return value;
-    }
-
-    public static void checkPathAlias(ServletRequest request, ServletResponse response, Delegator delegator, String pathInfo) {
-        HttpServletRequest httpRequest = (HttpServletRequest) request;
-        HttpServletResponse httpResponse = (HttpServletResponse) response;
-        String webSiteId = WebSiteWorker.getWebSiteId(request);
-        // check path alias
-        GenericValue pathAlias = null;
-        try {
-            pathAlias = EntityQuery.use(delegator)
-                                   .from("WebSitePathAlias")
-                                   .where("webSiteId", webSiteId, "pathAlias", pathInfo)
-                                   .cache()
-                                   .queryOne();
-        } catch (GenericEntityException e) {
-            Debug.logError(e, MODULE);
-        }
-        if (pathAlias != null) {
-            String alias = pathAlias.getString("aliasTo");
-            String contentId = pathAlias.getString("contentId");
-            if (contentId == null && UtilValidate.isNotEmpty(alias)) {
-                if (!alias.startsWith("/")) {
-                    alias = "/" + alias;
-                }
-
-                RequestDispatcher rd = request.getRequestDispatcher(alias);
-                try {
-                    rd.forward(request, response);
-                    return;
-                } catch (ServletException | IOException e) {
-                    Debug.logWarning(e, MODULE);
-                }
-            }
-        } else {
-            // send 404 error if a URI is alias TO
-            try {
-                List<GenericValue> aliasTos = EntityQuery.use(delegator)
-                                                         .from("WebSitePathAlias")
-                                                         .where("webSiteId", webSiteId, "aliasTo", httpRequest.getRequestURI())
-                                                         .queryList();
-                if (UtilValidate.isNotEmpty(aliasTos)) {
-                    httpResponse.sendError(HttpServletResponse.SC_NOT_FOUND, "Not Found");
-                    return;
-                }
-            } catch (GenericEntityException | IOException e) {
-                Debug.logError(e, MODULE);
-            }
-        }
     }
 
     public static String invalidCharacter(String str) {

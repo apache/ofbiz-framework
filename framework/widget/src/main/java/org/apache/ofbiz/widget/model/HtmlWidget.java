@@ -181,7 +181,7 @@ public class HtmlWidget extends ModelScreenWidget {
                 }
                 if (HtmlWidgetRenderer.NAMED_BORDER_TYPE != ModelWidget.NamedBorderType.NONE && !location.endsWith(".fo.ftl")) {
                     HttpServletRequest request = ((HttpServletRequest) context.get("request"));
-                    writer.append(HtmlWidgetRenderer.beginNamedBorder("Template", location, request.getContextPath()));
+                    writer.append(HtmlWidgetRenderer.beginNamedBorder("Template", location, request));
                 }
                 Template template = null;
                 if (location.endsWith(".fo.ftl")) { // FOP can't render correctly escaped characters

@@ -46,9 +46,8 @@ public class SecuredFreemarker {
     /**
      * Prevents Freemarker exploits.
      * Checks a request for FreeMarker markers, unless the last segment of {@code uri} is listed in the
-     * {@code allowedURIsForFreemarkerInterpolation} property. It checks the URI itself for SEO URIs (containing
-     * {@code ecomseo}), else the URI with the request parameters as query string, else the request attributes. When a
-     * marker is found a 403 error is sent on the response.
+     * {@code allowedURIsForFreemarkerInterpolation} property. It checks the URI with the request parameters as query
+     * string, else the request attributes. When a marker is found a 403 error is sent on the response.
      * @param req the HTTP request whose parameters or attributes are checked
      * @param resp the HTTP response that receives the 403 error
      * @param uri the request URI
@@ -64,11 +63,7 @@ public class SecuredFreemarker {
 
         if (!urisOK.contains(uriEnd)) {
             Map<String, String[]> parameterMap = req.getParameterMap();
-            if (uri.contains("ecomseo")) { // SeoContextFilter call
-                if (containsFreemarkerInterpolation(resp, uri)) {
-                    return true;
-                }
-            } else if (!parameterMap.isEmpty()) { // ControlFilter call
+            if (!parameterMap.isEmpty()) { // ControlFilter call
                 List<BasicNameValuePair> params = new ArrayList<>();
                 parameterMap.forEach((name, values) -> {
                     for (String value : values) {

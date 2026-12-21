@@ -148,7 +148,7 @@ public class MacroScreenRenderer implements ScreenStringRenderer {
         if (HtmlWidgetRenderer.NAMED_BORDER_TYPE != ModelWidget.NamedBorderType.NONE && section.isMainSection()) {
             // render start of named border for screen
             writer.append(HtmlWidgetRenderer.beginNamedBorder("Screen",
-                    section.getBoundaryCommentName(), ((HttpServletRequest) context.get("request")).getContextPath()));
+                    section.getBoundaryCommentName(), (HttpServletRequest) context.get("request")));
         }
     }
     @Override

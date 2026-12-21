@@ -1006,7 +1006,7 @@ public class FormRenderer {
                 HttpServletRequest request = (HttpServletRequest) context.get("request");
                 writer.append(HtmlWidgetRenderer.beginNamedBorder("Form",
                         modelForm.getFormLocation() + "#" + modelForm.getName(),
-                        request.getContextPath()));
+                        request));
             }
         }
 
