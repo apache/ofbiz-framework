@@ -966,6 +966,12 @@ under the License.
         <auto-attributes include="pk" mode="IN" optional="true"/>
         <override name="communicationEventId" optional="false"/>
     </service>
+    <service name="setOwnCommEventRoleToRead" engine="groovy"
+             location="component://party/src/main/groovy/org/apache/ofbiz/party/communication/CommunicationEventServicesScript.groovy" invoke="setOwnCommEventRoleToRead" auth="true">
+        <description>Marks a communication event as read for the logged in party's own role, regardless of any partyId supplied to the request</description>
+        <attribute name="communicationEventId" type="String" mode="IN" optional="false"/>
+        <attribute name="roleTypeId" type="String" mode="IN" optional="true"/>
+    </service>
     <service name="sendCommEventAsEmail" engine="java"
             location="org.apache.ofbiz.party.communication.CommunicationEventServices" invoke="sendCommEventAsEmail" auth="true"
             transaction-timeout="7200">  <!-- set transaction time out for 2 hours, since this sometimes may run as an async service to send emails to lots of people -->
