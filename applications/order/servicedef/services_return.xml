@@ -242,7 +242,7 @@ under the License.
         <attribute name="returnTypeId" type="String" mode="IN" optional="false"/>
     </service>
     <service name="processWaitReplacementReturn" engine="groovy" auth="true"
-            location="component://order/src/main/groovy/org/apache/ofbiz/order/order/OrderReturnServicesScript.groovy" invoke="processWaitReplacementReservedReturn">
+            location="component://order/src/main/groovy/org/apache/ofbiz/order/order/OrderReturnServicesScript.groovy" invoke="processWaitReplacementReturn">
         <description>Process the replacements in a wait return</description>
         <attribute name="returnId" type="String" mode="IN" optional="false"/>
     </service>

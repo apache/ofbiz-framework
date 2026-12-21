@@ -135,7 +135,7 @@ Map updateReturnHeader() {
                 return informError('OrderReturnPaymentMethodNeededForThisTypeOfReturn')
             }
             // tally up the return total amount
-            returnTotalAmount += returnItem.returnPrice * returnItem.returnQuantity
+            returnTotalAmount += (returnItem.returnPrice ?: BigDecimal.ZERO) * (returnItem.returnQuantity ?: BigDecimal.ZERO)
             // compare return vs order total
             if (returnItem.orderId) {
                 // no adjustment needed: adjustment is passed in to calculate
@@ -167,7 +167,7 @@ Map updateReturnHeader() {
         }
         List returnAdjustments = from('ReturnAdjustment').where(returnId: returnHeader.returnId).queryList()
         for (GenericValue returnAdjustment : returnAdjustments) {
-            returnTotalAmount += returnAdjustment.amount
+            returnTotalAmount += returnAdjustment.amount ?: BigDecimal.ZERO
         }
         if (returnTotalAmount < 0) {
             return informError('OrderReturnTotalCannotLessThanZero')
@@ -454,12 +454,12 @@ Map quickReturnFromOrder() {
     // get the return to party for customer return and return from party for vendor return from the product store
     GenericValue productStore = delegator.getRelatedOne('ProductStore', orderHeader, false)
     if (returnHeaderTypeId == 'CUSTOMER_RETURN') {
-        createHeaderCtx.fromPartyId = orderRole.partyId
-        createHeaderCtx.toPartyId = productStore.payToPartyId
-        createHeaderCtx.destinationFacilityId = createHeaderCtx.destinationFacilityId ?: productStore.inventoryFacilityId
+        createHeaderCtx.fromPartyId = orderRole?.partyId
+        createHeaderCtx.toPartyId = productStore?.payToPartyId
+        createHeaderCtx.destinationFacilityId = createHeaderCtx.destinationFacilityId ?: productStore?.inventoryFacilityId
     } else {
-        createHeaderCtx.fromPartyId = productStore.paytoPartyId
-        createHeaderCtx.toPartyId = orderRole.partyId
+        createHeaderCtx.fromPartyId = productStore?.payToPartyId
+        createHeaderCtx.toPartyId = orderRole?.partyId
     }
     // copy over the currency of the order to the currency of the return
     createHeaderCtx.currencyUomId = orderHeader.currencyUom
@@ -508,7 +508,7 @@ Map quickReturnFromOrder() {
                     .where([returnItemMapKey: orderItemTypeId, returnHeaderTypeId: returnHeaderTypeId])
                     .queryOne()
         }
-        if (!returnItemTypeMapping.returnItemTypeId) {
+        if (!returnItemTypeMapping?.returnItemTypeId) {
             return informError('OrderReturnItemTypeOrderItemNoMatching')
         }
         newItemCtx.returnItemTypeId = returnItemTypeMapping.returnItemTypeId
@@ -530,8 +530,7 @@ Map quickReturnFromOrder() {
             .where(orderId: orderHeader.orderId, orderItemSeqId: '_NA_')
             .queryList()
     for (GenericValue orderAdjustment : orderAdjustments) {
-        Map returnAdjCtx = [:]
-        returnAdjCtx.returnId = returnId
+        Map returnAdjCtx = [orderAdjustmentId: orderAdjustment.orderAdjustmentId, returnId: returnId]
         // filter out orderAdjustment that have been returned
         if (from('ReturnAdjustment').where(orderAdjustmentId: orderAdjustment.orderAdjustmentId).queryCount() == 0) {
             logInfo('Create new return adjustment: ' + returnAdjCtx)
@@ -934,8 +933,8 @@ Map createReturnItemForRental() {
         createReturnCtx << [
                 orderId: orderHeader.orderId,
                 currencyUomId: orderHeader.currencyUom,
-                fromPartyId: orderRole.partyId,
-                toPartyId: productStore.payToPartyId,
+                fromPartyId: orderRole?.partyId,
+                toPartyId: productStore?.payToPartyId,
                 returnHeaderTypeId: 'CUSTOMER_RETURN',
                 returnReasonId: 'RTN_NORMAL_RETURN',
                 returnTypeId: 'RTN_RENTAL',
