@@ -23,8 +23,9 @@ import java.util.List;
 
 import org.apache.ofbiz.base.util.UtilHtml;
 import org.apache.ofbiz.base.util.UtilHttp;
-import org.apache.ofbiz.webapp.SeoConfigUtil;
 import org.apache.ofbiz.widget.model.ModelWidget;
+
+import jakarta.servlet.http.HttpServletRequest;
 
 /**
  * Widget Library - HTML Widget Renderer implementation. HtmlWidgetRenderer
@@ -83,10 +84,10 @@ public class HtmlWidgetRenderer {
      * HtmlWidgetRenderer.namedBorderType != ModelWidget.NamedBorderType.NONE
      * @param widgetType
      * @param location
-     * @param contextPath
+     * @param request the current request, whose control path the link to the source file uses
      * @return
      */
-    public static String beginNamedBorder(String widgetType, String location, String contextPath) {
+    public static String beginNamedBorder(String widgetType, String location, HttpServletRequest request) {
         List<String> themeBasePathsToExempt = UtilHtml.getVisualThemeFolderNamesToExempt();
         if (!themeBasePathsToExempt.stream().anyMatch(location::contains)) {
             String fileName = location.substring(location.lastIndexOf("/") + 1);
@@ -94,8 +95,7 @@ public class HtmlWidgetRenderer {
             case SOURCE:
                 return "<div class='info-container'><span class='info-overlay-item info-cursor-none info-"
                         + widgetType.toLowerCase().replace(" ", "-") + "' data-source='"
-                        + location + "' data-target='" + contextPath
-                        + (SeoConfigUtil.isCategoryUrlEnabled(contextPath) ? "" : "/control")
+                        + location + "' data-target='" + getControlPath(request)
                         + "/openSourceFile'>"
                         + fileName
                         + "</span>";
@@ -108,6 +108,17 @@ public class HtmlWidgetRenderer {
             }
         }
         return "";
+    }
+
+    /**
+     * Returns the path of the control servlet that serves the request, as the control servlet records it, or the
+     * context path followed by {@code /control} when the request did not go through a control servlet.
+     * @param request the current request
+     * @return the control path, without a trailing slash
+     */
+    private static String getControlPath(HttpServletRequest request) {
+        String controlPath = (String) request.getAttribute("_CONTROL_PATH_");
+        return controlPath != null ? controlPath : request.getContextPath() + "/control";
     }
 
     /**

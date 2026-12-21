@@ -296,7 +296,7 @@ public class MacroMenuRenderer implements MenuStringRenderer {
     public void renderMenuOpen(Appendable writer, Map<String, Object> context, ModelMenu menu) throws IOException {
         if (HtmlWidgetRenderer.NAMED_BORDER_TYPE != ModelWidget.NamedBorderType.NONE) {
             writer.append(HtmlWidgetRenderer.beginNamedBorder("Menu",
-                    menu.getBoundaryCommentName(), ((HttpServletRequest) context.get("request")).getContextPath()));
+                    menu.getBoundaryCommentName(), (HttpServletRequest) context.get("request")));
         }
         Map<String, Object> parameters = new HashMap<>();
         if (ModelWidget.widgetBoundaryCommentsEnabled(context)) {
