@@ -131,9 +131,7 @@ public class CommonServices {
      */
     public static Map<String, Object> createNote(DispatchContext ctx, Map<String, ?> context) {
         Delegator delegator = ctx.getDelegator();
-        GenericValue userLogin = (GenericValue) context.get("userLogin");
         Timestamp noteDate = (Timestamp) context.get("noteDate");
-        String partyId = (String) context.get("partyId");
         String noteName = (String) context.get("noteName");
         String note = (String) context.get("note");
         String noteId = delegator.getNextSeqId("NoteData");
@@ -142,17 +140,8 @@ public class CommonServices {
             noteDate = UtilDateTime.nowTimestamp();
         }
 
-
-        // check for a party id
-        if (partyId == null && userLogin != null) {
-            ModelEntity modelUserLogin = userLogin.getModelEntity();
-            if (modelUserLogin.isField("partyId") && userLogin.get("partyId") != null) {
-                partyId = userLogin.getString("partyId");
-            }
-        }
-
         Map<String, Object> fields = UtilMisc.toMap("noteId", noteId, "noteName", noteName, "noteInfo", note,
-                "noteParty", partyId, "noteDateTime", noteDate);
+                "noteDateTime", noteDate);
 
         try {
             GenericValue newValue = delegator.makeValue("NoteData", fields);
@@ -165,7 +154,6 @@ public class CommonServices {
         Map<String, Object> result = ServiceUtil.returnSuccess();
 
         result.put("noteId", noteId);
-        result.put("partyId", partyId);
         return result;
     }
 

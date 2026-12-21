@@ -3614,20 +3614,6 @@
         <value xml:lang="zh">把无法投递的邮件退回发送者</value>
         <value xml:lang="zh-TW">已把無法投遞的郵件退回發送者</value>
     </property>
-    <property key="CommonEmailShouldBeSpecified">
-        <value xml:lang="ar">دليل الطرف أو البريد الإلكتروني للشخص المرسل إليه يجب تحديده!</value>
-        <value xml:lang="cs">PartyId nebo emailová adresa příjemce by měly být zadány!</value>
-        <value xml:lang="en">PartyId or Email Address (sendTo) should be specified!</value>
-        <value xml:lang="es">Debe especificarse el código de participante o la dirección de correo electrónico de destino!</value>
-        <value xml:lang="fr">Une réf. acteur ou un courriel (sendTo) doit être spécifié</value>
-        <value xml:lang="it">Id soggetto o indirizzo e-mail (inviare a) deve essere specificato!</value>
-        <value xml:lang="ja">取引先IDまたは電子メールアドレス(送信先)を指定してください!</value>
-        <value xml:lang="pt-BR">ID de participante (PartyId) ou E-mail (SendTo) deve ser especificado!</value>
-        <value xml:lang="ru">PartyId или Почтовый адрес (sendTo) должен быть уникальный!</value>
-        <value xml:lang="vi">Thông tin người dùng nhận hoặc Địa chỉ thư điện tử (gửi đến) cần phải có</value>
-        <value xml:lang="zh">必须制定会员标识（partyId）或电子邮件地址（sendTo）！</value>
-        <value xml:lang="zh-TW">必須指定團體識別(partyId)或電子郵件位址(sendTo)！</value>
-    </property>
     <property key="CommonEmailTo">
         <value xml:lang="ar">بريد الكتروني إلى</value>
         <value xml:lang="cs">Email komu</value>

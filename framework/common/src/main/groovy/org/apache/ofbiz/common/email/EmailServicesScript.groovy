@@ -28,29 +28,11 @@ import org.apache.ofbiz.service.ServiceUtil
   */
 Map sendMailFromTemplateSetting() {
     Map result = success()
-    // if partyIdTo provided but no emailAddress, get it from the partyContactMech
-    if (!parameters.sendTo && !parameters.partyIdTo) {
-        logError('PartyId or SendTo should be specified!')
-        fail('CommonUiLabels', 'CommonEmailShouldBeSpecified')
-    }
-    if (parameters.partyIdTo && !parameters.sendTo) {
-        Map getEmail = [partyId: parameters.partyIdTo]
-        Map serviceResult = run service: 'getPartyEmail', with: getEmail
-        if (!ServiceUtil.isSuccess(serviceResult)) {
-            return serviceResult
-        }
-        parameters.sendTo = serviceResult.emailAddress
-        if (!parameters.sendTo) {
-            logInfo("PartyId: ${parameters.partyIdTo} has no valid email address, not sending email")
-            return result
-        }
-    }
     GenericValue emailTemplateSetting = from('EmailTemplateSetting').where(parameters).queryOne()
     if (emailTemplateSetting) {
         Map emailParams = [:]
         emailParams.bodyScreenUri = emailTemplateSetting.bodyScreenLocation
         emailParams.xslfoAttachScreenLocation = emailTemplateSetting.xslfoAttachScreenLocation
-        emailParams.partyId = parameters.partyIdTo
         if (emailTemplateSetting.fromAddress) {
             emailParams.sendFrom = emailTemplateSetting.fromAddress
         } else {
