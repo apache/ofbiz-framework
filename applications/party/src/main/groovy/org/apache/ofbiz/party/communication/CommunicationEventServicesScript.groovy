@@ -621,6 +621,15 @@ Map setCommEventRoleToRead() {
     return success()
 }
 
+//set the status of the logged in party's own role on a communication event to COM_ROLE_READ,
+//ignoring any partyId supplied by the caller
+Map setOwnCommEventRoleToRead() {
+    Map setRoleMap = [*:parameters]
+    setRoleMap.partyId = parameters.userLogin.partyId
+    Map result = run service: 'setCommEventRoleToRead', with: setRoleMap
+    return result
+}
+
 //Set The Communication Event Status for a specific role
 Map setCommunicationEventRoleStatus() {
     GenericValue communicationEventRole = from('CommunicationEventRole')
