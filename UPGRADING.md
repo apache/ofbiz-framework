@@ -96,6 +96,13 @@ the same pull request.
   `forgotPassword` request, and a custom login template should check for the request in the same way. Removed: the
   `forgotPasswordReset` request, which no longer worked, as the reset email links to `passwordChange`, and the unused
   `GetSecurityQuestion.ftl` of the themes.
+* Moved into the framework, as the framework uses them and they need nothing from the applications
+  ([OFBIZ-13960](https://issues.apache.org/jira/browse/OFBIZ-13960)): the `common-js` webapp, from the commonext
+  application component to the `common` component; the `importIssuerProvision` service, from securityext to the
+  `security` component, with its class renamed to `org.apache.ofbiz.security.cert.CertificateServices`; and the
+  `hostedPathAlias`, `isDefault` and `displayMaintenancePage` fields of `WebSite`, from the product extension to the
+  entity itself. The mount point, service name and table columns do not change. Code that calls the class directly has
+  to use its new name.
 
 ## Upgrading from 24.09 to 26.11
 
