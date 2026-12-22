@@ -115,11 +115,6 @@ under the License.
         <description>Cause a Referential Integrity Error</description>
     </service>
 
-    <service name="entitySortTest" engine="java" auth="false" validate="false"
-            location="org.apache.ofbiz.common.CommonServices" invoke="entitySortTest">
-        <description>Test Entity Comparable</description>
-    </service>
-
      <service name="makeALotOfVisits" engine="java" auth="true"
             location="org.apache.ofbiz.common.CommonServices" invoke="makeALotOfVisits">
         <description>Test JavaScript Service</description>
@@ -134,14 +129,6 @@ under the License.
         <attribute name="saveAsFileName1" type="String" mode="IN" optional="false"/>
         <attribute name="byteBuffer2" type="java.nio.ByteBuffer" mode="IN" optional="false"/>
         <attribute name="saveAsFileName2" type="String" mode="IN" optional="false"/>
-    </service>
-
-    <service name="uploadContentTest" engine="java" auth="true"
-            location="org.apache.ofbiz.common.CommonServices" invoke="uploadTest">
-        <description>Upload Content Test Service</description>
-        <attribute name="uploadFile" type="java.nio.ByteBuffer" mode="IN" optional="false"/>
-        <attribute name="_uploadFile_contentType" type="String" mode="IN" optional="false"/>
-        <attribute name="_uploadFile_fileName" type="String" mode="IN" optional="false"/>
     </service>
 
     <service name="conditionReturnTrue" engine="java"

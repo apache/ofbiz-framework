@@ -166,13 +166,6 @@ under the License.
         <description>Generic Template Based Notification Service</description>
         <implements service="sendNotificationInterface"/>
     </service>
-    <!-- this service does not seem to exist, is not in the EmailServices.java file
-    <service name="storeForwardedEmail" engine="java"
-            location="org.apache.ofbiz.common.email.EmailServices" invoke="storeForwardedEmail" auth="true">
-        <description>Process incoming email. Try to determine partyIdFrom from email address.</description>
-        <implements service="mailProcessInterface"/>
-    </service>
-    -->
     <service name="createEmailTemplateSetting" engine="entity-auto" invoke="create" default-entity-name="EmailTemplateSetting" auth="true">
         <description>Create a EmailTemplateSetting record</description>
         <auto-attributes include="pk" mode="INOUT" optional="true"/>

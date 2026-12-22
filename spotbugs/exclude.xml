@@ -128,12 +128,6 @@ under the License.
 
 <!-- v v not a problem, false positive -->
   <Match>
-    <!-- It's OK, cf. OFBIZ-9973 -->
-    <Class name="org.apache.ofbiz.product.imagemanagement.FrameImage" />
-    <Method name="previewFrameImage" />
-    <Bug pattern="PT_RELATIVE_PATH_TRAVERSAL" />
-  </Match>
-  <Match>
     <!-- not a problem, servletContext is initialised by contextInitialized() and then only read before being destroyed by contextDestroyed() -->
     <Class name="org.apache.ofbiz.ws.rs.listener.ApiContextListener" />
     <Field name="servletContext" />
