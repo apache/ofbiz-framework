@@ -67,122 +67,6 @@ switch (parameters.entitySelection) {
 // get the max records per file setting and convert to a int
 int maxRecordsPerFile = maxRecStr && maxRecStr.isInteger() ? (maxRecStr as int) : 0
 
-preConfiguredSetName = parameters.preConfiguredSetName
-switch (preConfiguredSetName) {
-    case 'Product1':
-        passedEntityNames = [
-                'DataResource',
-                'Facility',
-                'ProdCatalog',
-                'Product',
-                'ProductCategory',
-                'ProductFeatureCategory',
-                'ProductFeatureType',
-                'ProductPriceRule',
-                'ProductPromo'
-        ] as LinkedHashSet
-        break
-    case 'Product2':
-        passedEntityNames = [
-                'Content',
-                'ElectronicText',
-                'FacilityLocation',
-                'ProdCatalogCategory',
-                'ProdCatalogRole',
-                'ProductAssoc',
-                'ProductAttribute',
-                'ProductCategoryMember',
-                'ProductCategoryRollup',
-                'ProductFacility',
-                'ProductFeature',
-                'ProductFeatureCategoryAppl',
-                'ProductKeyword',
-                'ProductPrice',
-                'ProductPriceAction',
-                'ProductPriceCond',
-                'ProductPromoCode',
-                'ProductPromoCategory',
-                'ProductPromoProduct',
-                'ProductPromoRule'
-        ] as LinkedHashSet
-        break
-    case 'Product3':
-        passedEntityNames = [
-                'ProdCatalogInvFacility',
-                'ProductContent',
-                'ProductFacilityLocation',
-                'ProductFeatureAppl',
-                'ProductFeatureDataResource',
-                'ProductFeatureGroup',
-                'ProductPriceChange',
-                'ProductPromoAction',
-                'ProdPromoCodeContactMech',
-                'ProductPromoCodeParty',
-                'ProductPromoCond'
-        ] as LinkedHashSet
-        break
-    case 'Product4':
-        passedEntityNames = [
-                'InventoryItem',
-                'ProductFeatureCatGrpAppl',
-                'ProductFeatureGroupAppl'
-        ] as LinkedHashSet
-        break
-    case 'CatalogExport':
-        passedEntityNames = [
-                'ProdCatalogCategoryType',
-                'ProdCatalog',
-                'ProductCategoryType',
-                'ProductCategory',
-                'ProductCategoryRollup',
-                'ProdCatalogCategory',
-                'ProductFeatureType',
-                'ProductFeatureCategory',
-
-                'DataResource',
-                'Content',
-                'ElectronicText',
-
-                'ProductType',
-                'Product',
-                'ProductAttribute',
-                'GoodIdentificationType',
-                'GoodIdentification',
-                'ProductPriceType',
-                'ProductPrice',
-
-                'ProductPriceRule',
-                'ProductPriceCond',
-                'ProductPriceAction',
-                //'ProductPriceChange',
-
-                'ProductPromo',
-                'ProductPromoCode',
-                'ProductPromoCategory',
-                'ProductPromoProduct',
-                'ProductPromoRule',
-                'ProductPromoAction',
-                'ProdPromoCodeContactMech',
-                'ProductPromoCodeParty',
-                'ProductPromoCond',
-
-                'ProductCategoryMember',
-                'ProductAssoc',
-                'ProductContent',
-
-                'ProductFeature',
-                'ProductFeatureCategoryAppl',
-                'ProductFeatureAppl',
-                'ProductFeatureDataResource',
-                'ProductFeatureGroup',
-                'ProductFeatureCatGrpAppl',
-                'ProductFeatureGroupAppl',
-
-                //'ProductKeyword',
-        ] as LinkedHashSet
-        break
-}
-
 if (entitySyncId) {
     passedEntityNames = org.apache.ofbiz.entityext.EntityGroupUtil.getEntityNamesByEntitySync(entitySyncId, delegator)
 }
@@ -298,8 +182,7 @@ if (passedEntityNames) {
             if (outdir.isDirectory() && outdir.canWrite()) {
                 passedEntityNames.each { curEntityName ->
                     numberWritten = 0
-                    fileName = preConfiguredSetName ? UtilFormatOut.formatPaddedNumber((long) fileNumber, 3) + '_' : ''
-                    fileName = fileName + curEntityName
+                    fileName = curEntityName
 
                     beganTransaction = false
                     try {

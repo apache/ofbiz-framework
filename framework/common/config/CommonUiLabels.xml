@@ -1548,50 +1548,6 @@
         <value xml:lang="zh-CN">被</value>
         <value xml:lang="zh-TW">作者</value>
     </property>
-    <property key="CommonCDyneAddressError">
-        <value xml:lang="cs">Vráceno AddressError=true ze služby CDyne ReturnCityState service; PSČ=${zipcode}</value>
-        <value xml:lang="en">Got AddressError=true from CDyne ReturnCityState service; zipcode=${zipcode}</value>
-        <value xml:lang="es">Se obtuvo AddressError=true del servicio CDyne ReturnCityState; zipcode=${zipcode}</value>
-        <value xml:lang="fr">Obtention d'AddressError=true depuis le service CDyne ReturnCityState; zipcode = ${zipcode}</value>
-        <value xml:lang="it">Ottenuto AddressError=true dal servizio CDyne ReturnCityState; zipcode=${zipcode}</value>
-        <value xml:lang="ja">CDyne ReturnCityState サービスで AddressError=true を取得しました; zipcode=${zipcode}</value>
-        <value xml:lang="ru">Полученная AddressError = true из CDyne ReturnCityState service; zipcode=${zipcode} </value>
-        <value xml:lang="zh">从CDyne的ReturnCityState服务得到 AddressError=true 的错误；zipcode=${zipcode}</value>
-        <value xml:lang="zh-TW">從CDyne的ReturnCityState服務得到 AddressError=true 的錯誤;zipcode=${zipcode}</value>
-    </property>
-    <property key="CommonCDyneCallingError">
-        <value xml:lang="cs">Chyba volání služby CDyne na adrese ${serviceUrl}: ${errorString}</value>
-        <value xml:lang="en">Error calling CDyne service at URL ${serviceUrl}: ${errorString}</value>
-        <value xml:lang="es">Error al llamar al servicio CDyne en la URL ${serviceUrl}: ${errorString}</value>
-        <value xml:lang="fr">Erreur de l'appel du service CDyne sur l'adresse ${serviceUrl} : ${errorString}</value>
-        <value xml:lang="it">Errore durante la chiamata del servizio CDyne dell'URL ${serviceUrl}: ${errorString})</value>
-        <value xml:lang="ja">CDyne サービス呼び出し中にエラー URL ${serviceUrl}: ${errorString}</value>
-        <value xml:lang="ru">Ошибка вызов CDyne service в ссылке ${serviceUrl}: ${errorString}</value>
-        <value xml:lang="zh">调用CDyne服务时出错，网址：${serviceUrl}，错误：${errorString}</value>
-        <value xml:lang="zh-TW">呼叫CDyne服務時出錯,網址:${serviceUrl},錯誤:${errorString}</value>
-    </property>
-    <property key="CommonCDyneParsingError">
-        <value xml:lang="cs">Chyba zpracování výsledného XML z CDyne service z URL ${serviceUrl}: ${errorString}</value>
-        <value xml:lang="en">Error parsing XML result from CDyne service at URL ${serviceUrl}: ${errorString}</value>
-        <value xml:lang="es">Error al analizar el XML devuelto por el servicio CDyne en la URL ${serviceUrl}: ${errorString}</value>
-        <value xml:lang="fr">Erreur de lecture XML depuis le service CDyne sur l'adresse ${serviceUrl} : ${errorString}</value>
-        <value xml:lang="it">Errore di parsing XML risposta dal servizio CDyne dell'URL ${serviceUrl}: ${errorString})</value>
-        <value xml:lang="ja">CDyne サービスのXML結果解析中にエラー URL ${serviceUrl}: ${errorString}</value>
-        <value xml:lang="ru">Ошибка парса XML результат из CDyne service в ссылке ${serviceUrl}: ${errorString} </value>
-        <value xml:lang="zh">解析来自CDyne服务的XML结果时出错，网址：${serviceUrl}，错误：${errorString}</value>
-        <value xml:lang="zh-TW">解析來自CDyne服務的XML結果時出錯,網址:${serviceUrl},錯誤:${errorString}</value>
-    </property>
-    <property key="CommonCDyneServiceError">
-        <value xml:lang="cs">Vráceno ServiceError=true z CDyne ReturnCityState service; PSČ=${zipcode}</value>
-        <value xml:lang="en">Got ServiceError=true from CDyne ReturnCityState service; zipcode=${zipcode}</value>
-        <value xml:lang="es">Se obtuvo ServiceError=true del servicio CDyne ReturnCityState; zipcode=${zipcode}</value>
-        <value xml:lang="fr">Obtention de ServiceError=true depuis le service CDyne ReturnCityState; zipcode=${zipcode}</value>
-        <value xml:lang="it">Ottenuto ServiceError=true dal servizio CDyne ReturnCityState; zipcode=${zipcode}</value>
-        <value xml:lang="ja">CDyne ReturnCityState サービスで ServiceError=true を取得しました; zipcode=${zipcode}</value>
-        <value xml:lang="ru">Получение ServiceError=true из CDyne ReturnCityState service; zipcode=${zipcode}</value>
-        <value xml:lang="zh">从CDyne的ReturnCityState服务得到 ServiceError=true；zipcode=${zipcode}</value>
-        <value xml:lang="zh-TW">從CDyne的ReturnCityState服務得到 ServiceError=true 的錯誤;zipcode=${zipcode}</value>
-    </property>
     <property key="CommonCallingMethodPermissionError">
         <value xml:lang="de">Sicherheitsfehler: Um ${callingMethodName} ausführen zu können, müssen Sie folgende Berechtigung besitzen: ${permission}</value>
         <value xml:lang="en">Security Error: to run ${callingMethodName} you must have the ${permission} permission.</value>

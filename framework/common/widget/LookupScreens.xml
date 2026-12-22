@@ -120,16 +120,6 @@ under the License.
         </section>
     </screen>
 
-    <!-- Companies Lookup Screen -->
-    <screen name="ListSetCompanies">
-        <section>
-            <widgets>
-                <include-screen name="MinimalActions" location="component://common/widget/CommonScreens.xml"/>
-                <include-screen name="ListSetCompanies" location="${groovy:commonScreenLocations.ListSetCompanies?commonScreenLocations.ListSetCompanies:commonDecoratorLocation}"/>
-            </widgets>
-        </section>
-    </screen>
-
     <!-- Timezones Lookup Screen -->
     <screen name="ListTimezones">
         <section>
