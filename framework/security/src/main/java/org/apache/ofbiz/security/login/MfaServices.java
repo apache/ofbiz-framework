@@ -1180,9 +1180,6 @@ public final class MfaServices {
         if ("true".equals(EntityUtilProperties.getPropertyValue("security", "store.login.history", delegator))) {
             Map<String, Object> history = UtilMisc.toMap("userLoginId", userLoginId,
                     "fromDate", UtilDateTime.nowTimestamp(), "successfulLogin", "Y");
-            if (userLogin.getModelEntity().isField("partyId")) {
-                history.put("partyId", userLogin.get("partyId"));
-            }
             delegator.create("UserLoginHistory", history);
         }
         String factorType = usedFactor.getString("factorType");

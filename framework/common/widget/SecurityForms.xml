@@ -274,7 +274,6 @@ under the License.
             <property-to-field field="mfaEnabled" resource="security" property="security.login.authFactor.enable" default="false"/>
         </actions>
         <auto-fields-service service-name="updatePassword"/>
-        <field name="partyId"><hidden value="${partyId}"/></field>
         <field name="userLoginId"><hidden/></field>
         <field name="currentPassword"><password/></field>
         <field name="newPassword"><password/></field>

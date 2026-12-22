@@ -206,9 +206,6 @@ public class AuthenticationResource {
                 if ("true".equals(EntityUtilProperties.getPropertyValue("security", "store.login.history", delegator))) {
                     Map<String, Object> history = UtilMisc.toMap("userLoginId", userLogin.getString("userLoginId"),
                             "fromDate", UtilDateTime.nowTimestamp(), "successfulLogin", "Y");
-                    if (userLogin.getModelEntity().isField("partyId")) {
-                        history.put("partyId", userLogin.get("partyId"));
-                    }
                     delegator.create("UserLoginHistory", history);
                 }
             } catch (GenericEntityException e) {

@@ -36,7 +36,6 @@ import org.apache.ofbiz.entity.Delegator;
 import org.apache.ofbiz.entity.DelegatorFactory;
 import org.apache.ofbiz.entity.GenericEntityException;
 import org.apache.ofbiz.entity.GenericValue;
-import org.apache.ofbiz.entity.model.ModelEntity;
 import org.apache.ofbiz.entity.util.EntityQuery;
 import org.apache.ofbiz.entity.util.EntityUtilProperties;
 
@@ -62,14 +61,10 @@ public class VisitHandler {
 
     public static void setUserLogin(HttpSession session, GenericValue userLogin, boolean userCreated) {
         if (userLogin == null) return;
-        ModelEntity modelUserLogin = userLogin.getModelEntity();
 
         GenericValue visitor = (GenericValue) session.getAttribute("visitor");
         if (visitor != null) {
             visitor.set("userLoginId", userLogin.get("userLoginId"));
-            if (modelUserLogin.isField("partyId")) {
-                visitor.set("partyId", userLogin.get("partyId"));
-            }
             try {
                 visitor.store();
             } catch (GenericEntityException e) {
@@ -80,9 +75,6 @@ public class VisitHandler {
         GenericValue visit = getVisit(session);
         if (visit != null) {
             visit.set("userLoginId", userLogin.get("userLoginId"));
-            if (modelUserLogin.isField("partyId")) {
-                visit.set("partyId", userLogin.get("partyId"));
-            }
             visit.set("userCreated", userCreated);
 
             // make sure the visitorId is still in place

@@ -142,9 +142,6 @@ public class LoginServices {
                 Map<String, Object> history = UtilMisc.toMap("userLoginId", userLoginId,
                         "visitId", org.apache.ofbiz.webapp.stats.VisitHandler.getVisitId(session),
                         "fromDate", UtilDateTime.nowTimestamp(), "successfulLogin", "Y");
-                if (userLogin.getModelEntity().isField("partyId")) {
-                    history.put("partyId", userLogin.get("partyId"));
-                }
                 delegator.create("UserLoginHistory", history);
             }
             String factorType = null;
@@ -488,11 +485,6 @@ public class LoginServices {
                                         Map<String, Object> ulhCreateMap = UtilMisc.toMap("userLoginId", username, "visitId", visitId, "fromDate",
                                                 UtilDateTime.nowTimestamp(), "successfulLogin", successfulLogin);
 
-                                        ModelEntity modelUserLogin = userLogin.getModelEntity();
-                                        if (modelUserLogin.isField("partyId")) {
-                                            ulhCreateMap.put("partyId", userLogin.get("partyId"));
-                                        }
-
                                         // ONLY save the password if it was incorrect
                                         // we will check in the hash size isn't too huge for the store other wise store a fix string
                                         if ("N".equals(successfulLogin) && !"false".equals(EntityUtilProperties.getPropertyValue("security",
@@ -712,15 +704,11 @@ public class LoginServices {
             }
         }
 
-        ModelEntity modelUserLogin = userLogin.getModelEntity();
         // Log impersonation in UserLoginHistory
         Map<String, Object> historyCreateMap = UtilMisc.toMap("userLoginId", userLoginIdToImpersonate);
         historyCreateMap.put("visitId", visitId);
         historyCreateMap.put("fromDate", UtilDateTime.nowTimestamp());
         historyCreateMap.put("successfulLogin", "Y");
-        if (modelUserLogin.isField("partyId")) {
-            historyCreateMap.put("partyId", userLogin.get("partyId"));
-        }
         historyCreateMap.put("originUserLoginId", originUserLogin.get("userLoginId"));
         // End impersonation in one hour max
         historyCreateMap.put("thruDate", UtilDateTime.adjustTimestamp(UtilDateTime.nowTimestamp(), Calendar.HOUR, 1));
@@ -836,8 +824,6 @@ public class LoginServices {
     public static Map<String, Object> createUserLogin(DispatchContext ctx, Map<String, ?> context) {
         Map<String, Object> result = new LinkedHashMap<>();
         Delegator delegator = ctx.getDelegator();
-        Security security = ctx.getSecurity();
-        GenericValue loggedInUserLogin = (GenericValue) context.get("userLogin");
         List<String> errorMessageList = new LinkedList<>();
         Locale locale = (Locale) context.get("locale");
 
@@ -845,7 +831,6 @@ public class LoginServices {
 
         String userLoginId = (String) context.get("userLoginId");
         String userFullName = (String) context.get("userFullName");
-        String partyId = (String) context.get("partyId");
         String currentPassword = (String) context.get("currentPassword");
         String currentPasswordVerify = (String) context.get("currentPasswordVerify");
         String enabled = (String) context.get("enabled");
@@ -854,37 +839,6 @@ public class LoginServices {
         String externalAuthId = (String) context.get("externalAuthId");
         String errMsg = null;
 
-        // security: don't create a user login if the specified partyId (if not empty) already exists
-        // unless the logged in user has permission to do so (same partyId or SECURITY_CREATE)
-        ModelEntity modelUserLogin = delegator.getModelEntity("UserLogin");
-        if (UtilValidate.isNotEmpty(partyId)) {
-            GenericValue party = null;
-
-            try {
-                party = EntityQuery.use(delegator).from("Party").where("partyId", partyId).queryOne();
-            } catch (GenericEntityException e) {
-                Debug.logWarning(e, "", MODULE);
-            }
-
-            if (party != null) {
-                if (loggedInUserLogin != null) {
-                    // <b>security check</b>: userLogin partyId must equal partyId, or must have SECURITY_CREATE permission
-                    if (modelUserLogin.isField("partyId") && !partyId.equals(loggedInUserLogin.getString("partyId"))) {
-                        if (!security.hasEntityPermission("SECURITY", "_CREATE", loggedInUserLogin)) {
-
-                            errMsg = UtilProperties.getMessage(RESOURCE, "loginservices.party_with_specified_party_ID_exists_not_have_permission",
-                                    locale);
-                            errorMessageList.add(errMsg);
-                        }
-                    }
-                } else {
-                    errMsg = UtilProperties.getMessage(RESOURCE, "loginservices.must_be_logged_in_and_permission_create_login_party_ID_exists",
-                            locale);
-                    errorMessageList.add(errMsg);
-                }
-            }
-        }
-
         GenericValue userLoginToCreate = delegator.makeValue("UserLogin", UtilMisc.toMap("userLoginId", userLoginId, "userFullName", userFullName));
         checkNewPassword(userLoginToCreate, null, currentPassword, currentPasswordVerify, passwordHint, errorMessageList, true, locale);
         userLoginToCreate.set("externalAuthId", externalAuthId);
@@ -892,10 +846,6 @@ public class LoginServices {
         userLoginToCreate.set("enabled", enabled);
         userLoginToCreate.set("requirePasswordChange", requirePasswordChange);
         userLoginToCreate.set("currentPassword", useEncryption ? HashCrypt.cryptUTF8(getHashType(), null, currentPassword) : currentPassword);
-        if (modelUserLogin.isField("partyId")) {
-            userLoginToCreate.set("partyId", partyId);
-        }
-
         try {
             EntityCondition condition = EntityCondition.makeCondition(EntityFunction.upperField("userLoginId"), EntityOperator.EQUALS,
                     EntityFunction.upper(userLoginId));
@@ -1063,109 +1013,6 @@ public class LoginServices {
         }
 
         result.put("updatedUserLogin", userLoginToUpdate);
-        return result;
-    }
-
-    /**
-     * Updates the UserLoginId for a party, replicating password, etc from current login and expiring the old login.
-     * @param ctx
-     *            The DispatchContext that this service is operating in
-     * @param context
-     *            Map containing the input parameters
-     * @return Map with the result of the service, the output parameters
-     */
-    public static Map<String, Object> updateUserLoginId(DispatchContext ctx, Map<String, ?> context) {
-        Map<String, Object> result = new LinkedHashMap<>();
-        Delegator delegator = ctx.getDelegator();
-        GenericValue loggedInUserLogin = (GenericValue) context.get("userLogin");
-        List<String> errorMessageList = new LinkedList<>();
-        Locale locale = (Locale) context.get("locale");
-
-        String userLoginId = (String) context.get("userLoginId");
-        String errMsg = null;
-
-        if ((userLoginId != null) && ("true".equals(EntityUtilProperties.getPropertyValue("security", "username.lowercase", delegator)))) {
-            userLoginId = userLoginId.toLowerCase(Locale.getDefault());
-        }
-        ModelEntity modelUserLogin = loggedInUserLogin.getModelEntity();
-
-        String partyId = null;
-        if (modelUserLogin.isField("partyId")) {
-            partyId = loggedInUserLogin.getString("partyId");
-        }
-        String password = loggedInUserLogin.getString("currentPassword");
-        String passwordHint = loggedInUserLogin.getString("passwordHint");
-
-        if (loggedInUserLogin.isEmpty()) {
-            errMsg = UtilProperties.getMessage(RESOURCE, "loginservices.must_logged_in_have_permission_create_user_login_exists", locale);
-            errorMessageList.add(errMsg);
-        }
-
-        GenericValue newUserLogin = null;
-        boolean doCreate = true;
-
-        // check to see if there's a matching login and use it if it's for the same party
-        try {
-            newUserLogin = EntityQuery.use(delegator).from("UserLogin").where("userLoginId", userLoginId).queryOne();
-        } catch (GenericEntityException e) {
-            Debug.logWarning(e, "", MODULE);
-            Map<String, String> messageMap = UtilMisc.toMap("errorMessage", e.getMessage());
-            errMsg = UtilProperties.getMessage(RESOURCE, "loginservices.could_not_create_login_user_read_failure", messageMap, locale);
-            errorMessageList.add(errMsg);
-        }
-
-        if (newUserLogin != null) {
-            if (modelUserLogin.isField("partyId") && UtilValidate.isNotEmpty(partyId) && !partyId.equals(newUserLogin.get("partyId"))) {
-                Map<String, String> messageMap = UtilMisc.toMap("userLoginId", userLoginId);
-                errMsg = UtilProperties.getMessage(RESOURCE, "loginservices.could_not_create_login_user_with_ID_exists", messageMap, locale);
-                errorMessageList.add(errMsg);
-            } else {
-                doCreate = false;
-            }
-        } else {
-            newUserLogin = delegator.makeValue("UserLogin", UtilMisc.toMap("userLoginId", userLoginId));
-        }
-
-        newUserLogin.set("passwordHint", passwordHint);
-        if (modelUserLogin.isField("partyId")) {
-            newUserLogin.set("partyId", partyId);
-        }
-        newUserLogin.set("currentPassword", password);
-        newUserLogin.set("enabled", "Y");
-        newUserLogin.set("disabledDateTime", null);
-
-        if (!errorMessageList.isEmpty()) {
-            return ServiceUtil.returnError(errorMessageList);
-        }
-
-        try {
-            if (doCreate) {
-                newUserLogin.create();
-            } else {
-                newUserLogin.store();
-            }
-        } catch (GenericEntityException e) {
-            Debug.logWarning(e, "", MODULE);
-            Map<String, String> messageMap = UtilMisc.toMap("errorMessage", e.getMessage());
-            errMsg = UtilProperties.getMessage(RESOURCE, "loginservices.could_not_create_login_user_write_failure", messageMap, locale);
-            return ServiceUtil.returnError(errMsg);
-        }
-
-        // Deactivate 'old' UserLogin and do not set disabledDateTime here, otherwise the 'old' UserLogin would be reenabled by next login
-        loggedInUserLogin.set("enabled", "N");
-        loggedInUserLogin.set("disabledDateTime", null);
-
-        try {
-            loggedInUserLogin.store();
-        } catch (GenericEntityException e) {
-            Debug.logWarning(e, "", MODULE);
-            Map<String, String> messageMap = UtilMisc.toMap("errorMessage", e.getMessage());
-            errMsg = UtilProperties.getMessage(RESOURCE, "loginservices.could_not_disable_old_login_user_write_failure", messageMap, locale);
-            return ServiceUtil.returnError(errMsg);
-        }
-
-        result.put(ModelService.RESPONSE_MESSAGE, ModelService.RESPOND_SUCCESS);
-        result.put("newUserLogin", newUserLogin);
         return result;
     }
 
