@@ -1398,7 +1398,7 @@ public final class UtilHttp {
         }
 
         // initialize the buffered streams
-        int bufferSize = EntityUtilProperties.getPropertyAsInteger("content", "stream.buffersize", 8192);
+        int bufferSize = EntityUtilProperties.getPropertyAsInteger("general", "http.stream.buffersize", 8192);
         byte[] buffer = new byte[bufferSize];
         int read = 0;
         try (BufferedOutputStream bos = new BufferedOutputStream(out, bufferSize);

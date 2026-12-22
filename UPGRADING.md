@@ -79,6 +79,9 @@ the same pull request.
   ([OFBIZ-13960](https://issues.apache.org/jira/browse/OFBIZ-13960)). `SecuredUpload.isValidFileName` checked a file
   name against it, allowing parentheses, when the path contained the `image.management.url` of `catalog.properties`.
   Every file name is now checked against `fileNameValidCharacters`.
+* The buffer size used to stream content to the browser is now `http.stream.buffersize` in `general.properties`
+  ([OFBIZ-13960](https://issues.apache.org/jira/browse/OFBIZ-13960)). It was `stream.buffersize` in the
+  `content.properties` of the applications. If you changed it, set the new property instead; the default stays 8192.
 
 ### Custom code
 
@@ -150,6 +153,12 @@ the same pull request.
 * Removed: the pre-configured sets of product entities of the webtools XML data export, with the `preConfiguredSetName`
   parameter and its labels ([OFBIZ-13960](https://issues.apache.org/jira/browse/OFBIZ-13960)). To export a set of
   entities, select them or use an entity sync.
+* Removed: `UtilHtml.getVisualThemeFolderNamesToExempt`
+  ([OFBIZ-13960](https://issues.apache.org/jira/browse/OFBIZ-13960)). In development mode, the widget renderer no longer
+  skips the unclosed tag check and the named border for every file of a theme's folder, but only for the templates that
+  a `Theme.xml` declares in its properties, such as its header, footer and navigation bar;
+  `ThemeFactory.getThemeTemplateLocations` returns them. Other theme templates are now checked and bordered like any
+  other.
 
 ## Upgrading from 24.09 to 26.11
 

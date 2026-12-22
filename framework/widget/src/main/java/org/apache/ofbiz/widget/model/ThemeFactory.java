@@ -22,9 +22,12 @@ import java.io.File;
 import java.io.IOException;
 import java.net.URL;
 import java.util.ArrayList;
+import java.util.Collections;
+import java.util.HashSet;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Set;
 import jakarta.servlet.ServletContext;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpSession;
@@ -60,6 +63,7 @@ public final class ThemeFactory {
             UtilCache.createUtilCache("widget.theme.locationResource", 0, 0, false);
     private static final UtilCache<String, VisualTheme> THEME_VISUAL_THEME_ID_CACHE =
             UtilCache.createUtilCache("widget.theme.idAndVisualTheme", 0, 0, false);
+    private static volatile Set<String> themeTemplateLocations;
 
     private ThemeFactory() { }
     /**
@@ -135,6 +139,46 @@ public final class ThemeFactory {
         xmlThemes.addAll(checkForWidgetFolder(pluginsFolderPath));
 
         return xmlThemes;
+    }
+
+    /**
+     * Returns the locations of the templates that the themes declare in their properties, such as their header, footer
+     * and navigation bar. A header can open tags that the footer closes, so the widget renderer neither checks these
+     * templates for unclosed tags nor draws a named border around them.
+     * @return the template locations, as the Theme.xml files write them
+     */
+    public static Set<String> getThemeTemplateLocations() {
+        Set<String> locations = themeTemplateLocations;
+        if (locations == null) {
+            synchronized (ThemeFactory.class) {
+                locations = themeTemplateLocations;
+                if (locations == null) {
+                    locations = readThemeTemplateLocations();
+                    themeTemplateLocations = locations;
+                }
+            }
+        }
+        return locations;
+    }
+
+    private static Set<String> readThemeTemplateLocations() {
+        Set<String> locations = new HashSet<>();
+        try {
+            for (File xmlTheme : getThemeXmlFiles()) {
+                ModelTheme modelTheme = getModelThemeFromLocation(xmlTheme.toURI().toURL().toString());
+                if (modelTheme == null) {
+                    continue;
+                }
+                for (Object value : modelTheme.getThemeResources().values()) {
+                    if (value instanceof String location && location.startsWith("component://") && location.endsWith(".ftl")) {
+                        locations.add(location);
+                    }
+                }
+            }
+        } catch (IOException e) {
+            Debug.logError(e, "Impossible to read the template locations of the themes", MODULE);
+        }
+        return Collections.unmodifiableSet(locations);
     }
 
     /**

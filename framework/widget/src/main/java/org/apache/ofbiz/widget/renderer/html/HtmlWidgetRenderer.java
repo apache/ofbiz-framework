@@ -19,11 +19,10 @@
 package org.apache.ofbiz.widget.renderer.html;
 
 import java.io.IOException;
-import java.util.List;
 
-import org.apache.ofbiz.base.util.UtilHtml;
 import org.apache.ofbiz.base.util.UtilHttp;
 import org.apache.ofbiz.widget.model.ModelWidget;
+import org.apache.ofbiz.widget.model.ThemeFactory;
 
 import jakarta.servlet.http.HttpServletRequest;
 
@@ -88,8 +87,7 @@ public class HtmlWidgetRenderer {
      * @return
      */
     public static String beginNamedBorder(String widgetType, String location, HttpServletRequest request) {
-        List<String> themeBasePathsToExempt = UtilHtml.getVisualThemeFolderNamesToExempt();
-        if (!themeBasePathsToExempt.stream().anyMatch(location::contains)) {
+        if (!ThemeFactory.getThemeTemplateLocations().contains(location)) {
             String fileName = location.substring(location.lastIndexOf("/") + 1);
             switch (NAMED_BORDER_TYPE) {
             case SOURCE:
@@ -129,8 +127,7 @@ public class HtmlWidgetRenderer {
      * @return
      */
     public static String endNamedBorder(String widgetType, String location) {
-        List<String> themeBasePathsToExempt = UtilHtml.getVisualThemeFolderNamesToExempt();
-        if (!themeBasePathsToExempt.stream().anyMatch(location::contains)) {
+        if (!ThemeFactory.getThemeTemplateLocations().contains(location)) {
             return "</div>";
         }
         return "";
