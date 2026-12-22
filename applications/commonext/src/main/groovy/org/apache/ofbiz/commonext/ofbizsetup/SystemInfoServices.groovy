@@ -33,8 +33,19 @@ Map createSystemInfoNote() {
     return success()
 }
 
+//create a system info note for the logged in party, ignoring any noteParty supplied to the request
+Map createOwnSystemInfoNote() {
+    Map createMap = [*:parameters]
+    createMap.noteParty = userLogin.partyId
+    Map result = run service: 'createSystemInfoNote', with: createMap
+    return result
+}
+
 Map deleteSystemInfoNote() {
     GenericValue noteData = from('NoteData').where(noteId: parameters.noteId).queryOne()
+    if (!noteData || noteData.noteParty != userLogin.partyId || noteData.noteName != 'SYSTEMNOTE') {
+        return error(label('CommonExtUiLabels', 'CommonExtSystemInfoNoteNotOwned', parameters))
+    }
     noteData.removeRelated('CustRequestItemNote')
     noteData.removeRelated('CustRequestNote')
     noteData.removeRelated('MarketingCampaignNote')

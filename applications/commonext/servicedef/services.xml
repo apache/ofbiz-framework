@@ -29,7 +29,14 @@ under the License.
         <description>Create a system info note</description>
         <auto-attributes include="nonpk" mode="IN" optional="true"/>
     </service>
-    <service name="deleteSystemInfoNote" engine="groovy" default-entity-name="NoteData"
+    <service name="createOwnSystemInfoNote" engine="groovy" default-entity-name="NoteData" auth="true"
+        location="component://commonext/src/main/groovy/org/apache/ofbiz/commonext/ofbizsetup/SystemInfoServices.groovy" invoke="createOwnSystemInfoNote">
+        <description>Create a system info note for the logged in party, ignoring any noteParty supplied to the request</description>
+        <auto-attributes include="nonpk" mode="IN" optional="true">
+            <exclude field-name="noteParty"/>
+        </auto-attributes>
+    </service>
+    <service name="deleteSystemInfoNote" engine="groovy" default-entity-name="NoteData" auth="true"
         location="component://commonext/src/main/groovy/org/apache/ofbiz/commonext/ofbizsetup/SystemInfoServices.groovy" invoke="deleteSystemInfoNote">
         <description>Delete a system info note</description>
         <auto-attributes include="pk" mode="IN" optional="false"/>
