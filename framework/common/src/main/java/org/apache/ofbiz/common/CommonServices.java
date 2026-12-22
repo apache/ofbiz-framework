@@ -28,8 +28,6 @@ import java.util.LinkedList;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
-import java.util.Set;
-import java.util.TreeSet;
 
 import jakarta.mail.internet.MimeMessage;
 
@@ -44,12 +42,10 @@ import org.apache.ofbiz.base.util.UtilValidate;
 import org.apache.ofbiz.entity.Delegator;
 import org.apache.ofbiz.entity.GenericEntityException;
 import org.apache.ofbiz.entity.GenericValue;
-import org.apache.ofbiz.entity.model.ModelEntity;
 import org.apache.ofbiz.entity.transaction.TransactionUtil;
 import org.apache.ofbiz.entity.util.EntityQuery;
 import org.apache.ofbiz.service.DispatchContext;
 import org.apache.ofbiz.service.GenericServiceException;
-import org.apache.ofbiz.service.LocalDispatcher;
 import org.apache.ofbiz.service.ModelService;
 import org.apache.ofbiz.service.ServiceSynchronization;
 import org.apache.ofbiz.service.ServiceUtil;
@@ -237,29 +233,6 @@ public class CommonServices {
         return ServiceUtil.returnSuccess();
     }
 
-    /** Test entity sorting */
-    public static Map<String, Object> entitySortTest(DispatchContext dctx, Map<String, ?> context) {
-        Delegator delegator = dctx.getDelegator();
-        Set<ModelEntity> set = new TreeSet<>();
-
-        set.add(delegator.getModelEntity("Person"));
-        set.add(delegator.getModelEntity("PartyRole"));
-        set.add(delegator.getModelEntity("Party"));
-        set.add(delegator.getModelEntity("ContactMech"));
-        set.add(delegator.getModelEntity("PartyContactMech"));
-        set.add(delegator.getModelEntity("OrderHeader"));
-        set.add(delegator.getModelEntity("OrderItem"));
-        set.add(delegator.getModelEntity("OrderContactMech"));
-        set.add(delegator.getModelEntity("OrderRole"));
-        set.add(delegator.getModelEntity("Product"));
-        set.add(delegator.getModelEntity("RoleType"));
-
-        for (ModelEntity modelEntity: set) {
-            Debug.logInfo(modelEntity.getEntityName(), MODULE);
-        }
-        return ServiceUtil.returnSuccess();
-    }
-
     public static Map<String, Object> makeALotOfVisits(DispatchContext dctx, Map<String, ?> context) {
         Delegator delegator = dctx.getDelegator();
         int count = (Integer) context.get("count");
@@ -330,60 +303,6 @@ public class CommonServices {
                 file2.close();
             } catch (Exception e) {
                 Debug.logError(e, MODULE);
-            }
-        }
-
-        return ServiceUtil.returnSuccess();
-    }
-
-    public static Map<String, Object> uploadTest(DispatchContext dctx, Map<String, ?> context) {
-        LocalDispatcher dispatcher = dctx.getDispatcher();
-        GenericValue userLogin = (GenericValue) context.get("userLogin");
-
-        byte[] array = (byte[]) context.get("uploadFile");
-        String fileName = (String) context.get("_uploadFile_fileName");
-        String contentType = (String) context.get("_uploadFile_contentType");
-
-        Map<String, Object> createCtx = new LinkedHashMap<>();
-        createCtx.put("binData", array);
-        createCtx.put("dataResourceTypeId", "OFBIZ_FILE");
-        createCtx.put("dataResourceName", fileName);
-        createCtx.put("dataCategoryId", "PERSONAL");
-        createCtx.put("statusId", "CTNT_PUBLISHED");
-        createCtx.put("mimeTypeId", contentType);
-        createCtx.put("userLogin", userLogin);
-
-        Map<String, Object> createResp = null;
-        try {
-            createResp = dispatcher.runSync("createFile", createCtx);
-        } catch (GenericServiceException e) {
-            Debug.logError(e, MODULE);
-            return ServiceUtil.returnError(e.getMessage());
-        }
-        if (ServiceUtil.isError(createResp)) {
-            return ServiceUtil.returnError(ServiceUtil.getErrorMessage(createResp));
-        }
-
-        GenericValue dataResource = (GenericValue) createResp.get("dataResource");
-        if (dataResource != null) {
-            Map<String, Object> contentCtx = new LinkedHashMap<>();
-            contentCtx.put("dataResourceId", dataResource.getString("dataResourceId"));
-            contentCtx.put("localeString", ((Locale) context.get("locale")).toString());
-            contentCtx.put("contentTypeId", "DOCUMENT");
-            contentCtx.put("mimeTypeId", contentType);
-            contentCtx.put("contentName", fileName);
-            contentCtx.put("statusId", "CTNT_PUBLISHED");
-            contentCtx.put("userLogin", userLogin);
-
-            Map<String, Object> contentResp = null;
-            try {
-                contentResp = dispatcher.runSync("createContent", contentCtx);
-            } catch (GenericServiceException e) {
-                Debug.logError(e, MODULE);
-                return ServiceUtil.returnError(e.getMessage());
-            }
-            if (ServiceUtil.isError(contentResp)) {
-                return ServiceUtil.returnError(ServiceUtil.getErrorMessage(contentResp));
             }
         }
 
