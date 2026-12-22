@@ -17,10 +17,21 @@
 package org.apache.ofbiz.base.util;
 
 import static org.junit.jupiter.api.Assertions.assertDoesNotThrow;
+import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 
+import java.util.ArrayList;
+import java.util.Arrays;
+import java.util.HashMap;
+import java.util.List;
+
 import org.codehaus.groovy.control.CompilationFailedException;
+import org.codehaus.groovy.control.CompilerConfiguration;
+import org.junit.jupiter.api.Disabled;
 import org.junit.jupiter.api.Test;
+
+import groovy.lang.Binding;
+import groovy.lang.GroovyShell;
 
 public class GroovyUtilTests {
 
@@ -135,5 +146,167 @@ public class GroovyUtilTests {
                 "GroovyUtil.parseClass() must keep compiling closures, method names and subscripts used by ordinary scripts");
         assertDoesNotThrow(() -> GroovyUtil.parseClass("def m = [a: 1]; m['a']"),
                 "GroovyUtil.parseClass() must keep compiling ordinary map subscript access");
+    }
+
+    /**
+     * Groovy default-imports groovy.lang.*, so {@code new GroovyShell()} carries no import statement
+     * for the disallowed-imports denylist to see. The indirect import check must reject it anyway.
+     * The payload is inert ({@code 1 + 1}) so the test stays harmless if the restriction regresses.
+     */
+    @Test
+    public void parseClassRejectsGroovyShellReachedThroughDefaultImports() {
+        String maliciousScript = "new GroovyShell().evaluate('1 + 1')";
+        assertThrows(CompilationFailedException.class, () -> GroovyUtil.parseClass(maliciousScript),
+                "GroovyUtil.parseClass() must refuse to compile a script that instantiates a GroovyShell");
+    }
+
+    /**
+     * Same door through groovy.util.Eval, blocked as a static-call receiver this time.
+     */
+    @Test
+    public void parseClassRejectsEvalReachedThroughDefaultImports() {
+        String maliciousScript = "Eval.me('1 + 1')";
+        assertThrows(CompilationFailedException.class, () -> GroovyUtil.parseClass(maliciousScript),
+                "GroovyUtil.parseClass() must refuse to compile a script that calls Eval.me()");
+    }
+
+    /**
+     * Fully statically-typed reflection chain: each receiver type (Class, Method) is known at compile
+     * time, so the receiver denylist must catch it. Reaching Runtime by name as a string literal is
+     * invisible to name-based checks; this test locks the receiver-based door. Payload stops at
+     * {@code Runtime.getRuntime()} (no exec) to stay inert if the restriction regresses.
+     */
+    @Test
+    public void parseClassRejectsStaticReflectionChain() {
+        String maliciousScript = "Class.forName('java.lang.Runtime').getMethod('getRuntime').invoke(null)";
+        assertThrows(CompilationFailedException.class, () -> GroovyUtil.parseClass(maliciousScript),
+                "GroovyUtil.parseClass() must refuse to compile a statically-typed reflection chain");
+    }
+
+    /**
+     * System is not an OS-execution API but exposes properties, environment variables and exit()
+     * to any sandboxed expression; it must not be reachable either.
+     */
+    @Test
+    public void parseClassRejectsSystemAccess() {
+        String maliciousScript = "System.getProperty('java.version')";
+        assertThrows(CompilationFailedException.class, () -> GroovyUtil.parseClass(maliciousScript),
+                "GroovyUtil.parseClass() must refuse to compile a script that reads System properties");
+    }
+
+    /**
+     * The eval() path uses the same customizer through SANDBOXED_COMPILER_CONFIG; the reflection
+     * chain must be rejected there as well, not only on the parseClass(String) path.
+     */
+    @Test
+    public void evalRejectsStaticReflectionChain() {
+        String maliciousExpression = "Class.forName('java.lang.Runtime').getMethod('getRuntime').invoke(null)";
+        assertThrows(CompilationFailedException.class, () -> GroovyUtil.eval(maliciousExpression, new HashMap<>()),
+                "GroovyUtil.eval() must refuse to evaluate a statically-typed reflection chain");
+    }
+
+    /**
+     * The hardening must not break ordinary condition evaluation on the eval() path.
+     */
+    @Test
+    public void evalStillEvaluatesOrdinaryExpressions() {
+        assertEquals(2, GroovyUtil.eval("1 + 1", new HashMap<>()),
+                "GroovyUtil.eval() must keep evaluating ordinary, non-malicious expressions");
+    }
+
+    /**
+     * KNOWN BYPASS, deliberately disabled: when intermediate results are stored in {@code def}
+     * variables, every receiver becomes dynamically typed (Object) and the compile-time receiver
+     * checks no longer apply. This chain still compiles today. It is kept here as an executable
+     * specification of the residual gap: enable it once a runtime-intercepting sandbox or
+     * {@code @CompileStatic} is in place. Payload stops at {@code Runtime.getRuntime()} (no exec).
+     */
+    @Disabled("Known bypass: dynamically-typed (def) receivers escape the compile-time receiver checks")
+    @Test
+    public void parseClassRejectsReflectionChainThroughDynamicVariables() {
+        String maliciousScript = "def c = 'x'.getClass(); "
+                + "def runtimeClass = c.forName('java.lang.Runtime'); "
+                + "def getRuntime = runtimeClass.getMethod('getRuntime'); "
+                + "getRuntime.invoke(null)";
+        assertThrows(CompilationFailedException.class, () -> GroovyUtil.parseClass(maliciousScript),
+                "GroovyUtil.parseClass() must refuse to compile a reflection chain through def variables");
+    }
+
+    /**
+     * KNOWN BYPASS, deliberately disabled: the reflection chain published in the Prismiq Security
+     * hardening report, which locates methods by comparing name strings inside a closure. The
+     * closure and the {@code def} variables make every receiver dynamic, so no compile-time
+     * denylist or allowlist on receiver types can catch it. Payload stops before any exec call.
+     */
+    @Disabled("Known bypass: method lookup by name comparison inside a closure escapes compile-time checks")
+    @Test
+    public void parseClassRejectsReportReflectionChain() {
+        String maliciousScript = "def c = ''.getClass().getClass(); "
+                + "def forName = c.methods.find { it.name == 'forName' && it.parameterTypes.length == 1 }; "
+                + "def runtimeClass = forName.invoke(null, 'java.lang.Runtime'); "
+                + "def getRuntime = runtimeClass.methods.find { it.name == 'getRuntime' }; "
+                + "getRuntime.invoke(null)";
+        assertThrows(CompilationFailedException.class, () -> GroovyUtil.parseClass(maliciousScript),
+                "GroovyUtil.parseClass() must refuse to compile the report's reflection chain");
+    }
+
+    /**
+     * The exemption list must leave the denylist untouched when the property is empty or blank.
+     */
+    @Test
+    @SuppressWarnings("rawtypes")
+    public void removeExemptedReceiversKeepsDenylistWhenPropertyIsEmpty() {
+        List<Class> receivers = new ArrayList<>(Arrays.asList(Runtime.class, System.class, Class.class));
+        GroovyUtil.removeExemptedReceivers(receivers, GroovyUtil.parseExemptedNames(""));
+        GroovyUtil.removeExemptedReceivers(receivers, GroovyUtil.parseExemptedNames("   "));
+        assertEquals(3, receivers.size());
+    }
+
+    /**
+     * Only the exact class names listed in the property are removed; surrounding whitespace is tolerated.
+     */
+    @Test
+    @SuppressWarnings("rawtypes")
+    public void removeExemptedReceiversRemovesOnlyListedClasses() {
+        List<Class> receivers = new ArrayList<>(Arrays.asList(Runtime.class, System.class, Class.class));
+        GroovyUtil.removeExemptedReceivers(receivers, GroovyUtil.parseExemptedNames(" java.lang.System ,java.lang.Class "));
+        assertEquals(List.of(Runtime.class), receivers);
+    }
+
+    /**
+     * Unknown class names are ignored: a typo must neither widen the sandbox nor break startup.
+     */
+    @Test
+    @SuppressWarnings("rawtypes")
+    public void removeExemptedReceiversIgnoresUnknownNames() {
+        List<Class> receivers = new ArrayList<>(Arrays.asList(Runtime.class, System.class));
+        GroovyUtil.removeExemptedReceivers(receivers, GroovyUtil.parseExemptedNames("com.example.DoesNotExist"));
+        assertEquals(2, receivers.size());
+    }
+
+    /**
+     * End-to-end: with java.lang.System exempted through the property, a freshly built customizer must
+     * let System.getProperty compile again while non-exempted receivers stay blocked. Payloads are
+     * inert (no exec) so the test stays harmless if the mechanism regresses.
+     * <p>The property is overridden in memory only, and restored afterwards. GroovyUtil class
+     * initialization is forced before the override so the shared class loaders built in the static
+     * initializer always see the default (empty) exemption list, whatever the test order.
+     */
+    @Test
+    public void allowedReceiversPropertyExemptsListedClasses() {
+        GroovyUtil.getBinding(new HashMap<>());
+        UtilProperties.setPropertyValueInMemory("security", "allowedGroovySandboxReceivers", "java.lang.System");
+        try {
+            CompilerConfiguration conf = new CompilerConfiguration();
+            conf.addCompilationCustomizers(GroovyUtil.buildSecureAstCustomizer());
+            GroovyShell shell = new GroovyShell(GroovyUtilTests.class.getClassLoader(), new Binding(), conf);
+            assertDoesNotThrow(() -> shell.evaluate("System.getProperty('java.version')"),
+                    "An exempted receiver must compile again");
+            GroovyShell otherShell = new GroovyShell(GroovyUtilTests.class.getClassLoader(), new Binding(), conf);
+            assertThrows(CompilationFailedException.class, () -> otherShell.evaluate("Runtime.getRuntime()"),
+                    "Non-exempted receivers must stay blocked");
+        } finally {
+            UtilProperties.setPropertyValueInMemory("security", "allowedGroovySandboxReceivers", "");
+        }
     }
 }
