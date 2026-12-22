@@ -101,6 +101,10 @@ the same pull request.
   `CommonEmailShouldBeSpecified` label is removed.
 * `createNote` no longer takes or returns `partyId` and no longer sets `NoteData.noteParty`, which the applications
   add to the entity ([OFBIZ-13960](https://issues.apache.org/jira/browse/OFBIZ-13960)).
+* Removed: `MfaServices.sendSecurityAlertNotification`. The framework only records the `UserAuthenticationEvent`, and
+  the applications send the security alert email from an entity ECA on it
+  ([OFBIZ-13960](https://issues.apache.org/jira/browse/OFBIZ-13960)). Without the applications no alert is sent; a
+  project that wants one has to add its own ECA on `UserAuthenticationEvent`.
 * Removed: the old help screens that displayed help stored as content, which the link to the user manual replaced in
   22.01 ([OFBIZ-13960](https://issues.apache.org/jira/browse/OFBIZ-13960)). The `showHelp` and `showHelpPublic`
   requests, the `showHelp` and `ShowDocument` views, `HelpScreens.xml`, `HelpLink.ftl`, the `PortletList` form, the
