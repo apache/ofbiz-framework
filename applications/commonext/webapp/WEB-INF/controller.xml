@@ -38,7 +38,7 @@ under the License.
     
     <request-map uri="createSystemInfoNote">
         <security https="true" auth="true"/>
-        <event type="service" invoke="createSystemInfoNote"/>
+        <event type="service" invoke="createOwnSystemInfoNote"/>
         <response name="success" type="view-last"/>
     </request-map>
     

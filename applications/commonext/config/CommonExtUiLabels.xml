@@ -79,6 +79,9 @@
         <value xml:lang="zh">系统信息便笺致用户：</value>
         <value xml:lang="zh-TW">系統資訊便箋致使用者:</value>
     </property>
+    <property key="CommonExtSystemInfoNoteNotOwned">
+        <value xml:lang="en">Note ${noteId} is not a system info note belonging to you</value>
+    </property>
     <property key="CommonExtSystemInfoStatus">
         <value xml:lang="de">System Information Status</value>
         <value xml:lang="en">System Info Status</value>
