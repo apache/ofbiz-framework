@@ -72,6 +72,13 @@ the same pull request.
   ([OFBIZ-13963](https://issues.apache.org/jira/browse/OFBIZ-13963)). If you set it to `true`, in `security.properties`
   or in a `SystemProperty` record, set the new property instead; the old name is ignored, and the remote user login is
   then not trusted to have performed MFA.
+* `http.request-map.list` in `url.properties` is now empty by default
+  ([OFBIZ-13960](https://issues.apache.org/jira/browse/OFBIZ-13960)). Its only entry was `viewShipmentLabel`, which the
+  applications no longer have.
+* `fileNameValidCharactersDuplicates` in `security.properties` no longer has any effect
+  ([OFBIZ-13960](https://issues.apache.org/jira/browse/OFBIZ-13960)). `SecuredUpload.isValidFileName` checked a file
+  name against it, allowing parentheses, when the path contained the `image.management.url` of `catalog.properties`.
+  Every file name is now checked against `fileNameValidCharacters`.
 
 ### Custom code
 
@@ -132,6 +139,17 @@ the same pull request.
   `hostedPathAlias`, `isDefault` and `displayMaintenancePage` fields of `WebSite`, from the product extension to the
   entity itself. The mount point, service name and table columns do not change. Code that calls the class directly has
   to use its new name.
+* Removed: the `ListSetCompanies` request, view and screens, which listed the companies of the accounting component
+  ([OFBIZ-13960](https://issues.apache.org/jira/browse/OFBIZ-13960)). A custom theme that declares the screen in its
+  `Theme.xml` has to remove it.
+* Removed: the CDYNE zip code services, `cdyneReturnCityState` and `cdynePostalAddressFillInCounty`, with
+  `CdyneServices`, `cdyne.properties` and their labels
+  ([OFBIZ-13960](https://issues.apache.org/jira/browse/OFBIZ-13960)). They used CDYNE's legacy address lookup API,
+  which the vendor, now Esendex US, has replaced with its Postal Address Verification API. Nothing called them; the
+  SECAs that would have were commented out.
+* Removed: the pre-configured sets of product entities of the webtools XML data export, with the `preConfiguredSetName`
+  parameter and its labels ([OFBIZ-13960](https://issues.apache.org/jira/browse/OFBIZ-13960)). To export a set of
+  entities, select them or use an entity sync.
 
 ## Upgrading from 24.09 to 26.11
 

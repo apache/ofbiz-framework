@@ -92,21 +92,6 @@ under the License.
       <td class="label"><label>${uiLabelMap.WebtoolsEntitySyncDump}</label></td>
         <td><input type="text" name="entitySyncId" size="30" value="${entitySyncId!}"/></td>
         </tr>
-        <tr>
-        <td class="label">
-      <label>${uiLabelMap.WebtoolsPreConfiguredSet}:<label>
-      </td>
-      <td>
-      <select name="preConfiguredSetName">
-        <option value="">${uiLabelMap.CommonNone}</option>
-        <option value="CatalogExport">${uiLabelMap.WebtoolsPreConfiguredSet1}</option>
-        <option value="Product1">${uiLabelMap.WebtoolsPreConfiguredSet2}</option>
-        <option value="Product2">${uiLabelMap.WebtoolsPreConfiguredSet3}</option>
-        <option value="Product3">${uiLabelMap.WebtoolsPreConfiguredSet4}</option>
-        <option value="Product4">${uiLabelMap.WebtoolsPreConfiguredSet5}</option>
-      </select>
-      </td>
-      </tr>
       <tr>
         <td class="label"><label for="entitySelection">${uiLabelMap.WebtoolsEntitySelection}</label></td>
         <td>
