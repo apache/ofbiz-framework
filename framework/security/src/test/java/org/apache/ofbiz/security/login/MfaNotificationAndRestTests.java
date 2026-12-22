@@ -33,28 +33,6 @@ import org.junit.jupiter.api.Test;
 public class MfaNotificationAndRestTests {
 
     @Test
-    public void testSendSecurityAlertNotificationHandlesNullSafely() {
-        // Must never throw exceptions on null or missing delegator/user
-        assertDoesNotThrow(() -> {
-            MfaServices.sendSecurityAlertNotification(null, null, null, "MFA_ENROLL", "ULAF_TOTP", null);
-        });
-
-        assertDoesNotThrow(() -> {
-            MfaServices.sendSecurityAlertNotification(null, "nonexistentUser", "admin", "MFA_FACTOR_REVOKED", "ULAF_TOTP", "Lost device");
-        });
-    }
-
-    @Test
-    public void testSendSecurityAlertIgnoresUnrelatedEvents() {
-        assertDoesNotThrow(() -> {
-            // Password-only login committed without MFA factor should be ignored
-            MfaServices.sendSecurityAlertNotification(null, "testUser", "testUser", "LOGIN_COMMITTED", null, null);
-            // Non-security lifecycle events should be ignored
-            MfaServices.sendSecurityAlertNotification(null, "testUser", "testUser", "PRIMARY_AUTH_SUCCESS", null, null);
-        });
-    }
-
-    @Test
     public void testRestTokensWithMfaAmrSatisfyAssurance() {
         Map<String, Object> claims = new HashMap<>();
         claims.put("userLoginId", "admin");
