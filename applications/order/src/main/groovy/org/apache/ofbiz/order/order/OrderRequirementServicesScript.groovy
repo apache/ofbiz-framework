@@ -30,7 +30,7 @@ Map checkCreateOrderRequirement() {
     Map reqMap = getProductRequirementMethod(parameters.productId)
     GenericValue order = reqMap.order
     if (order.orderTypeId == 'SALES_ORDER' && reqMap.requirementMethodId == 'PRODRQM_AUTO') {
-        createRequirementAndCommitment()
+        return createRequirementAndCommitment()
     }
     return success()
 }
@@ -54,7 +54,7 @@ Map getProductRequirementMethod(String productId) {
  * create a requirement and commitment for it
  */
 Map createRequirementAndCommitment() {
-    Map createRequirement = [requirementTypeId: 'PRODUCT_REQUIREMENT']
+    Map createRequirement = [requirementTypeId: 'PRODUCT_REQUIREMENT', productId: parameters.productId, quantity: parameters.quantity]
     Map returnMap = success()
 
     GenericValue order = from('OrderHeader').where(orderId: orderId).queryOne()
@@ -115,7 +115,7 @@ Map checkCreateStockRequirement(String methodId) {
                 case 'PRODRQM_STOCK': //qoh
                     //No requirements are created if we are already under stock
                     BigDecimal quantityOnHandTotal = result.quantityOnHandTotal
-                    if (minimumStock && quantityOnHandTotal >= minimumStock) {
+                    if (minimumStock != null && quantityOnHandTotal >= minimumStock) {
                         BigDecimal newQuantityOnHand = quantityOnHandTotal.subtract(quantity)
                         /*If this new issuance will cause the quantityOnHandTotal to go below the minimumStock,
                         create a new requirement */
@@ -129,7 +129,7 @@ Map checkCreateStockRequirement(String methodId) {
                     this service is supposed to be called after inventory is reserved,
                     so inventory should have been updated already */
                     BigDecimal availableToPromiseTotal = result.availableToPromiseTotal
-                    if (minimumStock && availableToPromiseTotal < minimumStock) {
+                    if (minimumStock != null && availableToPromiseTotal < minimumStock) {
                         BigDecimal oldAvailableToPromiseTotal = availableToPromiseTotal.add(quantity)
                         /* If before this reservation the availableToPromiseTotal was over minimumStock,
                         create a new requirement*/
@@ -140,7 +140,7 @@ Map checkCreateStockRequirement(String methodId) {
                     break
             }
             if (createRequirement) {
-                BigDecimal reqQuantity = productFacility.reorderQuantity ?: (quantity ?: 0)
+                BigDecimal reqQuantity = productFacility.reorderQuantity != null ? productFacility.reorderQuantity : quantity
                 Map inputMap = [
                         productId: productId,
                         facilityId: facilityId,
@@ -171,7 +171,7 @@ Map checkCreateProductRequirementForFacility() {
             Map result = getProductFacilityAndQuantities(productFacility.productId, productFacility.facilityId)
             BigDecimal currentQuantity = requirementMethodId == 'PRODRQM_STOCK' ? result.quantityOnHandTotal : result.availableToPromiseTotal
             BigDecimal minimumStock = productFacility.getBigDecimal('minimumStock')
-            if (minimumStock && currentQuantity < minimumStock) {
+            if (minimumStock != null && currentQuantity < minimumStock) {
                 BigDecimal reqQuantity = productFacility.reorderQuantity ?:0
                 BigDecimal quantityShortfall = minimumStock.subtract(currentQuantity)
                 if (reqQuantity < quantityShortfall) {
