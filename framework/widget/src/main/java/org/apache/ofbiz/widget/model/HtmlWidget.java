@@ -285,8 +285,7 @@ public class HtmlWidget extends ModelScreenWidget {
             String data = stringWriter.toString();
             stringWriter.close();
 
-            List<String> themeBasePathsToExempt = UtilHtml.getVisualThemeFolderNamesToExempt();
-            if (!themeBasePathsToExempt.stream().anyMatch(location::contains)) {
+            if (!ThemeFactory.getThemeTemplateLocations().contains(location)) {
                 // check for unclosed tags
                 List<String> errorList = UtilHtml.hasUnclosedTag(data);
                 if (UtilValidate.isNotEmpty(errorList)) {
