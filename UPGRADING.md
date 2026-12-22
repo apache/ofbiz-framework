@@ -159,6 +159,16 @@ the same pull request.
   a `Theme.xml` declares in its properties, such as its header, footer and navigation bar;
   `ThemeFactory.getThemeTemplateLocations` returns them. Other theme templates are now checked and bordered like any
   other.
+* `createUserLogin` no longer takes `partyId` or checks whether the user may create a login for that party
+  ([OFBIZ-13960](https://issues.apache.org/jira/browse/OFBIZ-13960)). Call `createPartyUserLogin` of the party
+  component of the applications instead, which does both. The framework no longer copies the `partyId` of the user
+  login to `UserLoginHistory`, `Visit`, `Visitor` and `ServerHit`, whose `partyId` fields the applications drop.
+* Removed: the `person` and `partyGroup` session attributes set at login, and the `person` and `partyGroup` that every
+  screen got from them ([OFBIZ-13960](https://issues.apache.org/jira/browse/OFBIZ-13960)). A screen that needs the
+  party of the user reads `userLogin.partyId`, or loads the `Person` or `PartyGroup` itself.
+* `updateUserLoginId` moved from `LoginServices` of the framework to `PartyServices` of the party component of the
+  applications ([OFBIZ-13960](https://issues.apache.org/jira/browse/OFBIZ-13960)). The service keeps its name and
+  attributes.
 
 ## Upgrading from 24.09 to 26.11
 

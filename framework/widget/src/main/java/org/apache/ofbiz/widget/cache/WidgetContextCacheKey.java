@@ -46,8 +46,6 @@ public final class WidgetContextCacheKey {
         fieldNamesToSkip.add("screens");
         fieldNamesToSkip.add("nullField");
         fieldNamesToSkip.add("autoUserLogin");
-        fieldNamesToSkip.add("person");
-        fieldNamesToSkip.add("partyGroup");
         fieldNamesToSkip.add("timeZone");
         fieldNamesToSkip.add("sessionAttributes");
         fieldNamesToSkip.add("requestAttributes");

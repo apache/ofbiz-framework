@@ -630,21 +630,6 @@
         <value xml:lang="zh">LDAP认证失败。</value>
         <value xml:lang="zh-TW">LDAP驗證失敗.</value>
     </property>
-    <property key="loginservices.must_be_logged_in_and_permission_create_login_party_ID_exists">
-        <value xml:lang="de">Sie müssen mit den erforderlichen Berechtigungen angemeldet sein um ein user-login mit einer Party ID anzulegen, für eine Party die bereits existiert.</value>
-        <value xml:lang="en">You must be logged in and have permission to create a user login with a party ID for a party that already exists.</value>
-        <value xml:lang="es">Debe estar conectado y contar con permisos para crear un usuario a un participante existente</value>
-        <value xml:lang="fr">Vous devez être connecté et avoir l'autorisation de créer un compte utilisateur avec une réf. d'acteur d'un acteur qui existe déjà.</value>
-        <value xml:lang="it">Devi autenticarti ed avere i permessi per creare un'utente con un codice soggetto già esistente.</value>
-        <value xml:lang="ja">既存の取引先にユーザを追加する場合は権限のあるユーザでログインが必要です。</value>
-        <value xml:lang="nl">U moet ingelogd zijn en toegang hebben om een gebruikersnaam en relatie ID aan te maken voor een reeds bestaande relatie.</value>
-        <value xml:lang="pt-BR">Você deve estar logado e ter permissão para criar um login de usuário com uma identificação do participante para um participante que já existe.</value>
-        <value xml:lang="ro">Trebbie sa te autentifici si sa ai dreptul sa creezi un utilizator cu Cod subiect pentru un subiect deja existent.</value>
-        <value xml:lang="ru">Вы должны войти в систему и у вас должны быть права на создание имени пользователя для существующего участника.</value>
-        <value xml:lang="th">คุณต้องมีการลอกอินเข้าสู่ระบบและมีการอนุญาตถึงการสร้างการลอกอิยของผู้ใช้ด้วยรหัสกลุ่มผู้ใช้สำหรับกลุ่มผู้ใช้ที่ยังคงมีอยู่แล้ว</value>
-        <value xml:lang="zh">你必须登录，并且必须有权使用一个已有的会员标识创建用户登录。</value>
-        <value xml:lang="zh-TW">需登入具有權限帳戶, 才能將替舊有團體建立一個新的使用者登入帳戶.</value>
-    </property>
     <property key="loginservices.must_logged_in_have_permission_create_user_login_exists">
         <value xml:lang="de">Sie müssen angemeldet sein und die über erforderlichen Berechtigungen verfügen um ein user-login mit einer party-id anzulegen, für eine party die bereits existiert.</value>
         <value xml:lang="en">You must be logged in and have permission to create a user login with a party ID for a party that already exists.</value>
@@ -747,21 +732,6 @@
         <value xml:lang="ru">Участник с указанным кодом найден, но у вас недостаточно прав создавать имя пользователя для этого участника.</value>
         <value xml:lang="th">กลุ่มผู้ใช้ด้วยการระบุรหัสกลุ่มผู้ใช้ที่ยังคงมีอยู่และคุณไม่มีการอนุญาตถึงการสร้างการลอกอินของผู้ใช้ด้วยรหัสกลุ่มผู้ใช้นี้.</value>
         <value xml:lang="zh">指定的会员标识已存在，你无权用这个会员标识创建用户登录。</value>
-        <value xml:lang="zh-TW">使用的團體識別已存在, 無法以此識別建立新的使用者.</value>
-    </property>
-    <property key="loginservices.party_with_specified_party_ID_exists_not_have_permission">
-        <value xml:lang="de">Party mit angegebener Party ID existiert bereits und sie verfügen nicht über die erforderliche Berechtigung ein user-login mit dieser Party ID anzulegen.</value>
-        <value xml:lang="en">Party with specified party ID exists and you do not have permission to create a user login with this party ID.</value>
-        <value xml:lang="es">Usted no tiene permiso para crear usuarios para este participante</value>
-        <value xml:lang="fr">L'acteur avec la réf. spécifiée existe et vous n'avez pas l'autorisation de créer un compte utilisateur avec cette réf. d'acteur.</value>
-        <value xml:lang="it">Il soggetto con il codice specificato esiste già e non hai i permessi per creare un'utente con questo codice soggetto.</value>
-        <value xml:lang="ja">既存の取引先にユーザを追加する権限がありません。</value>
-        <value xml:lang="nl">Relatie met de opgegeven ID bestaat al en u heeft geen toegang tot het aanmaken van een gebruikersnaam met deze relatie ID.</value>
-        <value xml:lang="pt-BR">Participante com a id especificada existe e você não tem permissão para criar um login de usuário com essa id de participante.</value>
-        <value xml:lang="ro">Subiectul cu Codul specificat exista deja, Nu ai drept sa creezi un utilizator cu acest cod Subiect.</value>
-        <value xml:lang="ru">Участник с указанным кодом найден, но у вас недостаточно прав создавать имя пользователя для этого участника.</value>
-        <value xml:lang="th">กลุ่มผู้ใช้ด้วยการระบุรหัสกลุ่มผู้ใช้ที่ยังคงมีอยู่และคุณไม่มีการอนุญาตถึงการสร้างการลอกอินของผู้ใช้ด้วยรหัสกลุ่มผู้ใช้นี้.</value>
-        <value xml:lang="zh">指定的会员标识已存在，你无权使用这个标识创建用户登录。</value>
         <value xml:lang="zh-TW">使用的團體識別已存在, 無法以此識別建立新的使用者.</value>
     </property>
     <property key="loginservices.password.pattern.errmsg">

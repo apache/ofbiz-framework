@@ -247,8 +247,6 @@ public class ScreenRenderer {
                 (Security) request.getAttribute("security"), UtilHttp.getLocale(request), userLogin);
 
         context.put("autoUserLogin", session.getAttribute("autoUserLogin"));
-        context.put("person", session.getAttribute("person"));
-        context.put("partyGroup", session.getAttribute("partyGroup"));
 
         // some things also seem to require this, so here it is:
         request.setAttribute("userLogin", userLogin);

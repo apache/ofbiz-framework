@@ -34,7 +34,6 @@ import org.apache.ofbiz.entity.Delegator;
 import org.apache.ofbiz.entity.DelegatorFactory;
 import org.apache.ofbiz.entity.GenericEntityException;
 import org.apache.ofbiz.entity.GenericValue;
-import org.apache.ofbiz.entity.model.ModelEntity;
 import org.apache.ofbiz.entity.util.EntityQuery;
 import org.apache.ofbiz.entity.util.EntityUtilProperties;
 
@@ -514,10 +513,6 @@ public final class ServerHitBin {
             serverHit.set("hitTypeId", ServerHitBin.TYPE_IDS[this.type]);
             if (userLogin != null) {
                 serverHit.set("userLoginId", userLogin.get("userLoginId"));
-                ModelEntity modelUserLogin = userLogin.getModelEntity();
-                if (modelUserLogin.isField("partyId")) {
-                    serverHit.set("partyId", userLogin.get("partyId"));
-                }
             }
             serverHit.set("contentId", this.id);
             serverHit.set("runningTimeMillis", runningTime);

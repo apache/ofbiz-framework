@@ -469,12 +469,6 @@ under the License.
         <attribute name="passwordHint" type="String" mode="IN" optional="true"/>
         <attribute name="requirePasswordChange" type="String" mode="IN" optional="true"/>
         <attribute name="externalAuthId" type="String" mode="IN" optional="true"/>
-        <attribute name="partyId" type="String" mode="IN" optional="true"/>
-    </service>
-    <service name="updateUserLoginId" engine="java" location="org.apache.ofbiz.common.login.LoginServices" invoke="updateUserLoginId" auth="true">
-        <description>Update a UserLoginId by creating a new one and expiring the old one</description>
-        <attribute name="userLoginId" type="String" mode="IN" optional="false"/>
-        <attribute name="newUserLogin" type="org.apache.ofbiz.entity.GenericValue" mode="OUT" optional="false"/>
     </service>
     <service name="updatePassword" engine="java" default-entity-name="UserLogin"
         location="org.apache.ofbiz.common.login.LoginServices" invoke="updatePassword" auth="true">

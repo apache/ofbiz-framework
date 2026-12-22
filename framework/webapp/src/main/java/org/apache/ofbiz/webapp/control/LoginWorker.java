@@ -71,7 +71,6 @@ import org.apache.ofbiz.entity.GenericValue;
 import org.apache.ofbiz.entity.condition.EntityCondition;
 import org.apache.ofbiz.entity.condition.EntityConditionList;
 import org.apache.ofbiz.entity.condition.EntityOperator;
-import org.apache.ofbiz.entity.model.ModelEntity;
 import org.apache.ofbiz.entity.model.ModelField;
 import org.apache.ofbiz.entity.serialize.XmlSerializer;
 import org.apache.ofbiz.entity.transaction.GenericTransactionException;
@@ -1490,19 +1489,6 @@ public final class LoginWorker {
         //init theme from user preference, clean the current visualTheme value in session and restart the resolution
         UtilHttp.setVisualTheme(session, null);
         UtilHttp.setVisualTheme(session, ThemeFactory.resolveVisualTheme(request));
-
-        ModelEntity modelUserLogin = userLogin.getModelEntity();
-        if (modelUserLogin.isField("partyId")) {
-            // if partyId is a field, then we should have these relations defined
-            try {
-                GenericValue person = userLogin.getRelatedOne("Person", false);
-                GenericValue partyGroup = userLogin.getRelatedOne("PartyGroup", false);
-                if (person != null) session.setAttribute("person", person);
-                if (partyGroup != null) session.setAttribute("partyGroup", partyGroup);
-            } catch (GenericEntityException e) {
-                Debug.logError(e, "Error getting person/partyGroup info for session, ignoring...", MODULE);
-            }
-        }
 
         // let the visit know who the user is
         VisitHandler.setUserLogin(session, userLogin, false);
