@@ -372,7 +372,8 @@ Map updateOrderItemShipGroup() {
         .where('orderId', parameters.orderId,
                'shipGroupSeqId', parameters.shipGroupSeqId)
         .queryList()
-    if (itemShipGrpInvResList) {
+    // the promised dates are only changed when a new ship by date is passed
+    if (itemShipGrpInvResList && parameters.shipByDate) {
         for (GenericValue orderItemShipGrpInvRes: itemShipGrpInvResList) {
             orderItemShipGrpInvRes.promisedDatetime = parameters.shipByDate
             orderItemShipGrpInvRes.currentPromisedDate = parameters.shipByDate
