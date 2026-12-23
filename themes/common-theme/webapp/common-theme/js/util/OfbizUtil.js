@@ -554,10 +554,12 @@ function bindObservers(bind_element) {
 
 /* Date and date-time fields: the value that is posted is in the hidden input (name), in the OFBiz format that the server
    reads in the time zone of the user: "yyyy-MM-dd HH:mm:ss[.SSS]" or "yyyy-MM-dd" (shortdate). The visible input
-   (name_i18n) shows that same text: it is kept in sync both ways and a text that is not in the OFBiz format is not
-   posted, the field goes back to its last valid value. No Date object is involved, so the browser language and time
-   zone play no part (see front-tests/e2e/dates-locale-timezone.spec.js). The language of the calendar comes from the
-   files that HeadResources.ftl loads for the language of the user. */
+   (name_i18n) shows the date in the format of the OFBiz locale of the session, which is the lang of the page (see
+   OfbizDates.js); a search field has no visible input of its own, one is added next to it: "15/03/2024 10:30:00" in French. The two are kept in sync both ways, a text that is not a real date
+   is not posted and the field goes back to its last valid value. No Date object is involved, so the browser language
+   and time zone play no part (see front-tests/e2e/dates-locale-timezone.spec.js). When the browser cannot provide the
+   format of the language, the OFBiz format is shown. The language of the calendar comes from the files that
+   HeadResources.ftl loads for the language of the user. */
 function initDateTimePicker(self) {
     const element = jQuery(self);
     if (element.data("ofbizDateInitialised")) {
@@ -565,20 +567,42 @@ function initDateTimePicker(self) {
     }
     element.data("ofbizDateInitialised", true);
     const id = element.attr("id");
-    const element_i18n = jQuery("#" + id + "_i18n");
+    let element_i18n = jQuery("#" + id + "_i18n");
     const shortDate = element.data("shortdate");
-    const ofbizFormat = shortDate ? /^\d{4}-\d{2}-\d{2}$/ : /^\d{4}-\d{2}-\d{2} \d{2}:\d{2}:\d{2}(\.\d{1,3})?$/;
+    // a search field (date-find) is a single text input, the one that is posted: it becomes the hidden input and gets a
+    // visible twin, which takes a date as well as a date and a time
+    const search = element_i18n.length === 0 && element.is("input[type=text]");
+    const ofbizFormat = shortDate || search ? /^\d{4}-\d{2}-\d{2}( \d{2}:\d{2}:\d{2}(\.\d{1,3})?)?$/ : /^\d{4}-\d{2}-\d{2} \d{2}:\d{2}:\d{2}(\.\d{1,3})?$/;
+    const format = OfbizDates.formatFor(document.documentElement.lang, !shortDate, { loose: search });
+    if (search && format) {
+        element_i18n = jQuery("<input type='text'/>").attr("id", id + "_i18n")
+            .attr("class", (element.attr("class") || "").replace("date-time-picker", "").trim())
+            .attr("size", element.attr("size")).attr("tabindex", element.attr("tabindex"))
+            .prop("disabled", element.prop("disabled"));
+        element.before(element_i18n).attr("type", "hidden");
+    }
 
-    element.change(() => {
-        element_i18n.val(element.val());
-    });
+    // shows the value of the hidden input in the visible one
+    const show = () => {
+        const value = element.val();
+        element_i18n.val(value === "" || !format ? value : (format.display(value) || value));
+    };
+    if (format) {
+        element_i18n.attr("title", format.pattern);
+        show();
+    }
+    element.change(show);
     element_i18n.change(() => {
-        const value = jQuery.trim(element_i18n.val());
-        if (value === "" || ofbizFormat.test(value)) {
-            element.val(value);
-        } else {
-            element_i18n.val(element.val());
+        const text = jQuery.trim(element_i18n.val());
+        if (text === "") {
+            element.val("");
+            return;
         }
+        const value = format ? format.parse(text) : (ofbizFormat.test(text) ? text : null);
+        if (value !== null) {
+            element.val(value);
+        }
+        show(); // the date in the format of the language, or back to the last valid value
     });
 
     if (shortDate) {

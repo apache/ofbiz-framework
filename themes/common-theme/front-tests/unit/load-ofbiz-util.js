@@ -45,9 +45,10 @@ export async function loadOfbizUtil() {
     const createDOMPurify = require('dompurify');
     globalThis.DOMPurify = window.DOMPurify = createDOMPurify.sanitize ? createDOMPurify : createDOMPurify(window);
 
-    const src = readFileSync(resolve(THEME_JS, 'util', 'OfbizUtil.js'), 'utf8');
     // Indirect eval: global scope, so `function foo() {}` and `var bar` become properties of globalThis.
-    (0, eval)(src);
+    // OfbizDates.js is loaded before OfbizUtil.js, as Theme.xml does.
+    (0, eval)(readFileSync(resolve(THEME_JS, 'util', 'OfbizDates.js'), 'utf8'));
+    (0, eval)(readFileSync(resolve(THEME_JS, 'util', 'OfbizUtil.js'), 'utf8'));
     // Let the jQuery ready handlers registered by OfbizUtil.js run: ours is queued after theirs, so when it fires
     // initializeEvents() / bindObservers("body") have run.
     await new Promise((resolve) => jQuery(resolve));
