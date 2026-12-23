@@ -646,6 +646,7 @@ under the License.
     <!-- Widget gallery: one example of every front-end widget, used by the front-end non-regression tests -->
     <request-map uri="WebtoolsWidgetGallery"><security https="true" auth="true"/><response name="success" type="view" value="WebtoolsWidgetGallery"/></request-map>
     <request-map uri="WebtoolsWidgetGalleryArea"><security https="true" auth="true"/><response name="success" type="view" value="WebtoolsWidgetGalleryArea"/></request-map>
+    <request-map uri="WebtoolsWidgetGalleryDateRender"><security https="true" auth="true"/><response name="success" type="view" value="WebtoolsWidgetGalleryDateRender"/></request-map>
     <request-map uri="WebtoolsWidgetGalleryTick"><security https="true" auth="true"/><response name="success" type="view" value="WebtoolsWidgetGalleryTick"/></request-map>
     <request-map uri="WebtoolsWidgetGalleryDateEcho"><security https="true" auth="true"/><response name="success" type="view" value="WebtoolsWidgetGalleryDateEcho"/></request-map>
     <request-map uri="WebtoolsWidgetGalleryEcho">
@@ -764,6 +765,7 @@ under the License.
     <view-map name="WebtoolsLayoutDemoXlsx" type="screenxlsx" page="component://webtools/widget/MiscScreens.xml#WebtoolsLayoutDemoText" content-type="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"/>
     <view-map name="WebtoolsWidgetGallery" type="screen" page="component://webtools/widget/WidgetGalleryScreens.xml#WebtoolsWidgetGallery"/>
     <view-map name="WebtoolsWidgetGalleryArea" type="screen" page="component://webtools/widget/WidgetGalleryScreens.xml#WebtoolsWidgetGalleryArea"/>
+    <view-map name="WebtoolsWidgetGalleryDateRender" type="screen" page="component://webtools/widget/WidgetGalleryScreens.xml#WebtoolsWidgetGalleryDateRender"/>
     <view-map name="WebtoolsWidgetGalleryTick" type="screen" page="component://webtools/widget/WidgetGalleryScreens.xml#WebtoolsWidgetGalleryTick"/>
     <view-map name="WebtoolsWidgetGalleryDateEcho" type="screen" page="component://webtools/widget/WidgetGalleryScreens.xml#WebtoolsWidgetGalleryDateEcho"/>
 

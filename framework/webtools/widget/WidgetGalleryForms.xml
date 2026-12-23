@@ -47,6 +47,14 @@ under the License.
         <field name="submitButton" title="Submit"><submit button-type="button"/></field>
     </form>
 
+    <!-- The date widgets filled with objects (Timestamp, Date, Time), see WidgetGalleryDateRender.groovy -->
+    <form name="WidgetGalleryDateRender" type="single" extends="CommonBasicSingle" extends-resource="component://common/widget/CommonForms.xml"
+          target="WebtoolsWidgetGalleryDateRender" default-map-name="renderMap">
+        <field name="tsField" title="date-time timestamp"><date-time type="timestamp"/></field>
+        <field name="dateField" title="date-time date"><date-time type="date"/></field>
+        <field name="timeField" title="date-time time"><date-time type="time"/></field>
+    </form>
+
     <!-- Plain inputs: masks, patterns, rich text, check/radio -->
     <form name="WidgetGalleryInputs" type="single" extends="CommonBasicSingle" extends-resource="component://common/widget/CommonForms.xml"
           target="WebtoolsWidgetGallery" default-map-name="galleryMap">
