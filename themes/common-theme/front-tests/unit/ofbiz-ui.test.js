@@ -44,10 +44,11 @@ afterEach(() => {
 });
 
 describe('the initialisers of the widgets of the common theme', () => {
-    it('are registered, in the order in which they ran before the registry existed', () => {
+    it('are registered: first in the order in which they ran before the registry existed, then the ones that replace the scripts of the macros', () => {
         expect(OfbizUI.names()).toEqual([
             'select-all-initial', 'mask', 'combobox', 'other-field', 'visual-editor', 'ajax-autocompleter',
             'inplace-editor', 'lookup', 'focus-field', 'date-time-picker', 'collapsible-fieldgroup',
+            'auto-update', 'ajax-submit-form',
         ]);
     });
 });

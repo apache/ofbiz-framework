@@ -87,6 +87,7 @@ under the License.
         <property name="VT_HDR_JAVASCRIPT['add']" value="/common/js/node_modules/select2/dist/js/select2.full.min.js" id="select2"/>
         <property name="VT_HDR_JAVASCRIPT['add']" value="/common/js/util/OfbizDates.js" id="ofbiz-dates"/>
         <property name="VT_HDR_JAVASCRIPT['add']" value="/common/js/util/OfbizUtil.js" id="ofbiz-util"/>
+        <property name="VT_HDR_JAVASCRIPT['add']" value="/common/js/util/OfbizDateRangePicker.js" id="ofbiz-date-range-picker"/>
         <property name="VT_HDR_JAVASCRIPT['add']" value="/common/js/util/fieldlookup.js" id="fieldlookup"/>
         <property name="VT_HDR_JAVASCRIPT['add']" value="/common/js/util/combobox.js" id="combobox"/>
         <property name="VT_HDR_JAVASCRIPT['add']" value="/common/js/util/miscAjaxFunctions.js" id="misc-ajax-functions"/>

@@ -74,3 +74,17 @@ test.describe('jstree', () => {
         await expect(page.locator('.jstree-node').first()).toBeVisible();
     });
 });
+
+test.describe('portal pages', () => {
+    // the columns of a portal page are sortable (drag and drop of the portlets): myportal.js makes them with jQuery UI
+    test('webtools: the columns of a portal page are sortable (common-theme myportal.js, HtmlScreenMacroLibrary.ftl)', async ({ page, diagnostics }) => {
+        await openApplicationPage(page, 'webtools', 'showPortalPage?portalPageId=ACC_MAIN');
+        const columns = page.locator('td[id^="portalColumn_"]');
+        expect(await columns.count()).toBeGreaterThan(0);
+        for (let i = 0; i < await columns.count(); i++) {
+            await expect(columns.nth(i)).toHaveClass(/ui-sortable/);
+        }
+        expectCleanDiagnostics(diagnostics);
+    });
+});
+

@@ -21,7 +21,8 @@
 
 //global Var for controlling hover Boxes
 "use strict";
-var SORTABLE_COLUMN_LIST = null;
+// the columns of the portal page, written by the macro renderPortalPageColumnBegin
+const SORTABLE_COLUMN_LIST = "td[id^='portalColumn_']";
 var IS_UPDATED = false;
 var DESTINATION_COLUMN_ID = null;
 

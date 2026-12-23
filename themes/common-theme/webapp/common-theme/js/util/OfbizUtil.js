@@ -544,6 +544,38 @@ OfbizUI.register('collapsible-fieldgroup', {
     }
 });
 
+// A container that refreshes itself (auto-update-target in the container widget), see renderContainerBegin.
+OfbizUI.register('auto-update', {
+    selector: '[data-auto-update-target]',
+    init: function () {
+        ajaxUpdateAreaPeriodic(this.id, this.dataset.autoUpdateTarget, '', this.dataset.autoUpdateInterval);
+    }
+});
+
+// The button of a form that is submitted by ajax (submit widget with a container), see renderSubmitField: the form is
+// submitted in the background and Enter, outside a textarea, clicks the button.
+OfbizUI.register('ajax-submit-form', {
+    selector: 'input[data-ajax-form]',
+    init: function () {
+        const button = jQuery(this);
+        const data = this.dataset;
+        jQuery("form[name='" + data.ajaxForm + "']")
+            .submit(function (event) {
+                event.preventDefault();
+                event.stopPropagation();
+                if (jQuery(this).valid() && (!data.confirmation || confirm(data.confirmation))) {
+                    ajaxSubmitFormUpdateAreas(data.ajaxForm, data.ajaxUrl, data.closeOnSubmit);
+                }
+            })
+            .keypress((event) => {
+                if (event.which === 13 && !jQuery(event.target).is('textarea')) {
+                    event.preventDefault();
+                    button.click();
+                }
+            });
+    }
+});
+
 /* bindObservers: historical name of OfbizUI.init, kept for the code that calls it (modal, drawer, applications).
    bindObservers("sectionSelector") initialises the widgets of a section that was updated by ajax.
    sectionSelector can be Id, Class and Element name.

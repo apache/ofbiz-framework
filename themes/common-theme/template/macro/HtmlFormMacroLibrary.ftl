@@ -262,29 +262,13 @@ under the License.
       <#if name??> name="${name}"</#if>
       <#if title?has_content> value="${title}"</#if>
       <#if event?has_content> ${event}="${action}"</#if>
-      <#if !containerId?has_content>
+      <#if containerId?has_content>
+          <#-- the form is submitted by ajax: OfbizUI does it (initialiser "ajax-submit-form") -->
+          data-ajax-form="${formName}" data-ajax-url="${ajaxUrl}" data-close-on-submit="${closeOnSubmit}"<#if confirmation?has_content> data-confirmation="${confirmation}"</#if><#rt/>
+      <#else>
           <#if confirmation?has_content> onclick="return confirm('${confirmation?js_string}');"</#if>
           <#if tabindex?has_content> tabindex="${tabindex}"</#if><#rt/>
       </#if>/>
-      <#if containerId?has_content>
-        <#-- the form will be submit by ajax, we inform that perss enter need to call  -->
-        <script>
-            $("form[name='${formName}']")
-            .submit(function(e) {
-                e.preventDefault();
-                e.stopPropagation();
-                if ($(this).valid()) {
-                    <#if confirmation?has_content>if (confirm('${confirmation?js_string}')) </#if>ajaxSubmitFormUpdateAreas('${formName}', '${ajaxUrl}', '${closeOnSubmit}');
-                }
-            })
-            .keypress(function(e) {
-                if (e.which === 13 && ! $(e.target).is('textarea')) {
-                    e.preventDefault();
-                    $("#${id!}").click();
-                }
-            });
-        </script>
-      </#if>
   </#if>
 </#macro>
 
@@ -601,6 +585,28 @@ under the License.
         rangeNextWeekLabel rangeThisMonthLabel rangeThisWeekLabel showDropdowns showIsoWeekNumbers showRanges showWeekNumbers
         singleDatePicker timePicker timePicker24Hour timePickerIncrement timePickerSeconds
         conditionGroup="" value2="" titleStyle="" tabindex="">
+  <#-- The behaviour is in OfbizDateRangePicker.js (initialiser "date-range-picker"): this macro only writes the options as data attributes -->
+  <#local drpData>
+    data-date-range-picker="true" data-field-id="${id}" data-field-name="${name}" data-locale="${locale}"
+    data-start="${value}" data-end="${value2}"
+    data-always-show-calendars="${alwaysShowCalendars?c}" data-auto-apply="${autoApply?c}" data-linked-calendars="${linkedCalendars?c}"
+    data-show-dropdowns="${showDropdowns?c}" data-show-iso-week-numbers="${showIsoWeekNumbers?c}" data-show-ranges="${showRanges?c}"
+    data-show-week-numbers="${showWeekNumbers?c}" data-single-date-picker="${singleDatePicker?c}" data-time-picker="${timePicker?c}"
+    data-time-picker24-hour="${timePicker24Hour?c}" data-time-picker-seconds="${timePickerSeconds?c}"
+    <#if applyButtonClasses?has_content>data-apply-button-classes="${applyButtonClasses}"</#if>
+    <#if buttonClasses?has_content>data-button-classes="${buttonClasses}"</#if>
+    <#if cancelButtonClasses?has_content>data-cancel-button-classes="${cancelButtonClasses}"</#if>
+    <#if applyLabel?has_content>data-apply-label="${applyLabel}"</#if>
+    <#if cancelLabel?has_content>data-cancel-label="${cancelLabel}"</#if>
+    <#if drops?has_content>data-drops="${drops}"</#if>
+    <#if opens?has_content>data-opens="${opens}"</#if>
+    <#if maxSpan?has_content>data-max-span="${maxSpan}"</#if>
+    <#if maxYear?has_content>data-max-year="${maxYear}"</#if>
+    <#if minYear?has_content>data-min-year="${minYear}"</#if>
+    <#if timePickerIncrement?has_content>data-time-picker-increment="${timePickerIncrement}"</#if>
+    data-range-this-week-label="${rangeThisWeekLabel}" data-range-last-week-label="${rangeLastWeekLabel}" data-range-next-week-label="${rangeNextWeekLabel}"
+    data-range-this-month-label="${rangeThisMonthLabel}" data-range-last-month-label="${rangeLastMonthLabel}" data-range-next-month-label="${rangeNextMonthLabel}"
+  </#local>
   <#if conditionGroup?has_content>
     <input type="hidden" name="${name}_grp" value="${conditionGroup}"/>
   </#if>
@@ -616,13 +622,13 @@ under the License.
         <#if name?has_content> name="${name?html}_fld1_value"</#if>
         <#if value2?has_content> value="${value2}"</#if>
         <#if event?has_content && action?has_content> ${event}="${action}"</#if>/>
-      <input id="${id}" type="text" value="" <@renderClass className alert/><#if tabindex?has_content> tabindex="${tabindex}"</#if>/><#rt/>
+      <input id="${id}" type="text" value="" <@renderClass className alert/><#if tabindex?has_content> tabindex="${tabindex}"</#if> ${drpData}/><#rt/>
     <#else>
       <input type="text" name="${name}_i18n" <@renderClass className alert /><#rt/>
         <#if tabindex?has_content> tabindex="${tabindex}"</#if>
         <#if title?has_content> title="${title}"</#if>
         <#if value?has_content> value="${value}"</#if>
-        <#if id?has_content> id="${id}_i18n"</#if>/><#rt/>
+        <#if id?has_content> id="${id}_i18n"</#if> ${drpData}/><#rt/>
       <input type="hidden" name="${name}" <@renderClass className alert /><#rt/>
         <#if event?has_content && action?has_content> ${event}="${action}"</#if>
         <#if tabindex?has_content> tabindex="${tabindex}"</#if>
@@ -630,142 +636,6 @@ under the License.
         <#if id?has_content> id="${id}"</#if>/><#rt/>
     </#if>
     <button id="${id}_clear" class="clear-calendar" title="${clearTitle}">❌</button>
-    <script type="text/javascript">
-      $(document).ready(function () {
-        moment.locale('${locale}');
-        // didn't find how to get rid of freemarker escaping ":"...
-        const u = (i) => i.replaceAll('&#x3a;', ':');
-        const timePicker = ${timePicker?c};
-        const timePickerSeconds = ${timePickerSeconds?c};
-        const singleDatePicker = ${singleDatePicker?c};
-        const outputFormat = 'YYYY-MM-DD' + ((timePicker || !singleDatePicker) ? ' HH:mm:ss' : '');
-        // The values are kept as text in the OFBiz format, which the server reads in the time zone of the session, and
-        // shown in the format of the language of the session (OfbizDates.js). moment only draws the calendar: it does not
-        // convert the values, so an hour that does not exist in the time zone of the browser is not moved.
-        const lang = document.documentElement.lang;
-        const display = OfbizDates.formatFor(lang, timePicker, { seconds: timePickerSeconds });
-        const ofbizFormat = /^\d{4}-\d{2}-\d{2}( \d{2}:\d{2}:\d{2}(\.\d{1,3})?)?$/;
-        const start = u('${value}');
-        const end = u('${value2}');
-        const visibleInput = singleDatePicker ? $('input[name="${name}_i18n"]') : $('#${id}');
-        const hiddenInputs = singleDatePicker ? $('[name="${name}"]') : $('#${id}_fld0_value, #${id}_fld1_value');
-
-        visibleInput.daterangepicker({
-          alwaysShowCalendars: ${alwaysShowCalendars?c},
-          <#if applyButtonClasses?has_content>applyButtonClasses: '${applyButtonClasses}',</#if>
-          autoUpdateInput: false,
-          autoApply: ${autoApply?c},
-          <#if buttonClasses?has_content>buttonClasses: '${buttonClasses}',</#if>
-          <#if cancelButtonClasses?has_content>cancelButtonClasses: '${cancelButtonClasses}',</#if>
-          <#if drops?has_content>drops: '${drops}',</#if>
-          endDate: end ? moment(end) : undefined,
-          linkedCalendars: ${linkedCalendars?c},
-          locale: {
-            <#if applyLabel?has_content>applyLabel: '${applyLabel}',</#if>
-            <#if cancelLabel?has_content>cancelLabel: '${cancelLabel}',</#if>
-            weekLabel: 'S'
-          },
-          <#if maxSpan?has_content>maxSpan: { days: ${maxSpan} },</#if>
-          <#if maxYear?has_content>maxYear: ${maxYear},</#if>
-          <#if minYear?has_content>minYear: ${minYear},</#if>
-          <#if opens?has_content>opens: '${opens}',</#if>
-          <#if showRanges && !singleDatePicker>
-            ranges: {
-              '${rangeThisWeekLabel}': [moment().startOf('week'), moment().endOf('week')],
-              '${rangeLastWeekLabel}': [moment().subtract(1, 'week').startOf('week'), moment().subtract(1, 'week').endOf('week')],
-              '${rangeNextWeekLabel}': [moment().add(1, 'week').startOf('week'), moment().add(1, 'week').endOf('week')],
-              '${rangeThisMonthLabel}': [moment().startOf('month'), moment().endOf('month')],
-              '${rangeLastMonthLabel}': [moment().subtract(1, 'month').startOf('month'), moment().subtract(1, 'month').endOf('month')],
-              '${rangeNextMonthLabel}': [moment().add(1, 'month').startOf('month'), moment().add(1, 'month').endOf('month')],
-            },
-          </#if>
-          showCustomRangeLabel: false,
-          showDropdowns: ${showDropdowns?c},
-          showIsoWeekNumbers: ${showIsoWeekNumbers?c},
-          showWeekNumbers: ${showWeekNumbers?c},
-          singleDatePicker: ${singleDatePicker?c},
-          startDate: start ? moment(start) : undefined,
-          timePicker,
-          timePicker24Hour: ${timePicker24Hour?c},
-          <#if timePickerIncrement?has_content>timePickerIncrement: ${timePickerIncrement},</#if>
-          timePickerSeconds
-        });
-
-        const picker = visibleInput.data('daterangepicker');
-        const show = (value) => (value && display ? display.display(value) : null) || value || '';
-
-        // what a user typed or pasted -> the OFBiz format, or null when it is not a date
-        const parseText = (text, endOfRange) => {
-          const typed = text.trim();
-          const value = display ? display.parse(typed) : (ofbizFormat.test(typed) ? typed : null);
-          if (value === null) {
-            return null;
-          }
-          if (value.length === 10 && !singleDatePicker) {
-            // a range without time goes from the start of its first day to the end of its last day
-            return value + (endOfRange ? ' 23:59:59' : ' 00:00:00');
-          }
-          return singleDatePicker && !timePicker ? value.substring(0, 10) : value;
-        };
-
-        function setValues(startValue, endValue) {
-          if (singleDatePicker) {
-            visibleInput.val(show(startValue));
-            hiddenInputs.val(startValue).trigger('change');
-          } else {
-            visibleInput.val(show(startValue) + ' \u279C ' + show(endValue)).trigger('change');
-            $('#${id}_fld0_value').val(startValue).trigger('change');
-            $('#${id}_fld1_value').val(endValue).trigger('change');
-          }
-        }
-
-        function clearValues() {
-          visibleInput.val('');
-          hiddenInputs.val('');
-        }
-
-        // the text of the visible input is read again: the dates it shows, or the last valid ones
-        function readText(text) {
-          if (text.trim() === '') {
-            clearValues();
-            return;
-          }
-          const halves = singleDatePicker ? [text] : text.split('\u279C');
-          const first = halves.length === (singleDatePicker ? 1 : 2) ? parseText(halves[0], false) : null;
-          const last = singleDatePicker ? first : (first === null ? null : parseText(halves[1], true));
-          if (first === null || last === null) {
-            const current = singleDatePicker ? [hiddenInputs.val()] : [$('#${id}_fld0_value').val(), $('#${id}_fld1_value').val()];
-            visibleInput.val(current[0] ? current.map(show).join(' \u279C ') : '');
-            return;
-          }
-          setValues(first, last);
-          picker.setStartDate(moment(first));
-          picker.setEndDate(moment(last));
-        }
-
-        const firstValue = start ? parseText(start, false) : null;
-        const lastValue = singleDatePicker ? firstValue : (end ? parseText(end, true) : null);
-        if (firstValue !== null && lastValue !== null) {
-          setValues(firstValue, lastValue);
-        }
-        visibleInput.on('apply.daterangepicker', function (ev, applied) {
-          setValues(applied.startDate.format(outputFormat), applied.endDate.format(outputFormat));
-        });
-        $('#${id}_clear').on('click', function (e) {
-          e.preventDefault();
-          clearValues();
-        });
-        visibleInput.on('paste', function (e) {
-          e.preventDefault();
-          readText((e.originalEvent || e).clipboardData.getData('text/plain'));
-        });
-        visibleInput.on('change', function (e) {
-          if (!e.isTrigger) {
-            readText(visibleInput.val());
-          }
-        });
-      });
-    </script>
   </span>
 </#macro>
 
