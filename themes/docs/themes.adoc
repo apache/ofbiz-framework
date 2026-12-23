@@ -142,7 +142,7 @@ needs its own escaping (the values that the macros get are already HTML-encoded:
 tested or debugged like a file, and a theme that overrides the macro has to copy it. The values of the options are
 separate data attributes (not one JSON attribute, which would need two escapings). The counter `scriptTagInMacros` of the
 front-end ratchet (`themes/common-theme/front-tests`) must stay at 0. The initialisers of the common-theme macros are
-`date-time-picker` (the date fields), `date-range-picker` (`OfbizDateRangePicker.js`), `auto-update` (containers with
+`date-time-picker` (the date fields), `date-range-picker`, `auto-update` (containers with
 `auto-update-target`) and `ajax-submit-form` (the submit button of a form that is sent by ajax).
 
 === Screen library

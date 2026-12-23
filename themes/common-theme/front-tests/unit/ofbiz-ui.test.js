@@ -48,7 +48,7 @@ describe('the initialisers of the widgets of the common theme', () => {
         expect(OfbizUI.names()).toEqual([
             'select-all-initial', 'mask', 'combobox', 'other-field', 'visual-editor', 'ajax-autocompleter',
             'inplace-editor', 'lookup', 'focus-field', 'date-time-picker', 'collapsible-fieldgroup',
-            'auto-update', 'ajax-submit-form',
+            'auto-update', 'ajax-submit-form', 'date-range-picker',
         ]);
     });
 });
