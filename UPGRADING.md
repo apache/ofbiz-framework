@@ -128,6 +128,14 @@ API of the common-theme:
   area can be initialised with the `ofbiz:content-loaded` event. A theme or a plugin replaces an initialiser with
   `OfbizUI.override(name, definition)` and adapts the widgets with `OfbizUI.options`. Code that replaced
   `setLookDescription` to add a paragraph (helveticus did) should set `OfbizUI.options.formatLookupDescription`.
+* The macros of the common-theme no longer write any `<script>`: the date-range-picker (`OfbizDateRangePicker.js`,
+  initialiser `date-range-picker`, options as `data-*` attributes of the field), the containers that refresh themselves
+  (`auto-update`), the submit button of a form that is sent by ajax (`ajax-submit-form`) and the columns of the portal
+  pages (`myportal.js` selects `td[id^='portalColumn_']`; the `SORTABLE_COLUMN_LIST` variable is now a constant) are
+  initialised by `OfbizUI`. A custom theme that copied one of these macros, with its script, should use the new
+  initialiser (`OfbizUI.override` to change it), and a theme that does not extend the common-theme has to load
+  `OfbizDateRangePicker.js` after `OfbizUtil.js`. The rule is in `themes/docs/themes.adoc`. As a side effect, the labels
+  and the values of the date-range-picker reach the browser decoded (they used to show `&#x27;` for an apostrophe).
 * The date and date-time fields show the date in the format of the OFBiz locale of the session, which is the `lang` of
   the page (`15/03/2024 10:30:00` in French, `03/15/2024, 10:30:00 AM` in English), and read what a user types in the
   same format, as the code that used `datejs` meant to do. `datejs` was not loaded since the move to npm, so the OFBiz

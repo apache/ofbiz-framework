@@ -120,6 +120,31 @@ If you want surcharge some macros, you can just create the desired macros and im
 (at the top of file) like that : +
  ```<#include "component://common-theme/template/macro/HtmlFormMacroLibrary.ftl"/>```
 
+==== No JavaScript in a macro
+
+A macro writes HTML and `data-*` attributes. The behaviour of a widget lives in a JavaScript file, as an initialiser
+registered in `OfbizUI` (see `OfbizUtil.js`):
+
+```js
+OfbizUI.register('my-widget', {
+    selector: '[data-my-widget]',
+    init: function () {
+        const options = this.dataset;   // the data attributes that the macro wrote
+        ...
+    }
+});
+```
+
+The initialiser runs once for every element, at page load and for the HTML that an ajax call or a script adds to the
+page. A theme that needs another behaviour replaces the initialiser with `OfbizUI.override('my-widget', ...)`, it does not
+have to copy the macro. Why: a script in a macro is repeated for every field, a value that is put in a JavaScript string
+needs its own escaping (the values that the macros get are already HTML-encoded: `&#x3a;` for a colon), it cannot be
+tested or debugged like a file, and a theme that overrides the macro has to copy it. The values of the options are
+separate data attributes (not one JSON attribute, which would need two escapings). The counter `scriptTagInMacros` of the
+front-end ratchet (`themes/common-theme/front-tests`) must stay at 0. The initialisers of the common-theme macros are
+`date-time-picker` (the date fields), `date-range-picker` (`OfbizDateRangePicker.js`), `auto-update` (containers with
+`auto-update-target`) and `ajax-submit-form` (the submit button of a form that is sent by ajax).
+
 === Screen library
 This block defines where OFBiz can find all official screens definitions in framework/common
 
