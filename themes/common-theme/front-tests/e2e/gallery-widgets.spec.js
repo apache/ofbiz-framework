@@ -62,19 +62,49 @@ test.describe('dates', () => {
         expect(new URLSearchParams((await req).postData()).get('dateField')).toBe('2024-03-20');
     });
 
-    test('date-find: both operator selects and values are submitted', async ({ page }) => {
-        await pickDay(page, 'dfDateField_fld0_value', 10).catch(() => {}); // the find field is a plain text input with a picker
-        await page.locator('input[name="dfDateField_fld0_value"]').fill('2024-03-10');
+    // A search field is one text input in the markup: the page gives it a visible twin (id + _i18n) that shows the date in
+    // the language of the session, and posts the OFBiz format. These tests run with an English session (en_US).
+    test('date-find: both operator selects and values are submitted, the date is typed in the language of the session', async ({ page }) => {
+        const visible = page.locator('input[id$="dfDateField_fld0_value_i18n"]');
+        await visible.fill('03/10/2024');
+        await visible.blur();
         const req = postedForm(page, 'WebtoolsWidgetGallery');
         await page.locator('#WidgetGalleryDates_submitButton').click();
         const params = new URLSearchParams((await req).postData());
         expect(params.get('dfDateField_fld0_value')).toBe('2024-03-10');
         expect(params.get('dfDateField_fld0_op')).toBeTruthy();
         expect(params.get('dfDateField_fld1_op')).toBeTruthy();
+        expect(params.has('dfDateField_fld0_value_i18n')).toBe(false); // the twin has no name: it is not posted
+    });
+
+    test('date-find: a date picked in the calendar is shown in the language of the session and posted in the OFBiz format', async ({ page }) => {
+        // the field is empty: the calendar opens on the current month
+        const now = new Date();
+        const month = String(now.getMonth() + 1).padStart(2, '0');
+        await pickDay(page, 'dfDateField_fld0_value', 10);
+        await expect(page.locator('input[id$="dfDateField_fld0_value_i18n"]')).toHaveValue(`${month}/10/${now.getFullYear()}`);
+        await expect(page.locator('input[name="dfDateField_fld0_value"]')).toHaveValue(`${now.getFullYear()}-${month}-10`);
+    });
+
+    test('date-find on a date and time takes a date alone as well as a date and a time', async ({ page }) => {
+        const visible = page.locator('input[id$="dfField_fld0_value_i18n"]');
+        const hidden = page.locator('input[name="dfField_fld0_value"]');
+        await visible.fill('03/10/2024');
+        await visible.blur();
+        await expect(hidden).toHaveValue('2024-03-10');
+        await expect(visible).toHaveValue('03/10/2024');
+        await visible.fill('03/10/2024, 02:30:00 PM');
+        await visible.blur();
+        await expect(hidden).toHaveValue('2024-03-10 14:30:00');
+        await expect(visible).toHaveValue('03/10/2024, 02:30:00 PM');
+        await visible.fill('13/45/2024');
+        await visible.blur();
+        await expect(hidden).toHaveValue('2024-03-10 14:30:00'); // not a date: back to the last valid value
+        await expect(visible).toHaveValue('03/10/2024, 02:30:00 PM');
     });
 
     test('date-range-picker (single): value and visible text are in sync', async ({ page }) => {
-        await expect(page.locator('input[name="drpSingle_i18n"]')).not.toHaveValue('');
+        await expect(page.locator('input[name="drpSingle_i18n"]')).toHaveValue('03/15/2024'); // the language of the session
         await expect(page.locator('input[name="drpSingle"]')).toHaveValue('2024-03-15');
     });
 
@@ -151,7 +181,7 @@ test.describe('HTML that the page itself did not load through the helpers', () =
             document.querySelector('#gallery-ajax-area').appendChild(area);
         });
         await expect.poll(() => isDatePickerInitialized(page, 'obsDate')).toBe(true);
-        await expect(dateTextInput(page, 'obsDate')).toHaveValue('2024-03-15');
+        await expect(dateTextInput(page, 'obsDate')).toHaveValue('03/15/2024'); // shown in the language of the session
     });
 });
 

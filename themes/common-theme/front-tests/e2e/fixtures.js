@@ -84,6 +84,12 @@ export const test = base.extend({
             form: { userPrefGroupTypeId: 'GLOBAL_PREFERENCES', userPrefTypeId: 'VISUAL_THEME', userPrefValue: theme },
         });
         expect(sel.ok(), `selectTheme ${theme}`).toBeTruthy();
+        // The tests read English texts and server time: the language and the time zone of this session are set here, whatever
+        // the user login (a shared one, `admin`) was left with by somebody who uses the application while the tests run.
+        const zone = await api.get('/webtools/control/getServerTimeZone');
+        const serverTimeZone = JSON.parse((await zone.text()).replace(/^\/\//, '')).serverTimeZone;
+        await api.post('/webtools/control/setSessionLocale', { form: { newLocale: 'en_US' } });
+        await api.post('/webtools/control/setSessionTimeZone', { form: { tzId: serverTimeZone } });
         await use(page);
     },
 });

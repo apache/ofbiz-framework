@@ -55,7 +55,7 @@ export const lookupTrigger = (page, fieldId) => page.locator(`#${fieldId}`).loca
  */
 export async function pickDay(page, name, day) {
     const hidden = page.locator(`input[name="${name}"]`).first();
-    await hidden.locator('xpath=following-sibling::button[contains(@class,"ui-datepicker-trigger")]').click();
+    await hidden.locator('xpath=following-sibling::button[contains(@class,"ui-datepicker-trigger")][1]').click();
     await page.locator('#ui-datepicker-div').getByRole('link', { name: String(day), exact: true }).click();
 }
 

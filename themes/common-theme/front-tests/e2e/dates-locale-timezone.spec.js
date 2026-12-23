@@ -18,7 +18,8 @@
  */
 
 import { test, expect } from './fixtures.js';
-import { GALLERY_PATH, pickDay, dateTextInput } from './selectors.js';
+import { GALLERY_PATH, pickDay, dateTextInput, toast } from './selectors.js';
+import { wallClockToEpoch, setSession, resetSession } from './date-helpers.js';
 
 /*
  * Dates: what the widgets post and how the framework reads it, whatever the settings of the browser (language, time
@@ -45,59 +46,29 @@ import { GALLERY_PATH, pickDay, dateTextInput } from './selectors.js';
 const FIRST_THEME = (process.env.OFBIZ_THEMES || 'HELVETICUS_EMERALD').split(',')[0].trim();
 const ECHO = '/webtools/control/WebtoolsWidgetGalleryDateEcho';
 
+// What the date fields show for 2024-03-15 10:30:00 (and for the 20th of March once picked in the calendar): the format of
+// the OFBiz locale of the SESSION, whatever the language of the browser.
+const US = { timestamp: '03/15/2024, 10:30:00 AM', date: '03/15/2024', picked: '03/20/2024', typed: '05/02/2024, 02:45:00 PM', typedOfbiz: '2024-05-02 14:45:00' };
+const FR = { timestamp: '15/03/2024 10:30:00', date: '15/03/2024', picked: '20/03/2024', typed: '02/05/2024 14:45:00', typedOfbiz: '2024-05-02 14:45:00' };
+const DE = { timestamp: '15.03.2024, 10:30:00', date: '15.03.2024', picked: '20.03.2024', typed: '02.05.2024, 14:45:00', typedOfbiz: '2024-05-02 14:45:00' };
+const GB = { timestamp: '15/03/2024, 10:30:00', date: '15/03/2024', picked: '20/03/2024', typed: '02/05/2024, 14:45:00', typedOfbiz: '2024-05-02 14:45:00' };
+
 const SESSIONS_AND_BROWSERS = [
     { name: 'session en_US/UTC, browser en-US/UTC',
-      session: { locale: 'en_US', timeZone: 'UTC', month: /march/i }, browser: { locale: 'en-US', timezoneId: 'UTC' } },
+      session: { locale: 'en_US', timeZone: 'UTC', month: /march/i, shown: US }, browser: { locale: 'en-US', timezoneId: 'UTC' } },
     { name: 'session fr/Paris, browser fr-FR/Paris',
-      session: { locale: 'fr', timeZone: 'Europe/Paris', month: /mars/i }, browser: { locale: 'fr-FR', timezoneId: 'Europe/Paris' } },
+      session: { locale: 'fr', timeZone: 'Europe/Paris', month: /mars/i, shown: FR }, browser: { locale: 'fr-FR', timezoneId: 'Europe/Paris' } },
     { name: 'session fr/Paris, browser en-US/Los_Angeles',
-      session: { locale: 'fr', timeZone: 'Europe/Paris', month: /mars/i }, browser: { locale: 'en-US', timezoneId: 'America/Los_Angeles' } },
+      session: { locale: 'fr', timeZone: 'Europe/Paris', month: /mars/i, shown: FR }, browser: { locale: 'en-US', timezoneId: 'America/Los_Angeles' } },
     { name: 'session de/New_York, browser ja-JP/Tokyo',
-      session: { locale: 'de', timeZone: 'America/New_York', month: /märz/i }, browser: { locale: 'ja-JP', timezoneId: 'Asia/Tokyo' } },
+      session: { locale: 'de', timeZone: 'America/New_York', month: /märz/i, shown: DE }, browser: { locale: 'ja-JP', timezoneId: 'Asia/Tokyo' } },
     { name: 'session en_GB/Kolkata (UTC+5:30), browser en-US/Auckland',
-      session: { locale: 'en_GB', timeZone: 'Asia/Kolkata', month: /march/i }, browser: { locale: 'en-US', timezoneId: 'Pacific/Auckland' } },
+      session: { locale: 'en_GB', timeZone: 'Asia/Kolkata', month: /march/i, shown: GB }, browser: { locale: 'en-US', timezoneId: 'Pacific/Auckland' } },
     { name: 'session en_US/Tokyo, browser en-US/Paris',
-      session: { locale: 'en_US', timeZone: 'Asia/Tokyo', month: /march/i }, browser: { locale: 'en-US', timezoneId: 'Europe/Paris' } },
+      session: { locale: 'en_US', timeZone: 'Asia/Tokyo', month: /march/i, shown: US }, browser: { locale: 'en-US', timezoneId: 'Europe/Paris' } },
 ];
 
-/** Offset (ms, local - UTC) of a time zone at a given instant. */
-function offsetAt(instant, timeZone) {
-    const parts = Object.fromEntries(new Intl.DateTimeFormat('en-US', {
-        timeZone, hourCycle: 'h23', year: 'numeric', month: '2-digit', day: '2-digit', hour: '2-digit', minute: '2-digit', second: '2-digit',
-    }).formatToParts(new Date(instant)).map((p) => [p.type, p.value]));
-    const local = Date.UTC(+parts.year, +parts.month - 1, +parts.day, +parts.hour, +parts.minute, +parts.second);
-    return local - Math.floor(instant / 1000) * 1000;
-}
-
-/** The instant (ms) of a wall-clock "yyyy-MM-dd HH:mm:ss" in a time zone (not meant for the hours that do not exist). */
-function wallClockToEpoch(text, timeZone) {
-    const [, y, mo, d, h, mi, s] = text.match(/^(\d{4})-(\d\d)-(\d\d) (\d\d):(\d\d):(\d\d)/);
-    const asUtc = Date.UTC(+y, +mo - 1, +d, +h, +mi, +s);
-    let epoch = asUtc - offsetAt(asUtc, timeZone);
-    epoch = asUtc - offsetAt(epoch, timeZone);
-    return epoch;
-}
-
 const unescapeHtml = (html) => html.replace(/&#x([0-9a-f]+);/gi, (_, hex) => String.fromCharCode(parseInt(hex, 16)));
-
-/*
- * Puts the user's preferences in place for the session of the page. The preferences are stored in the user login: they
- * are always put back to what the other tests expect (English, time zone of the server), not to "what they were", so
- * that a run that was interrupted cannot leave the next one with another language.
- */
-async function resetSession(page) {
-    const api = page.context().request;
-    const answer = await api.get('/webtools/control/getServerTimeZone');
-    const serverTimeZone = JSON.parse((await answer.text()).replace(/^\/\//, '')).serverTimeZone;
-    await api.post('/webtools/control/setSessionLocale', { form: { newLocale: 'en_US' } });
-    await api.post('/webtools/control/setSessionTimeZone', { form: { tzId: serverTimeZone } });
-}
-
-async function setSession(page, { locale, timeZone }) {
-    const api = page.context().request;
-    await api.post('/webtools/control/setSessionLocale', { form: { newLocale: locale } });
-    await api.post('/webtools/control/setSessionTimeZone', { form: { tzId: timeZone } });
-}
 
 const restoreSession = resetSession;
 
@@ -175,6 +146,7 @@ for (const combo of SESSIONS_AND_BROWSERS) {
         test('a day picked in the calendar posts that day, and the calendar speaks the language of the session', async ({ page }) => {
             await pickDay(page, 'dateField', 20);
             await expect(page.locator('input[name="dateField"]')).toHaveValue('2024-03-20');
+            await expect(dateTextInput(page, 'dateField')).toHaveValue(combo.session.shown.picked);
             // the pick closed the calendar: open it again to read its title (before the post, which reloads the page)
             await page.locator('input[name="dateField"]').locator('xpath=following-sibling::button[contains(@class,"ui-datepicker-trigger")]').click();
             await expect(page.locator('#ui-datepicker-div .ui-datepicker-title')).toHaveText(combo.session.month);
@@ -183,18 +155,19 @@ for (const combo of SESSIONS_AND_BROWSERS) {
             expect(posted.dateField).toBe('2024-03-20');
         });
 
-        // CURRENT BEHAVIOUR: the display format of the date-range-picker is hard-coded (DD/MM/YYYY), whatever the locale.
-        test('date-range-picker: hard-coded display format, OFBiz format posted', async ({ page }) => {
-            await expect(dateTextInput(page, 'drpSingle')).toHaveValue('15/03/2024');
+        // The date-range-picker shows the date in the language of the session too (its format used to be DD/MM/YYYY in every language).
+        test('date-range-picker: shown in the language of the session, OFBiz format posted', async ({ page }) => {
+            await expect(dateTextInput(page, 'drpSingle')).toHaveValue(combo.session.shown.date);
             const posted = await submitDatesForm(page);
             expect(posted.drpSingle).toBe('2024-03-15');
         });
 
-        // CURRENT BEHAVIOUR: the localized display (datejs) has never worked since the move to NPM, the visible text is a
-        // copy of the posted one in every locale, while its tooltip (rendered by the server) announces a localized format.
-        test('visible text of a date field (current: the OFBiz format, in every locale)', async ({ page }) => {
-            await expect(dateTextInput(page, 'tsField')).toHaveValue(/^2024-03-15 10:30:00(\.000)?$/);
-            await expect(dateTextInput(page, 'dateField')).toHaveValue('2024-03-15');
+        // The visible text is in the format of the OFBiz locale of the session, not of the language of the browser.
+        // (datejs, which was meant to do that, has not been loaded since the move to npm: the OFBiz format was shown.)
+        test('the visible text of a date field is in the language of the session, whatever the language of the browser', async ({ page }) => {
+            await expect(dateTextInput(page, 'tsField')).toHaveValue(combo.session.shown.timestamp);
+            await expect(dateTextInput(page, 'dateField')).toHaveValue(combo.session.shown.date);
+            await expect(page.locator('input[name="tsField"]')).toHaveValue(/^2024-03-15 10:30:00(\.000)?$/);
         });
     });
 }
@@ -234,23 +207,33 @@ test.describe('what the server accepts and does with the hours of the time zone 
     });
 
     // The visible text field is wired to the value that is posted (it was not: what a user typed was lost silently).
-    test('a date typed in the visible text field is what gets posted, and the server reads it', async ({ page }) => {
+    test('a date typed in the format of the language is what gets posted, and the server reads it', async ({ page }) => {
         const visible = dateTextInput(page, 'tsField');
-        await visible.fill('2024-05-02 14:45:00');
+        await visible.fill(FR.typed);
         await visible.blur();
+        await expect(visible).toHaveValue(FR.typed);
         const posted = await submitDatesForm(page);
-        expect(posted.tsField).toBe('2024-05-02 14:45:00');
+        expect(posted.tsField).toBe(FR.typedOfbiz);
         const echo = await readEcho(page, { tsField: posted.tsField, dateField: posted.dateField, timeField: posted.timeField });
-        expect(echo.epoch).toBe(wallClockToEpoch('2024-05-02 14:45:00', 'Europe/Paris'));
+        expect(echo.epoch).toBe(wallClockToEpoch(FR.typedOfbiz, 'Europe/Paris'));
     });
 
-    test('a text that is not in the OFBiz format is not posted: the field goes back to its last valid value', async ({ page }) => {
+    test('the OFBiz format typed is accepted and shown in the format of the language', async ({ page }) => {
         const visible = dateTextInput(page, 'dateField');
-        await visible.fill('15/03/2024');
+        await visible.fill('2024-05-02');
         await visible.blur();
-        await expect(visible).toHaveValue('2024-03-15');
-        const posted = await submitDatesForm(page);
-        expect(posted.dateField).toBe('2024-03-15');
+        await expect(visible).toHaveValue('02/05/2024');
+        expect((await submitDatesForm(page)).dateField).toBe('2024-05-02');
+    });
+
+    test('a text that is not a real date is not posted: the field goes back to its last valid value', async ({ page }) => {
+        const visible = dateTextInput(page, 'dateField');
+        for (const text of ['31/04/2024', '99/99/2024', 'tomorrow', '03/15/2024']) {
+            await visible.fill(text);
+            await visible.blur();
+            await expect(visible, text).toHaveValue(FR.date);
+        }
+        expect((await submitDatesForm(page)).dateField).toBe('2024-03-15');
     });
 
     test('an emptied date field posts an empty value', async ({ page }) => {
@@ -260,13 +243,40 @@ test.describe('what the server accepts and does with the hours of the time zone 
         const posted = await submitDatesForm(page);
         expect(posted.dateField).toBe('');
     });
+
+    test('a search field (date-find) is typed in the language of the session and posts the OFBiz format', async ({ page }) => {
+        const dateOnly = page.locator('input[id$="dfDateField_fld0_value_i18n"]');
+        await dateOnly.fill('10/03/2024');
+        await dateOnly.blur();
+        const timestamp = page.locator('input[id$="dfField_fld0_value_i18n"]');
+        await timestamp.fill('10/03/2024 14:30:00');
+        await timestamp.blur();
+        const posted = await submitDatesForm(page);
+        expect(posted.dfDateField_fld0_value).toBe('2024-03-10');
+        expect(posted.dfField_fld0_value).toBe('2024-03-10 14:30:00');
+        const echo = await readEcho(page, { tsField: posted.dfField_fld0_value, dateField: posted.dfDateField_fld0_value, timeField: '10:30:00' });
+        expect(echo.epoch).toBe(wallClockToEpoch('2024-03-10 14:30:00', 'Europe/Paris'));
+    });
+
+    test('the hours of a summer time change are not moved by the browser (the server moves them, see above)', async ({ page }) => {
+        const visible = dateTextInput(page, 'tsField');
+        await visible.fill('31/03/2024 02:30:00');
+        await visible.blur();
+        await expect(visible).toHaveValue('31/03/2024 02:30:00');
+        expect((await submitDatesForm(page)).tsField).toBe('2024-03-31 02:30:00');
+    });
 });
 
 /*
- * The date-range-picker goes through moment, i.e. through a Date of the BROWSER time zone. An hour that does not exist
- * in the time zone of the browser (summer time change) is therefore moved forward by the browser before the post,
- * whatever the time zone of the user: the wall clock the user typed is not what gets posted.
+ * The date-range-picker draws its calendar with moment, i.e. with a Date of the BROWSER time zone, but the values it
+ * posts are texts that it does not convert: an hour that does not exist in the time zone of the browser (summer time
+ * change) typed or pasted in the field is posted as it was typed. (It used to be moved forward by moment.)
  */
+// The calendar of the date-range-picker opens when its field gets the focus and covers the page: a click elsewhere closes it.
+async function closeCalendar(page) {
+    await page.locator('#gallery-dates h1, body').first().click({ position: { x: 2, y: 2 } });
+}
+
 async function pasteInto(page, name, text) {
     await page.locator(`input[name="${name}_i18n"]`).evaluate((el, value) => {
         const data = new DataTransfer();
@@ -275,22 +285,77 @@ async function pasteInto(page, name, text) {
     }, text);
 }
 
-for (const [label, browser, mustKeep] of [
-    ['browser in UTC (no summer time)', { locale: 'en-US', timezoneId: 'UTC' }, true],
-    ['browser in Europe/Paris', { locale: 'fr-FR', timezoneId: 'Europe/Paris' }, false],
+for (const [label, browser] of [
+    ['browser in UTC (no summer time)', { locale: 'en-US', timezoneId: 'UTC' }],
+    ['browser in Europe/Paris', { locale: 'fr-FR', timezoneId: 'Europe/Paris' }],
 ]) {
     test.describe(`date-range-picker with an hour that does not exist in the browser time zone: ${label}`, () => {
         test.use(browser);
 
-        test(mustKeep ? 'the wall clock typed is the one posted' : 'the wall clock typed is the one posted (KNOWN DEFECT)', async ({ page }) => {
-            test.fail(!mustKeep, 'moment moves 02:30 to 03:30 on 2024-03-31 in the browser time zone');
-            await setSession(page, { locale: 'en_US', timeZone: 'UTC' });
+        test.beforeEach(async ({ page }) => {
+            await setSession(page, { locale: 'fr', timeZone: 'Europe/Paris' });
             await page.goto(GALLERY_PATH);
             await expect(page.locator('#gallery-dates')).toBeVisible();
             await page.waitForLoadState('networkidle');
+        });
+
+        test('the wall clock pasted is the one posted', async ({ page }) => {
             await pasteInto(page, 'drpSingleTime', '31/03/2024 02:30:00');
-            const posted = await submitDatesForm(page);
-            expect(posted.drpSingleTime).toBe('2024-03-31 02:30:00');
+            await expect(dateTextInput(page, 'drpSingleTime')).toHaveValue('31/03/2024 02:30:00');
+            expect((await submitDatesForm(page)).drpSingleTime).toBe('2024-03-31 02:30:00');
+        });
+
+        test('the wall clock typed is the one posted', async ({ page }) => {
+            const visible = dateTextInput(page, 'drpSingleTime');
+            await visible.fill('31/03/2024 02:30:00');
+            await visible.blur();
+            await closeCalendar(page);
+            expect((await submitDatesForm(page)).drpSingleTime).toBe('2024-03-31 02:30:00');
+        });
+
+        test('a text that is not a date is not posted, an emptied field posts nothing', async ({ page }) => {
+            const visible = dateTextInput(page, 'drpSingleTime');
+            await visible.fill('31/03/2024 02:30:00');
+            await visible.blur();
+            await visible.fill('99/99/2024');
+            await visible.blur();
+            await expect(visible).toHaveValue('31/03/2024 02:30:00');
+            await visible.fill('');
+            await visible.blur();
+            await closeCalendar(page);
+            expect((await submitDatesForm(page)).drpSingleTime).toBe('');
         });
     });
 }
+
+test.describe('the check of the from date and the thru date compares the OFBiz values, not the texts that are shown', () => {
+    test.beforeEach(async ({ page }) => {
+        await setSession(page, { locale: 'fr', timeZone: 'Europe/Paris' });
+        await page.goto(GALLERY_PATH);
+        await expect(page.locator('#gallery-dates')).toBeVisible();
+        await page.waitForLoadState('networkidle');
+    });
+
+    // The visible inputs hold "20/12/2024" and "05/01/2025": as texts the first is after the second, as dates it is not.
+    async function check(page, from, fromShown, thru, thruShown) {
+        await page.evaluate(([fromValue, fromText, thruValue, thruText]) => {
+            const form = document.createElement('form');
+            form.innerHTML = `<input type="text" name="fromDate_i18n" value="${fromText}"><input type="hidden" name="fromDate" value="${fromValue}">`
+                + `<input type="text" name="thruDate_i18n" value="${thruText}"><input type="hidden" name="thruDate" value="${thruValue}">`;
+            document.body.appendChild(form);
+            window.labelObject = { CommonFromDateThruDateCheck: 'The from date is after the thru date' };
+            window.checkDate();
+        }, [from, fromShown, thru, thruShown]);
+    }
+
+    test('a from date before the thru date is accepted, whatever the order of the texts', async ({ page }) => {
+        await check(page, '2024-12-20 00:00:00', '20/12/2024 00:00:00', '2025-01-05 00:00:00', '05/01/2025 00:00:00');
+        await page.waitForTimeout(1500);
+        await expect(toast(page).filter({ hasText: 'The from date is after the thru date' })).toHaveCount(0);
+    });
+
+    test('a from date after the thru date is reported, whatever the order of the texts', async ({ page }) => {
+        await check(page, '2025-01-05 00:00:00', '05/01/2025 00:00:00', '2024-12-20 00:00:00', '20/12/2024 00:00:00');
+        await expect(toast(page).filter({ hasText: 'The from date is after the thru date' })).toBeVisible();
+    });
+});
