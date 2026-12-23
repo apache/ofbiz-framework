@@ -34,8 +34,10 @@ jQuery(document).ready( function() {
 });
 
 function checkDate() {
-  var a = jQuery("input[name*='fromDate']");
-  var b = jQuery("input[name*='thruDate']");
+  // the inputs that are posted, in the OFBiz format, which can be compared as text: not the visible ones (name_i18n),
+  // which show the date in the format of the language
+  var a = jQuery("input[name*='fromDate']:not([name$='_i18n'])");
+  var b = jQuery("input[name*='thruDate']:not([name$='_i18n'])");
 
   if(a.val() !="" && b.val() !="") {
     if (a.val() >= b.val()) {
