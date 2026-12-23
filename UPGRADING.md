@@ -128,13 +128,17 @@ API of the common-theme:
   area can be initialised with the `ofbiz:content-loaded` event. A theme or a plugin replaces an initialiser with
   `OfbizUI.override(name, definition)` and adapts the widgets with `OfbizUI.options`. Code that replaced
   `setLookDescription` to add a paragraph (helveticus did) should set `OfbizUI.options.formatLookupDescription`.
-* The date fields no longer use `datejs`, which was not loaded since the move to npm: the `data-cultureinfo`,
-  `data-datepickerlang`, `data-timepicker` and `data-timepickerlang` attributes are gone from the date and date-find
-  fields. The visible text of a date field is posted when it is in the OFBiz format (`yyyy-MM-dd[ HH:mm:ss[.SSS]]`);
-  before, what a user typed in it was lost. The date widgets post a wall-clock text that the server reads in the time
-  zone of the user, whatever the language and the time zone of the browser. The server does not read the
-  `datetime-local` format (`2024-03-15T10:30`).
-* Removed: `timezone-js` and its zoneinfo files (`date.timezone*.js`, `plugins/date/timezones/`, `initTimeZone()`; the
+* The date and date-time fields show the date in the format of the OFBiz locale of the session, which is the `lang` of
+  the page (`15/03/2024 10:30:00` in French, `03/15/2024, 10:30:00 AM` in English), and read what a user types in the
+  same format, as the code that used `datejs` meant to do. `datejs` was not loaded since the move to npm, so the OFBiz
+  format (`2024-03-15 10:30:00`) was shown in every language, and the `data-cultureinfo`, `data-datepickerlang`,
+  `data-timepicker` and `data-timepickerlang` attributes of the fields are gone. The layout comes from `Intl`
+  (`OfbizDates.js`, loaded by the theme before `OfbizUtil.js`), with the Gregorian calendar and the Latin digits; the
+  language of the browser plays no part. A date that is not a real date is not posted, the field goes back to its last
+  valid value. The fields still post the OFBiz format (`yyyy-MM-dd[ HH:mm:ss]`), which the server reads in the time zone
+  of the user, whatever the language and the time zone of the browser; the server does not read the `datetime-local`
+  format (`2024-03-15T10:30`). A custom theme that does not extend the common-theme has to load `OfbizDates.js`.
+* Removed: `datejs` from the npm dependencies, `timezone-js` and its zoneinfo files (`date.timezone*.js`, `plugins/date/timezones/`, `initTimeZone()`; the
   server clock of `FindJob` uses `Intl`), the `jquery.browser` plugin (a custom code that tests `jQuery.browser` should
   test the user agent), `js-cookie`, `util/application.js` (it added the `is_webkit` class to `<html>`) and the
   `moment-with-locales-es6` dependency.
