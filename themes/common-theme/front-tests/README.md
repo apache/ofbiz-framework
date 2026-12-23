@@ -58,6 +58,11 @@ pass while the problem exists and **fail when it is fixed**, as a reminder to re
 Problems seen in the page's network / console are listed in `KNOWN_ISSUES` (`e2e/fixtures.js`); an entry that no longer
 occurs fails the smoke test and must be removed. These lists only shrink.
 
+### Videos
+
+`OFBIZ_VIDEO=1 OFBIZ_SLOWMO=250 npx playwright test e2e/gallery-widgets.spec.js --headed` records one video per test
+(`e2e-results/<test>/video.webm`); `OFBIZ_SLOWMO` is the pause in milliseconds between two actions, to follow the clicks.
+
 ### Visual baseline
 
 Reference screenshots are not committed (size, fonts and browser build make them machine specific). Take them on the

@@ -25,6 +25,8 @@ import { defineConfig } from '@playwright/test';
  *   OFBIZ_URL     base URL of the server                      (default https://localhost:8443)
  *   OFBIZ_USER    login                                       (default admin)
  *   OFBIZ_PASS    password                                    (default ofbiz)
+ *   OFBIZ_VIDEO   set (to 1) to record a video of every test, in e2e-results/<test>/video.webm
+ *   OFBIZ_SLOWMO  milliseconds to wait between two actions (250 makes a video easy to follow), default 0
  *   OFBIZ_THEMES  comma separated visual theme ids to run     (default HELVETICUS_EMERALD)
  *                 e.g. FLAT_GREY,BLUELIGHT,HELVETICUS_EMERALD,TOMAHAWK,RAINBOWSTONE_SAPHIR
  *                 COMMON is the bare base theme (no stylesheet of its own): fine for the smoke test, but
@@ -50,6 +52,8 @@ export default defineConfig({
         navigationTimeout: 30_000,
         trace: 'retain-on-failure',
         screenshot: 'only-on-failure',
+        video: process.env.OFBIZ_VIDEO ? { mode: 'on', size: { width: 1280, height: 900 } } : 'off',
+        launchOptions: { slowMo: Number(process.env.OFBIZ_SLOWMO || 0) },
         viewport: { width: 1400, height: 1000 },
         locale: 'en-US',
     },
