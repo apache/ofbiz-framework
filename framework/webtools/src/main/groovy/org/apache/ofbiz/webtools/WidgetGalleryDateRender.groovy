@@ -16,7 +16,6 @@
  * specific language governing permissions and limitations
  * under the License.
  */
-
 package org.apache.ofbiz.webtools
 
 import java.sql.Date
@@ -33,7 +32,7 @@ import java.sql.Timestamp
  */
 long epoch = parameters.epoch ? Long.parseLong(parameters.epoch) : 1710495000000L
 context.renderMap = [
-        tsField  : new Timestamp(epoch),
+        tsField: new Timestamp(epoch),
         dateField: Date.valueOf(parameters.date ?: '2024-03-15'),
         timeField: Time.valueOf(parameters.time ?: '10:30:00')
 ]
