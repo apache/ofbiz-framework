@@ -117,6 +117,13 @@ const METRICS = [
         re: /<script\b/gi,
     },
     {
+        id: 'scriptTagInMacros',
+        desc: '<script> tags in the macro libraries of the themes (rule: a macro writes HTML and data attributes, the behaviour is an OfbizUI initialiser)',
+        files: ['ftl'],
+        re: /<script\b/gi,
+        skip: (rel) => !/template[\\/]macro[\\/]/.test(rel),
+    },
+    {
         id: 'inlineHandlerInFtl',
         desc: 'inline event handlers (onclick=, onchange=...) and javascript: URLs in FTL',
         files: ['ftl'],
