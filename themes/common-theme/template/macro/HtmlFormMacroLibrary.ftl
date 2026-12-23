@@ -639,7 +639,12 @@ under the License.
         const timePickerSeconds = ${timePickerSeconds?c};
         const singleDatePicker = ${singleDatePicker?c};
         const outputFormat = 'YYYY-MM-DD' + ((timePicker || !singleDatePicker) ? ' HH:mm:ss' : '');
-        let displayFormat = 'DD/MM/YYYY' + (timePicker ? ' HH:mm' : '') + (timePicker && timePickerSeconds ? ':ss' : '');
+        // The values are kept as text in the OFBiz format, which the server reads in the time zone of the session, and
+        // shown in the format of the language of the session (OfbizDates.js). moment only draws the calendar: it does not
+        // convert the values, so an hour that does not exist in the time zone of the browser is not moved.
+        const lang = document.documentElement.lang;
+        const display = OfbizDates.formatFor(lang, timePicker, { seconds: timePickerSeconds });
+        const ofbizFormat = /^\d{4}-\d{2}-\d{2}( \d{2}:\d{2}:\d{2}(\.\d{1,3})?)?$/;
         const start = u('${value}');
         const end = u('${value2}');
         const visibleInput = singleDatePicker ? $('input[name="${name}_i18n"]') : $('#${id}');
@@ -686,41 +691,79 @@ under the License.
           timePickerSeconds
         });
 
-        updateInputs(moment(start), moment(end));
-        visibleInput.on('apply.daterangepicker', function (ev, picker) { updateInputs(picker.startDate, picker.endDate) });
-        $('#${id}_clear').on('click', function (e) {
-          e.preventDefault();
-          visibleInput.val('')
-          hiddenInputs.val('');
-        });
+        const picker = visibleInput.data('daterangepicker');
+        const show = (value) => (value && display ? display.display(value) : null) || value || '';
 
-        visibleInput.on('paste', function (e) {
-          e.preventDefault();
-          const text = (e.originalEvent || e).clipboardData.getData('text/plain');
-          updateInputs(moment(text, displayFormat));
-        });
-
-        visibleInput.on('input', function (e) {
-          const text = e.target.value;
-          if (text.length === 10) {
-            updateInputs(moment(text, displayFormat));
+        // what a user typed or pasted -> the OFBiz format, or null when it is not a date
+        const parseText = (text, endOfRange) => {
+          const typed = text.trim();
+          const value = display ? display.parse(typed) : (ofbizFormat.test(typed) ? typed : null);
+          if (value === null) {
+            return null;
           }
-        });
+          if (value.length === 10 && !singleDatePicker) {
+            // a range without time goes from the start of its first day to the end of its last day
+            return value + (endOfRange ? ' 23:59:59' : ' 00:00:00');
+          }
+          return singleDatePicker && !timePicker ? value.substring(0, 10) : value;
+        };
 
-        function updateInputs(start, end) {
-          if (start.isValid()) {
-            if (singleDatePicker) {
-              visibleInput.val(start.format(displayFormat));
-              hiddenInputs.val(start.format(outputFormat)).trigger('change');
-            } else {
-              if (end.isValid()) {
-                visibleInput.val(start.format(displayFormat) + ' ➜ ' + end.format(displayFormat)).trigger('change');
-                $('#${id}_fld0_value').val(start.format(outputFormat)).trigger('change');
-                $('#${id}_fld1_value').val(end.format(outputFormat)).trigger('change');
-              }
-            }
+        function setValues(startValue, endValue) {
+          if (singleDatePicker) {
+            visibleInput.val(show(startValue));
+            hiddenInputs.val(startValue).trigger('change');
+          } else {
+            visibleInput.val(show(startValue) + ' \u279C ' + show(endValue)).trigger('change');
+            $('#${id}_fld0_value').val(startValue).trigger('change');
+            $('#${id}_fld1_value').val(endValue).trigger('change');
           }
         }
+
+        function clearValues() {
+          visibleInput.val('');
+          hiddenInputs.val('');
+        }
+
+        // the text of the visible input is read again: the dates it shows, or the last valid ones
+        function readText(text) {
+          if (text.trim() === '') {
+            clearValues();
+            return;
+          }
+          const halves = singleDatePicker ? [text] : text.split('\u279C');
+          const first = halves.length === (singleDatePicker ? 1 : 2) ? parseText(halves[0], false) : null;
+          const last = singleDatePicker ? first : (first === null ? null : parseText(halves[1], true));
+          if (first === null || last === null) {
+            const current = singleDatePicker ? [hiddenInputs.val()] : [$('#${id}_fld0_value').val(), $('#${id}_fld1_value').val()];
+            visibleInput.val(current[0] ? current.map(show).join(' \u279C ') : '');
+            return;
+          }
+          setValues(first, last);
+          picker.setStartDate(moment(first));
+          picker.setEndDate(moment(last));
+        }
+
+        const firstValue = start ? parseText(start, false) : null;
+        const lastValue = singleDatePicker ? firstValue : (end ? parseText(end, true) : null);
+        if (firstValue !== null && lastValue !== null) {
+          setValues(firstValue, lastValue);
+        }
+        visibleInput.on('apply.daterangepicker', function (ev, applied) {
+          setValues(applied.startDate.format(outputFormat), applied.endDate.format(outputFormat));
+        });
+        $('#${id}_clear').on('click', function (e) {
+          e.preventDefault();
+          clearValues();
+        });
+        visibleInput.on('paste', function (e) {
+          e.preventDefault();
+          readText((e.originalEvent || e).clipboardData.getData('text/plain'));
+        });
+        visibleInput.on('change', function (e) {
+          if (!e.isTrigger) {
+            readText(visibleInput.val());
+          }
+        });
       });
     </script>
   </span>
