@@ -225,10 +225,10 @@ under the License.
         <attribute name="estimatedSetupMillis" type="BigDecimal" mode="IN"/>
         <attribute name="estimatedMilliSeconds" type="BigDecimal" mode="IN"/>
     </service>
-    <!-- TODO: NOT STILL IMPLEMENTED ('deleteWorkEffort' is called directly) -->
     <service name="deleteProductionRunRoutingTask" engine="java"
             location="org.apache.ofbiz.manufacturing.jobshopmgt.ProductionRunServices" invoke="deleteProductionRunRoutingTask" auth="true">
-        <description>delete a RoutingTask to an existing ProductionRun</description>
+        <description>Delete a task, and the materials assigned to it, from a production run that is not yet printed</description>
+        <permission-service service-name="manufacturingPermissionService" main-action="DELETE"/>
         <attribute name="productionRunId" type="String" mode="IN" optional="false"/>
         <attribute name="routingTaskId" type="String" mode="IN" optional="false"/>
     </service>
