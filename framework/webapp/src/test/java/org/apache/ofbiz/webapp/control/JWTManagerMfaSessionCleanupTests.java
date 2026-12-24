@@ -34,6 +34,7 @@ import org.apache.ofbiz.entity.Delegator;
 import org.apache.ofbiz.entity.GenericValue;
 import org.apache.ofbiz.entity.util.EntityQuery;
 import org.apache.ofbiz.entity.util.EntityUtilProperties;
+import org.apache.ofbiz.security.SecurityUtil;
 import org.apache.ofbiz.service.GenericServiceException;
 import org.apache.ofbiz.service.LocalDispatcher;
 import org.apache.ofbiz.service.ServiceUtil;
@@ -96,7 +97,8 @@ public class JWTManagerMfaSessionCleanupTests {
 
         try (MockedStatic<EntityQuery> entityQuery = mockStatic(EntityQuery.class);
                 MockedStatic<EntityUtilProperties> props = mockStatic(EntityUtilProperties.class);
-                MockedStatic<LoginWorker> loginWorker = mockStatic(LoginWorker.class)) {
+                MockedStatic<LoginWorker> loginWorker = mockStatic(LoginWorker.class);
+                MockedStatic<SecurityUtil> securityUtil = mockStatic(SecurityUtil.class)) {
             entityQuery.when(() -> EntityQuery.use(any())).thenReturn(mockQuery);
             // Any property not explicitly overridden below answers with its own default value,
             // exactly like a real, unconfigured install -- needed because createJwt/validateAccessToken
@@ -108,7 +110,7 @@ public class JWTManagerMfaSessionCleanupTests {
             props.when(() -> EntityUtilProperties.getPropertyValue(eq("security"), eq("security.login.authFactor.enable"),
                     eq("false"), any())).thenReturn("true");
             loginWorker.when(() -> LoginWorker.isMfaInProgress(any())).thenReturn(false);
-            loginWorker.when(() -> LoginWorker.isUserLoginActive(any())).thenReturn(true);
+            securityUtil.when(() -> SecurityUtil.isUserLoginActive(any())).thenReturn(true);
             loginWorker.when(() -> LoginWorker.checkLogout(any(), any())).thenReturn(userLogin);
 
             String result = JWTManager.checkJWTLogin(request, response);

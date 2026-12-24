@@ -123,8 +123,7 @@ public class LoginServices {
         try {
             GenericValue userLogin = EntityQuery.use(delegator).from("UserLogin")
                     .where("userLoginId", userLoginId).cache(false).queryOne();
-            if (userLogin == null || "Y".equals(userLogin.getString("isSystem"))
-                    || "N".equals(userLogin.getString("enabled"))) {
+            if (!SecurityUtil.isUserLoginEnabled(userLogin) || SecurityUtil.isSystemUserLogin(userLogin)) {
                 return ServiceUtil.returnError(UtilProperties.getMessage(RESOURCE, "loginservices.mfa_authentication_completion_not_authorized",
                         (java.util.Locale) context.get("locale")));
             }
@@ -300,21 +299,24 @@ public class LoginServices {
                     // we might change & store this userLogin, so we should clone it here to get a mutable copy
                     userLogin = GenericValue.create(userLogin);
 
-                    // get the is system flag -- system accounts can only be used for service authentication
-                    boolean isSystem = (isServiceAuth && userLogin.get("isSystem") != null) ? "Y".equalsIgnoreCase(userLogin.getString("isSystem"))
-                                                                                            : false;
+                    // get the is system flag -- system accounts can only be used for service authentication,
+                    // any interactive (non-service) login is refused for them
+                    boolean isSystemUser = SecurityUtil.isSystemUserLogin(userLogin);
+                    boolean isSystem = isServiceAuth && isSystemUser;
 
                     // grab the hasLoggedOut flag
                     Boolean hasLoggedOut = userLogin.getBoolean("hasLoggedOut");
 
-                    if ((UtilValidate.isEmpty(userLogin.getString("enabled")) || "Y".equals(userLogin.getString("enabled"))
+                    if (isSystemUser && !isServiceAuth) {
+                        userErrMsgs.add(UtilProperties.getMessage(RESOURCE, "loginservices.system_account_login_not_allowed", locale));
+                    } else if ((SecurityUtil.isUserLoginEnabled(userLogin)
                             || (reEnableTime != null && reEnableTime.before(UtilDateTime.nowTimestamp())) || (isSystem))
                             && UtilValidate.isEmpty(userLogin.getString("disabledBy"))) {
                         String successfulLogin;
                         // Only true when this account was disabled (by the failed-logins lockout, not an
                         // administrator -- disabledBy is already required empty above) and its
                         // login.disable.minutes window has since elapsed: a real recovery, not a no-op.
-                        boolean wasTimedOutRecovery = !isSystem && "N".equals(userLogin.getString("enabled"));
+                        boolean wasTimedOutRecovery = !isSystem && !SecurityUtil.isUserLoginEnabled(userLogin);
                         if (!isSystem) {
                             userLogin.set("enabled", "Y");
                             userLogin.set("disabledBy", null);
@@ -646,7 +648,7 @@ public class LoginServices {
 
     private static boolean markSuccessfulLogin(GenericValue userLogin, boolean isSystem, Boolean hasLoggedOut) {
         boolean doStore = true;
-        if (!isSystem && !"N".equals(userLogin.getString("enabled"))) {
+        if (!isSystem && SecurityUtil.isUserLoginEnabled(userLogin)) {
             userLogin.set("enabled", "Y");
             userLogin.set("disabledBy", null);
         }
@@ -757,7 +759,7 @@ public class LoginServices {
             return UtilProperties.getMessage(RESOURCE, "loginevents.impersonation_disabled", locale);
         }
 
-        if (!LoginWorker.isUserLoginActive(userLoginToImpersonate)) {
+        if (!SecurityUtil.isUserLoginActive(userLoginToImpersonate)) {
             Map<String, Object> messageMap = UtilMisc.toMap("username", userLoginIdToImpersonate);
             return UtilProperties.getMessage(RESOURCE, "loginservices.account_for_user_login_id_disabled", messageMap, locale);
         }
@@ -1213,7 +1215,7 @@ public class LoginServices {
             return ServiceUtil.returnError(errMsg);
         }
 
-        boolean wasEnabled = !"N".equals(userLoginToUpdate.get("enabled"));
+        boolean wasEnabled = SecurityUtil.isUserLoginEnabled(userLoginToUpdate);
 
         if (context.containsKey("enabled")) {
             userLoginToUpdate.set("enabled", context.get("enabled"), true);

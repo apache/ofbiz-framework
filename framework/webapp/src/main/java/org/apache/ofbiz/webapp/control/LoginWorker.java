@@ -1845,8 +1845,12 @@ public final class LoginWorker {
         try {
             GenericValue userLogin = EntityQuery.use(delegator).from("UserLogin").where("userLoginId", userLoginId).queryOne();
             if (userLogin != null) {
-                String enabled = userLogin.getString("enabled");
-                if (enabled == null || "Y".equals(enabled)) {
+                // system accounts can only be used for service authentication, never for an interactive login
+                if (SecurityUtil.isSystemUserLogin(userLogin)) {
+                    Debug.logWarning("Login refused: [" + userLoginId + "] is a system account.", MODULE);
+                    return "error";
+                }
+                if (SecurityUtil.isUserLoginEnabled(userLogin)) {
                     boolean mfaEnabled = Boolean.parseBoolean(EntityUtilProperties.getPropertyValue("security",
                             "security.login.authFactor.enable", "false", delegator))
                             || MfaServices.hasActiveFactor(delegator, userLoginId);
@@ -2219,12 +2223,4 @@ public final class LoginWorker {
         return "success";
     }
 
-    /**
-     * Return true if userLogin has not been disabled
-     * @param userLogin
-     * @return boolean
-     */
-    public static boolean isUserLoginActive(GenericValue userLogin) {
-        return !"N".equals(userLogin.getString("enabled")) && UtilValidate.isEmpty(userLogin.getString("disabledBy"));
-    }
 }

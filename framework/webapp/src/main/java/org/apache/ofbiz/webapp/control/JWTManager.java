@@ -29,6 +29,7 @@ import java.util.Map;
 import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.TimeUnit;
 
+import org.apache.ofbiz.security.SecurityUtil;
 import org.apache.ofbiz.security.login.AuthenticationContext;
 import org.apache.ofbiz.security.login.MfaServices;
 
@@ -142,9 +143,14 @@ public class JWTManager {
 
         // get userLoginId from the token and retrieve the corresponding userLogin from the database
         GenericValue userLogin = getUserlogin(delegator, claims);
-        if (userLogin != null && !LoginWorker.isUserLoginActive(userLogin)) {
+        if (userLogin != null && !SecurityUtil.isUserLoginActive(userLogin)) {
             Debug.logWarning("The user login " + userLogin.getString("userLoginId")
                     + " of the JWT token is disabled, no single sign on user login possible.", MODULE);
+            return "success";
+        }
+        if (SecurityUtil.isSystemUserLogin(userLogin)) {
+            Debug.logWarning("The user login " + userLogin.getString("userLoginId")
+                    + " of the JWT token is a system account, no single sign on user login possible.", MODULE);
             return "success";
         }
 
@@ -522,8 +528,7 @@ public class JWTManager {
      * @return boolean True if it works, log an error message if it fails
      */
     private static boolean storeUserlogin(GenericValue userLogin) {
-        String enabled = userLogin.getString("enabled");
-        if (enabled == null || "Y".equals(enabled)) {
+        if (SecurityUtil.isUserLoginEnabled(userLogin)) {
             userLogin.set("hasLoggedOut", "N");
             try {
                 userLogin.store();

@@ -49,6 +49,7 @@ import org.apache.ofbiz.entity.condition.EntityCondition;
 import org.apache.ofbiz.entity.condition.EntityOperator;
 import org.apache.ofbiz.entity.util.EntityQuery;
 import org.apache.ofbiz.entity.util.EntityUtilProperties;
+import org.apache.ofbiz.security.SecurityUtil;
 import org.apache.ofbiz.service.DispatchContext;
 import org.apache.ofbiz.service.LocalDispatcher;
 import org.apache.ofbiz.service.ServiceContainer;
@@ -107,7 +108,7 @@ public final class MfaServices {
     public static boolean isMfaRequired(Delegator delegator, String userLoginId) throws GenericEntityException {
         GenericValue targetUserLogin = userLoginId == null ? null : EntityQuery.use(delegator)
                 .from("UserLogin").where("userLoginId", userLoginId).cache(false).queryOne();
-        if (targetUserLogin == null || "Y".equals(targetUserLogin.getString("isSystem"))) {
+        if (targetUserLogin == null || SecurityUtil.isSystemUserLogin(targetUserLogin)) {
             return false;
         }
         boolean enabled = Boolean.parseBoolean(EntityUtilProperties.getPropertyValue("security",
@@ -674,7 +675,7 @@ public final class MfaServices {
             }
             GenericValue userLogin = EntityQuery.use(delegator).from("UserLogin")
                     .where("userLoginId", pendingUserId).cache(false).queryOne();
-            if (userLogin == null || "N".equals(userLogin.getString("enabled"))) {
+            if (!SecurityUtil.isUserLoginEnabled(userLogin)) {
                 return ServiceUtil.returnError(UtilProperties.getMessage(RESOURCE, "mfaservices.account_disabled", (Locale) context.get("locale")));
             }
             GenericValue factor = EntityQuery.use(delegator).from("UserLoginAuthFactor")
@@ -764,7 +765,7 @@ public final class MfaServices {
         try {
             GenericValue userLogin = EntityQuery.use(delegator).from("UserLogin")
                     .where("userLoginId", pendingUserId).cache(false).queryOne();
-            if (userLogin == null || "N".equals(userLogin.getString("enabled"))) {
+            if (!SecurityUtil.isUserLoginEnabled(userLogin)) {
                 Map<String, Object> result = ServiceUtil.returnError(UtilProperties.getMessage(RESOURCE, "mfaservices.account_disabled",
                         (Locale) context.get("locale")));
                 result.put("accountLocked", true);
@@ -1148,7 +1149,7 @@ public final class MfaServices {
         String userLoginId = challenge.getString("userLoginId");
         GenericValue userLogin = EntityQuery.use(delegator).from("UserLogin")
                 .where("userLoginId", userLoginId).cache(false).queryOne();
-        if (userLogin == null || "N".equals(userLogin.getString("enabled"))) {
+        if (!SecurityUtil.isUserLoginEnabled(userLogin)) {
             return ServiceUtil.returnError(UtilProperties.getMessage(RESOURCE, "mfaservices.account_disabled", locale));
         }
         GenericValue usedFactor = consumeFactorCode(delegator, userLoginId, code);
@@ -1222,7 +1223,7 @@ public final class MfaServices {
      */
     private static boolean recordFailedMfaCredentialAttempt(Delegator delegator, GenericValue userLogin, String challengeId)
             throws GenericEntityException {
-        if (userLogin == null || "Y".equals(userLogin.getString("isSystem"))) {
+        if (userLogin == null || SecurityUtil.isSystemUserLogin(userLogin)) {
             return false;
         }
         Long currentFailedLogins = userLogin.getLong("successiveFailedLogins");
@@ -1274,7 +1275,7 @@ public final class MfaServices {
      */
     public static boolean isAccountDisabled(Delegator delegator, String userLoginId) throws GenericEntityException {
         GenericValue userLogin = EntityQuery.use(delegator).from("UserLogin").where("userLoginId", userLoginId).cache(false).queryOne();
-        return userLogin == null || "N".equals(userLogin.getString("enabled"));
+        return !SecurityUtil.isUserLoginEnabled(userLogin);
     }
 
     /**

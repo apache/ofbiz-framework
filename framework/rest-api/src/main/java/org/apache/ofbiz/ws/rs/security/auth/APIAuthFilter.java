@@ -30,6 +30,7 @@ import org.apache.ofbiz.entity.GenericValue;
 import org.apache.ofbiz.entity.util.EntityQuery;
 import org.apache.ofbiz.entity.util.EntityUtilProperties;
 import org.apache.ofbiz.security.Security;
+import org.apache.ofbiz.security.SecurityUtil;
 import org.apache.ofbiz.security.login.AuthenticationContext;
 import org.apache.ofbiz.security.login.MfaServices;
 import org.apache.ofbiz.service.GenericServiceException;
@@ -37,7 +38,6 @@ import org.apache.ofbiz.service.LocalDispatcher;
 import org.apache.ofbiz.service.ModelService;
 import org.apache.ofbiz.service.ServiceUtil;
 import org.apache.ofbiz.webapp.control.JWTManager;
-import org.apache.ofbiz.webapp.control.LoginWorker;
 import org.apache.ofbiz.ws.rs.annotation.Secured;
 import org.apache.ofbiz.ws.rs.common.AuthenticationScheme;
 import org.apache.ofbiz.ws.rs.util.RestApiUtil;
@@ -142,7 +142,7 @@ public class APIAuthFilter implements ContainerRequestFilter {
      * cannot keep using a token issued before the change.
      */
     private boolean isUserLoginStillAuthorized(Delegator delegator, GenericValue userLogin, String apiGroupPath) {
-        if (userLogin == null || !LoginWorker.isUserLoginActive(userLogin)) {
+        if (!SecurityUtil.isUserLoginActive(userLogin)) {
             return false;
         }
         String basePermission = RestApiUtil.getApiGroupBasePermission(delegator, apiGroupPath);
