@@ -595,7 +595,7 @@ under the License.
     </request-map>
     <request-map uri="deleteProductionRunRoutingTask">
         <security https="true" auth="true"/>
-        <event type="service" invoke="deleteWorkEffort"/>
+        <event type="service" invoke="deleteProductionRunRoutingTask"/>
         <response name="success" type="view" value="ProductionRunTasks"/>
         <response name="error" type="view" value="ProductionRunTasks"/>
     </request-map>
