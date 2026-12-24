@@ -994,6 +994,10 @@
         <value xml:lang="zh">自${disabledDateTime}以来。</value>
         <value xml:lang="zh-TW">從 ${disabledDateTime} 開始.</value>
     </property>
+    <property key="loginservices.system_account_login_not_allowed">
+        <value xml:lang="en">System accounts cannot be used for an interactive login, only for service authentication.</value>
+        <value xml:lang="fr">Les comptes system ne peuvent pas être utilisés pour une connexion interactive, uniquement pour l'authentification de service.</value>
+    </property>
     <property key="loginservices.token_incorrect">
         <value xml:lang="en">Invalid Token</value>
         <value xml:lang="fr">Jeton non valide</value>

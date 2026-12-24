@@ -34,6 +34,7 @@ import org.apache.ofbiz.entity.util.EntityQuery;
 import org.apache.ofbiz.entity.util.EntityUtilProperties;
 import org.apache.ofbiz.security.Security;
 import org.apache.ofbiz.security.SecurityFactory;
+import org.apache.ofbiz.security.SecurityUtil;
 import org.apache.ofbiz.security.login.AuthenticationContext;
 import org.apache.ofbiz.security.login.MfaServices;
 import org.apache.ofbiz.service.GenericServiceException;
@@ -41,7 +42,6 @@ import org.apache.ofbiz.service.LocalDispatcher;
 import org.apache.ofbiz.service.ModelService;
 import org.apache.ofbiz.service.ServiceUtil;
 import org.apache.ofbiz.webapp.control.JWTManager;
-import org.apache.ofbiz.webapp.control.LoginWorker;
 import org.apache.ofbiz.ws.rs.annotation.AuthToken;
 import org.apache.ofbiz.ws.rs.response.Success;
 import org.apache.ofbiz.ws.rs.util.RestApiUtil;
@@ -457,7 +457,7 @@ public class AuthenticationResource {
             Debug.logError(e, "Unable to get UserLogin information from refresh token: " + e.getMessage(), MODULE);
             return null;
         }
-        if (userLogin == null || !LoginWorker.isUserLoginActive(userLogin)) {
+        if (!SecurityUtil.isUserLoginActive(userLogin)) {
             return null;
         }
         return userLogin;

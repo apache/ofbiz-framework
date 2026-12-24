@@ -133,6 +133,36 @@ public final class SecurityUtil {
     }
 
     /**
+     * Return {@code true} if the given user login is a system account. System accounts can only be used for
+     * service authentication, never for an interactive login.
+     * @param userLogin the user login to check, may be {@code null}
+     * @return {@code true} when the user login is not {@code null} and its {@code isSystem} flag is "Y"
+     */
+    public static boolean isSystemUserLogin(GenericValue userLogin) {
+        return userLogin != null && "Y".equalsIgnoreCase(userLogin.getString("isSystem"));
+    }
+
+    /**
+     * Return {@code true} if the given user login is enabled. A user login is enabled unless its
+     * {@code enabled} flag is explicitly "N"; a {@code null} user login is never enabled.
+     * @param userLogin the user login to check, may be {@code null}
+     * @return {@code true} when the user login is not {@code null} and its {@code enabled} flag is not "N"
+     */
+    public static boolean isUserLoginEnabled(GenericValue userLogin) {
+        return userLogin != null && !"N".equalsIgnoreCase(userLogin.getString("enabled"));
+    }
+
+    /**
+     * Return {@code true} if the given user login is active: enabled and not disabled by an administrator.
+     * A {@code null} user login is never active.
+     * @param userLogin the user login to check, may be {@code null}
+     * @return {@code true} when the user login is enabled and its {@code disabledBy} field is empty
+     */
+    public static boolean isUserLoginActive(GenericValue userLogin) {
+        return isUserLoginEnabled(userLogin) && UtilValidate.isEmpty(userLogin.getString("disabledBy"));
+    }
+
+    /**
      * Return {@code true} if an admin permission is valid for the given list of permissions.
      * @param permissionIds List of admin permission value without "_ADMIN" suffix
      * @param permission permission to be checked with its suffix
@@ -285,13 +315,13 @@ public final class SecurityUtil {
      * @param jwtToken the token to check
      * @param purpose the purpose the token's {@code purpose} claim must have
      * @return {@code true} when the token is valid, was issued for this user login and its current password, and has
-     *     the given purpose; {@code false} otherwise or when the user login cannot be read
+     *     the given purpose; {@code false} otherwise, when the user login cannot be read or has no current password
      */
     public static boolean authenticateUserLoginByJWT(Delegator delegator, String userLoginId, String jwtToken, String purpose) {
         if (UtilValidate.isNotEmpty(jwtToken)) {
             try {
                 GenericValue userLogin = EntityQuery.use(delegator).from("UserLogin").where("userLoginId", userLoginId).queryOne();
-                if (userLoginId != null) {
+                if (userLogin != null && UtilValidate.isNotEmpty(userLogin.getString("currentPassword"))) {
                     Map<String, Object> claims = JWTManager.validateToken(delegator, jwtToken,
                             userLogin.getString("userLoginId") + userLogin.getString("currentPassword"));
                     return (!ServiceUtil.isError(claims)) && userLoginId.equals(claims.get("userLoginId"))

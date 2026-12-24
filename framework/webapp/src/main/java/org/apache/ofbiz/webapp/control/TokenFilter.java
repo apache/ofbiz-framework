@@ -27,6 +27,7 @@ import org.apache.ofbiz.entity.Delegator;
 import org.apache.ofbiz.entity.GenericEntityException;
 import org.apache.ofbiz.entity.GenericValue;
 import org.apache.ofbiz.entity.util.EntityQuery;
+import org.apache.ofbiz.security.SecurityUtil;
 import org.apache.ofbiz.service.ModelService;
 import org.apache.ofbiz.webapp.WebAppUtil;
 
@@ -73,7 +74,8 @@ public class TokenFilter implements Filter {
             } else if (UtilValidate.isNotEmpty(userLoginId)) {
                 try {
                     GenericValue userLogin = EntityQuery.use(delegator).from("UserLogin").where("userLoginId", userLoginId).queryOne();
-                    if (userLogin != null && !"N".equals(userLogin.getString("enabled"))) {
+                    if (SecurityUtil.isUserLoginEnabled(userLogin)
+                            && !SecurityUtil.isSystemUserLogin(userLogin)) {
                         //FIXME: This is not good way for API, but session is required to get the userLogin while performing auth check
                         HttpSession session = httpRequest.getSession();
                         session.setAttribute("userLogin", userLogin);
