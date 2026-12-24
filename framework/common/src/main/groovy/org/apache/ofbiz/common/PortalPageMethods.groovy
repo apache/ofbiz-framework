@@ -52,6 +52,11 @@ String setPortalPortletAttributes() {
                 && !security.hasPermission('PORTALPAGE_ADMIN', userLogin)) {
             return error(label('CommonUiLabels', 'PortalPageNotOwned', [portalPage: portalPage]))
         }
+
+        Map portletPermission = run service: 'portalPortletCategoryPermissionCheck', with: [portalPortletId: parameters.portalPortletId]
+        if (!portletPermission.hasPermission) {
+            return error(portletPermission.failMessage ?: label('CommonUiLabels', 'PortalGenericPortletAdminOnly'))
+        }
         delegator.removeByAnd('PortletAttribute', [portalPageId: parameters.portalPageId,
                                                    portalPortletId: parameters.portalPortletId,
                                                    portletSeqId: parameters.portletSeqId])

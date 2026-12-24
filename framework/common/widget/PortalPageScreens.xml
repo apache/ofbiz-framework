@@ -197,6 +197,9 @@ under the License.
     </screen>
     <screen name="EditPortalPortletAttributes">
         <section>
+            <condition>
+                <if-service-permission service-name="portalPortletCategoryPermissionCheck" main-action="UPDATE"/>
+            </condition>
             <actions>
                 <entity-one entity-name="PortalPortlet" value-field="portalPortlet"/>
             </actions>
@@ -210,6 +213,9 @@ under the License.
                     </decorator-section>
                 </decorator-screen>
             </widgets>
+            <fail-widgets>
+                <label style="h3" text="${uiLabelMap.PortalGenericPortletAdminOnly}"/>
+            </fail-widgets>
         </section>
     </screen>
     <screen name="EditPortalPageColumnWidth">

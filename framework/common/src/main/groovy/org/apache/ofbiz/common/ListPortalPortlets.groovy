@@ -21,6 +21,9 @@ package org.apache.ofbiz.common
 import org.apache.ofbiz.entity.condition.EntityCondition
 import org.apache.ofbiz.entity.condition.EntityOperator
 
+
+boolean commonAdmin = security.hasPermission('COMMON_ADMIN', context.userLogin)
+
 ppCond = EntityCondition.makeCondition('portletCategoryId', EntityOperator.EQUALS, parameters.portletCategoryId)
 categories = delegator.findList('PortletPortletCategory', ppCond, null, null, null, false)
 
@@ -40,7 +43,7 @@ categories.each { category ->
             hasPermission = true
         }
 
-        if (hasPermission) {
+        if (hasPermission && (commonAdmin || category.portletCategoryId != 'GENERIC_PORTLET')) {
             portalPortlets.add(listPortalPortlet)
         }
     }

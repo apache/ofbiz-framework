@@ -15694,6 +15694,10 @@
         <value xml:lang="zh">客户－供货商－雇员管理，包括沟通、分类</value>
         <value xml:lang="zh-TW">團體:客戶－供應商－員工管理,包括通訊、分類</value>
     </property>
+    <property key="PortalGenericPortletAdminOnly">
+        <value xml:lang="en">Generic portlets (GENERIC_PORTLET category) can only be added to a page or configured by users with the COMMON_ADMIN permission</value>
+        <value xml:lang="fr">Les portlets génériques (catégorie GENERIC_PORTLET) ne peuvent être ajoutés à une page ou configurés que par les utilisateurs ayant la permission COMMON_ADMIN</value>
+    </property>
     <property key="PortalPageNotFound">
         <value xml:lang="ar">هذه الصفحة ${parameters.portalPageId} غير موجودة</value>
         <value xml:lang="cs">Stránka (${parameters.portalPageId}) nemůže být nalezena!</value>
