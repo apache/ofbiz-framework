@@ -41,6 +41,5 @@ under the License.
         <property name="VT_HDR_JAVASCRIPT['add']" value="/tomahawk/js/dropdown.js"/>
         <!--Css style-->
         <property name="VT_STYLESHEET['add']" value="/tomahawk/css/style.css"/>
-        <property name="VT_HELPSTYLESHEET['add']" value="/tomahawk/css/help.css"/>
     </theme-properties>
 </theme>

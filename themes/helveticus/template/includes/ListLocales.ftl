@@ -30,7 +30,7 @@ under the License.
                 <#assign langDir = "rtl">
             </#if>
             <div class="locale" lang="${langAttr}" dir="${langDir}">
-                <a href="<@ofbizUrl>setSessionLocale?newLocale=${availableLocale.toString()}</@ofbizUrl>">
+                <a href="<@ofbizUrl>setSessionLocale?newLocale=${availableLocale.toString()?url("UTF-8")}</@ofbizUrl>">
                     ${availableLocale.getDisplayName(availableLocale)}&nbsp;[${langAttr}]
                 </a>
             </div>

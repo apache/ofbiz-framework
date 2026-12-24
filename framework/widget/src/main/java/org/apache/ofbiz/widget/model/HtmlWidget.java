@@ -181,7 +181,7 @@ public class HtmlWidget extends ModelScreenWidget {
                 }
                 if (HtmlWidgetRenderer.NAMED_BORDER_TYPE != ModelWidget.NamedBorderType.NONE && !location.endsWith(".fo.ftl")) {
                     HttpServletRequest request = ((HttpServletRequest) context.get("request"));
-                    writer.append(HtmlWidgetRenderer.beginNamedBorder("Template", location, request.getContextPath()));
+                    writer.append(HtmlWidgetRenderer.beginNamedBorder("Template", location, request));
                 }
                 Template template = null;
                 if (location.endsWith(".fo.ftl")) { // FOP can't render correctly escaped characters
@@ -285,8 +285,7 @@ public class HtmlWidget extends ModelScreenWidget {
             String data = stringWriter.toString();
             stringWriter.close();
 
-            List<String> themeBasePathsToExempt = UtilHtml.getVisualThemeFolderNamesToExempt();
-            if (!themeBasePathsToExempt.stream().anyMatch(location::contains)) {
+            if (!ThemeFactory.getThemeTemplateLocations().contains(location)) {
                 // check for unclosed tags
                 List<String> errorList = UtilHtml.hasUnclosedTag(data);
                 if (UtilValidate.isNotEmpty(errorList)) {

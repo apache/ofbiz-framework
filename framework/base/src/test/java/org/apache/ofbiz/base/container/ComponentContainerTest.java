@@ -18,7 +18,10 @@
  */
 package org.apache.ofbiz.base.container;
 
+import static org.junit.jupiter.api.Assertions.assertDoesNotThrow;
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertThrows;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import java.io.IOException;
 import java.net.URISyntaxException;
@@ -27,14 +30,17 @@ import java.nio.file.Path;
 import java.nio.file.Paths;
 import java.util.Arrays;
 import java.util.List;
+import java.util.concurrent.TimeUnit;
 import java.util.stream.Collectors;
 
 import org.apache.ofbiz.base.component.ComponentConfig;
+import org.apache.ofbiz.base.start.Start;
 import org.apache.ofbiz.base.util.cache.CachePolicy;
 import org.apache.ofbiz.base.util.cache.UtilCache;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.io.TempDir;
 
 
 public final class ComponentContainerTest {
@@ -98,5 +104,35 @@ public final class ComponentContainerTest {
         assertEquals(0L, byPrefix.getExpireTime());
         // local by default
         assertEquals(CachePolicy.LOCAL, byPrefix.getPolicy());
+    }
+
+    @Test
+    public void testEntityComponentIsRequired() {
+        ComponentConfig entity = new ComponentConfig.Builder().globalName("entity").create();
+        ComponentConfig order = new ComponentConfig.Builder().globalName("order").create();
+
+        assertThrows(ContainerException.class, () ->
+                ComponentContainer.checkEntityComponentLoaded(List.of(order), ofbizHome));
+        assertDoesNotThrow(() -> ComponentContainer.checkEntityComponentLoaded(List.of(entity, order), ofbizHome));
+    }
+
+    @Test
+    public void testStartupFailsWithoutFramework(@TempDir Path emptyHome) throws IOException, InterruptedException {
+        // A separate JVM is needed because a failed startup ends the JVM, and its exit status is what matters here.
+        Path output = emptyHome.resolve("output.log");
+        Process process = new ProcessBuilder(Paths.get(System.getProperty("java.home"), "bin", "java").toString(),
+                "-cp", System.getProperty("java.class.path"), "-Dofbiz.home=" + emptyHome, Start.class.getName())
+                .directory(emptyHome.toFile())
+                .redirectErrorStream(true)
+                .redirectOutput(output.toFile())
+                .start();
+        try {
+            assertTrue(process.waitFor(60, TimeUnit.SECONDS), "The startup did not end");
+        } finally {
+            process.destroyForcibly();
+        }
+
+        assertEquals(1, process.exitValue());
+        assertTrue(Files.readString(output).contains("The entity component is missing, disabled or invalid"));
     }
 }

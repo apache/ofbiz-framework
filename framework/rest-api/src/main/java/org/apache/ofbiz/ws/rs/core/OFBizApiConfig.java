@@ -53,6 +53,11 @@ import org.glassfish.jersey.server.model.ResourceMethod;
 import jakarta.ws.rs.HttpMethod;
 import jakarta.ws.rs.core.MediaType;
 
+/**
+ * JAX-RS application of the REST API, named in the {@code web.xml} of the {@code rest-api} web application. It registers
+ * the built-in resources, filters and providers, and one resource per published {@code <resource>} of the
+ * {@code *.rest.xml} files of all components.
+ */
 public class OFBizApiConfig extends ResourceConfig {
     private static final String MODULE = OFBizApiConfig.class.getName();
     private static final Map<String, List<ModelApi>> MICRO_APIS = new HashMap<>();

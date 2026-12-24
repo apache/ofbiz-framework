@@ -69,6 +69,10 @@ import jakarta.ws.rs.core.MediaType;
 import jakarta.ws.rs.core.Response;
 
 
+/**
+ * JAX-RS resource under {@code /auth} that issues JWT access and refresh tokens: for HTTP Basic credentials, on completion of
+ * a multi-factor authentication challenge, and for a refresh token.
+ */
 @Path("/auth")
 @Tag(name = "Authentication Token Generating Resource", description = "Intended to provide generation of authentication tokens.")
 public class AuthenticationResource {
@@ -99,6 +103,7 @@ public class AuthenticationResource {
      * servlet context and expects a resolved {@code userLogin} attribute on the
      * HTTP request.</p>
      *
+     * @param apiGroupPath the API group the token is issued for, recorded in its {@code apiGroupPath} claim
      * @param creds the HTTP Authorization header containing Basic Authentication credentials
      * @return a JSON response containing:
      *         <ul>

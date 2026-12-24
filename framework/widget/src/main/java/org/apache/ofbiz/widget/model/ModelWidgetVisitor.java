@@ -48,8 +48,6 @@ public interface ModelWidgetVisitor {
 
     void visit(ModelScreenWidget.Container container) throws Exception;
 
-    void visit(ModelScreenWidget.Content content) throws Exception;
-
     void visit(ModelScreenWidget.DecoratorScreen decoratorScreen) throws Exception;
 
     void visit(ModelScreenWidget.DecoratorSection decoratorSection) throws Exception;

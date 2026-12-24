@@ -35,6 +35,14 @@ import org.apache.ofbiz.testtools.TestRunContainer;
  */
 public class RunTestEvents {
 
+    /**
+     * Runs a test suite, or one of its test cases, inside the running server and waits for it to finish.
+     * @param request the HTTP request, read for its {@code compName}, {@code suiteName} and optional {@code caseName}
+     *     attributes, which the controller sets from the request path
+     * @param response the HTTP response, not used
+     * @return {@code success} when all tests passed
+     * @throws ContainerException if the tests cannot be prepared or any of them fails
+     */
     public static String runTest(HttpServletRequest request, HttpServletResponse response) throws ContainerException {
 
         String component = (String) request.getAttribute("compName");

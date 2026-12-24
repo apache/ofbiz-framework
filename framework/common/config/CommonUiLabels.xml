@@ -1631,55 +1631,7 @@
         <value xml:lang="zh">作者</value>
         <value xml:lang="zh-CN">被</value>
         <value xml:lang="zh-TW">作者</value>
-    </property>
-    <property key="CommonCDyneAddressError">
-        <value xml:lang="cs">Vráceno AddressError=true ze služby CDyne ReturnCityState service; PSČ=${zipcode}</value>
-        <value xml:lang="en">Got AddressError=true from CDyne ReturnCityState service; zipcode=${zipcode}</value>
-        <value xml:lang="es">Se obtuvo AddressError=true del servicio CDyne ReturnCityState; zipcode=${zipcode}</value>
-        <value xml:lang="fr">Obtention d'AddressError=true depuis le service CDyne ReturnCityState; zipcode = ${zipcode}</value>
-        <value xml:lang="it">Ottenuto AddressError=true dal servizio CDyne ReturnCityState; zipcode=${zipcode}</value>
-        <value xml:lang="ja">CDyne ReturnCityState サービスで AddressError=true を取得しました; zipcode=${zipcode}</value>
-        <value xml:lang="ko">CDyne ReturnCityState 서비스에서 AddressError=true를 반환했습니다. 우편번호=${zipcode}</value>
-        <value xml:lang="ru">Полученная AddressError = true из CDyne ReturnCityState service; zipcode=${zipcode} </value>
-        <value xml:lang="zh">从CDyne的ReturnCityState服务得到 AddressError=true 的错误；zipcode=${zipcode}</value>
-        <value xml:lang="zh-TW">從CDyne的ReturnCityState服務得到 AddressError=true 的錯誤;zipcode=${zipcode}</value>
-    </property>
-    <property key="CommonCDyneCallingError">
-        <value xml:lang="cs">Chyba volání služby CDyne na adrese ${serviceUrl}: ${errorString}</value>
-        <value xml:lang="en">Error calling CDyne service at URL ${serviceUrl}: ${errorString}</value>
-        <value xml:lang="es">Error al llamar al servicio CDyne en la URL ${serviceUrl}: ${errorString}</value>
-        <value xml:lang="fr">Erreur de l'appel du service CDyne sur l'adresse ${serviceUrl} : ${errorString}</value>
-        <value xml:lang="it">Errore durante la chiamata del servizio CDyne dell'URL ${serviceUrl}: ${errorString})</value>
-        <value xml:lang="ja">CDyne サービス呼び出し中にエラー URL ${serviceUrl}: ${errorString}</value>
-        <value xml:lang="ko">URL ${serviceUrl}의 CDyne 서비스 호출 중 오류가 발생했습니다: ${errorString}</value>
-        <value xml:lang="ru">Ошибка вызов CDyne service в ссылке ${serviceUrl}: ${errorString}</value>
-        <value xml:lang="zh">调用CDyne服务时出错，网址：${serviceUrl}，错误：${errorString}</value>
-        <value xml:lang="zh-TW">呼叫CDyne服務時出錯,網址:${serviceUrl},錯誤:${errorString}</value>
-    </property>
-    <property key="CommonCDyneParsingError">
-        <value xml:lang="cs">Chyba zpracování výsledného XML z CDyne service z URL ${serviceUrl}: ${errorString}</value>
-        <value xml:lang="en">Error parsing XML result from CDyne service at URL ${serviceUrl}: ${errorString}</value>
-        <value xml:lang="es">Error al analizar el XML devuelto por el servicio CDyne en la URL ${serviceUrl}: ${errorString}</value>
-        <value xml:lang="fr">Erreur de lecture XML depuis le service CDyne sur l'adresse ${serviceUrl} : ${errorString}</value>
-        <value xml:lang="it">Errore di parsing XML risposta dal servizio CDyne dell'URL ${serviceUrl}: ${errorString})</value>
-        <value xml:lang="ja">CDyne サービスのXML結果解析中にエラー URL ${serviceUrl}: ${errorString}</value>
-        <value xml:lang="ko">URL ${serviceUrl}의 CDyne 서비스 XML 결과를 구문 분석하는 중 오류가 발생했습니다: ${errorString}</value>
-        <value xml:lang="ru">Ошибка парса XML результат из CDyne service в ссылке ${serviceUrl}: ${errorString} </value>
-        <value xml:lang="zh">解析来自CDyne服务的XML结果时出错，网址：${serviceUrl}，错误：${errorString}</value>
-        <value xml:lang="zh-TW">解析來自CDyne服務的XML結果時出錯,網址:${serviceUrl},錯誤:${errorString}</value>
-    </property>
-    <property key="CommonCDyneServiceError">
-        <value xml:lang="cs">Vráceno ServiceError=true z CDyne ReturnCityState service; PSČ=${zipcode}</value>
-        <value xml:lang="en">Got ServiceError=true from CDyne ReturnCityState service; zipcode=${zipcode}</value>
-        <value xml:lang="es">Se obtuvo ServiceError=true del servicio CDyne ReturnCityState; zipcode=${zipcode}</value>
-        <value xml:lang="fr">Obtention de ServiceError=true depuis le service CDyne ReturnCityState; zipcode=${zipcode}</value>
-        <value xml:lang="it">Ottenuto ServiceError=true dal servizio CDyne ReturnCityState; zipcode=${zipcode}</value>
-        <value xml:lang="ja">CDyne ReturnCityState サービスで ServiceError=true を取得しました; zipcode=${zipcode}</value>
-        <value xml:lang="ko">CDyne ReturnCityState 서비스에서 ServiceError=true를 반환했습니다. 우편번호=${zipcode}</value>
-        <value xml:lang="ru">Получение ServiceError=true из CDyne ReturnCityState service; zipcode=${zipcode}</value>
-        <value xml:lang="zh">从CDyne的ReturnCityState服务得到 ServiceError=true；zipcode=${zipcode}</value>
-        <value xml:lang="zh-TW">從CDyne的ReturnCityState服務得到 ServiceError=true 的錯誤;zipcode=${zipcode}</value>
-    </property>
+    </property>    
     <property key="CommonCallingMethodPermissionError">
         <value xml:lang="de">Sicherheitsfehler: Um ${callingMethodName} ausführen zu können, müssen Sie folgende Berechtigung besitzen: ${permission}</value>
         <value xml:lang="en">Security Error: to run ${callingMethodName} you must have the ${permission} permission.</value>
@@ -3823,21 +3775,6 @@
         <value xml:lang="zh">把无法投递的邮件退回发送者</value>
         <value xml:lang="zh-TW">已把無法投遞的郵件退回發送者</value>
     </property>
-    <property key="CommonEmailShouldBeSpecified">
-        <value xml:lang="ar">دليل الطرف أو البريد الإلكتروني للشخص المرسل إليه يجب تحديده!</value>
-        <value xml:lang="cs">PartyId nebo emailová adresa příjemce by měly být zadány!</value>
-        <value xml:lang="en">PartyId or Email Address (sendTo) should be specified!</value>
-        <value xml:lang="es">Debe especificarse el código de participante o la dirección de correo electrónico de destino!</value>
-        <value xml:lang="fr">Une réf. acteur ou un courriel (sendTo) doit être spécifié</value>
-        <value xml:lang="it">Id soggetto o indirizzo e-mail (inviare a) deve essere specificato!</value>
-        <value xml:lang="ja">取引先IDまたは電子メールアドレス(送信先)を指定してください!</value>
-        <value xml:lang="ko">PartyId 또는 이메일 주소(sendTo)를 지정해야 합니다!</value>
-        <value xml:lang="pt-BR">ID de participante (PartyId) ou E-mail (SendTo) deve ser especificado!</value>
-        <value xml:lang="ru">PartyId или Почтовый адрес (sendTo) должен быть уникальный!</value>
-        <value xml:lang="vi">Thông tin người dùng nhận hoặc Địa chỉ thư điện tử (gửi đến) cần phải có</value>
-        <value xml:lang="zh">必须制定会员标识（partyId）或电子邮件地址（sendTo）！</value>
-        <value xml:lang="zh-TW">必須指定團體識別(partyId)或電子郵件位址(sendTo)！</value>
-    </property>
     <property key="CommonEmailTo">
         <value xml:lang="ar">بريد الكتروني إلى</value>
         <value xml:lang="cs">Email komu</value>
@@ -4481,22 +4418,6 @@
         <value xml:lang="zh">界面上有什么？</value>
         <value xml:lang="zh-TW">螢幕上有什麼？</value>
     </property>
-    <property key="CommonExtHelpTitle">
-        <value xml:lang="ar">شاشة المساعدة</value>
-        <value xml:lang="cs">Obrazovka nápovědy.</value>
-        <value xml:lang="en">Help screen.</value>
-        <value xml:lang="es">Pantalla de ayuda.</value>
-        <value xml:lang="es-CL">Pantalla de Ayuda.</value>
-        <value xml:lang="fr">Ecran d'aide</value>
-        <value xml:lang="it">Videata di aiuto.</value>
-        <value xml:lang="ja">ヘルプ画面</value>
-        <value xml:lang="ko">도움말 화면.</value>
-        <value xml:lang="pt-BR">Tela de Ajuda.</value>
-        <value xml:lang="ru">Помощь экрана.</value>
-        <value xml:lang="vi">Màn hình trợ giúp</value>
-        <value xml:lang="zh">帮助界面。</value>
-        <value xml:lang="zh-TW">說明畫面.</value>
-    </property>
     <property key="CommonExtHelpUsedFor">
         <value xml:lang="ar">لماذا يستخدم؟</value>
         <value xml:lang="cs">K čemu je to použito?</value>
@@ -4511,21 +4432,6 @@
         <value xml:lang="vi">Thông tin này được sử dụng để làm gì</value>
         <value xml:lang="zh">它是用来做什么用的？</value>
         <value xml:lang="zh-TW">它是用來做什麼用的？</value>
-    </property>
-    <property key="CommonExtIndex">
-        <value xml:lang="ar">فهرس</value>
-        <value xml:lang="cs">Obsah</value>
-        <value xml:lang="en">Index</value>
-        <value xml:lang="es">Índice</value>
-        <value xml:lang="fr">Index</value>
-        <value xml:lang="it">Indice</value>
-        <value xml:lang="ja">インデックス</value>
-        <value xml:lang="ko">색인</value>
-        <value xml:lang="pt-BR">Índice</value>
-        <value xml:lang="ru">Счетчик</value>
-        <value xml:lang="vi">Chỉ mục</value>
-        <value xml:lang="zh">索引</value>
-        <value xml:lang="zh-TW">索引</value>
     </property>
     <property key="CommonExternalDevice">
         <value xml:lang="ar">جهاز خارجي</value>
@@ -9447,28 +9353,6 @@
         <value xml:lang="nl">Periode</value>
         <value xml:lang="zh">时间段</value>
     </property>
-    <property key="CommonPermissionError">
-        <value xml:lang="ar">خطأ في الصلاحية</value>
-        <value xml:lang="cs">Chyba oprávnění</value>
-        <value xml:lang="de">Berechtigungsfehler</value>
-        <value xml:lang="en">Permission Error</value>
-        <value xml:lang="es">Error de permisos de acceso</value>
-        <value xml:lang="es-CL">Error de Permisos</value>
-        <value xml:lang="fr">Erreur de droits d'accès, autorisations insuffisantes</value>
-        <value xml:lang="hi-IN">अनुमति त्रुटि</value>
-        <value xml:lang="it">Errore permesso</value>
-        <value xml:lang="ja">権限エラー</value>
-        <value xml:lang="ko">권한 오류</value>
-        <value xml:lang="nl">Toegangsfout</value>
-        <value xml:lang="pt">Erro de Permissão</value>
-        <value xml:lang="ro">Eroare Permis</value>
-        <value xml:lang="ru">Ошибка разрешения</value>
-        <value xml:lang="th">ผิดพลาดการอนุญาต</value>
-        <value xml:lang="vi">Lỗi phân quyền</value>
-        <value xml:lang="zh">权限错误</value>
-        <value xml:lang="zh-CN">许可检查错误</value>
-        <value xml:lang="zh-TW">權限錯誤</value>
-    </property>
     <property key="CommonPermissionErrorMessage">
         <value xml:lang="ar">خطأ أمني: لتشغيل ${resourceDescription} يجب أن تتوافر لك واحد من الصلاحيات التالية: EXAMPLE_${mainAction} EXAMPLE_ADMIN</value>
         <value xml:lang="cs">Chyba oprávnění: Pro spuštění ${resourceDescription} musíte mít jedno z těchto oprávnění:   EXAMPLE_${mainAction} EXAMPLE_ADMIN</value>
@@ -11447,20 +11331,6 @@
         <value xml:lang="vi">Lựa chọn cổng thông tin...</value>
         <value xml:lang="zh">选择门户页面...</value>
         <value xml:lang="zh-TW">選擇入口網頁...</value>
-    </property>
-    <property key="CommonSelectPortletToHelp">
-        <value xml:lang="ar">إختر مدخل تود أن تتلقى المساعدة فيه ...</value>
-        <value xml:lang="cs">Vyberte požadovaný portlet pro pomoc...</value>
-        <value xml:lang="de">Wählen Sie ein Portlet aus, an dem Sie mitarbeiten wollen....</value>
-        <value xml:lang="en">Select a portlet you would like to have help on....</value>
-        <value xml:lang="es">Seleccione un portlet del que desee obtener ayuda....</value>
-        <value xml:lang="fr">Liste des portlets contenues dans cette page, sélectionnez celle pour laquelle vous souhaitez de l'aide</value>
-        <value xml:lang="ja">ヘルプを参照したいポートレットを選択してください....</value>
-        <value xml:lang="ko">도움말을 보려는 포틀릿을 선택하십시오....</value>
-        <value xml:lang="ru">Выберите портлет, который вам может помочь</value>
-        <value xml:lang="vi">Lựa chọn một ứng dụng porlet mà muốn có sự giúp đỡ...</value>
-        <value xml:lang="zh">选择一个你希望有帮助信息的小窗口...</value>
-        <value xml:lang="zh-TW">選擇一個你希望有助益的Portlet...</value>
     </property>
     <property key="CommonSelected">
         <value xml:lang="ar">مختارة</value>

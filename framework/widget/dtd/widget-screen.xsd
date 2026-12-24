@@ -327,31 +327,6 @@ under the License.
 
     <!-- ================ WIDGETS - Includers ================ -->
 
-    <xs:element name="content" substitutionGroup="AllWidgets">
-        <xs:complexType>
-            <xs:attribute type="xs:string" name="content-id" />
-            <xs:attribute type="xs:string" name="dataresource-id" />
-            <xs:attribute type="xs:string" name="edit-request" />
-            <xs:attribute type="xs:string" name="edit-container-style" default="editWrapper" />
-            <xs:attribute type="xs:string" name="enable-edit-name" default="enableEdit" />
-            <xs:attribute name="xml-escape" type="xs:boolean" default="false"/>
-            <xs:attribute type="xs:string" name="width">
-                <xs:annotation>
-                    <xs:documentation>Used if non-html content to specify width of iframe.</xs:documentation>
-                </xs:annotation>
-            </xs:attribute>
-            <xs:attribute type="xs:string" name="height">
-                <xs:annotation>
-                    <xs:documentation>Used if non-html content to specify height of iframe.</xs:documentation>
-                </xs:annotation>
-            </xs:attribute>
-            <xs:attribute type="xs:string" name="border">
-                <xs:annotation>
-                    <xs:documentation>Used if non-html content to specify border of iframe.</xs:documentation>
-                </xs:annotation>
-            </xs:attribute>
-        </xs:complexType>
-    </xs:element>
     <xs:element name="decorator-screen" substitutionGroup="AllWidgets">
         <xs:annotation>
             <xs:documentation>
@@ -430,17 +405,6 @@ under the License.
                     <xs:documentation>If a derived private PortalPage exists for the actual UserLogin than show the private PortalPage instead of the original.</xs:documentation>
                 </xs:annotation>
             </xs:attribute>
-        </xs:complexType>
-    </xs:element>
-
-    <xs:element name="sub-content" substitutionGroup="AllWidgets">
-        <xs:complexType>
-            <xs:attribute type="xs:string" name="content-id" use="required" />
-            <xs:attribute type="xs:string" name="map-key" use="required" />
-            <xs:attribute type="xs:string" name="edit-request" />
-            <xs:attribute type="xs:string" name="edit-container-style" default="editWrapper" />
-            <xs:attribute type="xs:string" name="enable-edit-name" default="enableEdit" />
-            <xs:attribute name="xml-escape" type="xs:boolean" default="false"/>
         </xs:complexType>
     </xs:element>
 

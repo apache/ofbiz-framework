@@ -166,9 +166,6 @@ public class SecuredUpload {
      */
     private static final Pattern WEBAPP_PATH_PATTERN = Pattern.compile("[a-zA-Z0-9/_\\.\\-]{1,4096}");
 
-    // "(" and ")" for duplicates files
-    private static final String FILENAMEVALIDCHARACTERS_DUPLICATES =
-            UtilProperties.getPropertyValue("security", "fileNameValidCharactersDuplicates", "[a-zA-Z0-9-_ ()]");
     private static final String FILENAMEVALIDCHARACTERS =
             UtilProperties.getPropertyValue("security", "fileNameValidCharacters", "[a-zA-Z0-9-_ ]");
 
@@ -310,7 +307,7 @@ public class SecuredUpload {
      * creates or deletes a file, so callers may pass a client-supplied name. Callers that hold an actual uploaded
      * file and want it removed on rejection must do so themselves, as {@link #isValidFile} does.
      * @param fileToCheck the file name or path to check
-     * @param delegator the delegator, used to read the image management URL property
+     * @param delegator not used, kept for compatibility with existing callers
      * @return true if the name is acceptable
      * @throws IOException kept for compatibility with existing callers and type-validate declarations
      */
@@ -321,7 +318,6 @@ public class SecuredUpload {
             return false;
         }
 
-        String imageServerUrl = EntityUtilProperties.getPropertyValue("catalog", "image.management.url", delegator);
         Path p = Paths.get(fileToCheck);
         boolean wrongFile = true;
 
@@ -350,15 +346,6 @@ public class SecuredUpload {
                 // More about that: https://docs.microsoft.com/en-us/windows/win32/fileio/maximum-file-path-limitation
                 if (fileToCheck.length() > 259) {
                     Debug.logError("Uploaded file name too long", MODULE);
-                } else if (p.toString().contains(imageServerUrl.replace("/", "\\"))) {
-                    // TODO check this is still useful in at least 1 case
-                    if (fileName.matches(
-                            FILENAMEVALIDCHARACTERS_DUPLICATES
-                            .concat("{1,249}.")
-                            .concat(FILENAMEVALIDCHARACTERS)
-                            .concat("{1,10}"))) {
-                        wrongFile = false;
-                    }
                 } else if (fileName.matches(
                         FILENAMEVALIDCHARACTERS
                         .concat("{1,249}.")
@@ -369,15 +356,6 @@ public class SecuredUpload {
             } else { // Suppose a *nix system
                 if (fileToCheck.length() > 4096) {
                     Debug.logError("Uploaded file name too long", MODULE);
-                } else if (p.toString().contains(imageServerUrl)) {
-                    // TODO check this is still useful in at least 1 case
-                    if (fileName.matches(
-                            FILENAMEVALIDCHARACTERS_DUPLICATES
-                            .concat("{1,4086}.")
-                            .concat(FILENAMEVALIDCHARACTERS)
-                            .concat("{1,10}"))) {
-                        wrongFile = false;
-                    }
                 } else if (fileName.matches(
                         FILENAMEVALIDCHARACTERS
                         .concat("{1,4086}.")

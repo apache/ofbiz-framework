@@ -50,12 +50,6 @@ So we will not change the current OOTB setting and suggest to simply change your
             "pool-maxsize": "250",
             "time-between-eviction-runs-millis": "600000"
           }
-          //          Orion Style JNDI name
-          //          "jndi-jdbc": {
-          //            "jndi-server-name": "default",
-          //            "jndi-name": "comp/env/jdbc/xa/localmssql",
-          //            "isolation-level": "ReadCommitted"
-          //          }
         }
       }
     }

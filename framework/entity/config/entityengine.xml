@@ -26,25 +26,8 @@ access. For a detailed description see the core/docs/entityconfig.html file.
     <resource-loader name="fieldfile" class="org.apache.ofbiz.base.config.FileLoader"
             prepend-env="ofbiz.home" prefix="/framework/entity/fieldtype/"/>
 
-    <!-- the transaction factory class to use, one is needed for each way of getting JTA interfaces -->
-    <!-- Use this one for Geronimo -->
+    <!-- the transaction factory class to use, one is needed for getting the JTA interfaces -->
     <transaction-factory class="org.apache.ofbiz.entity.transaction.GeronimoTransactionFactory"/>
-
-    <!-- Use this one for getting the JTA objects from JNDI, they must implement the jakarta.transaction API (Jakarta EE 9 or later) -->
-    <!-- NOTE: to use the JndiFactory you must specify the necessary JNDI properties
-    <transaction-factory class="org.apache.ofbiz.entity.transaction.JNDITransactionFactory">
-        <user-transaction-jndi jndi-server-name="default" jndi-name="java:comp/UserTransaction"/>
-        <transaction-manager-jndi jndi-server-name="default" jndi-name="java:comp/UserTransaction"/>
-    </transaction-factory>
-    -->
-    <!--
-        It is common to use UserTransaction for the TransactionManager, but if that doesn't work, try this: <transaction-manager-jndi jndi-server-name="default" jndi-name="java:comp/TransactionManager"/>
-        Common UserTransaction locations:
-            java:comp/UserTransaction (most servers: Resin, Orion, OC4J, etc)
-            UserTransaction (RexIP)
-        JBoss uses two different objects for the UserTransaction and TransactionManager interfaces;
-        they are located in JNDI at: "java:comp/UserTransaction" and "java:/TransactionManager" respectively
-    -->
 
     <!-- the connection factory class to use, one is needed for obtaining connections/pools for defined resources -->
     <connection-factory class="org.apache.ofbiz.entity.connection.DBCPConnectionFactory"/>
@@ -112,9 +95,8 @@ access. For a detailed description see the core/docs/entityconfig.html file.
 
     <!--
     For DAO/JDBC Helper: Tries:
-      1. JNDI Datasource IF jdbc.jndi.name, context.provider, etc are specified
-      2. Embedded (JOTM) if available (uses jdbc.driver, jdbc.uri, jdbc.username, jdbc.password, isolation.level)
-      3. Direct to manually loaded JDBC driver (uses jdbc.driver, jdbc.uri, jdbc.username, jdbc.password)
+      1. Embedded (JOTM) if available (uses jdbc.driver, jdbc.uri, jdbc.username, jdbc.password, isolation.level)
+      2. Direct to manually loaded JDBC driver (uses jdbc.driver, jdbc.uri, jdbc.username, jdbc.password)
 
     Transaction Isolation Levels - (<helperName>.isolation.level) can be as follows:
      * None
@@ -157,7 +139,6 @@ access. For a detailed description see the core/docs/entityconfig.html file.
                 pool-jdbc-test-stmt="SELECT 1"
                 soft-min-evictable-idle-time-millis="600000"
                 time-between-eviction-runs-millis="600000"/>
-        <!-- <jndi-jdbc jndi-server-name="localjndi" jndi-name="java:/H2DataSource" isolation-level="ReadCommitted"/> -->
     </datasource>
     <datasource name="localh2olap"
             helper-class="org.apache.ofbiz.entity.datasource.GenericHelperDAO"
@@ -189,7 +170,6 @@ access. For a detailed description see the core/docs/entityconfig.html file.
                 test-on-borrow="true"
                 pool-jdbc-test-stmt="SELECT 1"
                 time-between-eviction-runs-millis="600000"/>
-        <!-- <jndi-jdbc jndi-server-name="localjndi" jndi-name="java:/H2DataSource" isolation-level="ReadCommitted"/> -->
     </datasource>
     <datasource name="localh2tenant"
         helper-class="org.apache.ofbiz.entity.datasource.GenericHelperDAO"
@@ -221,7 +201,6 @@ access. For a detailed description see the core/docs/entityconfig.html file.
             test-on-borrow="true"
             pool-jdbc-test-stmt="SELECT 1"
             time-between-eviction-runs-millis="600000"/>
-        <!-- <jndi-jdbc jndi-server-name="localjndi" jndi-name="java:/H2DataSource" isolation-level="ReadCommitted"/> -->
     </datasource>
 
 </entity-config>

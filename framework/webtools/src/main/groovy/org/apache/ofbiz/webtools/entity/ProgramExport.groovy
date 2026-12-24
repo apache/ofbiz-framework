@@ -55,20 +55,20 @@ if (security.hasPermission('ENTITY_MAINT', session)) {
 
     // example:
 
-    // find the first three record in the product entity (if any)
+    // find the first three record in the enumeration entity (if any)
     EntityFindOptions findOptions = new EntityFindOptions()
     findOptions.setMaxRows(3)
 
-    List products = delegator.findList(\'Product\', null, null, null, findOptions, false)
-    if (products != null) {
-        recordValues.addAll(products)
+    List enumerations = delegator.findList(\'Enumeration\', null, null, null, findOptions, false)
+    if (enumerations != null) {
+        recordValues.addAll(enumerations)
     }
 
-    // Get the last record created from the Product entity
-    condition = EntityCondition.makeCondition(\'productId\', EntityOperator.NOT_EQUAL, null)
-    product = EntityQuery.use(delegator).from(\'Product\').where(condition).orderBy(\'-productId\').queryFirst()
-    if (product) {
-        recordValues << product
+    // Get the last record created from the Enumeration entity
+    condition = EntityCondition.makeCondition(\'enumId\', EntityOperator.NOT_EQUAL, null)
+    enumeration = EntityQuery.use(delegator).from(\'Enumeration\').where(condition).orderBy(\'-enumId\').queryFirst()
+    if (enumeration) {
+        recordValues << enumeration
     }
 
     '''

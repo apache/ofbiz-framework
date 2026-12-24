@@ -43,6 +43,7 @@ import jakarta.servlet.ServletContextListener;
  */
 public class ApiContextListener implements ServletContextListener {
 
+    /** Module name used for logging. */
     public static final String MODULE = ApiContextListener.class.getName();
 
     /**

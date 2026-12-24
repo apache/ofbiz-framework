@@ -23,6 +23,10 @@ import java.util.List;
 
 import org.apache.ofbiz.base.util.UtilValidate;
 
+/**
+ * Model of the {@code <api>} root element of a {@code *.rest.xml} file: its resources, its list type mappings and the API
+ * group path they are published under.
+ */
 public class ModelApi {
     private final String defaultApiGroupPath = "api";
 
@@ -78,6 +82,7 @@ public class ModelApi {
      * Adds a mapping List
      *
      * @param mapping the {@link ModelMapping} to add
+     * @return this {@link ModelApi} instance
      */
     public ModelApi addMapping(ModelMapping mapping) {
         if (this.mappings == null) {

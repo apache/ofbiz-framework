@@ -134,12 +134,12 @@ under the License.
         <description>Send Email From Email Template Setting Service</description>
         <implements service="sendMailInterface"/>
         <attribute name="emailTemplateSettingId" type="String" mode="IN" optional="false"/>
-        <attribute name="partyIdTo" type="String" mode="IN" optional="true"/>
         <attribute name="bodyText" type="String" mode="IN" optional="true" allow-html="any"/>
         <attribute name="attachmentName" type="String" mode="IN" optional="true"/>
         <attribute name="bodyParameters" type="Map" mode="IN" optional="true"/>
         <attribute name="webSiteId" type="String" mode="IN" optional="true"/>
         <attribute name="body" type="String" mode="OUT" optional="true"/>
+        <override name="sendTo" optional="false"/>
     </service>
 
     <service name="prepareNotificationInterface" engine="interface"
@@ -166,13 +166,6 @@ under the License.
         <description>Generic Template Based Notification Service</description>
         <implements service="sendNotificationInterface"/>
     </service>
-    <!-- this service does not seem to exist, is not in the EmailServices.java file
-    <service name="storeForwardedEmail" engine="java"
-            location="org.apache.ofbiz.common.email.EmailServices" invoke="storeForwardedEmail" auth="true">
-        <description>Process incoming email. Try to determine partyIdFrom from email address.</description>
-        <implements service="mailProcessInterface"/>
-    </service>
-    -->
     <service name="createEmailTemplateSetting" engine="entity-auto" invoke="create" default-entity-name="EmailTemplateSetting" auth="true">
         <description>Create a EmailTemplateSetting record</description>
         <auto-attributes include="pk" mode="INOUT" optional="true"/>

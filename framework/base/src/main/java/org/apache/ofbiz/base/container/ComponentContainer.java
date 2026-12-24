@@ -23,6 +23,7 @@ import java.net.MalformedURLException;
 import java.net.URL;
 import java.nio.file.Files;
 import java.nio.file.Path;
+import java.util.Collection;
 import java.util.List;
 import java.util.concurrent.atomic.AtomicBoolean;
 import java.util.stream.Stream;
@@ -49,13 +50,32 @@ import org.apache.ofbiz.base.util.cache.UtilCache;
 public class ComponentContainer implements Container {
 
     private static final String MODULE = ComponentContainer.class.getName();
+    /** The component providing the entity engine, without which OFBiz can neither serve requests nor load data. */
+    private static final String ENTITY_COMPONENT = "entity";
 
     private String name;
     private final AtomicBoolean loaded = new AtomicBoolean(false);
 
     @Override
     public void init(List<StartupCommand> ofbizCommands, String name, String configFile) throws ContainerException {
-        init(name, Start.getInstance().getConfig().getOfbizHome());
+        Path ofbizHome = Start.getInstance().getConfig().getOfbizHome();
+        init(name, ofbizHome);
+        checkEntityComponentLoaded(ComponentConfig.getAllComponents(), ofbizHome);
+    }
+
+    /**
+     * Checks that the entity component has been loaded. When it is missing, typically because the OFBiz home
+     * directory does not contain the framework, the startup would otherwise complete without a usable OFBiz.
+     * @param components  the loaded components
+     * @param ofbizHome  the directory where the components have been searched for
+     * @throws ContainerException when the entity component is not loaded.
+     */
+    static void checkEntityComponentLoaded(Collection<ComponentConfig> components, Path ofbizHome)
+            throws ContainerException {
+        if (components.stream().noneMatch(component -> ENTITY_COMPONENT.equals(component.getGlobalName()))) {
+            throw new ContainerException("The entity component is missing, disabled or invalid in the OFBiz home directory ["
+                    + ofbizHome + "], check that this directory contains the OFBiz framework and see the log for details");
+        }
     }
 
     /**

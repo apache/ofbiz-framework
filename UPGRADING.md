@@ -51,6 +51,37 @@ the same pull request.
   `distributed-cache-clear-class-name` now defaults to `org.apache.ofbiz.entity.cache.EntityCacheInvalidator`, so a
   delegator with `distributed-cache-clear-enabled="true"` clears the caches of the other servers through the cache
   invalidation bus, which a provider plugin installs. Without a bus, caches are only cleared locally.
+* The legacy JNDI datasource and transaction-manager support is removed
+  ([OFBIZ-13943](https://issues.apache.org/jira/browse/OFBIZ-13943)): the `<jndi-jdbc>` datasource type, the
+  `JNDITransactionFactory` transaction factory with its `<user-transaction-jndi>` and `<transaction-manager-jndi>`
+  elements, and the `jndiservers.xml` and `jndi.properties` files. A datasource configured with `<jndi-jdbc>`, or an
+  `entityengine.xml` that selects `JNDITransactionFactory`, no longer loads; use the default
+  `GeronimoTransactionFactory` with an `<inline-jdbc>` connection pool. LDAP authentication and Tomcat's own naming
+  context are unaffected.
+* `freemarker-whitelist.properties` now lists only the Java and framework classes that templates may use through
+  `Static` ([OFBIZ-13960](https://issues.apache.org/jira/browse/OFBIZ-13960)). Each component lists its own classes
+  in its `org/apache/ofbiz/<component>/freemarker-whitelist.properties` resource, and all the files are joined at
+  startup. Entries you added to the framework file keep working. Entries you removed from it to narrow the whitelist
+  come back from the component files: remove them from the file of the component that provides the class.
+* The Tomcat SSO login option is removed ([OFBIZ-13963](https://issues.apache.org/jira/browse/OFBIZ-13963)): the
+  `security.login.tomcat.sso` property no longer has any effect, and `OFBizRealm`, `HashedCredentialHandler`,
+  `SimpleCredentialHandler` and `AuthenticationContext.METHOD_TOMCAT_SSO` are gone. To log users in from an external
+  authentication solution or a reverse proxy, use `security.login.http.servlet.remoteuserlogin.allow`.
+* `security.login.tomcat.sso.mfaTrusted`, which also applied to the remote user login, is renamed to
+  `security.login.http.servlet.remoteuserlogin.mfaTrusted`
+  ([OFBIZ-13963](https://issues.apache.org/jira/browse/OFBIZ-13963)). If you set it to `true`, in `security.properties`
+  or in a `SystemProperty` record, set the new property instead; the old name is ignored, and the remote user login is
+  then not trusted to have performed MFA.
+* `http.request-map.list` in `url.properties` is now empty by default
+  ([OFBIZ-13960](https://issues.apache.org/jira/browse/OFBIZ-13960)). Its only entry was `viewShipmentLabel`, which the
+  applications no longer have.
+* `fileNameValidCharactersDuplicates` in `security.properties` no longer has any effect
+  ([OFBIZ-13960](https://issues.apache.org/jira/browse/OFBIZ-13960)). `SecuredUpload.isValidFileName` checked a file
+  name against it, allowing parentheses, when the path contained the `image.management.url` of `catalog.properties`.
+  Every file name is now checked against `fileNameValidCharacters`.
+* The buffer size used to stream content to the browser is now `http.stream.buffersize` in `general.properties`
+  ([OFBIZ-13960](https://issues.apache.org/jira/browse/OFBIZ-13960)). It was `stream.buffersize` in the
+  `content.properties` of the applications. If you changed it, set the new property instead; the default stays 8192.
 
 ### Custom code
 
@@ -59,6 +90,75 @@ the same pull request.
   `getJMSListeneFactory`, `ServiceDispatcher.getJMSListenerFactory` and `ServiceDispatcher.enableJMS`.
   `EntityCacheServices` no longer implements `DistributedCacheClear`
   ([OFBIZ-13829](https://issues.apache.org/jira/browse/OFBIZ-13829)).
+* Removed: `org.apache.ofbiz.entity.transaction.JNDITransactionFactory`, the `JndiJdbc`, `UserTransactionJndi` and
+  `TransactionManagerJndi` entity config-model classes along with `Datasource.getJndiJdbc()`,
+  `TransactionFactory.getUserTransactionJndi()` and `TransactionFactory.getTransactionManagerJndi()`, and the
+  base-layer `org.apache.ofbiz.base.util.JNDIContextFactory` and `org.apache.ofbiz.base.config.JNDIConfigUtil`
+  ([OFBIZ-13943](https://issues.apache.org/jira/browse/OFBIZ-13943)).
+* Moved to the applications, as only they use them ([OFBIZ-13960](https://issues.apache.org/jira/browse/OFBIZ-13960)):
+  `UrlServletHelper.checkPathAlias`, now `org.apache.ofbiz.content.webapp.WebSitePathAliasWorker.checkPathAlias`, and
+  `org.apache.ofbiz.webapp.SeoConfigUtil`, now `org.apache.ofbiz.product.category.SeoConfigUtil`.
+  `HtmlWidgetRenderer.beginNamedBorder` now takes the request instead of the context path, and links to the source
+  file through the control path of the request. `SecuredFreemarker.containsFreemarkerInterpolation(HttpServletRequest,
+  HttpServletResponse, String)` no longer checks the URI alone when it contains `ecomseo`: a filter that serves SEO
+  URIs has to call `containsFreemarkerInterpolation(HttpServletResponse, String)` with the URI, as `SeoContextFilter`
+  does.
+* The keyword thesaurus services, `createKeywordThesaurus`, `updateKeywordThesaurus` and `deleteKeywordThesaurus`,
+  check the common permission (`COMMON_CREATE`, `COMMON_UPDATE`, `COMMON_DELETE`) instead of the catalog permission
+  of the applications ([OFBIZ-13960](https://issues.apache.org/jira/browse/OFBIZ-13960)).
+* `sendMailFromTemplateSetting` no longer takes `partyIdTo` and needs `sendTo`, as looking up the email address of a
+  party belongs to the applications ([OFBIZ-13960](https://issues.apache.org/jira/browse/OFBIZ-13960)). The
+  `CommonEmailShouldBeSpecified` label is removed.
+* `createNote` no longer takes or returns `partyId` and no longer sets `NoteData.noteParty`, which the applications
+  add to the entity ([OFBIZ-13960](https://issues.apache.org/jira/browse/OFBIZ-13960)).
+* Removed: `MfaServices.sendSecurityAlertNotification`. The framework only records the `UserAuthenticationEvent`, and
+  the applications send the security alert email from an entity ECA on it
+  ([OFBIZ-13960](https://issues.apache.org/jira/browse/OFBIZ-13960)). Without the applications no alert is sent; a
+  project that wants one has to add its own ECA on `UserAuthenticationEvent`.
+* Removed: the old help screens that displayed help stored as content, which the link to the user manual replaced in
+  22.01 ([OFBIZ-13960](https://issues.apache.org/jira/browse/OFBIZ-13960)). The `showHelp` and `showHelpPublic`
+  requests, the `showHelp` and `ShowDocument` views, `HelpScreens.xml`, `HelpLink.ftl`, the `PortletList` form, the
+  `VT_HELPSTYLESHEET` theme property and the `LookupHelpDecorator`, `ShowHelp`, `showDocumentHelp` and `navigateHelp`
+  common screens no longer exist: remove them from a custom theme. To link to your own documentation, set
+  `userDocUri` in `general.properties`.
+* Removed: the `content` and `sub-content` screen elements, which the content component now adds to the screens itself
+  ([OFBIZ-13960](https://issues.apache.org/jira/browse/OFBIZ-13960)). With them go `ModelScreenWidget.Content` and
+  `SubContent`, `ContentWorkerInterface`, `DataResourceWorkerInterface`, `WidgetContentWorker`,
+  `WidgetDataResourceWorker`, `ModelWidgetVisitor.visit` for `Content`, and the `renderContent...` and
+  `renderSubContent...` methods of `ScreenStringRenderer` and macros of the screen macro libraries. Update the
+  applications together with the framework, and remove these methods from a custom renderer or visitor.
+* Moved: the `forgotPassword` request, from `common-controller.xml` to the controller of the commonext application
+  component ([OFBIZ-13960](https://issues.apache.org/jira/browse/OFBIZ-13960)), as it needs the party and product
+  store data of the applications. The login pages of the themes link to it only when the webapp has the request, so
+  webtools and the webapps that do not include `component://commonext/webapp/WEB-INF/controller.xml`, directly or
+  through another controller, no longer offer it. A custom webapp can include that controller or define its own
+  `forgotPassword` request, and a custom login template should check for the request in the same way. Removed: the
+  `forgotPasswordReset` request, which no longer worked, as the reset email links to `passwordChange`, and the unused
+  `GetSecurityQuestion.ftl` of the themes.
+* Moved into the framework, as the framework uses them and they need nothing from the applications
+  ([OFBIZ-13960](https://issues.apache.org/jira/browse/OFBIZ-13960)): the `common-js` webapp, from the commonext
+  application component to the `common` component; the `importIssuerProvision` service, from securityext to the
+  `security` component, with its class renamed to `org.apache.ofbiz.security.cert.CertificateServices`; and the
+  `hostedPathAlias`, `isDefault` and `displayMaintenancePage` fields of `WebSite`, from the product extension to the
+  entity itself. The mount point, service name and table columns do not change. Code that calls the class directly has
+  to use its new name.
+* Removed: the `ListSetCompanies` request, view and screens, which listed the companies of the accounting component
+  ([OFBIZ-13960](https://issues.apache.org/jira/browse/OFBIZ-13960)). A custom theme that declares the screen in its
+  `Theme.xml` has to remove it.
+* Removed: the CDYNE zip code services, `cdyneReturnCityState` and `cdynePostalAddressFillInCounty`, with
+  `CdyneServices`, `cdyne.properties` and their labels
+  ([OFBIZ-13960](https://issues.apache.org/jira/browse/OFBIZ-13960)). They used CDYNE's legacy address lookup API,
+  which the vendor, now Esendex US, has replaced with its Postal Address Verification API. Nothing called them; the
+  SECAs that would have were commented out.
+* Removed: the pre-configured sets of product entities of the webtools XML data export, with the `preConfiguredSetName`
+  parameter and its labels ([OFBIZ-13960](https://issues.apache.org/jira/browse/OFBIZ-13960)). To export a set of
+  entities, select them or use an entity sync.
+* Removed: `UtilHtml.getVisualThemeFolderNamesToExempt`
+  ([OFBIZ-13960](https://issues.apache.org/jira/browse/OFBIZ-13960)). In development mode, the widget renderer no longer
+  skips the unclosed tag check and the named border for every file of a theme's folder, but only for the templates that
+  a `Theme.xml` declares in its properties, such as its header, footer and navigation bar;
+  `ThemeFactory.getThemeTemplateLocations` returns them. Other theme templates are now checked and bordered like any
+  other.
 
 ## Upgrading from 24.09 to 26.11
 

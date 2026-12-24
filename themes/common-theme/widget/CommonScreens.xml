@@ -468,9 +468,6 @@ under the License.
                 <!-- The settings below are used for xsl-fo screens -->
                 <property-map resource="CommonUiLabels" map-name="uiLabelMap" global="true"/>
                 <set field="organizationPartyId" from-field="parameters.organizationPartyId" default-value="${userPreferences.ORGANIZATION_PARTY}" global="true" to-scope="user"/>
-                <!--<entity-one entity-name="PartyNameView" value-field="currentOrganization">
-                    <field-map field-name="partyId" from-field="organizationPartyId"/>
-                </entity-one>-->
                 <set field="logoImageUrl" value="/images/ofbiz_logo.png"/>
                 <!--<set field="defaultFontFamily" value="Arial"/>-->
             </actions>
@@ -636,7 +633,6 @@ under the License.
                         <section>
                             <actions>
                                 <set field="forgotPasswordTemplateLocation" from-field="layoutSettings.VT_FGPWD_TMPLT_LOC" default-value="component://common-theme/template/ForgotPassword.ftl"/>
-                                <set field="forgotPasswordTarget" value="${groovy: 'forgotPassword' + (parameters.token?'Reset':'')}"/>
                             </actions>
                             <widgets>
                                 <section>

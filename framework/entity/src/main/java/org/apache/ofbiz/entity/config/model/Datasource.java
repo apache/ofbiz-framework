@@ -79,8 +79,11 @@ public final class Datasource extends AbstractConfigElement {
     private final List<SqlLoadPath> sqlLoadPathList;
     private final List<ReadData> readDataList;
     private final InlineJdbc inlineJdbc;
-    private final JndiJdbc jndiJdbc;
     private final TyrexDataSource tyrexDataSource;
+    private final int maxTableNameSize;
+    private final int maxColumnNameSize;
+    private final int maxIndexNameSize;
+    private final int maxFkNameSize;
 
     Datasource(Element element, String xPathParent) throws GenericEntityConfException {
         boolean checkStructure = ConfigHelper.checkStrictXmlStructure();
@@ -156,13 +159,6 @@ public final class Datasource extends AbstractConfigElement {
             this.inlineJdbc = inlineJdbc;
             jdbcElementCount++;
         }
-        JndiJdbc jndiJdbc = config.getObjectSubElement(xPath, element, JndiJdbc.class);
-        if (jndiJdbc == null) {
-            this.jndiJdbc = null;
-        } else {
-            this.jndiJdbc = jndiJdbc;
-            jdbcElementCount++;
-        }
         TyrexDataSource tyrex = config.getObjectSubElement(xPath, element, TyrexDataSource.class);
         if (tyrex == null) {
             tyrexDataSource = null;
@@ -171,9 +167,13 @@ public final class Datasource extends AbstractConfigElement {
             jdbcElementCount++;
         }
         if (jdbcElementCount > 1) {
-            throw new GenericEntityConfException("<datasource> element is invalid: Only one of <inline-jdbc>, <jndi-jdbc>, "
+            throw new GenericEntityConfException("<datasource> element is invalid: Only one of <inline-jdbc>, "
                     + "<tyrex-dataSource> is allowed" + lineNumberText);
         }
+        maxTableNameSize = config.getValue(this.xPath + "/@max-table-name-size", 30, Integer.class);
+        maxColumnNameSize = config.getValue(this.xPath + "/@max-column-name-size", 30, Integer.class);
+        maxIndexNameSize = config.getValue(this.xPath + "/@max-index-name-size", 18, Integer.class);
+        maxFkNameSize = config.getValue(this.xPath + "/@max-fk-name-size", 18, Integer.class);
     }
 
     Datasource(Map<String, Object> configObject, String xPath) throws GenericEntityConfException {
@@ -262,14 +262,6 @@ public final class Datasource extends AbstractConfigElement {
             this.inlineJdbc = null;
         }
 
-        Map<String, Object> jndiJdbcConfig = UtilGenerics.cast(configObject.get("jndi-jdbc"));
-        if (UtilValidate.isNotEmpty(jndiJdbcConfig)) {
-            this.jndiJdbc = JndiJdbc.loadFromConfig(jndiJdbcConfig, "/jndi-jdbc");
-            jdbcElementCount++;
-        } else {
-            this.jndiJdbc = null;
-        }
-
         Map<String, Object> tyrexJdbcConfig = UtilGenerics.cast(configObject.get("tyrex-jdbc"));
         if (UtilValidate.isNotEmpty(tyrexJdbcConfig)) {
             this.tyrexDataSource = TyrexDataSource.loadFromConfig(tyrexJdbcConfig, "/tyrex-jdbc");
@@ -279,9 +271,14 @@ public final class Datasource extends AbstractConfigElement {
         }
 
         if (jdbcElementCount > 1) {
-            throw new GenericEntityConfException("<datasource> element is invalid: Only one of <inline-jdbc>, <jndi-jdbc>, "
+            throw new GenericEntityConfException("<datasource> element is invalid: Only one of <inline-jdbc>, "
                     + "<tyrex-dataSource> is allowed");
         }
+
+        maxTableNameSize = config.getValue(configObject, "/@max-table-name-size", 30, Integer.class);
+        maxColumnNameSize = config.getValue(configObject, "/@max-column-name-size", 30, Integer.class);
+        maxIndexNameSize = config.getValue(configObject, "/@max-index-name-size", 18, Integer.class);
+        maxFkNameSize = config.getValue(configObject, "/@max-fk-name-size", 18, Integer.class);
     }
 
     public static Datasource loadFromXml(Element element, String xPathParent) throws GenericEntityConfException {
@@ -432,12 +429,28 @@ public final class Datasource extends AbstractConfigElement {
         return inlineJdbc;
     }
 
-    public JndiJdbc getJndiJdbc() {
-        return jndiJdbc;
-    }
-
     public TyrexDataSource getTyrexDataSource() {
         return tyrexDataSource;
+    }
+
+    /** Returns the  <code>&lt;max-table-name-size&gt;</code> child element. */
+    public int getMaxTableNameSize() {
+        return this.maxTableNameSize;
+    }
+
+    /** Returns the  <code>&lt;max-Field-name-size&gt;</code> child element. */
+    public int getMaxColumnNameSize() {
+        return this.maxColumnNameSize;
+    }
+
+    /** Returns the  <code>&lt;max-Index-name-size&gt;</code> child element. */
+    public int getMaxIndexNameSize() {
+        return this.maxIndexNameSize;
+    }
+
+    /** Returns the  <code>&lt;max-fk-name-size&gt;</code> child element. */
+    public int getMaxFkNameSize() {
+        return this.maxFkNameSize;
     }
 
     @Override

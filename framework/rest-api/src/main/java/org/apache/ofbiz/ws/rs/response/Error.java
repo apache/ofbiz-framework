@@ -24,6 +24,10 @@ import com.fasterxml.jackson.annotation.JsonProperty;
 import com.fasterxml.jackson.annotation.JsonPropertyOrder;
 import com.fasterxml.jackson.annotation.JsonRootName;
 
+/**
+ * JSON body of the REST API's error responses. {@code type} is written as {@code errorType}; the other properties keep their
+ * names.
+ */
 @JsonRootName(value = "error")
 @JsonPropertyOrder({ "statusCode", "statusDescription", "errorType", "errorMessage", "errorDescription",
         "additionalErrors" })
@@ -77,6 +81,9 @@ public class Error {
      *
      * <p>These methods allow chaining to populate error metadata in a concise way.
      * Each method sets a field and returns the same {@code Error} instance.</p>
+     *
+     * @param statusDescription the HTTP status reason phrase
+     * @return this {@code Error} instance
      */
     public Error description(String statusDescription) {
         this.statusDescription = statusDescription;
@@ -88,6 +95,9 @@ public class Error {
      *
      * <p>These methods allow chaining to populate error metadata in a concise way.
      * Each method sets a field and returns the same {@code Error} instance.</p>
+     *
+     * @param errorMessage the human-readable error message
+     * @return this {@code Error} instance
      */
     public Error message(String errorMessage) {
         this.errorMessage = errorMessage;
@@ -99,6 +109,9 @@ public class Error {
      *
      * <p>These methods allow chaining to populate error metadata in a concise way.
      * Each method sets a field and returns the same {@code Error} instance.</p>
+     *
+     * @param type the kind of error, such as the simple name of the exception; written as {@code errorType}
+     * @return this {@code Error} instance
      */
     public Error type(String type) {
         this.type = type;
@@ -110,6 +123,9 @@ public class Error {
      *
      * <p>These methods allow chaining to populate error metadata in a concise way.
      * Each method sets a field and returns the same {@code Error} instance.</p>
+     *
+     * @param statusCode the HTTP status code
+     * @return this {@code Error} instance
      */
     public Error statusCode(int statusCode) {
         this.statusCode = statusCode;
@@ -121,6 +137,9 @@ public class Error {
      *
      * <p>These methods allow chaining to populate error metadata in a concise way.
      * Each method sets a field and returns the same {@code Error} instance.</p>
+     *
+     * @param additionalErrors the further error messages
+     * @return this {@code Error} instance
      */
     public Error additionalErrors(List<String> additionalErrors) {
         this.additionalErrors = additionalErrors;
@@ -132,6 +151,9 @@ public class Error {
      *
      * <p>These methods allow chaining to populate error metadata in a concise way.
      * Each method sets a field and returns the same {@code Error} instance.</p>
+     *
+     * @param errorDescription the detailed cause, such as the service's own error message
+     * @return this {@code Error} instance
      */
     public Error errorDescription(String errorDescription) {
         this.setErrorDescription(errorDescription);
@@ -143,6 +165,9 @@ public class Error {
      *
      * <p>These methods allow chaining to populate error metadata in a concise way.
      * Each method sets a field and returns the same {@code Error} instance.</p>
+     *
+     * @param errorCode the application-specific error code
+     * @return this {@code Error} instance
      */
     public Error errorCode(String errorCode) {
         this.setErrorCode(errorCode);

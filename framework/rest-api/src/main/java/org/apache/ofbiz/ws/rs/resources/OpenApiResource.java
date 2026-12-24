@@ -56,6 +56,10 @@ import jakarta.ws.rs.core.MediaType;
 import jakarta.ws.rs.core.Response;
 import jakarta.ws.rs.core.UriInfo;
 
+/**
+ * JAX-RS resource that serves the OpenAPI document of an API group at {@code /<apiGroupPath>/openapi.json} and
+ * {@code /<apiGroupPath>/openapi.yaml}.
+ */
 @Path("/{apiGroupPath}/openapi.{type:json|yaml}")
 public final class OpenApiResource {
     @Context
@@ -92,6 +96,7 @@ public final class OpenApiResource {
      * @param headers HTTP headers of the request (currently unused but available for extensions)
      * @param uriInfo URI context of the request
      * @param type optional response format selector ("yaml" for YAML output, otherwise JSON)
+     * @param apiGroupPath the API group whose {@code *.rest.xml} resources are described
      * @return the generated OpenAPI specification in JSON or YAML format
      * @throws Exception if OpenAPI generation or serialization fails
      */

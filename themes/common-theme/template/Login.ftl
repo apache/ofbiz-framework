@@ -60,7 +60,10 @@ under the License.
         </table>
         <input type="hidden" name="JavaScriptEnabled" value="N"/>
         <br />
+        <#-- the forgotten password request is provided by an application component, so link to it only when this webapp has it -->
+        <#if (request.getAttribute("requestMapMap")!{})["forgotPassword"]??>
         <a href="<@ofbizUrl>forgotPassword</@ofbizUrl>">${uiLabelMap.CommonForgotYourPassword}?</a>
+        </#if>
       </form>
     </div>
   </div>

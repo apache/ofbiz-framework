@@ -35,7 +35,6 @@ import javax.xml.parsers.ParserConfigurationException;
 import org.apache.ofbiz.base.util.Debug;
 import org.apache.ofbiz.base.util.GeneralException;
 import org.apache.ofbiz.base.util.UtilCodec;
-import org.apache.ofbiz.base.util.UtilFormatOut;
 import org.apache.ofbiz.base.util.UtilGenerics;
 import org.apache.ofbiz.base.util.UtilHttp;
 import org.apache.ofbiz.base.util.UtilMisc;
@@ -43,14 +42,10 @@ import org.apache.ofbiz.base.util.UtilProperties;
 import org.apache.ofbiz.base.util.UtilRandom;
 import org.apache.ofbiz.base.util.UtilValidate;
 import org.apache.ofbiz.base.util.collections.MapStack;
-import org.apache.ofbiz.entity.Delegator;
 import org.apache.ofbiz.entity.GenericValue;
-import org.apache.ofbiz.service.LocalDispatcher;
 import org.apache.ofbiz.webapp.control.RequestHandler;
 import org.apache.ofbiz.webapp.taglib.ContentUrlTag;
 import org.apache.ofbiz.widget.WidgetWorker;
-import org.apache.ofbiz.widget.content.WidgetContentWorker;
-import org.apache.ofbiz.widget.content.WidgetDataResourceWorker;
 import org.apache.ofbiz.widget.model.ModelForm;
 import org.apache.ofbiz.widget.model.ModelScreen;
 import org.apache.ofbiz.widget.model.ModelScreenWidget;
@@ -153,7 +148,7 @@ public class MacroScreenRenderer implements ScreenStringRenderer {
         if (HtmlWidgetRenderer.NAMED_BORDER_TYPE != ModelWidget.NamedBorderType.NONE && section.isMainSection()) {
             // render start of named border for screen
             writer.append(HtmlWidgetRenderer.beginNamedBorder("Screen",
-                    section.getBoundaryCommentName(), ((HttpServletRequest) context.get("request")).getContextPath()));
+                    section.getBoundaryCommentName(), (HttpServletRequest) context.get("request")));
         }
     }
     @Override
@@ -337,240 +332,6 @@ public class MacroScreenRenderer implements ScreenStringRenderer {
         parameters.put("urlString", urlString);
         executeMacro(writer, "renderImage", parameters);
     }
-
-    @Override
-    public void renderContentBegin(Appendable writer, Map<String, Object> context, ModelScreenWidget.Content content) throws IOException {
-        String editRequest = content.getEditRequest(context);
-        String enableEditName = content.getEnableEditName(context);
-        String enableEditValue = (String) context.get(enableEditName);
-
-        if (Debug.verboseOn()) {
-            Debug.logVerbose("directEditRequest:" + editRequest, MODULE);
-        }
-
-        Map<String, Object> parameters = new HashMap<>();
-        parameters.put("editRequest", editRequest);
-        parameters.put("enableEditValue", enableEditValue == null ? "" : enableEditValue);
-        parameters.put("editContainerStyle", content.getEditContainerStyle(context));
-        executeMacro(writer, "renderContentBegin", parameters);
-    }
-
-    @Override
-    public void renderContentBody(Appendable writer, Map<String, Object> context, ModelScreenWidget.Content content) throws IOException {
-        Locale locale = UtilMisc.ensureLocale(context.get("locale"));
-        String mimeTypeId = "text/html";
-        String expandedContentId = content.getContentId(context);
-        String expandedDataResourceId = content.getDataResourceId(context);
-        String renderedContent = null;
-        LocalDispatcher dispatcher = (LocalDispatcher) context.get("dispatcher");
-        Delegator delegator = (Delegator) context.get("delegator");
-
-        // make a new map for content rendering; so our current map does not get clobbered
-        Map<String, Object> contentContext = new HashMap<>();
-        contentContext.putAll(context);
-        String dataResourceId = (String) contentContext.get("dataResourceId");
-        if (Debug.verboseOn()) {
-            Debug.logVerbose("expandedContentId:" + expandedContentId, MODULE);
-        }
-
-        try {
-            if (UtilValidate.isNotEmpty(dataResourceId)) {
-                if (WidgetDataResourceWorker.getDataresourceWorker() != null) {
-                    renderedContent = WidgetDataResourceWorker.getDataresourceWorker().renderDataResourceAsTextExt(delegator, dataResourceId,
-                            contentContext, locale, mimeTypeId, false);
-                } else {
-                    Debug.logError("Not rendering content, WidgetDataResourceWorker.dataresourceWorker not found.", MODULE);
-                }
-            } else if (UtilValidate.isNotEmpty(expandedContentId)) {
-                if (WidgetContentWorker.getContentWorker() != null) {
-                    renderedContent = WidgetContentWorker.getContentWorker().renderContentAsTextExt(dispatcher, expandedContentId, contentContext,
-                            locale, mimeTypeId, true);
-                } else {
-                    Debug.logError("Not rendering content, WidgetContentWorker.contentWorker not found.", MODULE);
-                }
-            } else if (UtilValidate.isNotEmpty(expandedDataResourceId)) {
-                if (WidgetDataResourceWorker.getDataresourceWorker() != null) {
-                    renderedContent = WidgetDataResourceWorker.getDataresourceWorker().renderDataResourceAsTextExt(delegator,
-                            expandedDataResourceId, contentContext, locale, mimeTypeId, false);
-                } else {
-                    Debug.logError("Not rendering content, WidgetDataResourceWorker.dataresourceWorker not found.", MODULE);
-                }
-            }
-            if (UtilValidate.isEmpty(renderedContent)) {
-                String editRequest = content.getEditRequest(context);
-                if (UtilValidate.isNotEmpty(editRequest)) {
-                    if (WidgetContentWorker.getContentWorker() != null) {
-                        WidgetContentWorker.getContentWorker().renderContentAsTextExt(dispatcher, "NOCONTENTFOUND", writer,
-                                contentContext, locale, mimeTypeId, true);
-                    } else {
-                        Debug.logError("Not rendering content, WidgetContentWorker.contentWorker not found.", MODULE);
-                    }
-                }
-            } else {
-                if (content.xmlEscape()) {
-                    renderedContent = UtilFormatOut.encodeXmlValue(renderedContent);
-                }
-
-                writer.append(renderedContent);
-            }
-
-        } catch (GeneralException | IOException e) {
-            String errMsg = "Error rendering included content with id [" + expandedContentId + "] : " + e.toString();
-            Debug.logError(e, errMsg, MODULE);
-        }
-    }
-
-    @Override
-    public void renderContentEnd(Appendable writer, Map<String, Object> context, ModelScreenWidget.Content content) throws IOException {
-        String expandedContentId = content.getContentId(context);
-        String editMode = "Edit";
-        String editRequest = content.getEditRequest(context);
-        String enableEditName = content.getEnableEditName(context);
-        String enableEditValue = (String) context.get(enableEditName);
-        String urlString = "";
-        if (editRequest != null && editRequest.toUpperCase(Locale.getDefault()).indexOf("IMAGE") < 0) {
-            editMode += " Image";
-        }
-
-        if (UtilValidate.isNotEmpty(editRequest) && "true".equals(enableEditValue)) {
-            HttpServletResponse response = (HttpServletResponse) context.get("response");
-            HttpServletRequest request = (HttpServletRequest) context.get("request");
-            if (request != null && response != null) {
-                if (editRequest.indexOf('?') < 0) {
-                    editRequest += "?";
-                } else {
-                    editRequest += "&amp;";
-                }
-                editRequest += "contentId=" + expandedContentId;
-                RequestHandler rh = RequestHandler.from(request);
-                urlString = rh.makeLink(request, response, editRequest, false, false, false);
-            }
-
-            Map<String, Object> parameters = new HashMap<>();
-            parameters.put("urlString", urlString);
-            parameters.put("editMode", editMode);
-            parameters.put("editContainerStyle", content.getEditContainerStyle(context));
-            parameters.put("editRequest", editRequest);
-            parameters.put("enableEditValue", enableEditValue);
-            executeMacro(writer, "renderContentEnd", parameters);
-        }
-    }
-
-    @Override
-    public void renderContentFrame(Appendable writer, Map<String, Object> context, ModelScreenWidget.Content content) throws IOException {
-        String dataResourceId = content.getDataResourceId(context);
-        String urlString = "/ViewSimpleContent?dataResourceId=" + dataResourceId;
-        String fullUrlString = "";
-        HttpServletRequest request = (HttpServletRequest) context.get("request");
-        HttpServletResponse response = (HttpServletResponse) context.get("response");
-        if (request != null && response != null) {
-            RequestHandler rh = RequestHandler.from(request);
-            fullUrlString = rh.makeLink(request, response, urlString, true, false, false);
-        }
-
-        Map<String, Object> parameters = new HashMap<>();
-        parameters.put("fullUrl", fullUrlString);
-        parameters.put("width", content.getWidth());
-        parameters.put("height", content.getHeight());
-        parameters.put("border", content.getBorder());
-        executeMacro(writer, "renderContentFrame", parameters);
-    }
-
-    @Override
-    public void renderSubContentBegin(Appendable writer, Map<String, Object> context, ModelScreenWidget.SubContent content) throws IOException {
-        String enableEditName = content.getEnableEditName(context);
-        String enableEditValue = (String) context.get(enableEditName);
-
-        Map<String, Object> parameters = new HashMap<>();
-        parameters.put("editContainerStyle", content.getEditContainerStyle(context));
-        parameters.put("editRequest", content.getEditRequest(context));
-        parameters.put("enableEditValue", enableEditValue == null ? "" : enableEditValue);
-        executeMacro(writer, "renderSubContentBegin", parameters);
-    }
-
-    @Override
-    public void renderSubContentBody(Appendable writer, Map<String, Object> context, ModelScreenWidget.SubContent content) throws IOException {
-        Locale locale = UtilMisc.ensureLocale(context.get("locale"));
-        String mimeTypeId = "text/html";
-        String expandedContentId = content.getContentId(context);
-        String expandedMapKey = content.getMapKey(context);
-        String renderedContent = "";
-        LocalDispatcher dispatcher = (LocalDispatcher) context.get("dispatcher");
-
-        // create a new map for the content rendering; so our current context does not get overwritten!
-        Map<String, Object> contentContext = new HashMap<>();
-        contentContext.putAll(context);
-
-        try {
-            if (WidgetContentWorker.getContentWorker() != null) {
-                renderedContent = WidgetContentWorker.getContentWorker().renderSubContentAsTextExt(dispatcher, expandedContentId, expandedMapKey,
-                        contentContext, locale, mimeTypeId, true);
-            } else {
-                Debug.logError("Not rendering content, WidgetContentWorker.contentWorker not found.", MODULE);
-            }
-            if (UtilValidate.isEmpty(renderedContent)) {
-                String editRequest = content.getEditRequest(context);
-                if (UtilValidate.isNotEmpty(editRequest)) {
-                    if (WidgetContentWorker.getContentWorker() != null) {
-                        WidgetContentWorker.getContentWorker().renderContentAsTextExt(dispatcher, "NOCONTENTFOUND", writer, contentContext, locale,
-                                mimeTypeId, true);
-                    } else {
-                        Debug.logError("Not rendering content, WidgetContentWorker.contentWorker not found.", MODULE);
-                    }
-                }
-            } else {
-                if (content.xmlEscape()) {
-                    renderedContent = UtilFormatOut.encodeXmlValue(renderedContent);
-                }
-
-                writer.append(renderedContent);
-            }
-
-        } catch (GeneralException | IOException e) {
-            String errMsg = "Error rendering included content with id [" + expandedContentId + "] : " + e.toString();
-            Debug.logError(e, errMsg, MODULE);
-        }
-    }
-
-    @Override
-    public void renderSubContentEnd(Appendable writer, Map<String, Object> context, ModelScreenWidget.SubContent content) throws IOException {
-        String editMode = "Edit";
-        String editRequest = content.getEditRequest(context);
-        String enableEditName = content.getEnableEditName(context);
-        String enableEditValue = (String) context.get(enableEditName);
-        String expandedContentId = content.getContentId(context);
-        String expandedMapKey = content.getMapKey(context);
-        String urlString = "";
-        if (editRequest != null && !(editRequest.toUpperCase(Locale.getDefault()).indexOf("IMAGE") < 1)) {
-            editMode += " Image";
-        }
-        if (UtilValidate.isNotEmpty(editRequest) && "true".equals(enableEditValue)) {
-            HttpServletResponse response = (HttpServletResponse) context.get("response");
-            HttpServletRequest request = (HttpServletRequest) context.get("request");
-            if (request != null && response != null) {
-                if (editRequest.indexOf('?') < 0) {
-                    editRequest += "?";
-                } else {
-                    editRequest += "&amp;";
-                }
-                editRequest += "contentId=" + expandedContentId;
-                if (UtilValidate.isNotEmpty(expandedMapKey)) {
-                    editRequest += "&amp;mapKey=" + expandedMapKey;
-                }
-                RequestHandler rh = RequestHandler.from(request);
-                urlString = rh.makeLink(request, response, editRequest, false, false, false);
-            }
-        }
-
-        Map<String, Object> parameters = new HashMap<>();
-        parameters.put("urlString", urlString);
-        parameters.put("editMode", editMode);
-        parameters.put("editContainerStyle", content.getEditContainerStyle(context));
-        parameters.put("editRequest", editRequest);
-        parameters.put("enableEditValue", enableEditValue == null ? "" : enableEditValue);
-        executeMacro(writer, "renderSubContentEnd", parameters);
-    }
-
 
     @Override
     public void renderScreenletBegin(Appendable writer, Map<String, Object> context, boolean collapsed, ModelScreenWidget.Screenlet screenlet)

@@ -42,6 +42,7 @@ import org.apache.ofbiz.ws.rs.core.ResponseStatus;
  */
 public final class RestServiceUtil {
 
+    /** Module name used for logging. */
     public static final String MODULE = RestServiceUtil.class.getName();
 
     private RestServiceUtil() {
@@ -50,8 +51,8 @@ public final class RestServiceUtil {
     /**
      * Builds a success result map with the given message and HTTP status.
      *
-     * @param successMessage
-     * @param httpResponseStatus
+     * @param successMessage the human-readable success message, or {@code null} for none
+     * @param httpResponseStatus the HTTP status code, stored under {@link RestApiUtil#RESPONSE_STATUS_KEY}
      * @return a service result map representing success
      */
     public static Map<String, Object> returnSuccess(String successMessage, Integer httpResponseStatus) {
@@ -63,8 +64,8 @@ public final class RestServiceUtil {
     /**
      * Builds a success result map with the given message and HTTP status.
      *
-     * @param successMessage
-     * @param httpResponseStatus
+     * @param successMessage the human-readable success message, or {@code null} for none
+     * @param httpResponseStatus the HTTP status code, stored under {@link RestApiUtil#RESPONSE_STATUS_KEY}
      * @return a service result map representing success
      */
     public static Map<String, Object> returnSuccess(String successMessage, int httpResponseStatus) {
@@ -74,7 +75,7 @@ public final class RestServiceUtil {
     /**
      * Builds a success result map with the given message and HTTP status.
      *
-     * @param successMessage
+     * @param successMessage the human-readable success message, or {@code null} for none
      * @param httpResponseStatus the HTTP status code (as a String)
      * @return a service result map representing success
      */
@@ -85,8 +86,8 @@ public final class RestServiceUtil {
     /**
      * Builds a failure result map with the given message and HTTP status.
      *
-     * @param errorMessage
-     * @param httpResponseStatus
+     * @param errorMessage the human-readable error message
+     * @param httpResponseStatus the HTTP status code, stored under {@link RestApiUtil#RESPONSE_STATUS_KEY}
      * @return a service result map representing failure
      */
     public static Map<String, Object> returnFailure(String errorMessage, Integer httpResponseStatus) {
@@ -98,7 +99,7 @@ public final class RestServiceUtil {
     /**
      * Builds a failure result map with the given message and HTTP status.
      *
-     * @param errorMessage
+     * @param errorMessage the human-readable error message
      * @param httpResponseStatus the HTTP status code
      * @return a service result map representing failure
      */
@@ -109,7 +110,7 @@ public final class RestServiceUtil {
     /**
      * Builds a failure result map with the given message and HTTP status.
      *
-     * @param errorMessage
+     * @param errorMessage the human-readable error message
      * @param httpResponseStatus the HTTP status code (as a String)
      * @return a service result map representing failure
      */
@@ -121,7 +122,7 @@ public final class RestServiceUtil {
      * Builds an error result map with the given error code, message and HTTP status.
      *
      * @param errorCode an optional application-specific error code
-     * @param errorMessage
+     * @param errorMessage the human-readable error message
      * @param httpResponseStatus the HTTP status code to associate with the result
      * @return a service result map representing an error
      */
@@ -139,7 +140,7 @@ public final class RestServiceUtil {
     /**
      * Builds an error result map with the given message and HTTP status.
      *
-     * @param errorMessage
+     * @param errorMessage the human-readable error message
      * @param httpResponseStatus the HTTP status code to associate with the result
      * @return a service result map representing an error
      */
@@ -150,7 +151,7 @@ public final class RestServiceUtil {
     /**
      * Builds an error result map with the given message and HTTP status.
      *
-     * @param errorMessage
+     * @param errorMessage the human-readable error message
      * @param httpResponseStatus the HTTP status code (as a String)
      * @return a service result map representing an error
      */
@@ -161,8 +162,8 @@ public final class RestServiceUtil {
     /**
      * Builds an error result map with the given error code, message and HTTP status.
      *
-     * @param errorCode
-     * @param errorMessage
+     * @param errorCode an optional application-specific error code
+     * @param errorMessage the human-readable error message
      * @param httpResponseStatus the HTTP status code
      * @return a service result map representing an error
      */
@@ -173,8 +174,8 @@ public final class RestServiceUtil {
     /**
      * Builds an error result map with the given error code, message and HTTP status.
      *
-     * @param errorCode
-     * @param errorMessage
+     * @param errorCode an optional application-specific error code
+     * @param errorMessage the human-readable error message
      * @param httpResponseStatus the HTTP status code (as a String)
      * @return a service result map representing an error
      */
@@ -185,8 +186,8 @@ public final class RestServiceUtil {
     /**
      * Builds a {@code 400 Bad Request} error result map with an error code and message.
      *
-     * @param errorCode
-     * @param errorMessage
+     * @param errorCode an optional application-specific error code
+     * @param errorMessage the human-readable error message
      * @return a service result map representing a {@code 400 Bad Request} error
      */
     public static Map<String, Object> returnBadRequest(String errorCode, String errorMessage) {
@@ -205,7 +206,7 @@ public final class RestServiceUtil {
     /**
      * Builds a {@code 401 Unauthorized} error result map with the given message.
      *
-     * @param errorMessage
+     * @param errorMessage the human-readable error message
      * @return a service result map representing a {@code 401 Unauthorized} error
      */
     public static Map<String, Object> returnUnauthorized(String errorMessage) {
@@ -224,7 +225,7 @@ public final class RestServiceUtil {
     /**
      * Builds a {@code 403 Forbidden} error result map with the given message.
      *
-     * @param errorMessage
+     * @param errorMessage the human-readable error message
      * @return a service result map representing a {@code 403 Forbidden} error
      */
     public static Map<String, Object> returnForbidden(String errorMessage) {
@@ -243,7 +244,7 @@ public final class RestServiceUtil {
     /**
      * Builds a {@code 404 Not Found} error result map with the given message.
      *
-     * @param errorMessage
+     * @param errorMessage the human-readable error message
      * @return a service result map representing a {@code 404 Not Found} error
      */
     public static Map<String, Object> returnNotFound(String errorMessage) {
@@ -253,8 +254,8 @@ public final class RestServiceUtil {
     /**
      * Builds a {@code 404 Not Found} error result map with an error code and message.
      *
-     * @param errorCode
-     * @param errorMessage
+     * @param errorCode an optional application-specific error code
+     * @param errorMessage the human-readable error message
      * @return a service result map representing a {@code 404 Not Found} error
      */
     public static Map<String, Object> returnNotFound(String errorCode, String errorMessage) {
@@ -273,7 +274,7 @@ public final class RestServiceUtil {
     /**
      * Builds a {@code 409 Conflict} error result map with the given message.
      *
-     * @param errorMessage
+     * @param errorMessage the human-readable error message
      * @return a service result map representing a {@code 409 Conflict} error
      */
     public static Map<String, Object> returnConflict(String errorMessage) {
@@ -292,7 +293,7 @@ public final class RestServiceUtil {
     /**
      * Builds a {@code 422 Unprocessable Entity} error result map with the given message.
      *
-     * @param errorMessage
+     * @param errorMessage the human-readable error message
      * @return a service result map representing a {@code 422 Unprocessable Entity} error
      */
     public static Map<String, Object> returnUnprocessableEntity(String errorMessage) {
@@ -302,8 +303,8 @@ public final class RestServiceUtil {
     /**
      * Builds a {@code 422 Unprocessable Entity} error result map with an error code and message.
      *
-     * @param errorCode
-     * @param errorMessage
+     * @param errorCode an optional application-specific error code
+     * @param errorMessage the human-readable error message
      * @return a service result map representing a {@code 422 Unprocessable Entity} error
      */
     public static Map<String, Object> returnUnprocessableEntity(String errorCode, String errorMessage) {
@@ -323,7 +324,7 @@ public final class RestServiceUtil {
     /**
      * Builds a {@code 200 OK} success result map with the given message.
      *
-     * @param successMessage
+     * @param successMessage the human-readable success message, or {@code null} for none
      * @return a service result map representing a {@code 200 OK} success
      */
     public static Map<String, Object> returnOK(String successMessage) {

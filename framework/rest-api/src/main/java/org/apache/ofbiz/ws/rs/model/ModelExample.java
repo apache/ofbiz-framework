@@ -19,6 +19,10 @@
 package org.apache.ofbiz.ws.rs.model;
 
 
+/**
+ * Model of an {@code <example>} element of an operation: a sample body shown in the generated OpenAPI document for the
+ * response with the same status code.
+ */
 public class ModelExample {
 
     private String type;
@@ -26,22 +30,24 @@ public class ModelExample {
     private String exampleText;
 
     /**
-     * @return the type
+     * {@return the kind of example, {@code response} or {@code parameter}, from the {@code type} attribute}
      */
     public String getType() {
         return type;
     }
 
     /**
-     * @param type the type to set
+     * Sets the kind of example.
+     * @param type the kind, {@code response} or {@code parameter}; only {@code response} examples are shown
      */
     public void setType(String type) {
         this.type = type;
     }
 
     /**
-     * @param type
-     * @return
+     * Sets the kind of example and returns this instance.
+     * @param type the kind, {@code response} or {@code parameter}; only {@code response} examples are shown
+     * @return this {@link ModelExample} instance
      */
     public ModelExample type(String type) {
         this.type = type;
@@ -49,22 +55,24 @@ public class ModelExample {
     }
 
     /**
-     * @return the code
+     * {@return the HTTP status code the example is for, from the {@code code} attribute}
      */
     public String getCode() {
         return code;
     }
 
     /**
-     * @param code the code to set
+     * Sets the HTTP status code the example is for.
+     * @param code the status code, such as {@code 200}
      */
     public void setCode(String code) {
         this.code = code;
     }
 
     /**
-     * @param code
-     * @return
+     * Sets the HTTP status code the example is for and returns this instance.
+     * @param code the status code, such as {@code 200}
+     * @return this {@link ModelExample} instance
      */
     public ModelExample code(String code) {
         this.code = code;
@@ -73,7 +81,7 @@ public class ModelExample {
 
 
     /**
-     * @return the exampleText
+     * {@return the text of the {@code <example>} element, normally a JSON object}
      */
     public String getExampleText() {
         return exampleText;
@@ -81,15 +89,17 @@ public class ModelExample {
 
 
     /**
-     * @param exampleText the exampleText to set
+     * Sets the example text.
+     * @param exampleText the text, shown as a JSON object when it parses as one and as plain text otherwise
      */
     public void setExampleText(String exampleText) {
         this.exampleText = exampleText;
     }
 
     /**
-     * @param exampleText
-     * @return
+     * Sets the example text and returns this instance.
+     * @param exampleText the text, shown as a JSON object when it parses as one and as plain text otherwise
+     * @return this {@link ModelExample} instance
      */
     public ModelExample exampleText(String exampleText) {
         this.exampleText = exampleText;

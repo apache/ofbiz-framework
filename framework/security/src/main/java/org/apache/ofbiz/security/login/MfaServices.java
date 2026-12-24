@@ -51,7 +51,6 @@ import org.apache.ofbiz.entity.util.EntityQuery;
 import org.apache.ofbiz.entity.util.EntityUtilProperties;
 import org.apache.ofbiz.service.DispatchContext;
 import org.apache.ofbiz.service.LocalDispatcher;
-import org.apache.ofbiz.service.ServiceContainer;
 import org.apache.ofbiz.service.ServiceUtil;
 
 /** Services for interactive TOTP and recovery-code authentication. */
@@ -1309,8 +1308,7 @@ public final class MfaServices {
 
     /**
      * Public entry point for callers outside this class to append a {@code UserAuthenticationEvent} audit
-     * row (and trigger a security-alert notification) for events that don't involve an administrative
-     * actor.
+     * row for events that don't involve an administrative actor.
      * @param delegator the delegator used to write the event
      * @param userLoginId the account the event is about, also recorded as the acting user
      * @param eventType the event type, for example {@code MFA_VERIFY_SUCCESS}
@@ -1356,57 +1354,6 @@ public final class MfaServices {
             delegator.makeValue("UserAuthenticationEvent", fields).create();
         } catch (GenericEntityException e) {
             Debug.logError(e, "Unable to persist authentication audit event [" + eventType + "]", MODULE);
-        }
-        sendSecurityAlertNotification(delegator, userLoginId, actorUserLoginId, eventType, factorType, reason);
-    }
-
-    /**
-     * Dispatches the {@code sendMfaSecurityNotification} application-layer service (asynchronously) for
-     * the security-relevant event types this feature actually wants to email about (enrollment,
-     * revocation, and -- only if the operator opted in -- a committed login), gated by the
-     * notification-enable property. Deliberately does not touch Party/ContactMech entities itself: that
-     * lookup belongs to the application layer, not the security framework.
-     * Failures are logged and never thrown.
-     * @param delegator the delegator, used to read the properties and find the dispatcher; nothing is sent when null
-     * @param userLoginId the account the event is about; nothing is sent when null
-     * @param actorUserLoginId the user who performed the action
-     * @param eventType the event type; only {@code MFA_ENROLL}, {@code MFA_FACTOR_REVOKED} and, when enabled,
-     *     {@code LOGIN_COMMITTED} with a factor type are notified
-     * @param factorType the factor type involved, or null
-     * @param reason the reason given for the action, or null
-     */
-    public static void sendSecurityAlertNotification(Delegator delegator, String userLoginId, String actorUserLoginId,
-            String eventType, String factorType, String reason) {
-        if (delegator == null || userLoginId == null) {
-            return;
-        }
-        boolean emailEnabled = Boolean.parseBoolean(EntityUtilProperties.getPropertyValue("security",
-                "security.login.authFactor.notify.email.enable", "false", delegator));
-        if (!emailEnabled) {
-            return;
-        }
-        if ("LOGIN_COMMITTED".equals(eventType)) {
-            boolean notifyOnLogin = Boolean.parseBoolean(EntityUtilProperties.getPropertyValue("security",
-                    "security.login.authFactor.notify.email.onLogin", "false", delegator));
-            if (!notifyOnLogin || factorType == null) {
-                return;
-            }
-        } else if (!"MFA_ENROLL".equals(eventType)
-                && !"MFA_FACTOR_REVOKED".equals(eventType)) {
-            return;
-        }
-        try {
-            LocalDispatcher dispatcher = ServiceContainer.getLocalDispatcher(delegator.getDelegatorName(), delegator);
-            if (dispatcher != null) {
-                dispatcher.runAsync("sendMfaSecurityNotification", UtilMisc.toMap(
-                        "userLoginId", userLoginId,
-                        "actorUserLoginId", actorUserLoginId,
-                        "eventType", eventType,
-                        "factorType", factorType,
-                        "reason", reason));
-            }
-        } catch (Throwable t) {
-            Debug.logWarning("Error dispatching security alert notification for " + userLoginId + ": " + t.getMessage(), MODULE);
         }
     }
 

@@ -27,7 +27,6 @@ import org.apache.ofbiz.widget.model.HtmlWidget.HtmlTemplateDecoratorSection;
 import org.apache.ofbiz.widget.model.ModelScreenWidget.Column;
 import org.apache.ofbiz.widget.model.ModelScreenWidget.ColumnContainer;
 import org.apache.ofbiz.widget.model.ModelScreenWidget.Container;
-import org.apache.ofbiz.widget.model.ModelScreenWidget.Content;
 import org.apache.ofbiz.widget.model.ModelScreenWidget.DecoratorScreen;
 import org.apache.ofbiz.widget.model.ModelScreenWidget.DecoratorSection;
 import org.apache.ofbiz.widget.model.ModelScreenWidget.DecoratorSectionInclude;
@@ -99,22 +98,6 @@ public class XmlWidgetVisitor extends XmlAbstractWidgetVisitor implements ModelW
         getWriter().append(">");
         visitSubWidgets(container.getSubWidgets());
         getWriter().append("</container>");
-    }
-
-    @Override
-    public void visit(Content content) throws Exception {
-        getWriter().append("<content");
-        visitModelWidget(content);
-        visitAttribute("border", content.getBorder());
-        visitAttribute("content-id", content.getContentId());
-        visitAttribute("dataresource-id", content.getDataResourceId());
-        visitAttribute("edit-container-style", content.getEditContainerStyle());
-        visitAttribute("edit-request", content.getEditRequest());
-        visitAttribute("enable-edit-name", content.getEnableEditName());
-        visitAttribute("height", content.getHeight());
-        visitAttribute("width", content.getWidth());
-        visitAttribute("xml-escape", content.xmlEscape());
-        getWriter().append("/>");
     }
 
     @Override

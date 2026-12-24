@@ -41,7 +41,6 @@ import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
 import jakarta.servlet.ServletContext;
-import jakarta.servlet.ServletException;
 import jakarta.servlet.http.Cookie;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
@@ -354,11 +353,12 @@ public final class LoginWorker {
             if (UtilValidate.isEmpty(token)) token = (String) session.getAttribute("TOKEN");
 
             // in this condition log them in if not already; if not logged in or can't log in, save parameters and return error
+            // a user forced to change their password must not reach any protected endpoint
             String loginResult = null;
             if (UtilValidate.isNotEmpty(username)
                     && (UtilValidate.isNotEmpty(password) || UtilValidate.isNotEmpty(token))) {
                 loginResult = login(request, response);
-                if ("authFactorRequired".equals(loginResult) || "authFactorEnrollmentRequired".equals(loginResult)) {
+                if (List.of("authFactorRequired", "authFactorEnrollmentRequired", "requirePasswordChange").contains(loginResult)) {
                     return loginResult;
                 }
             }
@@ -1564,14 +1564,6 @@ public final class LoginWorker {
         session.invalidate();
         session = request.getSession(true);
 
-        if (EntityUtilProperties.propertyValueEquals("security", "security.login.tomcat.sso", "true")) {
-            try {
-                // log out from Tomcat SSO
-                request.logout();
-            } catch (ServletException e) {
-                Debug.logError(e, MODULE);
-            }
-        }
         if ("Y".equals(UtilProperties.getPropertyValue(SEC_PROPERTIES, "security.login.loginEventsAfterBasicLogin", "N"))) {
             // run the after-login events
             RequestHandler rh = RequestHandler.getRequestHandler(request.getSession().getServletContext());
@@ -1952,23 +1944,6 @@ public final class LoginWorker {
                 } else {
                     // empty remoteUserId is not good
                     return "error";
-                }
-            }
-        }
-        Boolean useTomcatSSO = EntityUtilProperties.propertyValueEquals("security", "security.login.tomcat.sso", "true");
-        if (useTomcatSSO) {
-            if (isMfaInProgress(request)) {
-                return "success";
-            }
-
-            // make sure the user isn't already logged in
-            if (!LoginWorker.isUserLoggedIn(request)) {
-                String remoteUserId = request.getRemoteUser();
-                if (UtilValidate.isNotEmpty(remoteUserId)) {
-                    return LoginWorker.loginUserWithUserLoginId(request, response, remoteUserId, AuthenticationContext.METHOD_TOMCAT_SSO);
-                } else {
-                    // user is/has logged out at this point
-                    return "success";
                 }
             }
         }

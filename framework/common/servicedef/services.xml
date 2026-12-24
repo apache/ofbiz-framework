@@ -61,7 +61,6 @@ under the License.
     <service name="createNote" engine="java"
         location="org.apache.ofbiz.common.CommonServices" invoke="createNote">
         <description>Create a new note record</description>
-        <attribute name="partyId" type="String" mode="INOUT" optional="true"/>
         <attribute name="noteName" type="String" mode="IN" optional="true"/>
         <attribute name="note" type="String" mode="IN" allow-html="safe"/>
         <attribute name="noteId" type="String" mode="OUT"/>
@@ -78,6 +77,9 @@ under the License.
     <service name="adjustDebugLevels" engine="java"
              location="org.apache.ofbiz.common.CommonServices" invoke="adjustDebugLevels" auth="true">
         <description>Sets/Updates cached debugging levels</description>
+        <required-permissions join-type="AND">
+            <check-permission permission="UTIL_DEBUG_EDIT"/>
+        </required-permissions>
         <attribute name="fatal" type="String" mode="IN" optional="true"/>
         <attribute name="error" type="String" mode="IN" optional="true"/>
         <attribute name="warning" type="String" mode="IN" optional="true"/>
@@ -315,21 +317,21 @@ under the License.
     <service name="createKeywordThesaurus" default-entity-name="KeywordThesaurus" engine="groovy"
             location="component://common/src/main/groovy/org/apache/ofbiz/common/CommonServicesScript.groovy" invoke="createKeywordThesaurus" auth="true">
         <description>Create a Keyword Thesaurus</description>
-        <permission-service service-name="catalogPermissionCheck" main-action="CREATE"/>
+        <permission-service service-name="commonGenericPermission" main-action="CREATE"/>
         <auto-attributes include="pk" mode="IN" optional="false"/>
         <auto-attributes include="nonpk" mode="IN" optional="false"/>
     </service>
     <service name="updateKeywordThesaurus" default-entity-name="KeywordThesaurus" engine="entity-auto"
             invoke="update" auth="true">
         <description>Update a Keyword Thesaurus</description>
-        <permission-service service-name="catalogPermissionCheck" main-action="UPDATE"/>
+        <permission-service service-name="commonGenericPermission" main-action="UPDATE"/>
         <auto-attributes include="pk" mode="IN" optional="false"/>
         <auto-attributes include="nonpk" mode="IN" optional="false"/>
     </service>
     <service name="deleteKeywordThesaurus" default-entity-name="KeywordThesaurus" engine="groovy"
             location="component://common/src/main/groovy/org/apache/ofbiz/common/CommonServicesScript.groovy" invoke="deleteKeywordThesaurus" auth="true">
         <description>Delete a Keyword Thesaurus</description>
-        <permission-service service-name="catalogPermissionCheck" main-action="DELETE"/>
+        <permission-service service-name="commonGenericPermission" main-action="DELETE"/>
         <auto-attributes include="pk" mode="IN" optional="false"/>
         <override name="alternateKeyword" optional="true"/>
     </service>
@@ -401,18 +403,18 @@ under the License.
     </service>
     <service name="ftpPutFile" engine="java" use-transaction="false" auth="true"
         location="org.apache.ofbiz.common.FtpServices" invoke="putFile">
-        <implements service="ftpInterface"/>
         <required-permissions join-type="AND">
             <check-permission permission="SERVICE_ANY_FTP"/>
         </required-permissions>
+        <implements service="ftpInterface"/>
         <attribute name="siteCommands" type="List" mode="IN" optional="true"/>
     </service>
     <service name="ftpGetFile" engine="java" use-transaction="false" auth="true"
         location="org.apache.ofbiz.common.FtpServices" invoke="getFile">
-        <implements service="ftpInterface"/>
         <required-permissions join-type="AND">
             <check-permission permission="SERVICE_ANY_FTP"/>
         </required-permissions>
+        <implements service="ftpInterface"/>
     </service>
 
     <!-- UserLogin services -->
@@ -687,6 +689,13 @@ under the License.
         <auto-attributes include="pk" mode="IN" optional="false"/>
     </service>
 
+    <service name="portalPageChildPermissionCheck" engine="groovy" auth="true"
+        location="component://common/src/main/groovy/org/apache/ofbiz/common/PortalPageServices.groovy" invoke="portalPageChildPermissionCheck">
+        <description>PortalPage ownership check, for entity-auto writes to PortalPageColumn/PortalPagePortlet
+            that don't go through the groovy create/delete siblings' inline checkOwnerShip</description>
+        <implements service="permissionInterface"/>
+    </service>
+
     <!-- Portal Page Portlet services -->
     <service name="createPortalPagePortlet" default-entity-name="PortalPagePortlet" engine="groovy" auth="true"
         location="component://common/src/main/groovy/org/apache/ofbiz/common/PortalPageServices.groovy" invoke="createPortalPagePortlet">
@@ -697,6 +706,7 @@ under the License.
     </service>
     <service name="updatePortalPagePortlet" default-entity-name="PortalPagePortlet" engine="entity-auto" invoke="update" auth="true">
         <description>Update a PortalPortlet</description>
+        <permission-service service-name="portalPageChildPermissionCheck" main-action="UPDATE"/>
         <auto-attributes include="pk" mode="IN"/>
         <auto-attributes include="nonpk" mode="IN" optional="true"/>
     </service>
@@ -759,6 +769,7 @@ under the License.
     </service>
     <service name="updatePortalPageColumn" default-entity-name="PortalPageColumn" engine="entity-auto" invoke="update" auth="true">
         <description>Update a Portal Page Column</description>
+        <permission-service service-name="portalPageChildPermissionCheck" main-action="UPDATE"/>
         <auto-attributes include="pk" mode="IN"/>
         <auto-attributes include="nonpk" mode="IN" optional="true"/>
     </service>
