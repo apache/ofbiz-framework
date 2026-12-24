@@ -235,7 +235,7 @@ under the License.
             <actions>
                 <set field="titleProperty" value="PageTitleEditContentAssoc"/>
                 <set field="currentContentMenuItemName" value="contentassoc" to-scope="user"/>
-                <set field="extraFunctionName" value="'${uiLabelMap.CommonFrom}'"/>
+                <set field="extraFunctionName" value="${util:label('CommonUiLabels', 'CommonFrom', locale)}"/>
                 <set field="tabButtonItem" value="association"/>
                 <set field="contentId" from-field="parameters.contentId"/>
                 <set field="contentIdTo" from-field="parameters.contentIdTo"/>

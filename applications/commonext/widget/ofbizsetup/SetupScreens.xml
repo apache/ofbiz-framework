@@ -276,7 +276,7 @@
                             </condition>
                             <widgets>
                                 <container>
-                                    <label style="h1">${uiLabelMap[labelTitleProperty]} ${uiLabelMap.CommonFor}: ${productCategory.description} [${uiLabelMap.CommonId}:${productCategoryId}]  ${${extraFunctionName}}</label>
+                                    <label style="h1">${uiLabelMap[labelTitleProperty]} ${uiLabelMap.CommonFor}: ${productCategory.description} [${uiLabelMap.CommonId}:${productCategoryId}]  ${extraFunctionName}</label>
                                 </container>
                                 <screenlet name="CreateProductCategory" title="${uiLabelMap.PageTitleEditProductCategory}">
                                     <include-form name="EditProductCategory" location="component://commonext/widget/ofbizsetup/SetupForms.xml"/>
@@ -312,7 +312,7 @@
                             </condition>
                             <widgets>
                                 <container>
-                                    <label style="h1">${uiLabelMap[labelTitleProperty]} ${uiLabelMap.CommonFor}: ${product.internalName} [${uiLabelMap.CommonId}:${productId}]  ${${extraFunctionName}}</label>
+                                    <label style="h1">${uiLabelMap[labelTitleProperty]} ${uiLabelMap.CommonFor}: ${product.internalName} [${uiLabelMap.CommonId}:${productId}]  ${extraFunctionName}</label>
                                 </container>
                                 <include-form name="EditProduct" location="component://commonext/widget/ofbizsetup/SetupForms.xml"/>
                             </widgets>
