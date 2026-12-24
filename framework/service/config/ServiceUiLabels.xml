@@ -21,14 +21,18 @@
 <resource xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="https://ofbiz.apache.org/dtds/ofbiz-properties.xsd">
     <property key="EntityCreatedSuccessfully">
         <value xml:lang="en">${label} created successfully</value>
+        <value xml:lang="ko">${label} 생성되었습니다.</value>
     </property>
     <property key="EntityUpdatedSuccessfully">
         <value xml:lang="en">${label} updated successfully</value>
+        <value xml:lang="ko">${label} 수정되었습니다.</value>
     </property>
     <property key="EntityDeletedSuccessfully">
         <value xml:lang="en">${label} deleted successfully</value>
+        <value xml:lang="ko">${label} 삭제되었습니다.</value>
     </property>
     <property key="EntityExpiredSuccessfully">
         <value xml:lang="en">${label} expired successfully</value>
+        <value xml:lang="ko">${label} 만료되었습니다.</value>
     </property>
 </resource>

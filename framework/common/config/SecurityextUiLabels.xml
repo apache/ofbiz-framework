@@ -23,18 +23,22 @@
     <property key="loginevents.change_password_request_error_missing_fields">
         <value xml:lang="en">Error accessing password: ${errorMessage}.</value>
         <value xml:lang="es">Merci de renseigner tous les champs </value>
+        <value xml:lang="ko">비밀번호 접근 오류: ${errorMessage}.</value>
     </property>
     <property key="loginevents.change_password_request_error_not_valid_parameters">
         <value xml:lang="en">Error accessing password: ${errorMessage}.</value>
         <value xml:lang="fr">La demande de changement de mot de passe n'est pas valide.</value>
+        <value xml:lang="ko">비밀번호 접근 오류: ${errorMessage}.</value>
     </property>
     <property key="loginevents.change_password_request_error_technical_error">
         <value xml:lang="en">Error accessing password: ${errorMessage}.</value>
         <value xml:lang="fr">Une erreur technique c'est produite. La nouveau mot de passe n'a pas été pris en compte</value>
+        <value xml:lang="ko">비밀번호 접근 오류: ${errorMessage}.</value>
     </property>
     <property key="loginevents.change_password_request_success">
         <value xml:lang="en">Error accessing password: ${errorMessage}.</value>
         <value xml:lang="fr">Le nouveau mot de passe est actif</value>
+        <value xml:lang="ko">비밀번호 접근 오류: ${errorMessage}.</value>
     </property>
     <property key="loginevents.error_accessing_password">
         <value xml:lang="de">Fehler beim Zugriff auf Passwort: ${errorMessage}.</value>
@@ -43,6 +47,7 @@
         <value xml:lang="fr">Erreur concernant le mot de passe: ${errorMessage}.</value>
         <value xml:lang="it">Errore accesso password:: ${errorMessage}.</value>
         <value xml:lang="ja">パスワードアクセスエラー: ${errorMessage}</value>
+        <value xml:lang="ko">비밀번호 접근 오류: ${errorMessage}.</value>
         <value xml:lang="nl">Fout bij toegang verkrijgen tot wachtwoord: ${errorMessage}.</value>
         <value xml:lang="pt-BR">Erro ao acessar a senha: $ {errorMessage}.</value>
         <value xml:lang="ro">Eroare acces parola:${errorMessage}.</value>
@@ -58,6 +63,7 @@
         <value xml:lang="fr">Erreur lors de l'accès à l'historique des mots de passe : ${errorMessage}.</value>
         <value xml:lang="it">Errore di accesso alla storia dei cambi password: ${errorMessage}.</value>
         <value xml:lang="ja">パスワード履歴アクセスエラー: ${errorMessage}</value>
+        <value xml:lang="ko">비밀번호 변경 이력 접근 오류: ${errorMessage}.</value>
         <value xml:lang="nl">Fout bij toegang verkrijgen tot wachtwoord wijzigingsgeschiedenis: ${errorMessage}.</value>
         <value xml:lang="pt-BR">Erro ao acessar o histórico de alteração de senha: $ {errorMessage}.</value>
         <value xml:lang="ru">Ошибка доступа к паролю меняющему историю: $(errorMessage)</value>
@@ -72,6 +78,7 @@
         <value xml:lang="fr">Erreur survenue pendant l'enregistrement du nouveau mot de passe, le courriel que vous allez recevoir ne comportera pas le mot de passe correct, votre ancien mot de passe est toujours valide: ${errorMessage}.</value>
         <value xml:lang="it">Errore nel salvataggio della nuova password, l'email che riceverai non ha una password corretta, la tua vecchia password è ancora valida: ${errorMessage}.</value>
         <value xml:lang="ja">パスワードの保存時にエラーが発生しました。あなたが受けとったEメールに記載されたパスワードは正しくありません。前回のパスワードが有効です: ${errorMessage}</value>
+        <value xml:lang="ko">새 비밀번호 저장 중 오류가 발생했습니다. 수신한 이메일에는 올바른 비밀번호가 포함되지 않으며, 기존 비밀번호가 계속 사용됩니다: ${errorMessage}.</value>
         <value xml:lang="nl">Fout bij het opslaan van het nieuwe wachtwoord, de email die u zal ontvangen bevat niet het correcte wachtwoord, uw oude wachtwoord is nog geldig: ${errorMessage}.</value>
         <value xml:lang="pt-BR">Erro ao salvar a nova senha, o e-mail que você recebe não vai ter a senha correta, sua senha antiga ainda está sendo usada: $ {errorMessage}.</value>
         <value xml:lang="ru">Ошибка сохранения нового пароля, полученное вами сообщение будет содержать неверный пароль, по прежнему используется ваш старый пароль: ${errorMessage}.</value>
@@ -86,6 +93,7 @@
         <value xml:lang="fr">Erreur : impossible d'envoyer le mot de passe par courriel. Merci de réessayer ultérieurement ou de contacter votre service commercial.</value>
         <value xml:lang="it">Errore: non è possibile mandare la password per e-mail. Riprovare più tardi o contattare il servizio clienti.</value>
         <value xml:lang="ja">エラーが発生しました: パスワードをEメールで送信することができません。後で再度実行するかカスタマサービスに連絡してください。</value>
+        <value xml:lang="ko">오류가 발생했습니다: 비밀번호를 이메일로 전송할 수 없습니다. 나중에 다시 시도하거나 고객 서비스에 문의하십시오.</value>
         <value xml:lang="nl">Fout: het nieuwe wachtwoord kan niet gemaild worden. Probeert u het later a.u.b. of neem contact op met de klantenservice.</value>
         <value xml:lang="pt-BR">Ocorreu um erro: não foi possível enviar a senha. Por favor, tente novamente mais tarde ou contate o serviço ao cliente.</value>
         <value xml:lang="ro">Eroare aparuta: nu este posibila trimiterea parolei e-mail.Va rugam  incercati mai tarziu sau contactati serviciul clienti. loginevents.error_saving_new_password_email_not_correct_password=Eroare la  salvarea noii parole, e-mail-ul la care tu vei primi mesate nu are o parola corecta, vechia parola este deja folosita: ${errorMessage}.</value>
@@ -101,6 +109,7 @@
         <value xml:lang="fr">Erreur : impossible d'envoyer le mot de passe par courriel. Merci de réessayer ultérieurement ou de contacter votre service commercial. (erreur: ${errorMessage}).</value>
         <value xml:lang="it">Errore: non è possibile mandare la password per e-mail. Riprovare più tardi o contattare il servizio clienti. (errore: ${errorMessage})</value>
         <value xml:lang="ja">エラーが発生しました: パスワードをEメールで送信することができません。後で再度実行するかカスタマサービスに連絡してください。(エラー: ${errorMessage})</value>
+        <value xml:lang="ko">오류가 발생했습니다: 비밀번호를 이메일로 전송할 수 없습니다. 나중에 다시 시도하거나 고객 서비스에 문의하십시오. (오류: ${errorMessage}).</value>
         <value xml:lang="nl">Fout: het nieuwe wachtwoord kan niet gemaild worden. Probeert u het later a.u.b. of neem contact op met de klantenservice.(fout is ${errorMessage}).</value>
         <value xml:lang="pt-BR">Ocorreu um erro: não foi possível enviar a senha. Por favor, tente novamente mais tarde ou contate o serviço ao cliente. (Erro foi: $ {errorMessage}).</value>
         <value xml:lang="ro">Eroare aparuta: nu este posibila trimiterea parolei e-mail.Va rugam  incercati mai tarziu sau contactati serviciul clienti.(eroarea era: ${errorMessage}).</value>
@@ -116,6 +125,7 @@
         <value xml:lang="fr">${errorMessage}</value>
         <value xml:lang="it">${errorMessage}</value>
         <value xml:lang="ja">${errorMessage}</value>
+        <value xml:lang="ko">${errorMessage}</value>
         <value xml:lang="nl">${errorMessage}</value>
         <value xml:lang="pt-BR">${errorMessage}</value>
         <value xml:lang="ro">${errorMessage}</value>
@@ -127,92 +137,111 @@
     <property key="loginevents.impersonate_yourself">
         <value xml:lang="en">You can't impersonate yourself ... What are you trying to do ?</value>
         <value xml:lang="fr">Vous ne pouvez pas vous incarner vous même ... Qu'essayez-vous donc de faire ?</value>
+        <value xml:lang="ko">본인 계정으로 가장할 수 없습니다. 무엇을 하려는 것입니까?</value>
     </property>
     <property key="loginevents.impersonate_notEnoughPermission">
         <value xml:lang="en">You cannot impersonate a login with more permission than you have : ${missingPermissions}</value>
         <value xml:lang="fr">Vous ne pouvez pas incarner un utilisateur avec un niveau de permission supérieur au vôtre : ${missingPermissions}</value>
+        <value xml:lang="ko">보유 권한보다 높은 권한을 가진 로그인으로 가장할 수 없습니다: ${missingPermissions}</value>
     </property>
     <property key="loginevents.impersonate_notAdmin">
         <value xml:lang="en">You cannot impersonate a login with ADMIN permission</value>
         <value xml:lang="fr">Vous ne pouvez pas incarner un utilisateur avec un niveau de permission ADMIN</value>
+        <value xml:lang="ko">ADMIN 권한이 있는 로그인으로 가장할 수 없습니다.</value>
     </property>
     <property key="loginevents.impersonation_disabled">
         <value xml:lang="en">Impersonation feature is disabled, please check security configuration</value>
         <value xml:lang="fr">La fonctionnalité d'incarnation est désactivée, merci de vérifier la configuration sécurité</value>
+        <value xml:lang="ko">가장 기능이 비활성화되어 있습니다. 보안 구성을 확인하십시오.</value>
     </property>
     <property key="loginevents.impersonation_in_process">
         <value xml:lang="en">Impersonation of your user is in process by ${originUserLoginId}</value>
         <value xml:lang="fr">Incarnation de votre utilisateur en cours par ${originUserLoginId}</value>
+        <value xml:lang="ko">${originUserLoginId}에 의해 사용자 가장이 진행 중입니다.</value>
     </property>
     <property key="loginevents.mfa_factor_required_for_password_change">
         <value xml:lang="en">Complete a recent multi-factor sign-in before changing your password.</value>
         <value xml:lang="fr">Terminez une connexion multifacteur récente avant de changer votre mot de passe.</value>
         <value xml:lang="hi-IN">अपना पासवर्ड बदलने से पहले हाल ही में मल्टी-फैक्टर साइन-इन पूरा करें।</value>
+        <value xml:lang="ko">비밀번호를 변경하기 전에 최근 다중 인증 로그인을 완료하십시오.</value>
     </property>
     <property key="loginevents.mfa_administrative_reset_requires_permission_and_reason">
         <value xml:lang="en">A privileged, reasoned recovery is required to change the password for an account enforcing multi-factor authentication.</value>
         <value xml:lang="fr">Une récupération privilégiée et justifiée est requise pour changer le mot de passe d'un compte appliquant l'authentification multifacteur.</value>
         <value xml:lang="hi-IN">मल्टी-फैक्टर प्रमाणीकरण लागू करने वाले खाते का पासवर्ड बदलने के लिए एक विशेषाधिकार प्राप्त, कारण-सहित रिकवरी आवश्यक है।</value>
+        <value xml:lang="ko">다중 인증이 적용된 계정의 비밀번호를 변경하려면 권한과 사유가 있는 복구 절차가 필요합니다.</value>
     </property>
     <property key="mfanotificationservices.security_alert_greeting">
         <value xml:lang="en">Hello,</value>
         <value xml:lang="fr">Bonjour,</value>
         <value xml:lang="hi-IN">नमस्ते,</value>
+        <value xml:lang="ko">안녕하세요,</value>
     </property>
     <property key="mfanotificationservices.security_alert_time_line">
         <value xml:lang="en">Time: ${eventTime}</value>
         <value xml:lang="fr">Heure : ${eventTime}</value>
         <value xml:lang="hi-IN">समय: ${eventTime}</value>
+        <value xml:lang="ko">시간: ${eventTime}</value>
     </property>
     <property key="mfanotificationservices.security_alert_footer">
         <value xml:lang="en">If you did not perform or authorize this action, please contact your system administrator immediately.</value>
         <value xml:lang="fr">Si vous n'avez pas effectué ou autorisé cette action, veuillez contacter immédiatement votre administrateur système.</value>
         <value xml:lang="hi-IN">यदि आपने यह कार्रवाई नहीं की है या इसे अधिकृत नहीं किया है, तो कृपया तुरंत अपने सिस्टम व्यवस्थापक से संपर्क करें।</value>
+        <value xml:lang="ko">이 작업을 수행하거나 승인하지 않은 경우 즉시 시스템 관리자에게 문의하십시오.</value>
     </property>
     <property key="mfanotificationservices.security_alert_signature">
         <value xml:lang="en">Apache OFBiz Security</value>
         <value xml:lang="fr">Sécurité Apache OFBiz</value>
         <value xml:lang="hi-IN">Apache OFBiz सुरक्षा</value>
+        <value xml:lang="ko">Apache OFBiz 보안</value>
     </property>
     <property key="mfanotificationservices.mfa_enroll_subject">
         <value xml:lang="en">[Security Alert] Multi-factor authentication method added</value>
         <value xml:lang="fr">[Alerte de sécurité] Méthode d'authentification multifacteur ajoutée</value>
         <value xml:lang="hi-IN">[सुरक्षा अलर्ट] मल्टी-फैक्टर प्रमाणीकरण विधि जोड़ी गई</value>
+        <value xml:lang="ko">[보안 알림] 다중 인증 수단 추가</value>
     </property>
     <property key="mfanotificationservices.mfa_enroll_body">
         <value xml:lang="en">A new multi-factor authentication factor (${factorType}) was enrolled for your account [${userLoginId}].</value>
         <value xml:lang="fr">Un nouveau facteur d'authentification multifacteur (${factorType}) a été ajouté à votre compte [${userLoginId}].</value>
         <value xml:lang="hi-IN">आपके खाते [${userLoginId}] के लिए एक नया मल्टी-फैक्टर प्रमाणीकरण फैक्टर (${factorType}) नामांकित किया गया है।</value>
+        <value xml:lang="ko">계정 [${userLoginId}]에 새 다중 인증 수단(${factorType})이 등록되었습니다.</value>
     </property>
     <property key="mfanotificationservices.mfa_factor_revoked_subject">
         <value xml:lang="en">[Security Alert] Multi-factor authentication method revoked</value>
         <value xml:lang="fr">[Alerte de sécurité] Méthode d'authentification multifacteur révoquée</value>
         <value xml:lang="hi-IN">[सुरक्षा अलर्ट] मल्टी-फैक्टर प्रमाणीकरण विधि निरस्त की गई</value>
+        <value xml:lang="ko">[보안 알림] 다중 인증 수단 해제</value>
     </property>
     <property key="mfanotificationservices.mfa_factor_revoked_body">
         <value xml:lang="en">A multi-factor authentication factor was removed from your account [${userLoginId}].</value>
         <value xml:lang="fr">Un facteur d'authentification multifacteur a été supprimé de votre compte [${userLoginId}].</value>
         <value xml:lang="hi-IN">आपके खाते [${userLoginId}] से एक मल्टी-फैक्टर प्रमाणीकरण फैक्टर हटा दिया गया है।</value>
+        <value xml:lang="ko">계정 [${userLoginId}]에서 다중 인증 수단이 제거되었습니다.</value>
     </property>
     <property key="mfanotificationservices.mfa_factor_revoked_reason_line">
         <value xml:lang="en">Reason: ${reason}</value>
         <value xml:lang="fr">Motif : ${reason}</value>
         <value xml:lang="hi-IN">कारण: ${reason}</value>
+        <value xml:lang="ko">사유: ${reason}</value>
     </property>
     <property key="mfanotificationservices.mfa_factor_revoked_by_admin_line">
         <value xml:lang="en">Revoked by Administrator: ${actorUserLoginId}</value>
         <value xml:lang="fr">Révoqué par l'administrateur : ${actorUserLoginId}</value>
         <value xml:lang="hi-IN">व्यवस्थापक द्वारा निरस्त: ${actorUserLoginId}</value>
+        <value xml:lang="ko">관리자 해제: ${actorUserLoginId}</value>
     </property>
     <property key="mfanotificationservices.login_committed_subject">
         <value xml:lang="en">[Security Alert] Successful sign-in with multi-factor authentication</value>
         <value xml:lang="fr">[Alerte de sécurité] Connexion réussie avec authentification multifacteur</value>
         <value xml:lang="hi-IN">[सुरक्षा अलर्ट] मल्टी-फैक्टर प्रमाणीकरण के साथ सफल साइन-इन</value>
+        <value xml:lang="ko">[보안 알림] 다중 인증 로그인 성공</value>
     </property>
     <property key="mfanotificationservices.login_committed_body">
         <value xml:lang="en">A successful sign-in with multi-factor authentication (${factorType}) was completed for your account [${userLoginId}].</value>
         <value xml:lang="fr">Une connexion réussie avec authentification multifacteur (${factorType}) a été effectuée pour votre compte [${userLoginId}].</value>
         <value xml:lang="hi-IN">आपके खाते [${userLoginId}] के लिए मल्टी-फैक्टर प्रमाणीकरण (${factorType}) के साथ एक सफल साइन-इन पूरा हुआ है।</value>
+        <value xml:lang="ko">계정 [${userLoginId}]에 대해 다중 인증(${factorType}) 로그인에 성공했습니다.</value>
     </property>
     <property key="loginevents.new_password_createdandsent_check_email">
         <value xml:lang="de">Ein neues Passwort wurde erzeugt und Ihnen per E-Mail zugeschickt. Überprüfen Sie bitte Ihren E-Mail-Eingang.</value>
@@ -221,6 +250,7 @@
         <value xml:lang="fr">Un nouveau mot de passe a été crée et envoyé. Merci de vérifier votre courriel.</value>
         <value xml:lang="it">Una nuova password è stata creata ed inviata. Controlla le email.</value>
         <value xml:lang="ja">新しいパスワードを送信しました。Eメールを確認してください。</value>
+        <value xml:lang="ko">새 비밀번호가 생성되어 전송되었습니다. 이메일을 확인하십시오.</value>
         <value xml:lang="nl">Er is een nieuw wachtwoord naar uw emailadres verzonden.</value>
         <value xml:lang="pt-BR">Uma nova senha foi criada e enviada para você. Por favor, verifique seu e-mail.</value>
         <value xml:lang="ro">Ti-a fost creata si trimisa  o noua parola. Te rugam sa controlezi posta ta Email.</value>
@@ -236,6 +266,7 @@
         <value xml:lang="fr">Votre nouveau mot de passe vous a été envoyé. Merci de vérifier votre courriel.</value>
         <value xml:lang="it">La tua password ti è stata inviata. Controlla le email.</value>
         <value xml:lang="ja">パスワードを送信しました。Eメールを確認してください。</value>
+        <value xml:lang="ko">비밀번호가 전송되었습니다. 이메일을 확인하십시오.</value>
         <value xml:lang="nl">Er is een nieuw wachtwoord naar uw emailadres verzonden.</value>
         <value xml:lang="pt-BR">Sua senha foi enviada para você. Por favor, verifique seu e-mail.</value>
         <value xml:lang="ro">Parola ta a fost trimisa. Te rugam s controlezi posta Email.</value>
@@ -251,6 +282,7 @@
         <value xml:lang="fr">Aucune spécification de mot de passé n'a été spécifiée, essayez de le recevoir par courriel.</value>
         <value xml:lang="it">Nessun suggerimento password è stato specificato, provare a richiedere l'invio della password per e-mail.</value>
         <value xml:lang="ja">パスワードのヒントが登録されていません。かわりにEメールで送信されるパスワードを試してください。</value>
+        <value xml:lang="ko">비밀번호 힌트가 지정되지 않았습니다. 대신 비밀번호 이메일 전송을 시도하십시오.</value>
         <value xml:lang="nl">Er is geen wachtwoord hint opgegeven, u kunt proberen een nieuw wachtwoord via de email op te vragen.</value>
         <value xml:lang="pt-BR">Não foi especificado dica de senha, tente enviar a senha por e-mail em seu lugar.</value>
         <value xml:lang="ro">Nu a fost specificat nici-un sugeriment pentru parola, Va rugam contactati serviciul clienti.</value>
@@ -266,6 +298,7 @@
         <value xml:lang="fr">Pas d'adresse courriel créée, merci de contacter votre service commercial.</value>
         <value xml:lang="it">Indirizzo email primario non impostato, prego contattare il servizio clienti.</value>
         <value xml:lang="ja">Eメールアドレスが設定されていません。カスタマサービスに連絡してください。</value>
+        <value xml:lang="ko">기본 이메일 주소가 설정되지 않았습니다. 고객 서비스에 문의하십시오.</value>
         <value xml:lang="nl">Er is geen primair emailadres ingesteld, neem a.u.b. contact op met de klantenservice.</value>
         <value xml:lang="pt-BR">Nenhum endereço de email principal foi definida, por favor entre em contato com o serviço de atendimento ao cliente.</value>
         <value xml:lang="ro">Nici-o Adresa Primara Email a fost inregistrata, Va rugam contactati serviciul clienti.</value>
@@ -277,10 +310,12 @@
     <property key="loginevents.origin_username_is_present">
         <value xml:lang="en">You already have an impersonation in process. Please leave it before continue</value>
         <value xml:lang="fr">Vous avez déjà une incarnation en cours, veuillez mettre fin à celle-ci avant de continuer</value>
+        <value xml:lang="ko">이미 가장 세션이 진행 중입니다. 계속하기 전에 먼저 종료하십시오.</value>
     </property>
     <property key="loginevents.password_expiration_alert">
         <value xml:lang="en">Alert: Your password will expire on ${passwordExpirationDate}. Update password before it expired.</value>
         <value xml:lang="fr">Votre mot de passe va expirer le ${passwordExpirationDate}, modifiez le avant.</value>
+        <value xml:lang="ko">알림: 비밀번호가 ${passwordExpirationDate}에 만료됩니다. 만료되기 전에 비밀번호를 수정하십시오.</value>
         <value xml:lang="ru">Уведомление: Твой пароль будет действителен на ${passwordExpirationDate}. Поменяйте пароль перед тем как его срок годности пройдет. </value>
         <value xml:lang="zh">注意：您的密码将在${passwordExpirationDate}过期，请在这之前更改密码。</value>
         <value xml:lang="zh-CN">注意：您的密码将在${passwordExpirationDate}过期，请在这之前更改密码。</value>
@@ -289,6 +324,7 @@
     <property key="loginevents.password_expired_message">
         <value xml:lang="en">Alert: Your password expired on ${passwordExpirationDate}. Update your password.</value>
         <value xml:lang="fr">Votre mot de passe a expiré le  ${passwordExpirationDate}, modifiez le.</value>
+        <value xml:lang="ko">알림: 비밀번호가 ${passwordExpirationDate}에 만료되었습니다. 비밀번호를 수정하십시오.</value>
         <value xml:lang="ru">Уведомление: Твой пароль истек на ${passwordExpirationDate}. </value>
         <value xml:lang="zh">您的密码已于${passwordExpirationDate}过期，请更改密码。</value>
         <value xml:lang="zh-CN">您的密码已于${passwordExpirationDate}过期，请更改密码。</value>
@@ -301,6 +337,7 @@
         <value xml:lang="fr">La description du mot de passe est: ${passwordHint}.</value>
         <value xml:lang="it">Il suggerimento password è: ${passwordHint}.</value>
         <value xml:lang="ja">パスワードヒント: ${passwordHint}</value>
+        <value xml:lang="ko">비밀번호 힌트: ${passwordHint}.</value>
         <value xml:lang="nl">Uw wachtwoord hint is: ${passwordHint}.</value>
         <value xml:lang="pt-BR">A dica de senha é: ${passwordHint}.</value>
         <value xml:lang="ro">Sugerimentul Parolei este: ${passwordHint}.</value>
@@ -316,6 +353,7 @@
         <value xml:lang="fr">Votre mot de passe a été changé avec succès</value>
         <value xml:lang="it">La password è stata cambiata con successo</value>
         <value xml:lang="ja">パスワードが変更されました。</value>
+        <value xml:lang="ko">비밀번호가 성공적으로 변경되었습니다.</value>
         <value xml:lang="nl">Uw wachtwoord is aangepast</value>
         <value xml:lang="pt-BR">Sua senha foi alterada com sucesso</value>
         <value xml:lang="ru">Твой пароль был успешно изменен</value>
@@ -329,6 +367,7 @@
         <value xml:lang="fr">Le mot de passe était vide, SVP recommencez.</value>
         <value xml:lang="it">La password è vuota, prego inserirla di nuovo.</value>
         <value xml:lang="ja">パスワードが入力されていません、入力してください。</value>
+        <value xml:lang="ko">비밀번호가 입력되지 않았습니다. 다시 입력하십시오.</value>
         <value xml:lang="nl">Het wachtwoord is leeg, toets a.u.b. opnieuw in.</value>
         <value xml:lang="pt-BR">Senha foi não foi re-inserida</value>
         <value xml:lang="ro">Parola este goala, va rugam re-introduceti.</value>
@@ -344,6 +383,7 @@
         <value xml:lang="fr">Problèmes avec la connexion, merci de contacter votre service commercial.</value>
         <value xml:lang="it">Problemi con la configurazione; per favore contattare il servizio clienti.</value>
         <value xml:lang="ja">設定時にエラーが発生しました。カスタマサービスに連絡してください。</value>
+        <value xml:lang="ko">구성에 문제가 발생했습니다. 고객 서비스에 문의하십시오.</value>
         <value xml:lang="nl">Er is een probleem opgetreden met de configuratie. Neem a.u.b. contact op met de klantenservice.</value>
         <value xml:lang="pt-BR">Problemas com a configuração, por favor entre em contato com o serviço de atendimento ao cliente.</value>
         <value xml:lang="ro">Probleme la configurare; Va rugam contactati serviciul clienti.</value>
@@ -357,6 +397,7 @@
         <value xml:lang="es">No puede conectarse con esta organización</value>
         <value xml:lang="fr">Vous ne pouvez pas vous connecter avec cet identifiant sur cette instance</value>
         <value xml:lang="ja">このテナントは使用できません。</value>
+        <value xml:lang="ko">이 테넌트에 로그인할 수 없습니다.</value>
         <value xml:lang="pt-BR">Você não pode acessar este inquilino</value>
         <value xml:lang="ru">Ты не можешь зайти под этим логином</value>
         <value xml:lang="zh">你不能登录到这个承租人</value>
@@ -369,6 +410,7 @@
         <value xml:lang="fr">Impossible de se connecter à cette application.</value>
         <value xml:lang="it">L'autenticazione per questa applicazione non è stata completata (permessi non sufficienti).</value>
         <value xml:lang="ja">このアプリケーションは使用できません。</value>
+        <value xml:lang="ko">이 애플리케이션에 로그인할 수 없습니다.</value>
         <value xml:lang="nl">Het inloggen kan niet voltooid worden (niet bevoegd)</value>
         <value xml:lang="pt-BR">Você não pode efetuar o login no aplicativo</value>
         <value xml:lang="ro">Autentificarea acestei aplicatii nu a fost completata (drepturi insuficiente).</value>
@@ -384,6 +426,7 @@
         <value xml:lang="fr">L'utilisateur est déjà connecté.</value>
         <value xml:lang="it">L'utente è già autenticato.</value>
         <value xml:lang="ja">このユーザはすでにログインしています。</value>
+        <value xml:lang="ko">이 사용자는 이미 로그인되어 있습니다.</value>
         <value xml:lang="nl">Deze gebruiker is al ingelogd.</value>
         <value xml:lang="pt-BR">Este usuário já se registrou.</value>
         <value xml:lang="ro">Acest utilizator este deja logat.</value>
@@ -399,6 +442,7 @@
         <value xml:lang="fr">Le nom d'utilisateur est inconnu, entrez le de nouveau, SVP.</value>
         <value xml:lang="it">L'utente non è stato trovato, prego inserirlo di nuovo.</value>
         <value xml:lang="ja">ユーザ名は見つかりません、再度入力してください。</value>
+        <value xml:lang="ko">사용자 계정을 찾을 수 없습니다. 다시 입력하십시오.</value>
         <value xml:lang="nl">De gebruikersnaam is niet gevonden, toets a.u.b. opnieuw in.</value>
         <value xml:lang="pt-BR">O nome de usuário não foi encontrado, por favor tente novamente.</value>
         <value xml:lang="ro">Nume Utilizator nu a fost gasit, va rugam reintroduceti.</value>
@@ -414,6 +458,7 @@
         <value xml:lang="fr">Le nom d'utilisateur est vide, taper le de nouveau SVP.</value>
         <value xml:lang="it">L'utente è vuoto, prego inserirlo di nuovo.</value>
         <value xml:lang="ja">ユーザ名が入力されていません、再度入力してください。</value>
+        <value xml:lang="ko">사용자 계정이 입력되지 않았습니다. 다시 입력하십시오.</value>
         <value xml:lang="nl">De gebruikersnaam is leeg, toets a.u.b. opnieuw in.</value>
         <value xml:lang="pt-BR">Nome de usuário vazio, por favor tente novamente</value>
         <value xml:lang="ro">Nume Utilizator este gol, va rugam reintroduceti.</value>
@@ -429,6 +474,7 @@
         <value xml:lang="fr">Le nouveau mot de passe manque</value>
         <value xml:lang="it">La nuova password è mancante.</value>
         <value xml:lang="ja">新しいパスワードが正しくありません。</value>
+        <value xml:lang="ko">새 비밀번호가 누락되었습니다.</value>
         <value xml:lang="nl">Het nieuwe wachtwoord is leeg</value>
         <value xml:lang="pt-BR">A Nova senha está faltando.</value>
         <value xml:lang="ro">Noua Parola lipseste.</value>
@@ -444,6 +490,7 @@
         <value xml:lang="fr">La vérification du nouveau mot de passe manque</value>
         <value xml:lang="it">La verifica della nuova password è mancante</value>
         <value xml:lang="ja">新しいパスワード(確認)が正しくありません。</value>
+        <value xml:lang="ko">새 비밀번호 확인이 누락되었습니다.</value>
         <value xml:lang="nl">Nieuw verificatie wachtwoord is leeg</value>
         <value xml:lang="pt-BR">A verificação da Nova Senha está faltando</value>
         <value xml:lang="ro">Lipseste Parola de verificare.</value>
@@ -459,6 +506,7 @@
         <value xml:lang="fr">L'ancien mot de passe manque</value>
         <value xml:lang="it">La vecchia password è mancante.</value>
         <value xml:lang="ja">現在のパスワードが正しくありません。</value>
+        <value xml:lang="ko">기존 비밀번호가 누락되었습니다.</value>
         <value xml:lang="nl">Het oude wachtwoord is leeg</value>
         <value xml:lang="pt-BR">A Senha (antiga) está ausente.</value>
         <value xml:lang="ro">Vechea Parola lipseste.</value>
@@ -474,6 +522,7 @@
         <value xml:lang="fr">Le nouveau mot de passe ne correspond pas à la vérification de ce nouveau mot de passe</value>
         <value xml:lang="it">La nuova password non è ugugale alla password di verifica</value>
         <value xml:lang="ja">新しいパスワードがパスワード(確認)と異なります。</value>
+        <value xml:lang="ko">새 비밀번호와 비밀번호 확인이 일치하지 않습니다.</value>
         <value xml:lang="nl">Het nieuwe wachtwoord komt niet overeen met het verificatie wachtwoord</value>
         <value xml:lang="pt-BR">New Password não é igual À Confirmação de senha</value>
         <value xml:lang="ro">Noua Parola nu este egala cu  Parola de Verificare</value>
@@ -489,6 +538,7 @@
         <value xml:lang="fr">Mot de passe mis à jour.</value>
         <value xml:lang="it">Password aggiornta con successo.</value>
         <value xml:lang="ja">パスワードが更新されました。</value>
+        <value xml:lang="ko">비밀번호가 성공적으로 수정되었습니다.</value>
         <value xml:lang="nl">Wachtwoord met succes veranderd.</value>
         <value xml:lang="pt-BR">Senha atualizada com sucesso.</value>
         <value xml:lang="ro">Parola actualizata cu succes.</value>
@@ -504,6 +554,7 @@
         <value xml:lang="fr">Le compte de l'utilisateur "${username}" a été neutralisé.</value>
         <value xml:lang="it">L'utente "${username}" è stato disabilitato</value>
         <value xml:lang="ja">ユーザ名 "${username}" が無効になりました。</value>
+        <value xml:lang="ko">사용자 계정 ID "${username}"의 계정이 비활성화되었습니다.</value>
         <value xml:lang="nl">De gebruikersnaam: "${username}" is geblokkeerd.</value>
         <value xml:lang="pt-BR">A conta de logon user id "$ {nome}" foi desativada.</value>
         <value xml:lang="ro">Utilizatorul "${username}" a fost dezactivat.</value>
@@ -519,6 +570,7 @@
         <value xml:lang="fr">Impossible de changer le mot de passe (erreur de lecture) : ${errormessage}.</value>
         <value xml:lang="it">Non è possibile cambiare la password (lettura fallita): ${errorMessage}.</value>
         <value xml:lang="ja">パスワードが変更できません (読取エラー): ${errorMessage}</value>
+        <value xml:lang="ko">비밀번호를 변경할 수 없습니다(읽기 실패): ${errorMessage}.</value>
         <value xml:lang="nl">Het wachtwoord kan niet veranderd worden (leesfout): ${errorMessage}.</value>
         <value xml:lang="pt-BR">Não foi possível alterar a senha (falha de leitura): $ {errorMessage}.</value>
         <value xml:lang="ro">Nu este posibila schimbiarea parolei (citare falita): ${errorMessage}.</value>
@@ -534,6 +586,7 @@
         <value xml:lang="fr">Impossible de changer le mot de passe, l'identifiant de connexion "${userLoginId}" n'existe pas.</value>
         <value xml:lang="it">Non è possibile cambiare la password, l'utente "${userLoginId}" non esiste.</value>
         <value xml:lang="ja">パスワードが変更できません、ユーザ名 "${userLoginId}" は存在しません。</value>
+        <value xml:lang="ko">비밀번호를 변경할 수 없습니다. ID "${userLoginId}"의 User Login이 존재하지 않습니다.</value>
         <value xml:lang="nl">Het wachtwoord kan niet veranderd worden. De gebruikersnaam met "${userLoginId}" bestaat niet.</value>
         <value xml:lang="pt-BR">Não foi possível alterar a senha, UserLogin com ID "$ {userLoginId}" não existe.</value>
         <value xml:lang="ro">Nu este  posibila schimbarea parolei, Cod Utilizator "${userLoginId}" inexistent.</value>
@@ -549,6 +602,7 @@
         <value xml:lang="fr">Impossible de changer le mot de passe (erreur d'écriture) : ${errormessage}.\r\n</value>
         <value xml:lang="it">Non è possibile cambiare la password (scrittura fallita): ${errorMessage}.</value>
         <value xml:lang="ja">パスワードが変更できません (書込エラー): ${errorMessage}</value>
+        <value xml:lang="ko">비밀번호를 변경할 수 없습니다(쓰기 실패): ${errorMessage}.</value>
         <value xml:lang="nl">Het wachtwoord kan niet veranderd worden. (schrijffout): ${errorMessage}.</value>
         <value xml:lang="pt-BR">Não foi possível alterar a senha (falha de escrita): $ {errorMessage}.</value>
         <value xml:lang="ro">Nu este posibila schimbarea parolei (scriere falita): ${errorMessage}.</value>
@@ -564,6 +618,7 @@
         <value xml:lang="fr">Impossible de créer l'utilisateur (erreur de lecture) : ${errormessage}.</value>
         <value xml:lang="it">Non è possibile creare l'utente (lettura fallita): ${errorMessage}.</value>
         <value xml:lang="ja">ユーザが作成できません (読取エラー): ${errorMessage}</value>
+        <value xml:lang="ko">로그인 사용자를 생성할 수 없습니다(읽기 실패): ${errorMessage}.</value>
         <value xml:lang="nl">De gebruikersnaam kan niet worden aangemaakt. (leesfout): ${errorMessage}.</value>
         <value xml:lang="pt-BR">Não foi possível criar o login do usuário (falha de leitura): $ {errorMessage}.</value>
         <value xml:lang="ro">Nu este posibila crearea utilizatorului(citare falita): ${errorMessage}.</value>
@@ -579,6 +634,7 @@
         <value xml:lang="fr">Impossible de créer l'utilisateur "${userLoginId}", il existe déjà.</value>
         <value xml:lang="it">Non è possibile creare l'utente "${userLoginId}", già esistente.</value>
         <value xml:lang="ja">ユーザが作成できません: ユーザ名 "${userLoginId}" はすでに存在します。</value>
+        <value xml:lang="ko">로그인 사용자를 생성할 수 없습니다: ID "${userLoginId}"의 사용자가 이미 존재합니다.</value>
         <value xml:lang="nl">De gebruikersnaam kan niet worden aangemaakt: de gebruikersnaam "${userLoginId}" bestaat al.</value>
         <value xml:lang="pt-BR">Não foi possível criar login do usuário: usuário com ID "$ {userLoginId}", o mesmo já existe.</value>
         <value xml:lang="ro">Nu este posibila crearea utilizatorului: Cod cu "${userLoginId}" deja existent.</value>
@@ -594,6 +650,7 @@
         <value xml:lang="fr">Impossible de créer l'utilisateur (erreur d'écriture) : ${errormessage}.</value>
         <value xml:lang="it">Non è possibile creare l'utente (scrittura fallita): ${errorMessage}.</value>
         <value xml:lang="ja">ユーザが作成できません (書込エラー): ${errorMessage}</value>
+        <value xml:lang="ko">로그인 사용자를 생성할 수 없습니다(쓰기 실패): ${errorMessage}.</value>
         <value xml:lang="nl">De gebruikersnaam kan niet worden aangemaakt (schrijffout): ${errorMessage}.</value>
         <value xml:lang="pt-BR">Não foi possível criar login de usuário (falha de escrita): $ {errorMessage}.</value>
         <value xml:lang="ro">Nu este posibila crearea utilizatorului (scriere falita): ${errorMessage}.</value>
@@ -609,6 +666,7 @@
         <value xml:lang="fr">Impossible d'annuler l'ancien compte utilisateur (erreur d'écriture) : ${errorMessage}.</value>
         <value xml:lang="it">Non è possibile disabilitare l'utente (scrittura fallita): ${errorMessage}.</value>
         <value xml:lang="ja">ユーザを無効にできません (書込エラー): ${errorMessage}</value>
+        <value xml:lang="ko">기존 로그인 사용자를 비활성화할 수 없습니다(쓰기 실패): ${errorMessage}.</value>
         <value xml:lang="nl">De oude gebruikersnaam kan niet geblokkeerd worden (schrijffout): ${errorMessage}.</value>
         <value xml:lang="pt-BR">Não foi possível desabilitar o login de usuário antigo (falha de escrita): $ {errorMessage}.</value>
         <value xml:lang="ro">Nu este posibila dezactivarea vechiului utilizator (scriere falita): ${errorMessage}.</value>
@@ -624,6 +682,7 @@
         <value xml:lang="fr">L'authentification LDAP a échouée.</value>
         <value xml:lang="it">Autenticazione LDAP fallita.</value>
         <value xml:lang="ja">LDAP認証に失敗しました。</value>
+        <value xml:lang="ko">LDAP 인증에 실패했습니다.</value>
         <value xml:lang="nl">LDAP authenticatie mislukt.</value>
         <value xml:lang="pt-BR">Autenticação LDAP falhou.</value>
         <value xml:lang="ru">LDAP аутентификация прервана.</value>
@@ -637,6 +696,7 @@
         <value xml:lang="fr">Vous devez être connecté et avoir l'autorisation de créer un compte utilisateur avec une réf. d'acteur d'un acteur qui existe déjà.</value>
         <value xml:lang="it">Devi autenticarti ed avere i permessi per creare un'utente con un codice soggetto già esistente.</value>
         <value xml:lang="ja">既存の取引先にユーザを追加する場合は権限のあるユーザでログインが必要です。</value>
+        <value xml:lang="ko">이미 존재하는 관계자의 관계자 ID로 사용자 계정을 생성하려면 로그인되어 있어야 하며 해당 권한이 있어야 합니다.</value>
         <value xml:lang="nl">U moet ingelogd zijn en toegang hebben om een gebruikersnaam en relatie ID aan te maken voor een reeds bestaande relatie.</value>
         <value xml:lang="pt-BR">Você deve estar logado e ter permissão para criar um login de usuário com uma identificação do participante para um participante que já existe.</value>
         <value xml:lang="ro">Trebbie sa te autentifici si sa ai dreptul sa creezi un utilizator cu Cod subiect pentru un subiect deja existent.</value>
@@ -652,6 +712,7 @@
         <value xml:lang="fr">Vous devez être connecté et avoir l'autorisation de créer un compte utilisateur avec une réf. d'acteur d'un acteur qui existe déjà.</value>
         <value xml:lang="it">Devi autenticarti ed avere i permessi per creare un'utente con un codice soggetto già esistente.</value>
         <value xml:lang="ja">既存の取引先にユーザを追加する場合は権限のあるユーザでログインが必要です。</value>
+        <value xml:lang="ko">기존 관계자에 대해 party ID로 사용자 계정을 생성하려면 로그인되어 있어야 하며 해당 권한이 있어야 합니다.</value>
         <value xml:lang="nl">U moet ingelogd zijn en toegang hebben om een gebruikersnaam en relatie ID aan te maken voor een reeds bestaande relatie.</value>
         <value xml:lang="pt-BR">Você deve estar logado e ter permissão para criar um login de usuário com uma identificação do participante para um participante que já existe.</value>
         <value xml:lang="ro">Trebuie sa te autentifici si sa ai dreptul de a crea un utilizator cu un Cod subiect pentru un subiect deja existent.</value>
@@ -667,6 +728,7 @@
         <value xml:lang="fr">Le nouveau mot de passe doit être différent de l'ancien.</value>
         <value xml:lang="it">La nuova password deve essere diversa dalla vecchia.</value>
         <value xml:lang="ja">新しいパスワードは現在のパスワードと異なるものを入力してください。</value>
+        <value xml:lang="ko">새 비밀번호는 기존 비밀번호와 달라야 합니다.</value>
         <value xml:lang="nl">Uw nieuwe wachtwoord moet verschillen van het oude wachtwoord.</value>
         <value xml:lang="pt-BR">A nova senha deve ser diferente do antiga.</value>
         <value xml:lang="ru">Новы пароль должен отличаться от нынешнего.</value>
@@ -681,6 +743,7 @@
         <value xml:lang="fr">Vous n'avez pas l'autorisation de mettre à jour le mot de passe pour ce compte utilisateur.</value>
         <value xml:lang="it">Non sei autorizzato ad aggiornare la password per questo utente.</value>
         <value xml:lang="ja">パスワードを更新する権限がありません。</value>
+        <value xml:lang="ko">이 사용자 계정의 비밀번호를 수정할 권한이 없습니다.</value>
         <value xml:lang="nl">U heeft geen toegang tot het aanpassen van het wachtwoord van deze gebruikersnaam.</value>
         <value xml:lang="pt-BR">Você não tem permissão para atualizar a senha para o login do usuário.</value>
         <value xml:lang="ro">Nu esti autorizat sa actualizezi parola pentru acest utilizator.</value>
@@ -696,6 +759,7 @@
         <value xml:lang="fr">Vous n'avez pas l'autorisation de mettre à jour l'information de sécurité pour ce compte utilisateur.</value>
         <value xml:lang="it">Tu non sei autorizzato ad aggiornare le informazioni sulla sicurezza per questo utente.</value>
         <value xml:lang="ja">セキュリティ情報を更新する権限がありません。</value>
+        <value xml:lang="ko">이 사용자 계정의 보안 정보를 수정할 권한이 없습니다.</value>
         <value xml:lang="nl">U heeft geen toegang tot het aanpassen van de veiligheidsinformatie van deze gebruikersnaam.</value>
         <value xml:lang="pt-BR">Você não tem permissão para atualizar a informação de segurança para esse login de usuário.</value>
         <value xml:lang="ro">Tu nu esti  autorizat sa actualizezi informatiile de siguranta ale acestui utilizator.</value>
@@ -711,6 +775,7 @@
         <value xml:lang="fr">Le renouvellement n'est pas envisagé.</value>
         <value xml:lang="it">La riabilitazione non è stata programmata.</value>
         <value xml:lang="ja">有効になるスケジュールはありません。</value>
+        <value xml:lang="ko">재활성화 예정이 없습니다.</value>
         <value xml:lang="nl">Het is niet gepland om weer te activeren.</value>
         <value xml:lang="pt-BR">Não está programado para ser reativado.</value>
         <value xml:lang="ro">Aceasta nu a fost planificata pentru  re-abilitare.</value>
@@ -726,6 +791,7 @@
         <value xml:lang="fr">L'ancien mot de passe n'est pas correct, réessayez SVP.</value>
         <value xml:lang="it">La vecchia password non è corretta, riprovare prego.</value>
         <value xml:lang="ja">現在のパスワードが正しくありません。再度入力してください。</value>
+        <value xml:lang="ko">기존 비밀번호가 올바르지 않습니다. 다시 입력하십시오.</value>
         <value xml:lang="nl">Het oude wachtwoord is niet juist, geef het a.u.b. opnieuw in.</value>
         <value xml:lang="pt-BR">Senha antiga não estava correta, por favor tente novamente.</value>
         <value xml:lang="ro">Vecchia Patola nu este corecta, va rog re-introduceti.</value>
@@ -741,6 +807,7 @@
         <value xml:lang="fr">L'acteur avec la réf. spécifiée existe et vous n'avez pas l'autorisation de créer un compte utilisateur avec cette réf. d'acteur.</value>
         <value xml:lang="it">Il soggetto con il codice specificato esiste già e non hai i permessi per creare un'utente con questo codice soggetto.</value>
         <value xml:lang="ja">既存の取引先にユーザを追加する権限がありません。</value>
+        <value xml:lang="ko">지정한 party ID의 관계자가 이미 존재하며, 이 party ID로 사용자 계정을 생성할 권한이 없습니다.</value>
         <value xml:lang="nl">De relatie met opgegeven relatie ID bestaat al en u heeft geen toegang tot het aanmaken van een gebruikersnaam met deze relatie ID.</value>
         <value xml:lang="pt-BR">participante com a id especificada existe e você não tem permissão para criar um login de usuário com essa id de participante.</value>
         <value xml:lang="ro">Subiectul cu Codul specificat exista deja si nu ai dreptul sa creezi un utilizator cu  acest Cod subiect.</value>
@@ -756,6 +823,7 @@
         <value xml:lang="fr">L'acteur avec la réf. spécifiée existe et vous n'avez pas l'autorisation de créer un compte utilisateur avec cette réf. d'acteur.</value>
         <value xml:lang="it">Il soggetto con il codice specificato esiste già e non hai i permessi per creare un'utente con questo codice soggetto.</value>
         <value xml:lang="ja">既存の取引先にユーザを追加する権限がありません。</value>
+        <value xml:lang="ko">지정한 party ID의 관계자가 이미 존재하며, 이 party ID로 사용자 계정을 생성할 권한이 없습니다.</value>
         <value xml:lang="nl">Relatie met de opgegeven ID bestaat al en u heeft geen toegang tot het aanmaken van een gebruikersnaam met deze relatie ID.</value>
         <value xml:lang="pt-BR">Participante com a id especificada existe e você não tem permissão para criar um login de usuário com essa id de participante.</value>
         <value xml:lang="ro">Subiectul cu Codul specificat exista deja, Nu ai drept sa creezi un utilizator cu acest cod Subiect.</value>
@@ -770,6 +838,7 @@
         <value xml:lang="fr">Le mot de passe ne correspond pas au modèle: ${passwordPatternMessage}.</value>
         <value xml:lang="hi-IN">पासवर्ड पैटर्न मिलान नहीं है, कृपया निम्नलिखित पैटर्न देखें: ${passwordPatternMessage}</value>
         <value xml:lang="it">La password non è corrispondente al modello, fare riferimento seguente schema: ${passwordPatternMessage}.</value>
+        <value xml:lang="ko">비밀번호가 다음 패턴과 일치하지 않습니다: ${passwordPatternMessage} </value>
         <value xml:lang="ru">Пароль не соответствует шаблону: ${passwordPatternMessage}</value>
         <value xml:lang="zh">密码不符合样式：${passwordPatternMessage} </value>
         <value xml:lang="zh-TW">密碼不符合格式:${passwordPatternMessage} </value>
@@ -781,6 +850,7 @@
         <value xml:lang="fr">Le nouveau mot de passe ne correspond pas à sa vérification.</value>
         <value xml:lang="it">La password non corrisponde alla password di verifica.</value>
         <value xml:lang="ja">パスワードがパスワード(確認)と異なります。</value>
+        <value xml:lang="ko">비밀번호와 비밀번호 확인이 일치하지 않습니다.</value>
         <value xml:lang="nl">Wachtwoorden komen niet overeen.</value>
         <value xml:lang="pt-BR">A senha não coincide, verifique a senha.</value>
         <value xml:lang="ro">Parola nu corespunde Parolei de verificare.</value>
@@ -796,6 +866,7 @@
         <value xml:lang="fr">L'indication d'aide au mot de passe ne peut pas contenir le mot de passe.</value>
         <value xml:lang="it">Il suggerimento password non può contenere la password.</value>
         <value xml:lang="ja">パスワードヒントにパスワードが含まれないようにしてください。</value>
+        <value xml:lang="ko">비밀번호 힌트에 비밀번호를 포함할 수 없습니다.</value>
         <value xml:lang="nl">Wachtwoord hint mag het wachtwoord niet bevatten.</value>
         <value xml:lang="pt-BR">A dica de senha não pode conter a senha.</value>
         <value xml:lang="ro">Sugerimentul Parolei nu poate sa contina parola.</value>
@@ -811,6 +882,7 @@
         <value xml:lang="fr">Mot de passe incorrect.</value>
         <value xml:lang="it">Password non corretta.</value>
         <value xml:lang="ja">パスワードが正しくありません。</value>
+        <value xml:lang="ko">비밀번호가 올바르지 않습니다.</value>
         <value xml:lang="nl">Wachtwoord is niet juist.</value>
         <value xml:lang="pt-BR">Senha incorreta.</value>
         <value xml:lang="ro">Parola incorecta.</value>
@@ -826,6 +898,7 @@
         <value xml:lang="fr">Le mot de passe ne peut pas être identique au nom d'utilisateur.0</value>
         <value xml:lang="it">La password non può essere uguale al Nome Utente.</value>
         <value xml:lang="ja">パスワードはユーザ名と異なるものにしてください。</value>
+        <value xml:lang="ko">비밀번호는 사용자명과 동일할 수 없습니다.</value>
         <value xml:lang="nl">Wachtwoord mag niet hetzelfde zijn als gebruikersnaam.</value>
         <value xml:lang="pt-BR">A senha não pode ser igual o nome de usuário.</value>
         <value xml:lang="ro">Parola nu poate fi egala cu Nume  Utilizator.</value>
@@ -841,6 +914,7 @@
         <value xml:lang="fr">Le mot de passe manque</value>
         <value xml:lang="it">Password mancante.</value>
         <value xml:lang="ja">パスワードが間違っています。</value>
+        <value xml:lang="ko">비밀번호가 누락되었습니다.</value>
         <value xml:lang="nl">Wachtwoord is leeg.</value>
         <value xml:lang="pt-BR">Senha faltando.</value>
         <value xml:lang="ro">Lipseste Parola.</value>
@@ -856,6 +930,7 @@
         <value xml:lang="fr">Le mot de passe ne peut être un de vos derniers ${passwordChangeHistoryLimit} mots de passe.</value>
         <value xml:lang="it">La password non può essere una delle tue ultime ${passwordChangeHistoryLimit} password.</value>
         <value xml:lang="ja">過去 ${passwordChangeHistoryLimit} 回以内に使われていないパスワードにしてください。</value>
+        <value xml:lang="ko">비밀번호는 최근 ${passwordChangeHistoryLimit}개의 비밀번호와 동일할 수 없습니다.</value>
         <value xml:lang="nl">Het wachtwoord mag niet overeenkomen met uw laatste ${passwordChangeHistoryLimit} wachtwoorden.</value>
         <value xml:lang="pt-BR">A senha não pode ser uma da suas últimas ${passwordChangeHistoryLimit} senhas.</value>
         <value xml:lang="ru">Пароль не может быть одним из твоих последних ${passwordChangeHistoryLimit} паролей.</value>
@@ -870,6 +945,7 @@
         <value xml:lang="fr">Le mot de passe doit être d'au moins ${minPasswordLength} caractères.</value>
         <value xml:lang="it">La password deve essere lunga almeno ${minPasswordLength} caratteri.</value>
         <value xml:lang="ja">パスワードは少なくとも ${minPasswordLength} 文字で入力してください。</value>
+        <value xml:lang="ko">비밀번호는 최소 ${minPasswordLength}자 이상이어야 합니다.</value>
         <value xml:lang="nl">Wachtwoord moet op zijn minst ${minPasswordLength} karakters lang zijn.</value>
         <value xml:lang="pt-BR">A senha deve ter pelo menos ${minPasswordLength} caracteres.</value>
         <value xml:lang="ro">Parola trebuie sa fie lunga de cel putin ${minPasswordLength} caractere.</value>
@@ -885,6 +961,7 @@
         <value xml:lang="fr">Le mot de passe ou la vérification de mot de passe manque</value>
         <value xml:lang="it">La password o verifica password è mancante.</value>
         <value xml:lang="ja">パスワードまたはパスワード(確認)が間違っています。</value>
+        <value xml:lang="ko">비밀번호 또는 비밀번호 확인이 누락되었습니다.</value>
         <value xml:lang="nl">Wachtwoord of herhaal wachtwoord is leeg</value>
         <value xml:lang="pt-BR">Verificar se a senha está ausente.</value>
         <value xml:lang="ro">Parola sau verificarea parolei lipseste.</value>
@@ -896,6 +973,7 @@
     <property key="loginservices.password_reminder_subject">
         <value xml:lang="en">Password Reminder (${userLoginId})".</value>
         <value xml:lang="fr">Rappel du mot de passe (${userLoginId})".</value>
+        <value xml:lang="ko">비밀번호 알림 (${userLoginId})".</value>
         <value xml:lang="ru">Напоминатель о пароле (${userLoginId})".</value>
         <value xml:lang="zh">密码提示(${userLoginId})。</value>
         <value xml:lang="zh-TW">密碼提示(${userLoginId}).</value>
@@ -907,6 +985,7 @@
         <value xml:lang="fr">depuis ${disabledDateTime}.</value>
         <value xml:lang="it">dal ${disabledDateTime}.</value>
         <value xml:lang="ja">${disabledDateTime} から</value>
+        <value xml:lang="ko">${disabledDateTime} 이후.</value>
         <value xml:lang="nl">sinds ${disabledDateTime}.</value>
         <value xml:lang="pt-BR">desde ${disabledDateTime}.</value>
         <value xml:lang="ro">pina la ${disabledDateTime}.</value>
@@ -918,6 +997,7 @@
     <property key="loginservices.token_incorrect">
         <value xml:lang="en">Invalid Token</value>
         <value xml:lang="fr">Jeton non valide</value>
+        <value xml:lang="ko">유효하지 않은 토큰</value>
     </property>
     <property key="loginservices.user_not_found">
         <value xml:lang="de">Benutzer konnte nicht gefunden werden</value>
@@ -926,6 +1006,7 @@
         <value xml:lang="fr">Utilisateur non trouvé.</value>
         <value xml:lang="it">Utente non trovato.</value>
         <value xml:lang="ja">ユーザ名が間違っています。</value>
+        <value xml:lang="ko">사용자를 찾을 수 없습니다.</value>
         <value xml:lang="nl">Gebruikersnaam niet gevonden.</value>
         <value xml:lang="pt-BR">Usuário não encontrado.</value>
         <value xml:lang="ro">Nu gaseste Utilizatorul.</value>
@@ -941,6 +1022,7 @@
         <value xml:lang="fr">Le nom d'utilisateur manque.</value>
         <value xml:lang="it">Nome Utente mancante.</value>
         <value xml:lang="ja">ユーザ名が間違っています。</value>
+        <value xml:lang="ko">사용자명이 누락되었습니다.</value>
         <value xml:lang="nl">Gebruikersnaam is leeg.</value>
         <value xml:lang="pt-BR">Nome de usuário ausente.</value>
         <value xml:lang="ro">Nume Utilizator lipseste.</value>
@@ -956,6 +1038,7 @@
         <value xml:lang="fr">Il sera renouvellé : ${reEnableTime}.</value>
         <value xml:lang="it">Sarà riabilitato il ${reEnableTime}.</value>
         <value xml:lang="ja">${reEnableTime} に再度有効になります。</value>
+        <value xml:lang="ko">${reEnableTime}에 재활성화됩니다.</value>
         <value xml:lang="nl">Hij zal weer geactiveerd zijn op ${reEnableTime}.</value>
         <value xml:lang="pt-BR">Será reativado ${reEnableTime}.</value>
         <value xml:lang="ro">Aceasta a fost re-abilitata in ${reEnableTime}.</value>
@@ -968,215 +1051,258 @@
         <value xml:lang="en">Account has been disabled due to too many failed attempts.</value>
         <value xml:lang="fr">Le compte a été désactivé en raison d'un trop grand nombre de tentatives échouées.</value>
         <value xml:lang="hi-IN">बहुत अधिक असफल प्रयासों के कारण खाता निष्क्रिय कर दिया गया है।</value>
+        <value xml:lang="ko">실패 횟수가 너무 많아 계정이 비활성화되었습니다.</value>
     </property>
     <property key="loginevents.mfa_authentication_factor_required_to_complete_sign_in">
         <value xml:lang="en">Authentication factor required to complete sign in</value>
         <value xml:lang="fr">Facteur d'authentification requis pour terminer la connexion</value>
         <value xml:lang="hi-IN">साइन इन पूरा करने के लिए प्रमाणीकरण फैक्टर आवश्यक है</value>
+        <value xml:lang="ko">로그인을 완료하려면 인증 요소가 필요합니다.</value>
     </property>
     <property key="loginevents.mfa_authentication_session_expired_or_invalid">
         <value xml:lang="en">Authentication session expired or invalid. Please log in again.</value>
         <value xml:lang="fr">La session d'authentification a expiré ou n'est pas valide. Veuillez vous reconnecter.</value>
         <value xml:lang="hi-IN">प्रमाणीकरण सत्र समाप्त हो गया है या अमान्य है। कृपया पुनः लॉग इन करें।</value>
+        <value xml:lang="ko">인증 세션이 만료되었거나 유효하지 않습니다. 다시 로그인하십시오.</value>
     </property>
     <property key="loginevents.mfa_authenticator_code_required_to_reverify_session">
         <value xml:lang="en">Authenticator code is required to re-verify session</value>
         <value xml:lang="fr">Un code d'authentification est requis pour revérifier la session</value>
         <value xml:lang="hi-IN">सत्र को फिर से सत्यापित करने के लिए प्रमाणक कोड आवश्यक है</value>
+        <value xml:lang="ko">세션을 다시 검증하려면 인증기 코드가 필요합니다.</value>
     </property>
     <property key="loginevents.mfa_authenticator_confirmation_failed">
         <value xml:lang="en">Authenticator confirmation failed</value>
         <value xml:lang="fr">Échec de la confirmation de l'authentificateur</value>
         <value xml:lang="hi-IN">प्रमाणक की पुष्टि विफल रही</value>
+        <value xml:lang="ko">인증기 확인에 실패했습니다.</value>
     </property>
     <property key="loginevents.mfa_invalid_authenticator_code">
         <value xml:lang="en">Invalid authenticator code</value>
         <value xml:lang="fr">Code d'authentification invalide</value>
         <value xml:lang="hi-IN">अमान्य प्रमाणक कोड</value>
+        <value xml:lang="ko">유효하지 않은 인증기 코드입니다.</value>
     </property>
     <property key="loginevents.mfa_invalid_or_expired_challenge">
         <value xml:lang="en">Invalid or expired authentication challenge</value>
         <value xml:lang="fr">Défi d'authentification invalide ou expiré</value>
         <value xml:lang="hi-IN">अमान्य या समाप्त हो चुकी प्रमाणीकरण चुनौती</value>
+        <value xml:lang="ko">인증 챌린지가 유효하지 않거나 만료되었습니다.</value>
     </property>
     <property key="loginevents.mfa_reauth_required_before_changing_settings">
         <value xml:lang="en">Re-authentication required: provide a verified authenticator code before changing MFA settings.</value>
         <value xml:lang="fr">Ré-authentification requise : fournissez un code d'authentification vérifié avant de modifier les paramètres MFA.</value>
         <value xml:lang="hi-IN">पुनः प्रमाणीकरण आवश्यक है: MFA सेटिंग्स बदलने से पहले एक सत्यापित प्रमाणक कोड प्रदान करें।</value>
+        <value xml:lang="ko">재인증이 필요합니다. MFA 설정을 변경하기 전에 검증된 인증기 코드를 입력하십시오.</value>
     </property>
     <property key="loginevents.mfa_reauth_required_before_managing_backup_codes">
         <value xml:lang="en">Re-authentication required: provide a verified authenticator code before managing backup codes.</value>
         <value xml:lang="fr">Ré-authentification requise : fournissez un code d'authentification vérifié avant de gérer les codes de secours.</value>
         <value xml:lang="hi-IN">पुनः प्रमाणीकरण आवश्यक है: बैकअप कोड प्रबंधित करने से पहले एक सत्यापित प्रमाणक कोड प्रदान करें।</value>
+        <value xml:lang="ko">재인증이 필요합니다. 백업 코드를 관리하기 전에 검증된 인증기 코드를 입력하십시오.</value>
     </property>
     <property key="loginevents.mfa_session_expired_please_login_again">
         <value xml:lang="en">Session expired. Please log in again.</value>
         <value xml:lang="fr">La session a expiré. Veuillez vous reconnecter.</value>
         <value xml:lang="hi-IN">सत्र समाप्त हो गया। कृपया पुनः लॉग इन करें।</value>
+        <value xml:lang="ko">세션이 만료되었습니다. 다시 로그인하십시오.</value>
     </property>
     <property key="loginevents.mfa_unable_to_begin_enrollment">
         <value xml:lang="en">Unable to begin authenticator enrollment</value>
         <value xml:lang="fr">Impossible de commencer l'inscription de l'authentificateur</value>
         <value xml:lang="hi-IN">प्रमाणक नामांकन शुरू करने में असमर्थ</value>
+        <value xml:lang="ko">인증기 등록을 시작할 수 없습니다.</value>
     </property>
     <property key="loginevents.mfa_unable_to_complete_login">
         <value xml:lang="en">Unable to complete login</value>
         <value xml:lang="fr">Impossible de terminer la connexion</value>
         <value xml:lang="hi-IN">लॉगिन पूरा करने में असमर्थ</value>
+        <value xml:lang="ko">로그인을 완료할 수 없습니다.</value>
     </property>
     <property key="loginevents.mfa_unable_to_complete_password_change">
         <value xml:lang="en">Unable to complete the password change; please try again.</value>
         <value xml:lang="fr">Impossible de terminer le changement de mot de passe ; veuillez réessayer.</value>
         <value xml:lang="hi-IN">पासवर्ड परिवर्तन पूरा करने में असमर्थ; कृपया पुनः प्रयास करें।</value>
+        <value xml:lang="ko">비밀번호 변경을 완료할 수 없습니다. 다시 시도하십시오.</value>
     </property>
     <property key="loginevents.mfa_unable_to_generate_backup_codes">
         <value xml:lang="en">Unable to generate backup recovery codes</value>
         <value xml:lang="fr">Impossible de générer les codes de récupération de secours</value>
         <value xml:lang="hi-IN">बैकअप रिकवरी कोड जनरेट करने में असमर्थ</value>
+        <value xml:lang="ko">백업 복구 코드를 생성할 수 없습니다.</value>
     </property>
     <property key="loginevents.mfa_unable_to_verify_authentication_factor">
         <value xml:lang="en">Unable to verify authentication factor</value>
         <value xml:lang="fr">Impossible de vérifier le facteur d'authentification</value>
         <value xml:lang="hi-IN">प्रमाणीकरण फैक्टर सत्यापित करने में असमर्थ</value>
+        <value xml:lang="ko">인증 요소를 검증할 수 없습니다.</value>
     </property>
     <property key="loginevents.mfa_user_is_not_logged_in">
         <value xml:lang="en">User is not logged in</value>
         <value xml:lang="fr">L'utilisateur n'est pas connecté</value>
         <value xml:lang="hi-IN">उपयोगकर्ता लॉग इन नहीं है</value>
+        <value xml:lang="ko">사용자가 로그인되어 있지 않습니다.</value>
     </property>
     <property key="loginevents.mfa_backup_codes_generated">
         <value xml:lang="en">A new set of backup recovery codes has been generated. Store them in a safe place.</value>
         <value xml:lang="fr">Un nouveau jeu de codes de récupération de secours a été généré. Conservez-les en lieu sûr.</value>
         <value xml:lang="hi-IN">बैकअप रिकवरी कोड का एक नया सेट जनरेट किया गया है। उन्हें सुरक्षित स्थान पर रखें।</value>
+        <value xml:lang="ko">새 백업 복구 코드 세트가 생성되었습니다. 안전한 장소에 보관하십시오.</value>
     </property>
     <property key="loginevents.mfa_factor_revoked_success">
         <value xml:lang="en">Authentication factor has been successfully revoked.</value>
         <value xml:lang="fr">Le facteur d'authentification a été révoqué avec succès.</value>
         <value xml:lang="hi-IN">प्रमाणीकरण फैक्टर को सफलतापूर्वक निरस्त कर दिया गया है।</value>
+        <value xml:lang="ko">인증 요소가 정상적으로 해제되었습니다.</value>
     </property>
     <property key="loginevents.mfa_factor_verified_success">
         <value xml:lang="en">Authentication factor successfully verified.</value>
         <value xml:lang="fr">Le facteur d'authentification a été vérifié avec succès.</value>
         <value xml:lang="hi-IN">प्रमाणीकरण फैक्टर सफलतापूर्वक सत्यापित हो गया है।</value>
+        <value xml:lang="ko">인증 요소가 정상적으로 검증되었습니다.</value>
     </property>
     <property key="loginevents.mfa_totp_enrolled_success">
         <value xml:lang="en">Multi-factor authentication (TOTP) has been successfully enrolled.</value>
         <value xml:lang="fr">L'authentification multifacteur (TOTP) a été activée avec succès.</value>
         <value xml:lang="hi-IN">मल्टी-फैक्टर प्रमाणीकरण (TOTP) सफलतापूर्वक नामांकित हो गया है।</value>
+        <value xml:lang="ko">다중 인증(TOTP)이 정상적으로 등록되었습니다.</value>
     </property>
     <property key="mfaservices.account_disabled">
         <value xml:lang="en">Account has been disabled</value>
         <value xml:lang="fr">Le compte a été désactivé</value>
         <value xml:lang="hi-IN">खाता निष्क्रिय कर दिया गया है</value>
+        <value xml:lang="ko">계정이 비활성화되었습니다.</value>
     </property>
     <property key="mfaservices.account_disabled_too_many_failed_attempts">
         <value xml:lang="en">Account has been disabled due to too many failed attempts</value>
         <value xml:lang="fr">Le compte a été désactivé en raison d'un trop grand nombre de tentatives échouées</value>
         <value xml:lang="hi-IN">बहुत अधिक असफल प्रयासों के कारण खाता निष्क्रिय कर दिया गया है</value>
+        <value xml:lang="ko">실패 횟수가 너무 많아 계정이 비활성화되었습니다.</value>
     </property>
     <property key="mfaservices.required_factor_cannot_be_removed">
         <value xml:lang="en">A required authentication factor cannot be removed while the group policy is active</value>
         <value xml:lang="fr">Un facteur d'authentification requis ne peut pas être supprimé tant que la politique de groupe est active</value>
         <value xml:lang="hi-IN">समूह नीति सक्रिय रहते हुए एक आवश्यक प्रमाणीकरण फैक्टर को हटाया नहीं जा सकता</value>
+        <value xml:lang="ko">그룹 정책이 활성화된 동안 필수 인증 요소는 제거할 수 없습니다.</value>
     </property>
     <property key="mfaservices.challenge_invalid_or_expired">
         <value xml:lang="en">Authentication challenge is invalid or has expired</value>
         <value xml:lang="fr">Le défi d'authentification est invalide ou a expiré</value>
         <value xml:lang="hi-IN">प्रमाणीकरण चुनौती अमान्य है या समाप्त हो चुकी है</value>
+        <value xml:lang="ko">인증 챌린지가 유효하지 않거나 만료되었습니다.</value>
     </property>
     <property key="mfaservices.factor_unavailable">
         <value xml:lang="en">Authentication factor is unavailable</value>
         <value xml:lang="fr">Le facteur d'authentification n'est pas disponible</value>
         <value xml:lang="hi-IN">प्रमाणीकरण फैक्टर उपलब्ध नहीं है</value>
+        <value xml:lang="ko">인증 요소를 사용할 수 없습니다.</value>
     </property>
     <property key="mfaservices.current_credentials_not_verified">
         <value xml:lang="en">Current credentials could not be verified</value>
         <value xml:lang="fr">Les informations d'identification actuelles n'ont pas pu être vérifiées</value>
         <value xml:lang="hi-IN">वर्तमान क्रेडेंशियल सत्यापित नहीं किए जा सके</value>
+        <value xml:lang="ko">현재 자격 증명을 검증할 수 없습니다.</value>
     </property>
     <property key="mfaservices.invalid_authentication_code">
         <value xml:lang="en">Invalid authentication code</value>
         <value xml:lang="fr">Code d'authentification invalide</value>
         <value xml:lang="hi-IN">अमान्य प्रमाणीकरण कोड</value>
+        <value xml:lang="ko">유효하지 않은 인증 코드입니다.</value>
     </property>
     <property key="mfaservices.max_verification_attempts_exceeded">
         <value xml:lang="en">Maximum verification attempts exceeded. Please restart authentication</value>
         <value xml:lang="fr">Nombre maximal de tentatives de vérification dépassé. Veuillez recommencer l'authentification</value>
         <value xml:lang="hi-IN">अधिकतम सत्यापन प्रयास पार हो गए। कृपया प्रमाणीकरण फिर से शुरू करें</value>
+        <value xml:lang="ko">최대 검증 시도 횟수를 초과했습니다. 인증을 다시 시작하십시오.</value>
     </property>
     <property key="mfaservices.not_authorized_to_revoke_factor">
         <value xml:lang="en">Not authorized to revoke this authentication factor</value>
         <value xml:lang="fr">Non autorisé à révoquer ce facteur d'authentification</value>
         <value xml:lang="hi-IN">इस प्रमाणीकरण फैक्टर को निरस्त करने के लिए अधिकृत नहीं</value>
+        <value xml:lang="ko">이 인증 요소를 해제할 권한이 없습니다.</value>
     </property>
     <property key="mfaservices.not_authorized_to_view_factors">
         <value xml:lang="en">Not authorized to view authentication factors</value>
         <value xml:lang="fr">Non autorisé à afficher les facteurs d'authentification</value>
         <value xml:lang="hi-IN">प्रमाणीकरण फैक्टर देखने के लिए अधिकृत नहीं</value>
+        <value xml:lang="ko">인증 요소를 조회할 권한이 없습니다.</value>
     </property>
     <property key="mfaservices.unable_to_complete_enrollment">
         <value xml:lang="en">Unable to complete authenticator enrollment</value>
         <value xml:lang="fr">Impossible de terminer l'inscription de l'authentificateur</value>
         <value xml:lang="hi-IN">प्रमाणक नामांकन पूरा करने में असमर्थ</value>
+        <value xml:lang="ko">인증기 등록을 완료할 수 없습니다.</value>
     </property>
     <property key="mfaservices.unable_to_create_pending_factor">
         <value xml:lang="en">Unable to create pending authenticator factor</value>
         <value xml:lang="fr">Impossible de créer le facteur d'authentificateur en attente</value>
         <value xml:lang="hi-IN">लंबित प्रमाणक फैक्टर बनाने में असमर्थ</value>
+        <value xml:lang="ko">대기 중인 인증 요소를 생성할 수 없습니다.</value>
     </property>
     <property key="mfaservices.unable_to_evaluate_policy">
         <value xml:lang="en">Unable to evaluate authentication-factor policy</value>
         <value xml:lang="fr">Impossible d'évaluer la politique de facteur d'authentification</value>
         <value xml:lang="hi-IN">प्रमाणीकरण-फैक्टर नीति का मूल्यांकन करने में असमर्थ</value>
+        <value xml:lang="ko">인증 요소 정책을 평가할 수 없습니다.</value>
     </property>
     <property key="mfaservices.unable_to_retrieve_factors">
         <value xml:lang="en">Unable to retrieve authentication factors</value>
         <value xml:lang="fr">Impossible de récupérer les facteurs d'authentification</value>
         <value xml:lang="hi-IN">प्रमाणीकरण फैक्टर प्राप्त करने में असमर्थ</value>
+        <value xml:lang="ko">인증 요소를 조회할 수 없습니다.</value>
     </property>
     <property key="mfaservices.unable_to_retrieve_backup_codes_count">
         <value xml:lang="en">Unable to retrieve backup codes count</value>
         <value xml:lang="fr">Impossible de récupérer le nombre de codes de secours</value>
         <value xml:lang="hi-IN">बैकअप कोड की संख्या प्राप्त करने में असमर्थ</value>
+        <value xml:lang="ko">백업 코드 수를 조회할 수 없습니다.</value>
     </property>
     <property key="mfaservices.unable_to_revoke_factor">
         <value xml:lang="en">Unable to revoke authentication factor</value>
         <value xml:lang="fr">Impossible de révoquer le facteur d'authentification</value>
         <value xml:lang="hi-IN">प्रमाणीकरण फैक्टर निरस्त करने में असमर्थ</value>
+        <value xml:lang="ko">인증 요소를 해제할 수 없습니다.</value>
     </property>
     <property key="mfaservices.unable_to_start_challenge">
         <value xml:lang="en">Unable to start authentication challenge</value>
         <value xml:lang="fr">Impossible de démarrer le défi d'authentification</value>
         <value xml:lang="hi-IN">प्रमाणीकरण चुनौती शुरू करने में असमर्थ</value>
+        <value xml:lang="ko">인증 챌린지를 시작할 수 없습니다.</value>
     </property>
     <property key="mfaservices.user_not_authenticated">
         <value xml:lang="en">User not authenticated</value>
         <value xml:lang="fr">Utilisateur non authentifié</value>
         <value xml:lang="hi-IN">उपयोगकर्ता प्रमाणित नहीं है</value>
+        <value xml:lang="ko">사용자가 인증되지 않았습니다.</value>
     </property>
     <property key="mfaservices.purge_error">
         <value xml:lang="en">Error during MFA purge: ${errorDetail}</value>
         <value xml:lang="fr">Erreur lors de la purge MFA : ${errorDetail}</value>
         <value xml:lang="hi-IN">MFA पर्ज के दौरान त्रुटि: ${errorDetail}</value>
+        <value xml:lang="ko">MFA 정리 중 오류가 발생했습니다: ${errorDetail}</value>
     </property>
     <property key="loginservices.mfa_pending_interactive_only">
         <value xml:lang="en">MFA-pending authentication is only available for interactive logins</value>
         <value xml:lang="fr">L'authentification en attente de MFA n'est disponible que pour les connexions interactives</value>
         <value xml:lang="hi-IN">MFA-लंबित प्रमाणीकरण केवल इंटरैक्टिव लॉगिन के लिए उपलब्ध है</value>
+        <value xml:lang="ko">MFA 대기 중인 인증은 대화형 로그인에서만 사용할 수 있습니다.</value>
     </property>
     <property key="loginservices.mfa_required_service_auth_denied">
         <value xml:lang="en">Service-level authentication is not available for an account that requires multi-factor authentication</value>
         <value xml:lang="fr">L'authentification au niveau du service n'est pas disponible pour un compte nécessitant une authentification multifacteur</value>
         <value xml:lang="hi-IN">बहु-कारक प्रमाणीकरण आवश्यक वाले खाते के लिए सेवा-स्तरीय प्रमाणीकरण उपलब्ध नहीं है</value>
+        <value xml:lang="ko">다단계 인증이 필요한 계정에서는 서비스 수준 인증을 사용할 수 없습니다.</value>
     </property>
     <property key="loginservices.mfa_authentication_completion_not_authorized">
         <value xml:lang="en">Authentication completion was not authorized</value>
         <value xml:lang="fr">La finalisation de l'authentification n'a pas été autorisée</value>
         <value xml:lang="hi-IN">प्रमाणीकरण पूर्णता अधिकृत नहीं थी</value>
+        <value xml:lang="ko">인증 완료가 승인되지 않았습니다.</value>
     </property>
     <property key="loginservices.mfa_authfactor_policy_changed_restart">
         <value xml:lang="en">Authentication-factor policy changed; restart login</value>
         <value xml:lang="fr">La politique de facteur d'authentification a changé ; recommencez la connexion</value>
         <value xml:lang="hi-IN">प्रमाणीकरण-फैक्टर नीति बदल गई; लॉगिन पुनः आरंभ करें</value>
+        <value xml:lang="ko">인증 요소 정책이 변경되었습니다. 로그인을 다시 시작하십시오.</value>
     </property>
 </resource>
