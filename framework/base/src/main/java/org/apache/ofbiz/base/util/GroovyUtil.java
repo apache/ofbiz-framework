@@ -20,12 +20,19 @@ package org.apache.ofbiz.base.util;
 
 import java.io.IOException;
 import java.io.InputStream;
+import java.lang.reflect.Constructor;
+import java.lang.reflect.Field;
+import java.lang.reflect.Method;
+import java.net.ServerSocket;
+import java.net.Socket;
 import java.net.URL;
+import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
+import java.util.stream.Collectors;
 
 import javax.script.ScriptContext;
 
@@ -57,6 +64,7 @@ import groovy.lang.Binding;
 import groovy.lang.GroovyClassLoader;
 import groovy.lang.GroovyShell;
 import groovy.lang.Script;
+import groovy.util.Eval;
 
 /**
  * Groovy Utilities.
@@ -140,7 +148,8 @@ public final class GroovyUtil {
     /**
      * Builds a fresh {@link SecureASTCustomizer} applying the compile-time AST restrictions used by
      * GROOVY_CLASS_LOADER (parseClass(String)) and SANDBOXED_COMPILER_CONFIG (eval()), but not by
-     * GROOVY_CLASS_LOADER_FOR_LOCATION (trusted component:// *.groovy files). Blocks OS-execution APIs and dynamic class-loading
+     * GROOVY_CLASS_LOADER_FOR_LOCATION (trusted component:// *.groovy files). Blocks OS-execution APIs,
+     * dynamic class-loading, reflection entry points and alternate script-evaluation entry points
      * as a defence-in-depth measure.
      * <p>Returns a new instance on every call rather than a shared constant: {@code SecureASTCustomizer}
      * visits the AST during compilation, so handing the same instance to two {@code CompilerConfiguration}s
@@ -150,9 +159,22 @@ public final class GroovyUtil {
      * expression checker is added to also reject the common dynamic-dispatch routes (dynamic method
      * or property names, blocked method / property names, method pointers, dangerous constructors
      * and static calls) that the statically-typed import and receiver lists cannot catch.
+     * <p>Note: SecureASTCustomizer operates at compile time and does not constitute a complete sandbox;
+     * expressions compiled through either path should never originate from untrusted input.
+     * <p>Known limitation: the receiver checks only see statically-typed receivers. A script that stores
+     * intermediate results in {@code def} variables gets dynamic (Object-typed) receivers and can still
+     * reach blocked classes through reflection (e.g. {@code def c = ''.getClass(); c.forName(...)}).
+     * Compile-time checks alone cannot close that door; only a runtime-intercepting sandbox or
+     * {@code @CompileStatic} can. Expressions compiled through either path must therefore never
+     * originate from untrusted input.
+     * <p>Receivers can be exempted from the denylist through the {@code allowedGroovySandboxReceivers}
+     * property of {@code security.properties} (comma-separated fully-qualified class names, read at
+     * startup). Each exemption weakens the backstop and must be justified.
+     * <p>Package-private rather than private so tests can rebuild the customizer with an overridden
+     * property value.
      * @return a new, independently-usable SecureASTCustomizer
      */
-    private static SecureASTCustomizer buildSecureAstCustomizer() {
+    static SecureASTCustomizer buildSecureAstCustomizer() {
         SecureASTCustomizer secureAst = new SecureASTCustomizer();
         secureAst.setDisallowedImports(List.of(
                 "java.lang.Runtime",
@@ -165,12 +187,29 @@ public final class GroovyUtil {
                 "java.net.ServerSocket",
                 "groovy.lang.GroovyShell",
                 "groovy.lang.GroovyClassLoader"));
+        // Reject disallowed classes even when used without an explicit import statement: Groovy
+        // default-imports whole packages (java.lang, groovy.lang, groovy.util, java.net...), so
+        // "new GroovyShell()" or "Eval.me(...)" carry no import node for the denylist above to see.
+        secureAst.setIndirectImportCheckEnabled(true);
         @SuppressWarnings("rawtypes")
-        List<Class> blockedReceivers = Arrays.asList(
+        List<Class> blockedReceivers = new ArrayList<>(Arrays.asList(
                 Runtime.class,
                 ProcessBuilder.class,
                 Thread.class,
-                ClassLoader.class);
+                ClassLoader.class,
+                Class.class,
+                Method.class,
+                Field.class,
+                Constructor.class,
+                System.class,
+                GroovyShell.class,
+                GroovyClassLoader.class,
+                Eval.class,
+                Socket.class,
+                ServerSocket.class));
+        String exemptedProperty = UtilProperties.getPropertyValue("security", "allowedGroovySandboxReceivers", "");
+        Set<String> exemptedNames = parseExemptedNames(exemptedProperty);
+        removeExemptedReceivers(blockedReceivers, exemptedNames);
         secureAst.setDisallowedReceiversClasses(blockedReceivers);
         // The import and receiver lists above only catch statically-typed references. Groovy
         // expressions are dynamically typed, so a call like 'id'.execute() or Class.forName(...)
@@ -178,8 +217,9 @@ public final class GroovyUtil {
         // blocked method and property names (including the file / URL read helpers and the text /
         // bytes properties), dynamically-computed method or property names, method pointers,
         // dangerous constructors, coercions to File / URL / Path, and static calls on
-        // System / Files / Eval.
-        secureAst.addExpressionCheckers(GroovyUtil::isExpressionAllowed);
+        // System / Files / Eval. Class-name-based denylists honor the same exemptions as the
+        // receiver list above; method/property-name denylists stay global.
+        secureAst.addExpressionCheckers(expression -> isExpressionAllowed(expression, exemptedNames));
         return secureAst;
     }
 
@@ -188,15 +228,22 @@ public final class GroovyUtil {
      * evaluation but slip past the statically-typed import and receiver lists of a
      * {@link SecureASTCustomizer}. This is a denylist and a defence-in-depth measure, not a complete
      * sandbox; expressions must never originate from untrusted input.
+     * <p>Denylists keyed on class names (static targets, constructor types, cast types, the
+     * ClassExpression check) honor the {@code allowedGroovySandboxReceivers} exemptions passed in
+     * {@code exemptedNames}. Denylists keyed on method or property names stay global: exempting a
+     * class does not unblock a dangerous method name on every other receiver.
      * @param expression the expression being compiled
+     * @param exemptedNames fully-qualified class names exempted from the class-name-based denylists
      * @return {@code false} to reject the expression, {@code true} to allow it
      */
-    private static boolean isExpressionAllowed(Expression expression) {
+    private static boolean isExpressionAllowed(Expression expression, Set<String> exemptedNames) {
         if (expression instanceof MethodCallExpression) {
             MethodCallExpression call = (MethodCallExpression) expression;
-            if (call.getObjectExpression() instanceof ClassExpression
-                    && DISALLOWED_STATIC_TARGETS.contains(call.getObjectExpression().getType().getName())) {
-                return false;
+            if (call.getObjectExpression() instanceof ClassExpression) {
+                String targetType = call.getObjectExpression().getType().getName();
+                if (DISALLOWED_STATIC_TARGETS.contains(targetType) && !exemptedNames.contains(targetType)) {
+                    return false;
+                }
             }
             // A method name built at runtime (e.g. 'id'."${m}"()) cannot be checked, so reject it.
             if (!(call.getMethod() instanceof ConstantExpression)) {
@@ -205,14 +252,20 @@ public final class GroovyUtil {
             return !DISALLOWED_METHOD_NAMES.contains(call.getMethodAsString());
         }
         if (expression instanceof StaticMethodCallExpression) {
-            return !DISALLOWED_METHOD_NAMES.contains(((StaticMethodCallExpression) expression).getMethod());
+            StaticMethodCallExpression staticCall = (StaticMethodCallExpression) expression;
+            String ownerType = staticCall.getOwnerType().getName();
+            if (DISALLOWED_STATIC_TARGETS.contains(ownerType) && !exemptedNames.contains(ownerType)) {
+                return false;
+            }
+            return !DISALLOWED_METHOD_NAMES.contains(staticCall.getMethod());
         }
         if (expression instanceof MethodPointerExpression) {
             // A method pointer (e.g. 'id'.&execute) defers the call past this check, so reject it.
             return false;
         }
         if (expression instanceof ConstructorCallExpression) {
-            return !DISALLOWED_CONSTRUCTOR_TYPES.contains(expression.getType().getName());
+            String type = expression.getType().getName();
+            return !DISALLOWED_CONSTRUCTOR_TYPES.contains(type) || exemptedNames.contains(type);
         }
         if (expression instanceof PropertyExpression) {
             PropertyExpression property = (PropertyExpression) expression;
@@ -223,13 +276,17 @@ public final class GroovyUtil {
         }
         if (expression instanceof ClassExpression) {
             String type = expression.getType().getName();
+            if (exemptedNames.contains(type)) {
+                return true;
+            }
             return !("java.lang.Class".equals(type) || "java.lang.Runtime".equals(type)
                     || "java.lang.ProcessBuilder".equals(type));
         }
         if (expression instanceof CastExpression) {
             // A coercion such as ('/etc/passwd' as File) reaches the filesystem or network without a
             // constructor call or a blocked method name, so the cast target type is checked here.
-            return !DISALLOWED_CAST_TYPES.contains(expression.getType().getName());
+            String type = expression.getType().getName();
+            return !DISALLOWED_CAST_TYPES.contains(type) || exemptedNames.contains(type);
         }
         return true;
     }
@@ -276,14 +333,46 @@ public final class GroovyUtil {
     }
 
     /**
+     * Parses the raw value of the {@code allowedGroovySandboxReceivers} property into a set of
+     * fully-qualified class names. Surrounding whitespace is tolerated and empty entries are
+     * dropped. Unknown class names are not resolved here: they are simply matched against the
+     * denylists by name, so a typo neither widens the sandbox nor breaks startup.
+     * @param exemptedPropertyValue the raw value of the {@code allowedGroovySandboxReceivers} property
+     * @return the set of exempted class names, empty when the property is blank
+     */
+    static Set<String> parseExemptedNames(String exemptedPropertyValue) {
+        if (UtilValidate.isEmpty(exemptedPropertyValue)) {
+            return Set.of();
+        }
+        return Arrays.stream(exemptedPropertyValue.split(","))
+                .map(String::trim)
+                .filter(UtilValidate::isNotEmpty)
+                .collect(Collectors.toSet());
+    }
+
+    /**
+     * Removes from the receiver denylist the classes exempted through the {@code allowedGroovySandboxReceivers}
+     * property of {@code security.properties}. Exemptions are matched on exact class names only, and
+     * unknown names are ignored: a typo neither widens the sandbox nor breaks startup.
+     * <p>Package-private for testing: the exempted names are passed in rather than read here so tests
+     * can exercise the exemption logic without reloading the static configuration.
+     * @param blockedReceivers the mutable receiver denylist to trim
+     * @param exemptedNames the set of exempted class names, as parsed by {@link #parseExemptedNames(String)}
+     */
+    @SuppressWarnings("rawtypes")
+    static void removeExemptedReceivers(List<Class> blockedReceivers, Set<String> exemptedNames) {
+        blockedReceivers.removeIf(receiver -> exemptedNames.contains(receiver.getName()));
+    }
+
+    /**
      * Evaluate a Groovy condition or expression.
      * <p>The shell is created with a restricted {@link CompilerConfiguration} backed by
-     * {@link SecureASTCustomizer}: explicit imports of OS-execution and dynamic class-loading
-     * APIs ({@code Runtime}, {@code ProcessBuilder}, {@code Thread}, {@code ClassLoader} and
-     * related reflection / network classes) are disallowed, and those same types are blocked
-     * as method-call receivers.  This is a compile-time, defence-in-depth measure; it does
-     * not constitute a complete sandbox, and expressions must never originate from untrusted
-     * user input.
+     * {@link SecureASTCustomizer}: OS-execution, dynamic class-loading, reflection and network
+     * APIs are disallowed both as imports (including indirect use through Groovy default
+     * imports) and as method-call receivers. This is a compile-time, defence-in-depth measure;
+     * it does not constitute a complete sandbox (see {@link #buildSecureAstCustomizer()} for the
+     * known limitation on dynamically-typed receivers), and expressions must never originate
+     * from untrusted user input.
      * @param expression The expression to evaluate
      * @param context The context to use in evaluation (re-written)
      * @see <a href="StringUtil.html#convertOperatorSubstitutions(java.lang.String)">StringUtil.convertOperatorSubstitutions(java.lang.String)</a>
@@ -293,7 +382,7 @@ public final class GroovyUtil {
     @SuppressWarnings("unchecked")
     public static Object eval(String expression, Map<String, Object> context) throws CompilationFailedException {
         Object o;
-        if (expression == null || "".equals(expression)) {
+        if (expression == null || expression.isEmpty()) {
             Debug.logError("Groovy Evaluation error. Empty expression", MODULE);
             return null;
         }
