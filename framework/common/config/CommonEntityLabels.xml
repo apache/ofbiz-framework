@@ -23388,6 +23388,10 @@
         <value xml:lang="zh">重量</value>
         <value xml:lang="zh-TW">重量</value>
     </property>
+    <property key="VisualThemeDefaultInSet">
+        <value xml:lang="en">Default in set</value>
+        <value xml:lang="fr">Par défaut dans le groupe</value>
+    </property>
     <property key="VisualTheme.description.BLUELIGHT">
         <value xml:lang="cs">BlueLight Theme: navigační řádek, menu a zakulacené rohy</value>
         <value xml:lang="en">: breadcrumbs, drop-down menus and rounded corners</value>
