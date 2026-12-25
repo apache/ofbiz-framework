@@ -389,6 +389,17 @@ public final class UtilHttp {
                         UtilHttp::canonicalizeParameterMap));
     }
 
+    /**
+     * Return pathInfo without the query string (e.g. "/foo/bar?x=1" returns "/foo/bar")
+     * @param request the HTTP request
+     * @return the path info without query parameters
+     */
+    public static String getPathInfoWithoutQuery(HttpServletRequest request) {
+        String pathInfo = request.getPathInfo();
+        int queryIndex = pathInfo.indexOf('?');
+        return queryIndex > -1 ? pathInfo.substring(0, queryIndex) : pathInfo;
+    }
+
     public static Map<String, Object> getUrlOnlyParameterMap(HttpServletRequest request) {
         // NOTE: these have already been through canonicalizeParameterMap, so not doing it again here
         Map<String, Object> paramMap = getQueryStringOnlyParameterMap(request.getQueryString());
@@ -1818,5 +1829,13 @@ public final class UtilHttp {
 
     public static int getMaxMultiFormRowCount() {
         return MAX_MULTI_FORM_ROWS;
+    }
+
+    /**
+     * Return true if the request is identified as AjaxRequest
+     * @param request
+     */
+    public static boolean isAjaxCall(HttpServletRequest request) {
+        return "XMLHttpRequest".equalsIgnoreCase(request.getHeader("X-Requested-With"));
     }
 }
