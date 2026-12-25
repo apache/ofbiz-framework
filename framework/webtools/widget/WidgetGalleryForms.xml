@@ -1,0 +1,196 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+Licensed to the Apache Software Foundation (ASF) under one
+or more contributor license agreements.  See the NOTICE file
+distributed with this work for additional information
+regarding copyright ownership.  The ASF licenses this file
+to you under the Apache License, Version 2.0 (the
+"License"); you may not use this file except in compliance
+with the License.  You may obtain a copy of the License at
+
+http://www.apache.org/licenses/LICENSE-2.0
+
+Unless required by applicable law or agreed to in writing,
+software distributed under the License is distributed on an
+"AS IS" BASIS, WITHOUT WARRANTIES OR CONDITIONS OF ANY
+KIND, either express or implied.  See the License for the
+specific language governing permissions and limitations
+under the License.
+-->
+<!--
+    Widget gallery forms: one example of every front-end widget (date fields, lookups, drop-downs, masks, rich text,
+    in-place editor, ajax areas...). The page is the fixture of the front-end non-regression tests
+    (themes/common-theme/front-tests): keep the form names, field names and ids stable, they are used by the tests.
+    The default values are deterministic on purpose.
+-->
+<forms xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+        xmlns="http://ofbiz.apache.org/Widget-Form" xsi:schemaLocation="http://ofbiz.apache.org/Widget-Form http://ofbiz.apache.org/dtds/widget-form.xsd">
+
+    <!-- Dates -->
+    <form name="WidgetGalleryDates" type="single" extends="CommonBasicSingle" extends-resource="component://common/widget/CommonForms.xml"
+          target="WebtoolsWidgetGallery" default-map-name="galleryMap">
+        <field name="tsField" title="date-time timestamp"><date-time type="timestamp"/></field>
+        <field name="dateField" title="date-time date"><date-time type="date"/></field>
+        <field name="timeField" title="date-time time"><date-time type="time"/></field>
+        <field name="ddField" title="date-time time-dropdown"><date-time type="timestamp" input-method="time-dropdown" step="15"/></field>
+        <field name="dfField" title="date-find timestamp"><date-find type="timestamp"/></field>
+        <field name="dfDateField" title="date-find date"><date-find type="date"/></field>
+        <field name="drpSingle" title="date-range-picker single">
+            <date-range-picker single-date-picker="true" min-year="2010" max-year="2030"/>
+        </field>
+        <field name="drpSingleTime" title="date-range-picker single + time">
+            <date-range-picker single-date-picker="true" time-picker="true" time-picker-seconds="true" min-year="2010" max-year="2030"/>
+        </field>
+        <field name="drpRange" title="date-range-picker range">
+            <date-range-picker single-date-picker="false" linked-calendars="false" min-year="2010" max-year="2030"/>
+        </field>
+        <field name="submitButton" title="Submit"><submit button-type="button"/></field>
+    </form>
+
+    <!-- The date widgets filled with objects (Timestamp, Date, Time), see WidgetGalleryDateRender.groovy -->
+    <form name="WidgetGalleryDateRender" type="single" extends="CommonBasicSingle" extends-resource="component://common/widget/CommonForms.xml"
+          target="WebtoolsWidgetGalleryDateRender" default-map-name="renderMap">
+        <field name="tsField" title="date-time timestamp"><date-time type="timestamp"/></field>
+        <field name="dateField" title="date-time date"><date-time type="date"/></field>
+        <field name="timeField" title="date-time time"><date-time type="time"/></field>
+    </form>
+
+    <!-- Plain inputs: masks, patterns, rich text, check/radio -->
+    <form name="WidgetGalleryInputs" type="single" extends="CommonBasicSingle" extends-resource="component://common/widget/CommonForms.xml"
+          target="WebtoolsWidgetGallery" default-map-name="galleryMap">
+        <field name="maskField" title="text mask"><text mask="(999) 999-9999" placeholder="(000) 000-0000"/></field>
+        <field name="patternField" title="text pattern"><text pattern="[A-Z]{3}[0-9]{2}" placeholder="ABC12"/></field>
+        <field name="requiredField" title="text required" required-field="true"><text/></field>
+        <field name="numberField" title="text number"><text type="number" min="0" max="100" step="5"/></field>
+        <field name="passwordField" title="password"><password/></field>
+        <field name="plainArea" title="textarea"><textarea rows="3" cols="40"/></field>
+        <field name="richText" title="textarea visual-editor"><textarea rows="6" cols="60" visual-editor-enable="true"/></field>
+        <field name="checkField" title="check"><check/></field>
+        <field name="radioField" title="radio">
+            <radio>
+                <option key="Y" description="Yes"/>
+                <option key="N" description="No"/>
+            </radio>
+        </field>
+        <field name="submitButton" title="Submit"><submit button-type="button"/></field>
+    </form>
+
+    <!-- Selects and lookups -->
+    <form name="WidgetGallerySelects" type="single" extends="CommonBasicSingle" extends-resource="component://common/widget/CommonForms.xml"
+          target="WebtoolsWidgetGallery" default-map-name="galleryMap">
+        <field name="dropDown" title="drop-down">
+            <drop-down allow-empty="true">
+                <option key="A" description="Option A"/>
+                <option key="B" description="Option B"/>
+                <option key="C" description="Option C"/>
+            </drop-down>
+        </field>
+        <field name="dropDownOther" title="drop-down other-field-size">
+            <drop-down other-field-size="20">
+                <option key="A" description="Option A"/>
+                <option key="B" description="Option B"/>
+                <option key="_OTHER_" description="Other..."/>
+            </drop-down>
+        </field>
+        <field name="dropDownAuto" title="drop-down auto-complete">
+            <drop-down>
+                <auto-complete/>
+                <option key="FR" description="France"/>
+                <option key="DE" description="Germany"/>
+                <option key="IT" description="Italy"/>
+                <option key="ES" description="Spain"/>
+            </drop-down>
+        </field>
+        <field name="multiSelect" title="drop-down multiple (select2)">
+            <drop-down allow-multiple="true" size="4">
+                <option key="RED" description="Red"/>
+                <option key="GREEN" description="Green"/>
+                <option key="BLUE" description="Blue"/>
+            </drop-down>
+        </field>
+        <field name="userLoginId" title="lookup layer (modal)">
+            <lookup target-form-name="LookupUserLogin" presentation="layer" size="20"/>
+        </field>
+        <field name="lookupWindow" title="lookup window (popup)">
+            <lookup target-form-name="LookupUserLogin" presentation="window" size="20"/>
+        </field>
+        <field name="submitButton" title="Submit"><submit button-type="button"/></field>
+    </form>
+
+    <!-- Field groups: collapsible -->
+    <form name="WidgetGalleryGroups" type="single" extends="CommonBasicSingle" extends-resource="component://common/widget/CommonForms.xml"
+          target="WebtoolsWidgetGallery" default-map-name="galleryMap">
+        <field name="groupedA" title="Grouped A"><text/></field>
+        <field name="groupedB" title="Grouped B"><text/></field>
+        <field name="plain" title="Not grouped"><text/></field>
+        <sort-order>
+            <field-group id="gallery-group" title="Collapsible field group" collapsible="true">
+                <sort-field name="groupedA"/>
+                <sort-field name="groupedB"/>
+            </field-group>
+            <sort-field name="plain"/>
+        </sort-order>
+    </form>
+
+    <!-- Multi-row form with row selection (select all, highlight, row submit) -->
+    <form name="WidgetGalleryMulti" type="multi" extends="CommonBasicList" extends-resource="component://common/widget/CommonForms.xml"
+          target="WebtoolsWidgetGallery" list-name="galleryList" use-row-submit="true">
+        <field name="rowName" title="Name"><display/></field>
+        <field name="quantity" title="Quantity"><text size="5"/></field>
+        <field name="_rowSubmit" title="${uiLabelMap.CommonSelect}" widget-style="selectAll"><check/></field>
+        <field name="submitButton" title="Submit"><submit button-type="button"/></field>
+    </form>
+
+    <!-- In-place editor on a display field -->
+    <form name="WidgetGalleryInPlace" type="single" extends="CommonBasicSingle" extends-resource="component://common/widget/CommonForms.xml"
+          target="WebtoolsWidgetGallery" default-map-name="galleryMap">
+        <field name="inPlaceName" title="display in-place-editor" id-name="galleryInPlace">
+            <display>
+                <in-place-editor url="WebtoolsWidgetGalleryEcho" cancel-control="button" saving-text="Updating..." text-between-controls=" ">
+                    <simple-editor/>
+                </in-place-editor>
+            </display>
+        </field>
+    </form>
+
+    <!-- Ajax area content: also used as the target of ajaxUpdateArea / layered modal / layered drawer -->
+    <form name="WidgetGalleryAreaForm" type="single" extends="CommonBasicSingle" extends-resource="component://common/widget/CommonForms.xml"
+          target="WebtoolsWidgetGallery" default-map-name="galleryMap">
+        <field name="areaTimestamp" title="date-time in an ajax area"><date-time type="timestamp"/></field>
+        <field name="areaDrop" title="drop-down in an ajax area">
+            <drop-down allow-empty="true">
+                <option key="X" description="Option X"/>
+                <option key="Y" description="Option Y"/>
+            </drop-down>
+        </field>
+        <field name="areaLookup" title="lookup in an ajax area">
+            <lookup target-form-name="LookupUserLogin" presentation="layer" size="20"/>
+        </field>
+    </form>
+
+    <!-- Hyperlinks of a form: ajaxUpdateArea through a javascript: target (target-type="plain" is mandatory, otherwise the
+         control path is prepended), and a link with a confirmation message (not rendered by a <link> of a screen). -->
+    <form name="WidgetGalleryActions" type="single" target="WebtoolsWidgetGallery" extends="CommonBasicSingle"
+          extends-resource="component://common/widget/CommonForms.xml">
+        <field name="refreshArea" title=" " id-name="galleryRefreshLink">
+            <hyperlink target="javascript:ajaxUpdateArea('gallery-ajax-area','WebtoolsWidgetGalleryArea','')" description="Refresh area (ajaxUpdateArea)" target-type="plain"/>
+        </field>
+        <field name="confirmLink" title=" " id-name="galleryConfirmLink">
+            <hyperlink target="WebtoolsWidgetGallery" description="Link with confirmation" request-confirmation="true" confirmation-message="Gallery: are you sure?"/>
+        </field>
+    </form>
+
+    <!-- Ajax form submission: success message (JSON answer from WidgetGalleryEvents.groovy, then area refresh) -->
+    <form name="WidgetGalleryAjaxOk" type="single" target="WebtoolsWidgetGalleryEcho" extends="CommonBasicSingle"
+          extends-resource="component://common/widget/CommonForms.xml">
+        <field name="submitOk" title="Submit (ajax success)" id-name="galleryAjaxOk"><submit button-type="button"/></field>
+        <on-event-update-area event-type="submit" area-id="gallery-ajax-area" area-target="WebtoolsWidgetGalleryArea"/>
+    </form>
+
+    <!-- Ajax form submission: error message (JSON answer from returnErrorService) -->
+    <form name="WidgetGalleryAjaxError" type="single" target="WebtoolsWidgetGalleryError" extends="CommonBasicSingle"
+          extends-resource="component://common/widget/CommonForms.xml">
+        <field name="submitError" title="Submit (ajax error)" id-name="galleryAjaxError"><submit button-type="button"/></field>
+        <on-event-update-area event-type="submit" area-id="gallery-ajax-area" area-target="WebtoolsWidgetGalleryArea"/>
+    </form>
+</forms>

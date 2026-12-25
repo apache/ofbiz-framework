@@ -24,6 +24,8 @@ import java.util.Collections;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.regex.Matcher;
+import java.util.regex.Pattern;
 
 import org.apache.commons.lang.SerializationUtils;
 import org.apache.ofbiz.base.util.Debug;
@@ -43,6 +45,8 @@ import org.w3c.dom.Element;
 public final class ModelTheme implements Serializable {
 
     private static final String MODULE = ModelTheme.class.getName();
+    // the name of a property that appends to a list: VT_HDR_JAVASCRIPT['add'] or VT_HDR_JAVASCRIPT[]
+    private static final Pattern LIST_APPEND = Pattern.compile("^([^\\[]+)(\\['add'\\]|\\[\\])$");
     //generic properties
     private final String name;
     private final Map<String, VisualTheme> visualThemes;
@@ -72,6 +76,8 @@ public final class ModelTheme implements Serializable {
 
     //dedicate theme properties
     private final Map<String, Object> themePropertiesMap;
+    // the named entries of the list properties: property name (VT_HDR_JAVASCRIPT) -> entry id -> value of the entry
+    private final Map<String, Map<String, String>> namedListEntries;
 
     //template rendering
     private final Map<String, ModelTemplate> modelTemplateMap;
@@ -87,6 +93,7 @@ public final class ModelTheme implements Serializable {
         this.name = themeElement.getAttribute("name");
         Map<String, VisualTheme> initVisualThemes = new HashMap<>();
         Map<String, Object> initWidgetPropertiesMap = new HashMap<>();
+        Map<String, Map<String, String>> initNamedListEntries = new HashMap<>();
         Map<String, Object> initThemePropertiesMap = new HashMap<>();
         Map<String, ModelTemplate> initModelTemplateMap = new HashMap<>();
         Map<String, String> initModelCommonScreensMap = new HashMap<>();
@@ -121,6 +128,13 @@ public final class ModelTheme implements Serializable {
                 }
             }
 
+            // the named entries of the lists are inherited with the lists
+            if (originTheme.namedListEntries != null) {
+                for (Map.Entry<String, Map<String, String>> entries : originTheme.namedListEntries.entrySet()) {
+                    initNamedListEntries.put(entries.getKey(), new HashMap<>(entries.getValue()));
+                }
+            }
+
             // Add modelTemplate present on origin and not on this
             if (originTheme.modelTemplateMap != null) {
                 initModelTemplateMap = UtilMisc.makeMapWritable(originTheme.modelTemplateMap);
@@ -149,7 +163,7 @@ public final class ModelTheme implements Serializable {
                 break;
             case "theme-properties":
                 for (Element property : UtilXml.childElementList(childElement)) {
-                    addThemeProperty(initThemePropertiesMap, property);
+                    addThemeProperty(initThemePropertiesMap, initNamedListEntries, property);
                 }
                 break;
             case "templates":
@@ -234,6 +248,7 @@ public final class ModelTheme implements Serializable {
                 ? (Integer) initWidgetPropertiesMap.get("linkDefaultLayeredDrawerWidth") : this.linkDefaultLayeredModalWidth;
         this.visualThemes = Collections.unmodifiableMap(initVisualThemes);
         this.themePropertiesMap = Collections.unmodifiableMap(initThemePropertiesMap);
+        this.namedListEntries = Collections.unmodifiableMap(initNamedListEntries);
         this.modelTemplateMap = Collections.unmodifiableMap(initModelTemplateMap);
         this.modelCommonScreensMap = Collections.unmodifiableMap(initModelCommonScreensMap);
         this.modelCommonFormsMap = Collections.unmodifiableMap(initModelCommonFormsMap);
@@ -397,12 +412,28 @@ public final class ModelTheme implements Serializable {
     }
 
     /**
-     * for a map preloaded with the theme properties values, surcharge them from xml definition
+     * for a map preloaded with the theme properties values, surcharge them from xml definition.
+     * A property that appends to a list (VT_HDR_JAVASCRIPT['add']) can be given an id: a theme that extends this one
+     * replaces the entry by declaring the same id with another value, or removes it with an empty value.
      * @param initThemePropertiesMap
+     * @param initNamedListEntries the ids of the entries of the list properties
      * @param property
      */
-    private void addThemeProperty(Map<String, Object> initThemePropertiesMap, Element property) {
-        FlexibleMapAccessor<Object> name = FlexibleMapAccessor.getInstance(property.getAttribute("name"));
+    private void addThemeProperty(Map<String, Object> initThemePropertiesMap,
+            Map<String, Map<String, String>> initNamedListEntries, Element property) {
+        String propertyName = property.getAttribute("name");
+        String entryId = property.getAttribute("id");
+        if (UtilValidate.isNotEmpty(entryId)) {
+            Matcher listAppend = LIST_APPEND.matcher(propertyName);
+            if (listAppend.matches()) {
+                putNamedListEntry(initThemePropertiesMap, initNamedListEntries, listAppend.group(1), entryId,
+                        property.getAttribute("value"));
+                return;
+            }
+            Debug.logWarning("The id " + entryId + " is only supported on the properties that append to a list (name['add']),"
+                    + " ignored for the property " + propertyName + " on theme " + this.name, MODULE);
+        }
+        FlexibleMapAccessor<Object> name = FlexibleMapAccessor.getInstance(propertyName);
         String value = property.getAttribute("value");
         String type = property.getAttribute("type");
         if (UtilValidate.isEmpty(type) || type.endsWith("String")) {
@@ -415,6 +446,37 @@ public final class ModelTheme implements Serializable {
                         + " for the property " + name + " on theme " + this.name, MODULE);
             }
         }
+    }
+
+    /**
+     * Adds an entry with an id to a list property, or replaces (new value) or removes (empty value) the entry that
+     * has the same id, inherited from the theme that this theme extends.
+     */
+    @SuppressWarnings("unchecked")
+    private static void putNamedListEntry(Map<String, Object> themeProperties,
+            Map<String, Map<String, String>> namedListEntries, String listName, String entryId, String value) {
+        Map<String, String> ids = namedListEntries.computeIfAbsent(listName, key -> new HashMap<>());
+        String previous = ids.get(entryId);
+        Object list = themeProperties.get(listName);
+        if (previous != null && list instanceof List) {
+            List<Object> entries = (List<Object>) list;
+            int index = entries.indexOf(previous);
+            if (index >= 0) {
+                if (UtilValidate.isEmpty(value)) {
+                    entries.remove(index);
+                    ids.remove(entryId);
+                } else {
+                    entries.set(index, value);
+                    ids.put(entryId, value);
+                }
+                return;
+            }
+        }
+        if (UtilValidate.isEmpty(value)) {
+            return; // nothing to remove
+        }
+        FlexibleMapAccessor.getInstance(listName + "['add']").put(themeProperties, value);
+        ids.put(entryId, value);
     }
 
     /**

@@ -120,6 +120,31 @@ If you want surcharge some macros, you can just create the desired macros and im
 (at the top of file) like that : +
  ```<#include "component://common-theme/template/macro/HtmlFormMacroLibrary.ftl"/>```
 
+==== No JavaScript in a macro
+
+A macro writes HTML and `data-*` attributes. The behaviour of a widget lives in a JavaScript file, as an initialiser
+registered in `OfbizUI` (see `OfbizUtil.js`):
+
+```js
+OfbizUI.register('my-widget', {
+    selector: '[data-my-widget]',
+    init: function () {
+        const options = this.dataset;   // the data attributes that the macro wrote
+        ...
+    }
+});
+```
+
+The initialiser runs once for every element, at page load and for the HTML that an ajax call or a script adds to the
+page. A theme that needs another behaviour replaces the initialiser with `OfbizUI.override('my-widget', ...)`, it does not
+have to copy the macro. Why: a script in a macro is repeated for every field, a value that is put in a JavaScript string
+needs its own escaping (the values that the macros get are already HTML-encoded: `&#x3a;` for a colon), it cannot be
+tested or debugged like a file, and a theme that overrides the macro has to copy it. The values of the options are
+separate data attributes (not one JSON attribute, which would need two escapings). The counter `scriptTagInMacros` of the
+front-end ratchet (`themes/common-theme/front-tests`) must stay at 0. The initialisers of the common-theme macros are
+`date-time-picker` (the date fields), `date-range-picker`, `auto-update` (containers with
+`auto-update-target`) and `ajax-submit-form` (the submit button of a form that is sent by ajax).
+
 === Screen library
 This block defines where OFBiz can find all official screens definitions in framework/common
 
@@ -251,6 +276,37 @@ Now indicate to your theme that you want use this library
 ```
 and check the result when you select your theme. The result isn't really interesting but it's to understand how it works.
 
+=== Add, replace or remove a script or a style sheet
+The scripts (`VT_HDR_JAVASCRIPT`) and the style sheets (`VT_STYLESHEET`) of a theme are lists, rendered in the `<head>`
+of every page (full pages, lookups and simple pages) by `common-theme/template/includes/HeadResources.ftl`: first the
+scripts of the theme, then the ones that the screens declare (`layoutSettings.javaScripts`), then the style sheets.
+A script that the theme and a screen both declare is loaded once.
+
+A theme that extends another one **adds** to the lists:
+```xml
+    <theme-properties>
+        <property name="VT_HDR_JAVASCRIPT['add']" value="/mytheme/js/mytheme.js"/>
+        <property name="VT_STYLESHEET['add']" value="/mytheme/style.css"/>
+    </theme-properties>
+```
+Every entry of the common-theme has an `id`. To **replace** an inherited entry, declare the same `id` with another value
+(the entry keeps its place in the list); to **remove** it, declare the same `id` with an empty value:
+```xml
+    <theme-properties>
+        <property name="VT_HDR_JAVASCRIPT['add']" id="readmore" value="/mytheme/js/my-readmore.js"/>
+        <property name="VT_HDR_JAVASCRIPT['add']" id="jgrowl" value=""/>
+    </theme-properties>
+```
+The ids are given by the theme that declares the entry (see the `Theme.xml` of the common-theme). The `id` is only
+supported on the properties that add to a list (`name['add']`); the ids of a theme are unique per list.
+
+Where to declare a library:
+
+* a library that a form field or a widget needs (date pickers, rich text, multiple select, notifications...) is declared
+  in the `Theme.xml`, so that nobody has to think about it when a form uses the field;
+* a heavy library that only some screens use (map, tree, chart) is declared by those screens, in the screen XML
+  (`<set field="layoutSettings.javaScripts[]" value="..."/>`), never in a template.
+
 === create from scratch
 TODO...
 
@@ -289,7 +345,7 @@ The blue light theme has been these properties in VisualThemeRessource :
     <VisualThemeResource visualThemeId="BLUELIGHT" resourceTypeEnumId="VT_HDR_JAVASCRIPT" resourceValue="/common/js/jquery/plugins/validate/jquery.validate.min.js" sequenceId="12"/>
     <VisualThemeResource visualThemeId="BLUELIGHT" resourceTypeEnumId="VT_HDR_JAVASCRIPT" resourceValue="/common/js/util/OfbizUtil.js" sequenceId="15"/>
     <VisualThemeResource visualThemeId="BLUELIGHT" resourceTypeEnumId="VT_HDR_JAVASCRIPT" resourceValue="/common/js/util/fieldlookup.js" sequenceId="16"/>
-    <VisualThemeResource visualThemeId="BLUELIGHT" resourceTypeEnumId="VT_HDR_JAVASCRIPT" resourceValue="/common/js/plugins/date/date.timezone-min.js" sequenceId="18"/>
+    <VisualThemeResource visualThemeId="BLUELIGHT" resourceTypeEnumId="VT_HDR_JAVASCRIPT" resourceValue="/common/js/plugins/date/FromThruDateCheck.js" sequenceId="18"/>
     <VisualThemeResource visualThemeId="BLUELIGHT" resourceTypeEnumId="VT_HDR_JAVASCRIPT" resourceValue="/common/js/util/miscAjaxFunctions.js" sequenceId="19"/>
     <VisualThemeResource visualThemeId="BLUELIGHT" resourceTypeEnumId="VT_HDR_JAVASCRIPT" resourceValue="/common/js/util/selectMultipleRelatedValues.js" sequenceId="20"/>
     <VisualThemeResource visualThemeId="BLUELIGHT" resourceTypeEnumId="VT_HDR_JAVASCRIPT" resourceValue="/common/js/util/util.js" sequenceId="21"/>

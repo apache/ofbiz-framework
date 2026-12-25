@@ -70,6 +70,8 @@ $(document).ready(function () {
     initializeEvents();
     // bindObservers will add observer on passed html section when DOM is ready.
     bindObservers("body");
+    // and the widgets of the HTML that is added to the page afterwards (ajax of the applications...)
+    OfbizUI.observe();
 
     let count = 1;
 
@@ -195,52 +197,191 @@ function initializeEvents() {
 
 }
 
-/* bindObservers function contains the code of adding observers and it can be called for specific section as well
-   when we need to add observer on section which is updated by Ajax.
-   Example: bindObservers("sectionSelector");
-   sectionSelector can be Id, Class and Element name.
-*/
-function bindObservers(bind_element) {
+/* OfbizUI: the registry of the initialisers of the widgets.
+   An initialiser enhances the elements of a part of the page that match a selector (date pickers, lookups, masks,
+   rich text...). OfbizUI.init(root) runs all of them on `root` (a selector, an element or a jQuery object): at page load,
+   and after every injection of HTML (ajax areas, modal, drawer...), also on the event "ofbiz:content-loaded".
+   Every initialiser is isolated: one that throws is reported in the console, the others still run.
+   An element is initialised once by a given initialiser: init can be called on an area that was already initialised.
 
-    // If parent checkbox is already checked on DOM ready then check its child checkboxes also.
-    if (jQuery(".selectAll").is(":checked")) {
-        jQuery(".selectAll").removeAttr("checked").trigger("click");
+   OfbizUI.register(name, { selector, init }) : init is called for each element found below `root`, `this` is the element
+   OfbizUI.register(name, { run })            : run(root) is called once by every init(root)
+   OfbizUI.override(name, definition)         : replaces an initialiser (a theme, a plugin), same signature as register
+   OfbizUI.unregister(name)                   : removes an initialiser
+   OfbizUI.observe()                          : also initialise the HTML that is added to the page by something else
+   OfbizUI.names()                            : the names of the initialisers, in the order they run
+*/
+// window.OfbizUI is called by the themes, the plugins and the tests: a global declared with var, not a const
+var OfbizUI = (function () {
+    const initialisers = [];
+
+    function indexOf(name) {
+        for (let i = 0; i < initialisers.length; i++) {
+            if (initialisers[i].name === name) {
+                return i;
+            }
+        }
+        return -1;
     }
 
-    jQuery(bind_element).find("[data-mask]").each(function () {
-        var self = this;
-        var libraryFiles = ["/common/js/node_modules/inputmask/dist/jquery.inputmask.min.js"];
-        importLibrary(libraryFiles, function () {
-            var element = jQuery(self);
-            var mask = element.data('mask');
-            element.inputmask(mask);
+    function report(name, error) {
+        if (window.console && console.error) {
+            console.error('OfbizUI: the initialiser "' + name + '" failed', error);
+        }
+    }
+
+    function register(name, definition) {
+        const entry = { name: name, selector: definition.selector, init: definition.init, run: definition.run };
+        const index = indexOf(name);
+        if (index >= 0) {
+            initialisers[index] = entry;
+        } else {
+            initialisers.push(entry);
+        }
+    }
+
+    function unregister(name) {
+        const index = indexOf(name);
+        if (index >= 0) {
+            initialisers.splice(index, 1);
+        }
+    }
+
+    // the names of the initialisers that already ran for an element: an element is initialised once, whoever asks
+    // (the page load, an ajax update, the modal, the observer of the DOM) and however many times
+    const done = new WeakMap();
+
+    // init(root): the widgets below root; init(root, { includeRoot: true }): root itself too
+    function init(root, settings) {
+        const includeRoot = !!(settings && settings.includeRoot);
+        const $root = jQuery(root || 'body');
+        initialisers.slice().forEach((entry) => {
+            try {
+                if (entry.run) {
+                    entry.run($root);
+                }
+                if (entry.selector && entry.init) {
+                    const found = includeRoot ? $root.find(entry.selector).addBack(entry.selector) : $root.find(entry.selector);
+                    found.each(function () {
+                        const ran = done.get(this) || new Set();
+                        if (ran.has(entry.name)) {
+                            return;
+                        }
+                        ran.add(entry.name);
+                        done.set(this, ran);
+                        try {
+                            entry.init.call(this, this);
+                        } catch (error) {
+                            report(entry.name, error);
+                        }
+                    });
+                }
+            } catch (error) {
+                report(entry.name, error);
+            }
         });
-    });
-    jQuery(bind_element).find('.autoCompleteDropDown').each(function () {
+    }
+
+    // The widgets of the HTML that something else than the helpers of this file puts in the page (an application's own
+    // ajax call, a script) are initialised too: the added nodes are collected and initialised together, in a microtask.
+    let observer = null;
+    function observe(target) {
+        if (observer || !window.MutationObserver) {
+            return;
+        }
+        const added = new Set();
+        let scheduled = false;
+        observer = new MutationObserver((mutations) => {
+            mutations.forEach((mutation) => mutation.addedNodes.forEach((node) => {
+                if (node.nodeType === 1) {
+                    added.add(node);
+                }
+            }));
+            if (added.size && !scheduled) {
+                scheduled = true;
+                Promise.resolve().then(() => {
+                    scheduled = false;
+                    const nodes = Array.from(added);
+                    added.clear();
+                    nodes.filter((node) => node.isConnected).forEach((node) => init(node, { includeRoot: true }));
+                });
+            }
+        });
+        observer.observe(target || document.body, { childList: true, subtree: true });
+    }
+
+    // what a theme can set (after OfbizUtil.js, for instance in its own script of VT_FTR_JAVASCRIPT) to adapt the widgets
+    const options = {
+        // the HTML of the description that a lookup shows next to its field, from the text of the description
+        formatLookupDescription: (description) => description
+    };
+
+    return {
+        options: options,
+        register: register,
+        override: register,
+        unregister: unregister,
+        init: init,
+        observe: observe,
+        names: () => initialisers.map((entry) => entry.name)
+    };
+}());
+
+// an area that was filled by something else than the helpers of this file can ask for its widgets to be initialised:
+//   element.dispatchEvent(new CustomEvent('ofbiz:content-loaded', { bubbles: true }));
+document.addEventListener('ofbiz:content-loaded', (event) => {
+    OfbizUI.init(event.target);
+});
+
+// If parent checkbox is already checked on DOM ready then check its child checkboxes also.
+OfbizUI.register('select-all-initial', {
+    run: function () {
+        if (jQuery(".selectAll").is(":checked")) {
+            jQuery(".selectAll").removeAttr("checked").trigger("click");
+        }
+    }
+});
+
+OfbizUI.register('mask', {
+    selector: "[data-mask]",
+    init: function () {
+        const element = jQuery(this);
+        element.inputmask(element.data('mask'));
+    }
+});
+OfbizUI.register('combobox', {
+    selector: '.autoCompleteDropDown',
+    init: function () {
         jQuery(this).combobox();
-    });
-    jQuery(bind_element).find('[data-other-field-name]').each(function () {
-        var element = jQuery(this);
-        var otherFieldName = element.data("other-field-name");
-        var otherFieldValue = element.data("other-field-value");
-        var otherFieldSize = element.data("other-field-size");
-        var disabled = true;
+    }
+});
+OfbizUI.register('other-field', {
+    selector: '[data-other-field-name]',
+    init: function () {
+        const element = jQuery(this);
+        const otherFieldName = element.data("other-field-name");
+        const otherFieldValue = element.data("other-field-value");
+        const otherFieldSize = element.data("other-field-size");
+        let disabled = true;
         if (other_choice(this))
             disabled = false;
-        var $input = jQuery("<input>", { type: "text", name: otherFieldName })
+        const $input = jQuery("<input>", { type: "text", name: otherFieldName })
             .attr("size", otherFieldSize)
             .val(otherFieldValue)
-            .on("focus", function (e) {
+            .on("focus", (e) => {
                 check_choice(element);
             })
             .css('visibility', 'hidden');
         $input.prop("disabled", disabled);
         $input.insertAfter(element.closest(".ui-widget"));
-        element.on("change", function (e) {
+        element.on("change", (e) => {
             process_choice(element[0], $input);
         })
-    });
-    jQuery(bind_element).find(".visual-editor").each(function () {
+    }
+});
+OfbizUI.register('visual-editor', {
+    selector: ".visual-editor",
+    init: function () {
         const element = $(this);
         const lang = element.data('language');
         const toolbarAttr = element.data('toolbar');
@@ -259,91 +400,98 @@ function bindObservers(bind_element) {
             resetCss: true,
             linkTargets: ['_blank']
         });
-    });
-    jQuery(bind_element).find(".ajaxAutoCompleter").each(function () {
-        var element = jQuery(this);
-        var ajaxUrl = element.data("ajax-url");
-        var showDescription = element.data("show-description");
-        var defaultMinLength = element.data("default-minlength");
-        var defaultDelay = element.data("default-delay");
+    }
+});
+OfbizUI.register('ajax-autocompleter', {
+    selector: ".ajaxAutoCompleter",
+    init: function () {
+        const element = jQuery(this);
+        const ajaxUrl = element.data("ajax-url");
+        const showDescription = element.data("show-description");
+        const defaultMinLength = element.data("default-minlength");
+        const defaultDelay = element.data("default-delay");
         ajaxAutoCompleter(ajaxUrl, showDescription, defaultMinLength, defaultDelay);
-    });
-    jQuery(bind_element).find("[data-inplace-editor-url]").each(function () {
-        var element = jQuery(this);
-        var id = element.attr("id");
-        var url = element.data("inplace-editor-url");
-        var params = element.data("inplace-editor-params");
+    }
+});
+OfbizUI.register('inplace-editor', {
+    selector: "[data-inplace-editor-url]",
+    init: function () {
+        const element = jQuery(this);
+        const id = element.attr("id");
+        const url = element.data("inplace-editor-url");
+        const params = element.data("inplace-editor-params");
         ajaxInPlaceEditDisplayField(id, url, (new Function("return " + params + ";")()));
-    });
+    }
+});
 
-    jQuery(bind_element).find("[data-lookup-presentation]").each(function () {
-        var element = jQuery(this);
-        var form = getForm(this);
-        var formName = form.attr("name");
+OfbizUI.register('lookup', {
+    selector: "[data-lookup-presentation]",
+    init: function () {
+        const element = jQuery(this);
+        const form = getForm(this);
+        const formName = form.attr("name");
         if (!formName) {
             console.log("Developer: For lookups to work you must provide a form name!");
             return;
         }
-        var presentation = element.data("lookup-presentation");
-        var ajaxEnabled = element.data("lookup-ajax-enabled");
-        var ajaxUrl = element.data("lookup-ajax-url");
-        var showDescription = element.data("lookup-show-description");
+        const presentation = element.data("lookup-presentation");
+        const ajaxEnabled = element.data("lookup-ajax-enabled");
+        const ajaxUrl = element.data("lookup-ajax-url");
+        const showDescription = element.data("lookup-show-description");
 
-        var defaultMinLength = element.data("lookup-default-minlength");
-        var defaultDelay = element.data("lookup-default-delay");
-        var descriptionFieldName = element.data("lookup-description-field");
+        const defaultMinLength = element.data("lookup-default-minlength");
+        const defaultDelay = element.data("lookup-default-delay");
+        const descriptionFieldName = element.data("lookup-description-field");
 
         if (presentation && presentation === "window" && descriptionFieldName) {
-            var descriptionField = form.find("input[name=" + descriptionFieldName + "]").get(0);
-            var fieldFormname = element.data("lookup-field-formname");
-            var lookupArgs = element.data("lookup-args");
-            var args = [];
+            const descriptionField = form.find("input[name=" + descriptionFieldName + "]").get(0);
+            const fieldFormname = element.data("lookup-field-formname");
+            const lookupArgs = element.data("lookup-args");
+            const args = [];
             if (lookupArgs) {
-                jQuery.each(lookupArgs.split(', '), function (index, value) {
-                    var argValue = form.find("input[name=" + value + "]").get(0).value;
+                jQuery.each(lookupArgs.split(', '), (index, value) => {
+                    const argValue = form.find("input[name=" + value + "]").get(0).value;
                     args.push(argValue);
                 });
             }
 
-            var argList = [this, descriptionField, fieldFormname, presentation];
-            argList = argList.concat(args);
-            var $a = jQuery("<a/>").on("click", function () {
+            const argList = [this, descriptionField, fieldFormname, presentation].concat(args);
+            const $a = jQuery("<a/>").on("click", () => {
                 call_fieldlookup3.apply(null, argList);
             });
             element.parent().append($a);
 
         } else if (presentation && presentation === "window") {
-            var fieldFormname = element.data("lookup-field-formname");
-            var lookupArgs = element.data("lookup-args");
-            var args = [];
+            const fieldFormname = element.data("lookup-field-formname");
+            const lookupArgs = element.data("lookup-args");
+            const args = [];
             if (lookupArgs) {
-                jQuery.each(lookupArgs.split(', '), function (index, value) {
-                    var argValue = form.find("input[name=" + value + "]").get(0).value;
+                jQuery.each(lookupArgs.split(', '), (index, value) => {
+                    const argValue = form.find("input[name=" + value + "]").get(0).value;
                     args.push(argValue);
                 });
             }
 
-            var argList = [this, fieldFormname, presentation];
-            argList = argList.concat(args);
-            var $a = jQuery("<a/>").on("click", function () {
+            const argList = [this, fieldFormname, presentation].concat(args);
+            const $a = jQuery("<a/>").on("click", () => {
                 call_fieldlookup2.apply(null, argList);
             });
             element.parent(".field-lookup").append($a);
         } else {
-            var lookupOptionalTarget = element.data("lookup-optional-target");
-            var dialogOptionalTarget = undefined;
+            const lookupOptionalTarget = element.data("lookup-optional-target");
+            let dialogOptionalTarget;
             if (lookupOptionalTarget)
                 dialogOptionalTarget = form.find("input[name=" + element.data("lookup-optional-target") + "]").get(0);
-            var lookupArgs = element.data("lookup-args");
-            var args = [];
+            const lookupArgs = element.data("lookup-args");
+            const args = [];
             if (lookupArgs) {
-                jQuery.each(lookupArgs.split(', '), function (index, value) {
-                    var argElement = form.find("input[name=" + value + "]").get(0);
+                jQuery.each(lookupArgs.split(', '), (index, value) => {
+                    const argElement = form.find("input[name=" + value + "]").get(0);
                     args.push(argElement);
                 });
             }
 
-            var options = {
+            const options = {
                 requestUrl: element.data("lookup-request-url"),
                 inputFieldId: this.id,
                 dialogTarget: this,
@@ -362,7 +510,7 @@ function bindObservers(bind_element) {
             };
             new Lookup(options).init();
         }
-        element.siblings(".clearField").on("click", function () {
+        element.siblings(".clearField").on("click", () => {
             element.val("");
             jQuery('#' + element.attr('id') + '_lookupDescription').html('');
         });
@@ -370,120 +518,300 @@ function bindObservers(bind_element) {
         if (ajaxEnabled && presentation && presentation == "window") {
             ajaxAutoCompleter(ajaxUrl, showDescription, defaultMinLength, defaultDelay);
         }
-    });
-    jQuery(bind_element).find("[data-focus-field]").each(function () {
-        var element = jQuery(this);
-        var focusField = element.data("focus-field");
+    }
+});
+OfbizUI.register('focus-field', {
+    selector: "[data-focus-field]",
+    init: function () {
+        const element = jQuery(this);
+        const focusField = element.data("focus-field");
         element.find("[name=" + focusField + "]").focus();
-    });
-    jQuery(bind_element).find(".date-time-picker").each(function () {
+    }
+});
+OfbizUI.register('date-time-picker', {
+    selector: ".date-time-picker",
+    init: function () {
         initDateTimePicker(this);
-    });
-    jQuery(bind_element).find('.fieldgroup  li.collapsed, .fieldgroup  li.expanded').each(function (_) {
+    }
+});
+OfbizUI.register('collapsible-fieldgroup', {
+    selector: '.fieldgroup  li.collapsed, .fieldgroup  li.expanded',
+    init: function (_) {
         const el = jQuery(this);
-        el.on('click', function (_) {
+        el.on('click', (_) => {
             toggleCollapsiblePanel(el, el.data('collapsible-area-id'), el.data('expand-tooltip'), el.data('collapse-tooltip'));
         });
-    });
+    }
+});
+
+// A container that refreshes itself (auto-update-target in the container widget), see renderContainerBegin.
+OfbizUI.register('auto-update', {
+    selector: '[data-auto-update-target]',
+    init: function () {
+        ajaxUpdateAreaPeriodic(this.id, this.dataset.autoUpdateTarget, '', this.dataset.autoUpdateInterval);
+    }
+});
+
+// The button of a form that is submitted by ajax (submit widget with a container), see renderSubmitField: the form is
+// submitted in the background and Enter, outside a textarea, clicks the button.
+OfbizUI.register('ajax-submit-form', {
+    selector: 'input[data-ajax-form]',
+    init: function () {
+        const button = jQuery(this);
+        const data = this.dataset;
+        jQuery("form[name='" + data.ajaxForm + "']")
+            .submit(function (event) {
+                event.preventDefault();
+                event.stopPropagation();
+                if (jQuery(this).valid() && (!data.confirmation || confirm(data.confirmation))) {
+                    ajaxSubmitFormUpdateAreas(data.ajaxForm, data.ajaxUrl, data.closeOnSubmit);
+                }
+            })
+            .keypress((event) => {
+                if (event.which === 13 && !jQuery(event.target).is('textarea')) {
+                    event.preventDefault();
+                    button.click();
+                }
+            });
+    }
+});
+
+/*
+ * The date-range-picker (daterangepicker, drawn with moment, loaded by Theme.xml): the initialiser of the fields that the macro
+ * renderDateRangePicker writes with data-date-range-picker and the options as data attributes.
+ *
+ * The values are kept as text in the OFBiz format, which the server reads in the time zone of the session, and shown in
+ * the format of the language of the session (OfbizDates.js). moment only draws the calendar: it does not convert the
+ * values, so an hour that does not exist in the time zone of the browser is not moved.
+ */
+OfbizUI.register('date-range-picker', {
+    selector: '[data-date-range-picker]',
+    init: function () {
+        const visibleInput = jQuery(this);
+        const data = this.dataset;
+        const flag = (name) => data[name] === 'true';
+        const id = data.fieldId;
+        const name = data.fieldName;
+        const timePicker = flag('timePicker');
+        const timePickerSeconds = flag('timePickerSeconds');
+        const singleDatePicker = flag('singleDatePicker');
+        const outputFormat = 'YYYY-MM-DD' + ((timePicker || !singleDatePicker) ? ' HH:mm:ss' : '');
+        const display = OfbizDates.formatFor(document.documentElement.lang, timePicker, { seconds: timePickerSeconds });
+        const ofbizFormat = /^\d{4}-\d{2}-\d{2}( \d{2}:\d{2}:\d{2}(\.\d{1,3})?)?$/;
+        const start = data.start;
+        const end = data.end;
+        const hiddenInputs = singleDatePicker ? jQuery('[name="' + name + '"]') : jQuery('#' + id + '_fld0_value, #' + id + '_fld1_value');
+
+        moment.locale(data.locale);
+        const options = {
+            alwaysShowCalendars: flag('alwaysShowCalendars'),
+            autoUpdateInput: false,
+            autoApply: flag('autoApply'),
+            endDate: end ? moment(end) : undefined,
+            linkedCalendars: flag('linkedCalendars'),
+            locale: { weekLabel: 'S' },
+            showCustomRangeLabel: false,
+            showDropdowns: flag('showDropdowns'),
+            showIsoWeekNumbers: flag('showIsoWeekNumbers'),
+            showWeekNumbers: flag('showWeekNumbers'),
+            singleDatePicker,
+            startDate: start ? moment(start) : undefined,
+            timePicker,
+            timePicker24Hour: flag('timePicker24Hour'),
+            timePickerSeconds
+        };
+        ['applyButtonClasses', 'buttonClasses', 'cancelButtonClasses', 'drops', 'opens'].forEach((option) => {
+            if (data[option]) {
+                options[option] = data[option];
+            }
+        });
+        if (data.applyLabel) {
+            options.locale.applyLabel = data.applyLabel;
+        }
+        if (data.cancelLabel) {
+            options.locale.cancelLabel = data.cancelLabel;
+        }
+        if (data.maxSpan) {
+            options.maxSpan = { days: Number(data.maxSpan) };
+        }
+        ['maxYear', 'minYear', 'timePickerIncrement'].forEach((option) => {
+            if (data[option]) {
+                options[option] = Number(data[option]);
+            }
+        });
+        if (flag('showRanges') && !singleDatePicker) {
+            const around = (unit, shift) => [moment().add(shift, unit).startOf(unit), moment().add(shift, unit).endOf(unit)];
+            options.ranges = {
+                [data.rangeThisWeekLabel]: around('week', 0),
+                [data.rangeLastWeekLabel]: around('week', -1),
+                [data.rangeNextWeekLabel]: around('week', 1),
+                [data.rangeThisMonthLabel]: around('month', 0),
+                [data.rangeLastMonthLabel]: around('month', -1),
+                [data.rangeNextMonthLabel]: around('month', 1)
+            };
+        }
+        visibleInput.daterangepicker(options);
+
+        const picker = visibleInput.data('daterangepicker');
+        const show = (value) => (value && display ? display.display(value) : null) || value || '';
+
+        // what a user typed or pasted -> the OFBiz format, or null when it is not a date
+        const parseText = (text, endOfRange) => {
+            const typed = text.trim();
+            const value = display ? display.parse(typed) : (ofbizFormat.test(typed) ? typed : null);
+            if (value === null) {
+                return null;
+            }
+            if (value.length === 10 && !singleDatePicker) {
+                // a range without time goes from the start of its first day to the end of its last day
+                return value + (endOfRange ? ' 23:59:59' : ' 00:00:00');
+            }
+            return singleDatePicker && !timePicker ? value.substring(0, 10) : value;
+        };
+
+        const setValues = (startValue, endValue) => {
+            if (singleDatePicker) {
+                visibleInput.val(show(startValue));
+                hiddenInputs.val(startValue).trigger('change');
+            } else {
+                visibleInput.val(show(startValue) + ' ➜ ' + show(endValue)).trigger('change');
+                jQuery('#' + id + '_fld0_value').val(startValue).trigger('change');
+                jQuery('#' + id + '_fld1_value').val(endValue).trigger('change');
+            }
+        };
+
+        const clearValues = () => {
+            visibleInput.val('');
+            hiddenInputs.val('');
+        };
+
+        // the text of the visible input is read again: the dates it shows, or the last valid ones
+        const readText = (text) => {
+            if (text.trim() === '') {
+                clearValues();
+                return;
+            }
+            const halves = singleDatePicker ? [text] : text.split('➜');
+            const first = halves.length === (singleDatePicker ? 1 : 2) ? parseText(halves[0], false) : null;
+            const last = singleDatePicker ? first : (first === null ? null : parseText(halves[1], true));
+            if (first === null || last === null) {
+                const current = singleDatePicker ? [hiddenInputs.val()] : [jQuery('#' + id + '_fld0_value').val(), jQuery('#' + id + '_fld1_value').val()];
+                visibleInput.val(current[0] ? current.map(show).join(' ➜ ') : '');
+                return;
+            }
+            setValues(first, last);
+            picker.setStartDate(moment(first));
+            picker.setEndDate(moment(last));
+        };
+
+        const firstValue = start ? parseText(start, false) : null;
+        const lastValue = singleDatePicker ? firstValue : (end ? parseText(end, true) : null);
+        if (firstValue !== null && lastValue !== null) {
+            setValues(firstValue, lastValue);
+        }
+        visibleInput.on('apply.daterangepicker', (event, applied) => {
+            setValues(applied.startDate.format(outputFormat), applied.endDate.format(outputFormat));
+        });
+        jQuery('#' + id + '_clear').on('click', (event) => {
+            event.preventDefault();
+            clearValues();
+        });
+        visibleInput.on('paste', (event) => {
+            event.preventDefault();
+            readText((event.originalEvent || event).clipboardData.getData('text/plain'));
+        });
+        visibleInput.on('change', (event) => {
+            if (!event.isTrigger) {
+                readText(visibleInput.val());
+            }
+        });
+    }
+});
+
+/* bindObservers: historical name of OfbizUI.init, kept for the code that calls it (modal, drawer, applications).
+   bindObservers("sectionSelector") initialises the widgets of a section that was updated by ajax.
+   sectionSelector can be Id, Class and Element name.
+*/
+function bindObservers(bind_element) {
+    OfbizUI.init(bind_element);
 }
 
+/* Date and date-time fields: the value that is posted is in the hidden input (name), in the OFBiz format that the server
+   reads in the time zone of the user: "yyyy-MM-dd HH:mm:ss[.SSS]" or "yyyy-MM-dd" (shortdate). The visible input
+   (name_i18n) shows the date in the format of the OFBiz locale of the session, which is the lang of the page (see
+   OfbizDates.js); a search field has no visible input of its own, one is added next to it: "15/03/2024 10:30:00" in French. The two are kept in sync both ways, a text that is not a real date
+   is not posted and the field goes back to its last valid value. No Date object is involved, so the browser language
+   and time zone play no part (see front-tests/e2e/dates-locale-timezone.spec.js). When the browser cannot provide the
+   format of the language, the OFBiz format is shown. The language of the calendar comes from the files that
+   HeadResources.ftl loads for the language of the user. */
 function initDateTimePicker(self) {
-    var element = jQuery(self);
-    var id = element.attr("id");
-    var element_i18n = jQuery("#" + id + "_i18n");
-    var shortDate = element.data("shortdate");
-    var libCultureInfo = [element.data("cultureinfo")];
-    importLibrary(libCultureInfo, function () {
-        //If language specific lib is found, use date / time converter else just copy the value fields
-        if (Date.CultureInfo != undefined) {
-            var dateFormat;
-            var ofbizTime;
-            if (shortDate) {
-                dateFormat = Date.CultureInfo.formatPatterns.shortDate;
-                ofbizTime = "yyyy-MM-dd";
-            } else {
-                dateFormat = Date.CultureInfo.formatPatterns.shortDate + " " + Date.CultureInfo.formatPatterns.longTime;
-                ofbizTime = "yyyy-MM-dd HH:mm:ss"
-            }
-            element_i18n.attr('title', dateFormat);
-            var initDate = element.val();
-            if (initDate != "") {
-                // The JS date parser doesn't understand the dot before ms in the date/time string. The ms here should be always 000
-                if (initDate.indexOf('.') != -1) {
-                    initDate = initDate.substring(0, initDate.indexOf('.'));
-                }
-                element.val(initDate);
-                var dateObj = Date.parseExact(initDate, ofbizTime);
-                var formatedObj = dateObj.toString(dateFormat);
-                element_i18n.val(formatedObj);
-            }
+    const element = jQuery(self);
+    if (element.data("ofbizDateInitialised")) {
+        return;
+    }
+    element.data("ofbizDateInitialised", true);
+    const id = element.attr("id");
+    let element_i18n = jQuery("#" + id + "_i18n");
+    const shortDate = element.data("shortdate");
+    // a search field (date-find) is a single text input, the one that is posted: it becomes the hidden input and gets a
+    // visible twin, which takes a date as well as a date and a time
+    const search = element_i18n.length === 0 && element.is("input[type=text]");
+    const ofbizFormat = shortDate || search ? /^\d{4}-\d{2}-\d{2}( \d{2}:\d{2}:\d{2}(\.\d{1,3})?)?$/ : /^\d{4}-\d{2}-\d{2} \d{2}:\d{2}:\d{2}(\.\d{1,3})?$/;
+    const format = OfbizDates.formatFor(document.documentElement.lang, !shortDate, { loose: search });
+    if (search && format) {
+        element_i18n = jQuery("<input type='text'/>").attr("id", id + "_i18n")
+            .attr("class", (element.attr("class") || "").replace("date-time-picker", "").trim())
+            .attr("size", element.attr("size")).attr("tabindex", element.attr("tabindex"))
+            .prop("disabled", element.prop("disabled"));
+        element.before(element_i18n).attr("type", "hidden");
+    }
 
-            element.change(function () {
-                var value = element.val();
-                var newValue = ""
-                if (value != "") {
-                    var dateObj = Date.parseExact(value, ofbizTime);
-                    newValue = dateObj.toString(dateFormat);
-                }
-                element_i18n.val(newValue);
-            });
-
-            element_i18n.change(function () {
-                var value = element_i18n.val();
-                var newValue = "";
-                var dateObj = Date.parseExact(value, dateFormat);
-                if (value != "" && dateObj !== null) {
-                    newValue = dateObj.toString(ofbizTime);
-                } else { // invalid input
-                    element_i18n.val("");
-                }
-                element.val(newValue);
-            });
-        } else {
-            //fallback if no language specific js date file is found
-            element.change(function () {
-                element_i18n.val(self.value);
-            });
-            element_i18n.change(function () {
-                element.val(self.value);
-            });
+    // shows the value of the hidden input in the visible one
+    const show = () => {
+        const value = element.val();
+        element_i18n.val(value === "" || !format ? value : (format.display(value) || value));
+    };
+    if (format) {
+        element_i18n.attr("title", format.pattern);
+        show();
+    }
+    element.change(show);
+    element_i18n.change(() => {
+        const text = jQuery.trim(element_i18n.val());
+        if (text === "") {
+            element.val("");
+            return;
         }
+        const value = format ? format.parse(text) : (ofbizFormat.test(text) ? text : null);
+        if (value !== null) {
+            element.val(value);
+        }
+        show(); // the date in the format of the language, or back to the last valid value
     });
-    var libDatePickerLang = [element.data("datepickerlang")];
+
     if (shortDate) {
-        importLibrary(libDatePickerLang, function () {
-            element.datepicker({
-                showWeek: true,
-                showOn: 'button',
-                buttonImage: '',
-                buttonText: '',
-                buttonImageOnly: false,
-                dateFormat: 'yy-mm-dd'
-            })
+        element.datepicker({
+            showWeek: true,
+            showOn: 'button',
+            buttonImage: '',
+            buttonText: '',
+            buttonImageOnly: false,
+            dateFormat: 'yy-mm-dd'
         });
-    } else {
-        var libTimePicker = element.data("timepicker");
-        if (libTimePicker) {
-            libTimePicker = libTimePicker.split(",");
-            importLibrary(libTimePicker, function () {
-                var libDateTimePickerLang = libDatePickerLang.concat([element.data("timepickerlang")]);
-                importLibrary(libDateTimePickerLang, function () {
-                    element.datetimepicker({
-                        showSecond: true,
-                        // showMillisec: true,
-                        timeFormat: 'HH:mm:ss',
-                        stepHour: 1,
-                        stepMinute: 1,
-                        stepSecond: 1,
-                        showOn: 'button',
-                        buttonImage: '',
-                        buttonText: '',
-                        buttonImageOnly: false,
-                        dateFormat: 'yy-mm-dd'
-                    })
-                });
-            });
-        }
+    } else if (jQuery.fn.datetimepicker) {
+        element.datetimepicker({
+            showSecond: true,
+            // showMillisec: true,
+            timeFormat: 'HH:mm:ss',
+            stepHour: 1,
+            stepMinute: 1,
+            stepSecond: 1,
+            showOn: 'button',
+            buttonImage: '',
+            buttonText: '',
+            buttonImageOnly: false,
+            dateFormat: 'yy-mm-dd'
+        });
     }
 }
 
@@ -743,28 +1071,20 @@ function ajaxUpdateAreas(areaCsvString) {
  * @param interval The update interval, in seconds.
  */
 function ajaxUpdateAreaPeriodic(areaId, target, targetParams, interval) {
-    importLibrary(["/common/js/jquery/plugins/fjTimer/jquerytimer-min.js"], function () {
-        var intervalMillis = interval * 1000;
-        jQuery.fjTimer({
-            interval: intervalMillis,
-            repeat: true,
-            tick: function (container, timerId) {
-                jQuery.ajax({
-                    url: target,
-                    type: "POST",
-                    data: targetParams,
-                    success: function (data) {
-                        jQuery("#" + areaId).html(data);
-                        waitSpinnerHide();
-                    },
-                    error: function (data) {
-                        waitSpinnerHide()
-                    }
-                });
-
+    return window.setInterval(function () {
+        jQuery.ajax({
+            url: target,
+            type: "POST",
+            data: targetParams,
+            success: function (data) {
+                jQuery("#" + areaId).html(data);
+                waitSpinnerHide();
+            },
+            error: function () {
+                waitSpinnerHide();
             }
         });
-    });
+    }, interval * 1000);
 }
 
 /** Submit request, update multiple areas (HTML container elements).
@@ -774,14 +1094,14 @@ function ajaxUpdateAreaPeriodic(areaId, target, targetParams, interval) {
  * form of: areaId, target, target parameters [, areaId, target, target parameters...].
  */
 function ajaxSubmitRequestUpdateAreas(target, targetParams, areaCsvString) {
-    updateFunction = function (transport) {
+    const updateFunction = function () {
         ajaxUpdateAreas(areaCsvString);
-    }
+    };
     jQuery.ajax({
         url: target,
         type: "POST",
         data: targetParams,
-        success: updateFunction()
+        success: updateFunction
     });
 }
 
@@ -792,13 +1112,13 @@ function ajaxSubmitRequestUpdateAreas(target, targetParams, areaCsvString) {
  */
 function submitFormInBackground(form, areaId, submitUrl) {
     submitFormDisableSubmits(form);
-    updateFunction = function () {
+    const updateFunction = function () {
         jQuery("#" + areaId).load(submitUrl);
-    }
+    };
     jQuery.ajax({
         url: jQuery(form).attr("action"),
         data: jQuery(form).serialize(),
-        success: updateFunction()
+        success: updateFunction
     });
 }
 
@@ -878,7 +1198,7 @@ function ajaxSubmitFormUpdateAreas(formName, areaCsvString, close) {
     hideErrorContainer = function () {
         clearErrorMessages()
     }
-    updateFunction = function (data, status, response) {
+    const updateFunction = function (data, status, response) {
         if (response.getResponseHeader("content-type").indexOf("application/json") === -1) {
             var areaId = areaCsvString.substring(0, areaCsvString.indexOf(','));
             if (areaId === "") {
@@ -1046,32 +1366,32 @@ function setLookDescription(textFieldId, description, params, formName, showDesc
         return;
     }
     if (description) {
-        var start = description.lastIndexOf(' [');
+        let start = description.lastIndexOf(' [');
         if (start != -1) {
             description = description.substring(0, start);
 
             // This sets a (possibly hidden) dependent field if a description-field-name is provided
-            var dependentField = params.substring(params.indexOf("searchValueFieldName"));
+            let dependentField = params.substring(params.indexOf("searchValueFieldName"));
             dependentField = jQuery("#" + formName + "_" + dependentField.substring(dependentField.indexOf("=") + 1));
-            var dependentFieldValue = description.substring(0, description.lastIndexOf(' '))
+            const dependentFieldValue = description.substring(0, description.lastIndexOf(' '));
             if (dependentField.length) {
                 dependentField.val(dependentFieldValue);
                 dependentField.trigger("change"); // let the 'hidden' field know its been changed
             }
         }
-        var lookupWrapperEl = jQuery("#" + textFieldId).closest('.field-lookup');
+        const lookupWrapperEl = jQuery("#" + textFieldId).closest('.field-lookup');
         if (lookupWrapperEl.length) {
             if (start == -1 && showDescription) {
-                var start = description.indexOf(' ');
+                start = description.indexOf(' ');
                 if (start != -1 && description.indexOf('<script type="text/javascript">') == -1) {
                     description = description.substring(start);
                 }
             }
-            tooltipElement = jQuery("#" + textFieldId + '_lookupDescription')
+            let tooltipElement = jQuery("#" + textFieldId + '_lookupDescription');
             if (!tooltipElement.length) {
                 tooltipElement = jQuery("<span id='" + textFieldId + "_lookupDescription' class='tooltip'></span>");
             }
-            tooltipElement.html(description);
+            tooltipElement.html(OfbizUI.options.formatLookupDescription(description));
             lookupWrapperEl.append(tooltipElement);
         }
     }
@@ -1240,8 +1560,7 @@ function toggleScreenlet(link, areaId, saveCollapsed, expandTxt, collapseTxt) {
                 //FIXME: Not able to understand the purpose of below line, as href is not valid attribute of select element.
                 //if (childElements[i].href.indexOf("location.href") >= 0) {
                 if (childElements[i].value.indexOf("location.href") >= 0) {
-                    Element.extend(childElements[i]);
-                    childElements[i].writeAttribute("onchange", replaceQueryParam(childElements[i].readAttribute("onchange"), currentParam, newParam));
+                    jQuery(childElements[i]).attr("onchange", replaceQueryParam(jQuery(childElements[i]).attr("onchange"), currentParam, newParam));
                 }
             }
         }
@@ -1268,26 +1587,24 @@ function ajaxInPlaceEditDisplayField(element, url, options) {
         jQuery(this).css('background-color', 'transparent');
     });
 
-    importLibrary(["/common/js/node_modules/jquery-jeditable/dist/jquery.jeditable.min.js"], function () {
-        jElement.editable(function (value, settings) {
-            // removes all line breaks from the value param, because the parseJSON Function can't work with line breaks
-            value = value.replace(/\n/g, " ");
-            value = value.replace(/\"/g, "&quot;");
+    jElement.editable(function (value, settings) {
+        // removes all line breaks from the value param, because the parseJSON Function can't work with line breaks
+        value = value.replace(/\n/g, " ");
+        value = value.replace(/\"/g, "&quot;");
 
-            var resultField = JSON.parse('{"' + settings.name + '":"' + value + '"}');
-            // merge both parameter objects together
-            jQuery.extend(settings.submitdata, resultField);
-            jQuery.ajax({
-                type: settings.method,
-                url: url,
-                data: settings.submitdata,
-                success: function (data) {
-                    // adding the new value to the field and make the modified field 'blink' a little bit to show the user that somethink have changed
-                    jElement.text(value).fadeOut(500).fadeIn(500).fadeOut(500).fadeIn(500).css('background-color', 'transparent');
-                }
-            });
-        }, options);
-    });
+        var resultField = JSON.parse('{"' + settings.name + '":"' + value + '"}');
+        // merge both parameter objects together
+        jQuery.extend(settings.submitdata, resultField);
+        jQuery.ajax({
+            type: settings.method,
+            url: url,
+            data: settings.submitdata,
+            success: function (data) {
+                // adding the new value to the field and make the modified field 'blink' a little bit to show the user that somethink have changed
+                jElement.text(value).fadeOut(500).fadeIn(500).fadeOut(500).fadeIn(500).css('background-color', 'transparent');
+            }
+        });
+    }, options);
 }
 
 // ===== End of Ajax Functions ===== //
@@ -1350,16 +1667,18 @@ function showjGrowl(showAllLabel, collapseLabel, hideAllLabel, jGrowlPosition, j
 
 function showjGrowlMessage(errMessage, classEvent, stickyValue, showAllLabel, collapseLabel, hideAllLabel, jGrowlPosition, jGrowlWidth, jGrowlHeight, jGrowlSpeed) {
     if (!showAllLabel || !collapseLabel || !hideAllLabel) {
-        var jGrowlLabelObject = ["CommonHideAllNotifications", "CommonShowAll", "CommonCollapse"];
-        getJSONuiLabels(jGrowlLabelObject, function (result) {
-            jGrowlLabelObject = result.responseJSON;
+        // the labels that the caller did not give are read from the server, the message is shown when they are known
+        getJSONuiLabels(["CommonHideAllNotifications", "CommonShowAll", "CommonCollapse"], (result) => {
+            const labels = result.responseJSON || [];
+            displayjGrowlMessage(errMessage, classEvent, stickyValue, showAllLabel || labels[2] || '', collapseLabel || labels[1] || '',
+                hideAllLabel || labels[0] || '', jGrowlPosition, jGrowlWidth, jGrowlHeight, jGrowlSpeed);
         });
-
-        if (!showAllLabel) showAllLabel = jGrowlLabelObject[2];
-        if (!collapseLabel) collapseLabel = jGrowlLabelObject[1];
-        if (!hideAllLabel) hideAllLabel = jGrowlLabelObject[0];
+        return;
     }
+    displayjGrowlMessage(errMessage, classEvent, stickyValue, showAllLabel, collapseLabel, hideAllLabel, jGrowlPosition, jGrowlWidth, jGrowlHeight, jGrowlSpeed);
+}
 
+function displayjGrowlMessage(errMessage, classEvent, stickyValue, showAllLabel, collapseLabel, hideAllLabel, jGrowlPosition, jGrowlWidth, jGrowlHeight, jGrowlSpeed) {
     $.jGrowl.defaults.closerTemplate = '<div class="closeAllJGrowl">' + hideAllLabel + '</div>';
     if (jGrowlPosition !== null && jGrowlPosition !== undefined) $.jGrowl.defaults.position = jGrowlPosition;
     $.jGrowl(errMessage, {
@@ -1492,7 +1811,6 @@ function getJSONuiLabels(requiredLabels, callback) {
         jQuery.ajax({
             url: "/common-js/control/getUiLabels",
             type: "POST",
-            async: false,
             data: { "requiredLabels": requiredLabelsStr, "widgetVerbose": false },
             complete: function (data) {
                 callback(data);
@@ -1502,30 +1820,12 @@ function getJSONuiLabels(requiredLabels, callback) {
 }
 
 /**
- * Read the required uiLabel from the uiLabelXml Resource
- * @param uiResource String
- * @param errUiLabel String
- * @returns String with Label
+ * DEPRECATED, it never worked: the request getJSONuiLabel does not exist (the server answers with an error), so it
+ * returned no label, and it blocked the page. Use getJSONuiLabels(["Label1", ...], callback).
+ * @returns undefined
  */
 function getJSONuiLabel(uiResource, errUiLabel) {
-    requiredLabel = {};
-    requiredLabel[uiResource] = errUiLabel;
-
-    var returnVal = "";
-    var requiredLabelStr = JSON.stringify(requiredLabel)
-
-    if (requiredLabel != null && requiredLabel != "") {
-        jQuery.ajax({
-            url: "getJSONuiLabel",
-            type: "POST",
-            async: false,
-            data: { "requiredLabel": requiredLabelStr },
-            success: function (data) {
-                returnVal = data;
-            }
-        });
-    }
-    return returnVal[arguments[0]];
+    console.warn('getJSONuiLabel is deprecated and does not return any label, use getJSONuiLabels(["Label"], callback)');
 }
 
 /**
@@ -1597,38 +1897,31 @@ function submitPagination(obj, url) {
     }
 }
 
+/* The JSON Web Token of the user, as a promise of a string. */
 function loadJWT() {
-    var JwtToken = "";
-    jQuery.ajax({
+    return jQuery.ajax({
         url: "/common-js/control/loadJWT",
         type: "POST",
-        async: false,
-        dataType: "text",
-        success: function (response) {
-            JwtToken = response;
-        },
-        error: function (textStatus, errorThrown) {
-            alert('Failure, errorThrown: ' + errorThrown);
-        }
+        dataType: "text"
+    }).fail((xhr, textStatus, errorThrown) => {
+        alert('Failure, errorThrown: ' + errorThrown);
     });
-    return JwtToken;
 }
 
 function sendJWT(targetUrl) {
-    var redirectUrl = targetUrl;
-    var jwtToken = loadJWT();
-    if (jwtToken != null && jwtToken != "") {
-        jQuery.ajax({
-            url: targetUrl,
-            async: false,
-            type: 'POST',
-            xhrFields: { withCredentials: true },
-            headers: { "Authorization": "Bearer " + jwtToken },
-            success: function () {
-                window.location.assign(redirectUrl);
-            }
-        });
-    }
+    loadJWT().done((jwtToken) => {
+        if (jwtToken != null && jwtToken != "") {
+            jQuery.ajax({
+                url: targetUrl,
+                type: 'POST',
+                xhrFields: { withCredentials: true },
+                headers: { "Authorization": "Bearer " + jwtToken },
+                success: () => {
+                    window.location.assign(targetUrl);
+                }
+            });
+        }
+    });
 }
 
 /**

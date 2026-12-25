@@ -160,6 +160,68 @@ the same pull request.
   `ThemeFactory.getThemeTemplateLocations` returns them. Other theme templates are now checked and bordered like any
   other.
 
+### Themes
+
+These apply to custom themes, to plugins and applications that add scripts, and to code that calls the JavaScript
+API of the common-theme:
+
+* One template renders the scripts and the style sheets of the `<head>`:
+  `component://common-theme/template/includes/HeadResources.ftl`. The `Header.ftl` of the five themes and the lookup
+  and simple layouts include it; a custom theme that copied the loops over `VT_HDR_JAVASCRIPT`, `javaScripts`,
+  `styleSheets`, `VT_STYLESHEET` and the right-to-left style sheets should include it instead. A script that the theme
+  and a screen both declare is loaded once. The lookup and simple pages now load the scripts of the theme like the
+  other pages, so `LookupDecorator` and `SimpleDecorator` no longer declare jQuery, jQuery UI, jquery-validation,
+  DOMPurify, `OfbizUtil.js` and `fieldlookup.js` themselves: a custom decorator that relied on them gets them from the
+  theme.
+* In `Theme.xml`, a property that appends to a list (`VT_HDR_JAVASCRIPT['add']`, `VT_STYLESHEET['add']`...) can have
+  an `id`. A theme that extends another one replaces the entry by declaring the same `id` with another value, or
+  removes it with an empty value. The entries of the common-theme have ids; see `themes/docs/themes.adoc`.
+* The libraries that the field widgets need are loaded with the scripts of the theme instead of being fetched with
+  `importLibrary` when a widget needs them: the time picker, inputmask, jeditable and select2 (with their style
+  sheets) and `impersonate.css`, and the files of the language of the user for the calendar, the time picker and
+  select2. A theme that does not extend the common-theme has to declare them. `importLibrary` still exists (OpenLayers
+  uses it) but the widgets do not.
+* A library that only some screens use is declared by the screens, not loaded by the template with `importLibrary`:
+  the decorators of the catalog, human resources, content and e-commerce applications declare `jstree`, and the tree
+  templates call it directly. A custom screen that includes one of these templates has to load `jstree` in a decorator
+  or a page screen, because the head of the page is rendered before the body.
+* The initialisation of the widgets is a registry, `OfbizUI`. `bindObservers(area)` is kept and calls
+  `OfbizUI.init(area)`. An initialiser that throws no longer stops the initialisation of the other widgets, an element
+  is initialised once, the HTML that something else adds to the page is initialised by `OfbizUI.observe()`, and an
+  area can be initialised with the `ofbiz:content-loaded` event. A theme or a plugin replaces an initialiser with
+  `OfbizUI.override(name, definition)` and adapts the widgets with `OfbizUI.options`. Code that replaced
+  `setLookDescription` to add a paragraph (helveticus did) should set `OfbizUI.options.formatLookupDescription`.
+* The macros of the common-theme no longer write any `<script>`: the date-range-picker (initialiser
+  `date-range-picker` of `OfbizUtil.js`, options as `data-*` attributes of the field), the containers that refresh themselves
+  (`auto-update`), the submit button of a form that is sent by ajax (`ajax-submit-form`) and the columns of the portal
+  pages (`myportal.js` selects `td[id^='portalColumn_']`; the `SORTABLE_COLUMN_LIST` variable is now a constant) are
+  initialised by `OfbizUI`. A custom theme that copied one of these macros, with its script, should use the new
+  initialiser (`OfbizUI.override` to change it); the initialiser needs `moment` and `daterangepicker`, which the common-theme loads. The rule is in `themes/docs/themes.adoc`. As a side effect, the labels
+  and the values of the date-range-picker reach the browser decoded (they used to show `&#x27;` for an apostrophe).
+* The date and date-time fields show the date in the format of the OFBiz locale of the session, which is the `lang` of
+  the page (`15/03/2024 10:30:00` in French, `03/15/2024, 10:30:00 AM` in English), and read what a user types in the
+  same format, as the code that used `datejs` meant to do. `datejs` was not loaded since the move to npm, so the OFBiz
+  format (`2024-03-15 10:30:00`) was shown in every language, and the `data-cultureinfo`, `data-datepickerlang`,
+  `data-timepicker` and `data-timepickerlang` attributes of the fields are gone. The layout comes from `Intl`
+  (`OfbizDates.js`, loaded by the theme before `OfbizUtil.js`), with the Gregorian calendar and the Latin digits; the
+  language of the browser plays no part. A date that is not a real date is not posted, the field goes back to its last
+  valid value. The fields still post the OFBiz format (`yyyy-MM-dd[ HH:mm:ss]`), which the server reads in the time zone
+  of the user, whatever the language and the time zone of the browser; the server does not read the `datetime-local`
+  format (`2024-03-15T10:30`). A custom theme that does not extend the common-theme has to load `OfbizDates.js`.
+* Removed: `datejs` from the npm dependencies, `timezone-js` and its zoneinfo files (`date.timezone*.js`, `plugins/date/timezones/`, `initTimeZone()`; the
+  server clock of `FindJob` uses `Intl`), the `jquery.browser` plugin (a custom code that tests `jQuery.browser` should
+  test the user agent), `js-cookie`, `util/application.js` (it added the `is_webkit` class to `<html>`) and the
+  `moment-with-locales-es6` dependency.
+* JavaScript functions that change: `getServiceResult` is deprecated, it blocks the page; use `fetchServiceResult`,
+  which returns a promise. `loadJWT` returns a promise and `sendJWT` no longer blocks. `getJSONuiLabels` and
+  `showjGrowlMessage` no longer block. `getJSONuiLabel` never worked (the request it called does not exist) and is a
+  deprecated stub; use `getJSONuiLabels`. `ajaxUpdateAreaPeriodic` returns the timer, and the containers with
+  `auto-update-target` now refresh (they never did: the `fjTimer` plugin did not exist).
+* After a login, the "last visit" message (`afterlogin.lastvisit.show`) is formatted by the server, in the locale and
+  the time zone of the user, and set as `_EVENT_MESSAGE_`; it used to be a script that needed `datejs`.
+* The `WidgetGallery` page of webtools (`/webtools/control/WebtoolsWidgetGallery`) shows one example of each widget; the
+  front-end tests in `themes/common-theme/front-tests` run against it.
+
 ## Upgrading from 24.09 to 26.11
 
 ### Environment

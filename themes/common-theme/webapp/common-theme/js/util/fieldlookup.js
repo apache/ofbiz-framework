@@ -36,8 +36,9 @@ function getViewNameWithSeparator(view_name) {
 }
 
 function lookup_error(str_message) {
-    var CommonErrorMessage2 = getJSONuiLabel("CommonErrorMessage2");
-    showErrorAlert(CommonErrorMessage2, str_message);
+    getJSONuiLabels(["CommonErrorMessage2"], (result) => {
+        showErrorAlert(result.responseJSON ? result.responseJSON.CommonErrorMessage2 : '', str_message);
+    });
 }
 
 function lookup_popup1(view_name, form_name, viewWidth, viewheight) {

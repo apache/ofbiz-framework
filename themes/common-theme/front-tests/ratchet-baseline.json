@@ -1,0 +1,53 @@
+{
+  "framework": {
+    "importLibrary": 1,
+    "hardcodedLibPath": 26,
+    "generatedLangMapping": 4306,
+    "layoutSettingsJavaScripts": 13,
+    "scriptTagInFtl": 49,
+    "scriptTagInMacros": 0,
+    "inlineHandlerInFtl": 116,
+    "javascriptInXml": 10,
+    "javaGeneratedJs": 14,
+    "jqueryUiWidgetCalls": 20,
+    "jqueryValidationCalls": 1,
+    "legacyBrowserSniffing": 0,
+    "synchronousXhr": 2,
+    "dynamicCodeEval": 8,
+    "vendoredBytes": 1281476
+  },
+  "applications": {
+    "importLibrary": 0,
+    "hardcodedLibPath": 17,
+    "generatedLangMapping": 0,
+    "layoutSettingsJavaScripts": 23,
+    "scriptTagInFtl": 106,
+    "scriptTagInMacros": 0,
+    "inlineHandlerInFtl": 523,
+    "javascriptInXml": 139,
+    "javaGeneratedJs": 2,
+    "jqueryUiWidgetCalls": 18,
+    "jqueryValidationCalls": 2,
+    "legacyBrowserSniffing": 1,
+    "synchronousXhr": 7,
+    "dynamicCodeEval": 17,
+    "vendoredBytes": 0
+  },
+  "plugins": {
+    "importLibrary": 0,
+    "hardcodedLibPath": 7,
+    "generatedLangMapping": 0,
+    "layoutSettingsJavaScripts": 19,
+    "scriptTagInFtl": 45,
+    "scriptTagInMacros": 0,
+    "inlineHandlerInFtl": 242,
+    "javascriptInXml": 12,
+    "javaGeneratedJs": 0,
+    "jqueryUiWidgetCalls": 12,
+    "jqueryValidationCalls": 19,
+    "legacyBrowserSniffing": 0,
+    "synchronousXhr": 7,
+    "dynamicCodeEval": 5,
+    "vendoredBytes": 789916
+  }
+}

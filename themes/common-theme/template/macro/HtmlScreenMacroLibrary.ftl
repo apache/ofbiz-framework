@@ -41,12 +41,10 @@ under the License.
 </#if>
 </#macro>
 
+<#-- a container that refreshes itself carries its target and its interval, OfbizUI starts the refresh (initialiser "auto-update") -->
 <#macro renderContainerBegin id autoUpdateInterval type="" style="" autoUpdateLink="">
-<#if autoUpdateLink?has_content>
-<script type="text/javascript">ajaxUpdateAreaPeriodic('${id}', '${autoUpdateLink}', '', '${autoUpdateInterval}');</script>
-</#if>
 <#if !type?has_content><#local type="div"/> </#if>
-<${type}<#if id?has_content> id="${id}"</#if><#if style?has_content> class="${style}"</#if>>
+<${type}<#if id?has_content> id="${id}"</#if><#if style?has_content> class="${style}"</#if><#if autoUpdateLink?has_content> data-auto-update-target="${autoUpdateLink}" data-auto-update-interval="${autoUpdateInterval}"</#if>>
 </#macro>
 <#macro renderContainerEnd type=""><#if !type?has_content><#local type="div"/> </#if></${type}></#macro>
 
@@ -176,15 +174,6 @@ ${menuString}
 <#macro renderPortalPageColumnBegin originalPortalPageId portalPageId columnSeqId confMode="false" width="auto" delColumnLabel="Delete column" delColumnHint="Delete this column" addPortletLabel="Add portlet" addPortletHint="Add a new portlet to this column" colWidthLabel="Col. width:" setColumnSizeHint="Set column size">
   <#local columnKey = portalPageId+columnSeqId>
   <#local columnKeyFields = '<input name="portalPageId" value="' + portalPageId + '" type="hidden"/><input name="columnSeqId" value="' + columnSeqId + '" type="hidden"/>'>
-  <script type="text/javascript">
-    if (typeof SORTABLE_COLUMN_LIST != "undefined") {
-      if (SORTABLE_COLUMN_LIST == null) {
-        SORTABLE_COLUMN_LIST = "#portalColumn_${columnSeqId}";
-      } else {
-        SORTABLE_COLUMN_LIST += ", #portalColumn_${columnSeqId}";
-      }
-    }
-  </script>
   <td class="portal-column<#if "true" == confMode>-config</#if> connectedSortable" style="vertical-align: top; <#if width?has_content> width:${width};</#if>" id="portalColumn_${columnSeqId}">
     <#if "true" == confMode>
       <div class="portal-column-config-title-bar">

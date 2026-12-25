@@ -30,10 +30,9 @@ under the License.
     </div>
 </script>
 <script>
-    importLibrary(["/common/css/impersonate.css"], function(){
-        var parsedContent = jQuery.parseHTML($('#impersonateMode-template').html());
-        $("#impersonateMode").append(parsedContent);
-    });
+    // /common/css/impersonate.css is one of the style sheets of the theme (Theme.xml)
+    var parsedContent = jQuery.parseHTML($('#impersonateMode-template').html());
+    $("#impersonateMode").append(parsedContent);
     setInterval(function (){
         window.location.reload();
     }, 30000);

@@ -19,40 +19,6 @@
 
 
 
-function setLookDescription(textFieldId, description, params, formName, showDescription) {
-    if (!textFieldId) {
-        return;
-    }
-    if (description) {
-        var start = description.lastIndexOf(' [');
-        if (start != -1) {
-            description = description.substring(0, start);
-
-            // This sets a (possibly hidden) dependent field if a description-field-name is provided
-            var dependentField = params.substring(params.indexOf("searchValueFieldName"));
-            dependentField = jQuery("#" + formName + "_" + dependentField.substring(dependentField.indexOf("=") + 1));
-            var dependentFieldValue = description.substring(0, description.lastIndexOf(' '))
-            if (dependentField.length) {
-                dependentField.val(dependentFieldValue);
-                dependentField.trigger("change"); // let the 'hidden' field know its been changed
-            }
-        }
-        var lookupWrapperEl = jQuery("#" + textFieldId).closest('.field-lookup');
-        if (lookupWrapperEl.length) {
-            if (start == -1 && showDescription) {
-                start = description.indexOf(' ');
-                if (start != -1 && description.indexOf('<script type="text/javascript">') == -1) {
-                    description = description.substring(start);
-                }
-            }
-            tooltipElement = jQuery("#" + textFieldId + '_lookupDescription');
-            var descriptionElement = "<p>" + description + "</p>"
-            if (tooltipElement.length) {
-                tooltipElement.html(descriptionElement)
-            } else {
-                tooltipElement = jQuery("<span id='" + textFieldId + "_lookupDescription' class='tooltip'>" + descriptionElement + "</span>");
-            }
-            lookupWrapperEl.append(tooltipElement);
-        }
-    }
-}
+// The description that a lookup shows next to its field is shown in a paragraph in this theme. It used to be a copy
+// of setLookDescription of the common theme, which replaced it: it is now an option of the common theme.
+OfbizUI.options.formatLookupDescription = (description) => "<p>" + description + "</p>";

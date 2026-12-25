@@ -32,9 +32,8 @@ under the License.
         </div>
     </script>
     <script>
-        importLibrary(["/common/css/impersonate.css"], function(){
-            var content = jQuery.parseHTML($('#impersonateContent-template').html());
-            $("#impersonateContentBody").append(content);
-        });
+        // /common/css/impersonate.css is one of the style sheets of the theme (Theme.xml)
+        var content = jQuery.parseHTML($('#impersonateContent-template').html());
+        $("#impersonateContentBody").append(content);
     </script>
 </#if>

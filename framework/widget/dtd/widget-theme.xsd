@@ -143,6 +143,13 @@ under the License.
             </xs:attribute>
             <xs:attribute type="xs:string" name="value" use="required" />
             <xs:attribute type="xs:string" name="type" />
+            <xs:attribute type="xs:string" name="id">
+                <xs:annotation><xs:documentation>
+                    Only for a property that appends to a list (name['add'], for instance VT_HDR_JAVASCRIPT['add']): gives
+                    an id to the entry. A theme that extends this one can then replace the entry (same id, other value)
+                    or remove it (same id, empty value) instead of adding to it.
+                </xs:documentation></xs:annotation>
+            </xs:attribute>
         </xs:complexType>
     </xs:element>
     <xs:element name="templates">

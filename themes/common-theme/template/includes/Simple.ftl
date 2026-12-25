@@ -37,24 +37,7 @@ under the License.
             <link rel="icon" sizes="96x96" href="<@ofbizContentUrl>${StringUtil.wrapString(shortcutIcon)+"-96.png"}</@ofbizContentUrl>" type="image/png">
         </#if>
     </#if>
-    <#if layoutSettings.javaScripts?has_content>
-      <#--layoutSettings.javaScripts is a list of java scripts. -->
-      <#list layoutSettings.javaScripts as javaScript>
-        <script src="<@ofbizContentUrl>${javaScript}</@ofbizContentUrl>" type="text/javascript"></script>
-      </#list>
-    </#if>
-    <#if layoutSettings.styleSheets?has_content>
-      <#--layoutSettings.styleSheets is a list of style sheets. So, you can have a user-specified "main" style sheet, AND a component style sheet.-->
-      <#list layoutSettings.styleSheets as styleSheet>
-        <link rel="stylesheet" href="<@ofbizContentUrl>${styleSheet}</@ofbizContentUrl>" type="text/css"/>
-      </#list>
-    </#if>
-    <#if layoutSettings.rtlStyleSheets?has_content && "rtl" == langDir>
-      <#--layoutSettings.rtlStyleSheets is a list of rtl style sheets.-->
-      <#list layoutSettings.rtlStyleSheets as styleSheet>
-        <link rel="stylesheet" href="<@ofbizContentUrl>${styleSheet}</@ofbizContentUrl>" type="text/css"/>
-      </#list>
-    </#if>
+    <#include "component://common-theme/template/includes/HeadResources.ftl"/>
   </head>
 
   <body id="column-container" style="background: white;">

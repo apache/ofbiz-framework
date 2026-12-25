@@ -17,26 +17,32 @@ specific language governing permissions and limitations
 under the License.
 -->
 <script type="text/javascript">
-    jQuery(document).ready(function () {
-        window.setInterval(function () {
-            clock()
-        }, 1000);
-        var serverTimestamp = 0;
-        var date;
+    jQuery(document).ready(() => {
+        let formatter;
+        let offset;
+        const options = {year: 'numeric', month: '2-digit', day: '2-digit',
+            hour: '2-digit', minute: '2-digit', second: '2-digit', hourCycle: 'h23'};
 
-        function clock() {
-            if (jQuery("#${clockField}").text() === "${uiLabelMap.CommonServerHour}:") {
-                waitSpinnerShow();
-                serverTimestamp = getServiceResult("getServerTimestampAsLong")['serverTimestamp'];
-                serverTimeZone = getServiceResult("getServerTimeZone")['serverTimeZone'];
-                ;
-                initTimeZone();
-                date = new timezoneJS.Date(serverTimestamp, serverTimeZone);
-                waitSpinnerHide();
-            } else {
-                date.setSeconds(date.getSeconds() + 1);
+        // Server wall-clock time, "yyyy-MM-dd HH:mm:ss", in the server time zone (Intl, no library needed)
+        const showClock = () => {
+            if (formatter) {
+                jQuery("#${clockField}").text("${uiLabelMap.CommonServerHour}: " + formatter.format(new Date(Date.now() + offset)));
             }
-            jQuery("#${clockField}").text("${uiLabelMap.CommonServerHour}: " + date.toString());
-        }
+        };
+
+        waitSpinnerShow();
+        jQuery.when(fetchServiceResult("getServerTimestampAsLong"), fetchServiceResult("getServerTimeZone"))
+            .done((timestampAnswer, zoneAnswer) => {
+                offset = timestampAnswer[0].serverTimestamp - Date.now();
+                try {
+                    formatter = new Intl.DateTimeFormat('sv-SE', Object.assign({timeZone: zoneAnswer[0].serverTimeZone}, options));
+                } catch (e) {
+                    // time zone id unknown to the browser: fall back on the browser time zone
+                    formatter = new Intl.DateTimeFormat('sv-SE', options);
+                }
+                showClock();
+            })
+            .always(() => waitSpinnerHide());
+        window.setInterval(showClock, 1000);
     })
 </script>

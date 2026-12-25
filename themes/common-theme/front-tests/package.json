@@ -1,0 +1,23 @@
+{
+    "name": "ofbiz-common-theme-front-tests",
+    "private": true,
+    "description": "Front-end safety net for the common-theme: static ratchet, JS characterization tests, Playwright e2e.",
+    "license": "Apache-2.0",
+    "type": "module",
+    "scripts": {
+        "ratchet": "node scripts/ratchet.mjs",
+        "ratchet:check": "node scripts/ratchet.mjs --check",
+        "ratchet:update": "node scripts/ratchet.mjs --update",
+        "test": "vitest run",
+        "e2e": "playwright test",
+        "e2e:baseline": "playwright test e2e/gallery-visual.spec.js --update-snapshots",
+        "e2e:functional": "playwright test e2e/gallery-smoke.spec.js e2e/gallery-widgets.spec.js",
+        "e2e:visual": "playwright test e2e/gallery-visual.spec.js",
+        "check": "npm run ratchet:check && npm test"
+    },
+    "devDependencies": {
+        "@playwright/test": "^1.66.1",
+        "jsdom": "^26.1.0",
+        "vitest": "^3.2.7"
+    }
+}

@@ -3765,6 +3765,10 @@
         <value xml:lang="zh">布局演示</value>
         <value xml:lang="zh-TW">佈局演示</value>
     </property>
+    <property key="WebtoolsWidgetGallery">
+        <value xml:lang="en">Widget Gallery</value>
+        <value xml:lang="fr">Galerie de widgets</value>
+    </property>
     <property key="WebtoolsLayoutDemoSimpleGridHeaderInfo">
         <value xml:lang="en">Demonstration of a complex header for a collapsed screenlet</value>
         <value xml:lang="fr">Démonstration d'entête complexe pour screenlet repliée</value>
