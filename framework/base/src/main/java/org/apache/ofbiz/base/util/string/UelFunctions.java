@@ -54,8 +54,10 @@ import org.apache.ofbiz.base.component.ComponentConfig;
 import org.apache.ofbiz.base.location.FlexibleLocation;
 import org.apache.ofbiz.base.util.Debug;
 import org.apache.ofbiz.base.util.FileUtil;
+import org.apache.ofbiz.base.util.StringUtil;
 import org.apache.ofbiz.base.util.UtilDateTime;
 import org.apache.ofbiz.base.util.UtilProperties;
+import org.apache.ofbiz.base.util.UtilValidate;
 import org.apache.ofbiz.base.util.UtilXml;
 import org.apache.ofbiz.widget.renderer.ScreenRenderer;
 import org.w3c.dom.Document;
@@ -352,7 +354,20 @@ public class UelFunctions {
             Optional<UelMapping> uelCandidate = functionList.stream()
                     .filter(uelMapping -> Objects.equals(uelMapping.getKey(), prefix + ":" + localName))
                     .findFirst();
+            if (uelCandidate.isPresent()
+                    && uelCandidate.get().isRisky()
+                    && !isAllowedRiskyFunction(uelCandidate.get().getKey())) {
+                Debug.logWarning("UEL function '" + uelCandidate.get().getKey()
+                        + "' is risky (side effects) and is neutralized;"
+                        + " to allow it, add it to 'allowedRiskyUelFunctions' in security.properties", MODULE);
+                return null;
+            }
             return uelCandidate.map(UelMapping::getMethod).orElse(null);
+        }
+
+        private static boolean isAllowedRiskyFunction(String key) {
+            String allowedFunctions = UtilProperties.getPropertyValue("security", "allowedRiskyUelFunctions");
+            return UtilValidate.isNotEmpty(allowedFunctions) && StringUtil.split(allowedFunctions, ",").contains(key);
         }
 
         private Set<UelMapping> loadUelFromComponents() {
