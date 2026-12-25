@@ -366,6 +366,14 @@ public final class ModelFormField {
             if (retVal != null) {
                 // format string based on the user's locale and time zone
                 if (retVal instanceof Double || retVal instanceof Float || retVal instanceof BigDecimal) {
+                    if (isHtmlNumericInput()) {
+                        // HTML5 <input type="number"> and <input type="range"> require a valid floating-point
+                        // number without grouping separators and with '.' as decimal separator.
+                        NumberFormat nf = NumberFormat.getInstance(Locale.ROOT);
+                        nf.setGroupingUsed(false);
+                        nf.setMaximumFractionDigits(10);
+                        return nf.format(retVal);
+                    }
                     NumberFormat nf = NumberFormat.getInstance(Locale.getDefault());
                     nf.setMaximumFractionDigits(10);
                     return nf.format(retVal);
@@ -430,6 +438,14 @@ public final class ModelFormField {
 
     public String getEvent() {
         return event;
+    }
+
+    private boolean isHtmlNumericInput() {
+        if (this.fieldInfo instanceof TextField) {
+            String type = ((TextField) this.fieldInfo).getType();
+            return "number".equals(type) || "range".equals(type);
+        }
+        return false;
     }
 
     public FieldInfo getFieldInfo() {
