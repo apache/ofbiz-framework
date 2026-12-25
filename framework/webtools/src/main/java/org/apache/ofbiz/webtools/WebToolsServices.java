@@ -152,6 +152,21 @@ public class WebToolsServices {
                 return ServiceUtil.returnError(UtilProperties.getMessage(RESOURCE, "WebtoolsErrorReadingFileName",
                         UtilMisc.toMap("filename", filename, "errorString", exc.getMessage()), locale));
             }
+            // For a remote (http/https) data file URL supplied via isUrl, apply the SSRF guard
+            // UtilURL already provides for untrusted, server-fetched URLs
+            // (UtilURL.checkUrlResourceAllowed, with the webtools.datafile.url.allowed.hosts
+            // allow-list), so the URL cannot be pointed at loopback, private, or otherwise
+            // reserved hosts. Local component://, file:// and jar:// locations are unaffected.
+            if (isUrl && url != null
+                    && ("http".equalsIgnoreCase(url.getProtocol()) || "https".equalsIgnoreCase(url.getProtocol()))) {
+                try {
+                    UtilURL.checkUrlResourceAllowed(url);
+                } catch (GeneralException gse) {
+                    Debug.logError("entityImport rejected a disallowed URL target: " + gse.getMessage(), MODULE);
+                    return ServiceUtil.returnError(UtilProperties.getMessage(RESOURCE, "WebtoolsErrorReadingFileName",
+                            UtilMisc.toMap("filename", filename, "errorString", gse.getMessage()), locale));
+                }
+            }
         }
 
         // #############################
