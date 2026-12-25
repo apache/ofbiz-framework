@@ -149,7 +149,13 @@ jobs:
       with:
         java-version: ${{ matrix.java }}
         distribution: temurin
-        cache: 'gradle'
+
+    # Restores the most recent Gradle cache even when build files changed (e.g. a Dependabot bump),
+    # so only new or changed dependencies are downloaded from Maven Central.
+    # v5 is kept on purpose: ASF projects do not use v6 because of its licensing model change,
+    # see https://github.com/apache/infrastructure-actions/pull/953
+    - name: Set up Gradle
+      uses: gradle/actions/setup-gradle@0723195856401067f7a2779048b490ace7a47d7c # v5.0.2
 
     # The sources of a pull request are not on a branch, so pullAllApplicationsSource.sh and pullAllPluginsSource.sh,
     # which use the name of the current branch, cannot be used here.
