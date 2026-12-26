@@ -19,15 +19,15 @@
 metadata-extractor = "2.22.0"
 caffeine = "3.3.1"
 guava = "33.8.0-jre"
-zxing-core = "3.5.4"
-ez-vcard = "0.12.2"
+zxing-core = "3.6.0"
+ez-vcard = "0.12.3"
 owasp-java-html-sanitizer = "20261110.1"
-libphonenumber = "9.0.45"
+libphonenumber = "9.0.46"
 icu4j = "79.1"
 jakarta-mail-api = "2.1.5"
 angus-mail = "2.0.5"
 utils-mail-dkim = "3.4.0"
-rome = "2.1.2"
+rome = "2.2.0"
 xstream = "1.4.21"
 twelvemonkeys-imageio-tiff = "3.15.3"
 commons-cli = "1.11.0"
@@ -63,12 +63,12 @@ tomcat = "11.0.30"
 # Shared by batik-anim, batik-util, batik-bridge.
 batik = "1.20"
 fop = "2.12"
-groovy-all = "6.0.1"
+groovy-all = "6.0.2"
 # Remember to change the version number in FreeMarkerWorker class when upgrading. See OFBIZ-10019 if >= 2.4
 freemarker = "2.3.35"
 esapi = "2.7.0.0"
 # Shared by spring-test, spring-web.
-spring = "7.1.0"
+spring = "7.1.1"
 jackson-databind = "2.23.1"
 # Shared by jersey-container-servlet, jersey-hk2, jersey-media-multipart, jersey-media-json-jackson.
 jersey = "4.0.3"
@@ -76,7 +76,7 @@ jersey = "4.0.3"
 swagger = "2.2.56"
 oro = "2.0.8"
 java-jwt = "4.6.2"
-jwks-rsa = "0.24.2"
+jwks-rsa = "0.24.3"
 jdom2 = "2.0.6.1"
 re2j = "1.9"
 xerces-impl = "2.12.2"
@@ -89,7 +89,7 @@ testcontainers = "2.0.5"
 # Shared by barcode4j-core, barcode4j-fop-ext. Not bundled: no bundle was agreed for this pair.
 barcode4j = "2.1"
 avalon-framework-impl = "4.3.1"
-h2 = "2.5.252"
+h2 = "2.6.260"
 # Keep the plain CodeNarc version (built for Groovy 5), not a "-groovy-x.y" variant: Dependabot
 # only proposes versions carrying the same suffix as the current one.
 codenarc = "4.0.0"
@@ -99,7 +99,7 @@ apache-mime4j-core = "0.8.16"
 # CVE-2024-29857, CVE-2024-30171, CVE-2024-30172, CVE-2024-34447. Shared by bcprov-jdk18on, bcpkix-jdk18on, bcutil-jdk18on.
 bcprov-jdk18on = "1.87"
 # CVE-2022-4065
-testng = "7.12.0"
+testng = "7.13.0"
 typesafe = "1.4.10"
 
 [libraries]
