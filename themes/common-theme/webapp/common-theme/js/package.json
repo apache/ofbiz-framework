@@ -7,7 +7,7 @@
         "@chinchilla-software/jquery-ui-timepicker-addon": "^1.6.3",
         "datejs": "^1.0.0-rc3",
         "daterangepicker": "^4.0.2",
-        "dompurify": "^3.5.1",
+        "dompurify": "^3.5.2",
         "featherlight": "^1.7.14",
         "flot": "^4.2.6",
         "inputmask": "^5.0.10",
