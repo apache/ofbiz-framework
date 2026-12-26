@@ -30,6 +30,7 @@ import java.util.Collections;
 import java.util.HashMap;
 import java.util.LinkedHashMap;
 import java.util.List;
+import java.util.Locale;
 import java.util.Map;
 import java.util.function.BiFunction;
 import java.util.function.Predicate;
@@ -717,7 +718,7 @@ public final class ComponentConfig {
 
             private static Type of(String type) {
                 if ("jar".equals(type) || "dir".equals(type)) {
-                    return valueOf(type.toUpperCase());
+                    return valueOf(type.toUpperCase(Locale.ROOT));
                 } else {
                     throw new IllegalArgumentException("Classpath type '" + type + "' is not supported; '");
                 }
