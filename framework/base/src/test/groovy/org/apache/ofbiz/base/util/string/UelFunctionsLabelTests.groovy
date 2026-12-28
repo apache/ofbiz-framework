@@ -21,9 +21,9 @@ package org.apache.ofbiz.base.util.string
 import org.apache.ofbiz.base.util.UtilProperties
 import org.junit.Test
 
-/** Tests for {@link UelFunctions#label(String, String, Locale)}: only label resources
- * (properties files whose name ends with "Labels") may be resolved from an EL expression,
- * other resources can hold secrets (keys, credentials) and must stay unreadable. */
+/** Tests for {@link UelFunctions#label(String, String, Locale)}: only plain label resource names
+ * (alphanumerics only, ending with "Labels") may be resolved from an EL expression, other resources
+ * can hold secrets (keys, credentials) and must stay unreadable. */
 class UelFunctionsLabelTests {
 
     @Test
@@ -43,5 +43,18 @@ class UelFunctionsLabelTests {
         assert UelFunctions.label('CommonUiLabels', 'CommonBack', Locale.getDefault()) != 'CommonBack'
         assert UelFunctions.label('CommonEntityLabels', 'VisualTheme.description.RAINBOWSTONE_AMBER', Locale.getDefault()) !=
                 'VisualTheme.description.RAINBOWSTONE_AMBER'
+    }
+
+    @Test
+    void utilLabelRefusesNonAlphanumericResourceNames() {
+        // path traversal, protocol prefixes, separators and file extensions must not smuggle another
+        // resource in, even when the name ends with "Labels" (which the old check alone would allow)
+        assert UelFunctions.label('../CommonUiLabels', 'CommonBack', Locale.getDefault()) == 'CommonBack'
+        assert UelFunctions.label('component://common/config/CommonUiLabels', 'CommonBack', Locale.getDefault()) == 'CommonBack'
+        assert UelFunctions.label('common/config/CommonUiLabels', 'CommonBack', Locale.getDefault()) == 'CommonBack'
+        assert UelFunctions.label('CommonUiLabels.xml', 'CommonBack', Locale.getDefault()) == 'CommonBack'
+        assert UelFunctions.label('Common UiLabels', 'CommonBack', Locale.getDefault()) == 'CommonBack'
+        assert UelFunctions.label('CommonUiLabels;security', 'CommonBack', Locale.getDefault()) == 'CommonBack'
+        assert UelFunctions.label('', 'CommonBack', Locale.getDefault()) == 'CommonBack'
     }
 }
