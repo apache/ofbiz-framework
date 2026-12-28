@@ -179,4 +179,8 @@
         <value xml:lang="zh">宽度缩放因子是null</value>
         <value xml:lang="zh-TW">寬度縮放因數是null</value>
     </property>
+    <property key="PortalPageUnsafeId">
+        <value xml:lang="en">The submitted portal page identifier contains characters that are not allowed (letters, digits, space, ':', '_' and '-' only)</value>
+        <value xml:lang="fr">L'identifiant de page portail soumis contient des caractères non autorisés (lettres, chiffres, espace, ':', '_' et '-' uniquement)</value>
+    </property>
 </resource>

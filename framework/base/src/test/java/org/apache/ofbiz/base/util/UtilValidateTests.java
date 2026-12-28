@@ -43,4 +43,34 @@ public class UtilValidateTests {
         assertTrue(UtilValidate.isUrlInString("https://foo/bar"));
         assertTrue(UtilValidate.isUrlInString("component://foo/bar?param=http://moo/far"));
     }
+
+    @Test
+    public void testSafeIdValidation() {
+        // empty is ok by convention (DEFAULT_EMPTY_OK): services auto-generate missing sequence ids
+        assertTrue(UtilValidate.isSafeId(null));
+        assertTrue(UtilValidate.isSafeId(""));
+        assertTrue(UtilValidate.isSafeId("00001"));
+        assertTrue(UtilValidate.isSafeId("ACC_MAIN"));
+        assertTrue(UtilValidate.isSafeId("_NA_"));
+        assertTrue(UtilValidate.isSafeId("FinAccountPortalPage"));
+        assertTrue(UtilValidate.isSafeId("my-page"));
+        assertTrue(UtilValidate.isSafeId("my page: 1"));
+        assertTrue(UtilValidate.isSafeId("2026-12-28 15:32:21"));
+        // double quote: breaks out of FreeMarker string literals and HTML/JavaScript strings
+        assertFalse(UtilValidate.isSafeId("A\"+(8*125)?c+\"B"));
+        assertFalse(UtilValidate.isSafeId("x\"onblur=\"alert(1)"));
+        assertFalse(UtilValidate.isSafeId("\";alert(1);//"));
+        // braces: FreeMarker interpolation markers
+        assertFalse(UtilValidate.isSafeId("A${7*7}B"));
+        // backslash: escape character
+        assertFalse(UtilValidate.isSafeId("a\\b"));
+        // angle brackets and ampersand: HTML injection
+        assertFalse(UtilValidate.isSafeId("<script>"));
+        assertFalse(UtilValidate.isSafeId("a&b"));
+        // single quote, semicolon, slash and dot are not valid in an identifier
+        assertFalse(UtilValidate.isSafeId("it's"));
+        assertFalse(UtilValidate.isSafeId("a;b"));
+        assertFalse(UtilValidate.isSafeId("component://path"));
+        assertFalse(UtilValidate.isSafeId("a.b"));
+    }
 }

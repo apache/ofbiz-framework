@@ -98,6 +98,9 @@ public final class UtilValidate {
     /** whitespace characters */
     private static final String WHITESPACE = " \t\n\r";
 
+    /** identifier pattern allowed in output contexts: ASCII letters, digits, space, ':', '_' and '-' only */
+    private static final Pattern SAFE_ID_PATTERN = Pattern.compile("[A-Za-z0-9_ :-]*");
+
     /** decimal point character differs by language and culture */
     public static final String DECIMAL_POINT_DELIMITER = ".";
 
@@ -541,6 +544,17 @@ public final class UtilValidate {
 
         // All characters are numbers or letters.
         return true;
+    }
+
+    /** Returns true if string s is empty or contains only letters, numbers, space, colon ':', underscore '_'
+     *  and dash '-'. Used for identifiers that renderers re-emit in output contexts (FreeMarker macro calls,
+     *  HTML attributes, JavaScript strings), where any other character could break out of the context.
+     */
+    public static boolean isSafeId(String s) {
+        if (isEmpty(s)) {
+            return DEFAULT_EMPTY_OK;
+        }
+        return SAFE_ID_PATTERN.matcher(s).matches();
     }
 
     /* ================== METHODS TO CHECK VARIOUS FIELDS. ==================== */

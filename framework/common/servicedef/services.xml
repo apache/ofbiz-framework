@@ -670,12 +670,22 @@ under the License.
         <auto-attributes include="pk" mode="IN"/>
         <auto-attributes include="nonpk" mode="IN" optional="true"/>
         <override name="portletSeqId" mode="OUT" optional="true"/>
+        <override name="columnSeqId">
+            <type-validate method="isSafeId">
+                <fail-property resource="CommonErrorUiLabels" property="PortalPageUnsafeId"/>
+            </type-validate>
+        </override>
     </service>
     <service name="updatePortalPagePortlet" default-entity-name="PortalPagePortlet" engine="entity-auto" invoke="update" auth="true">
         <description>Update a PortalPortlet</description>
         <permission-service service-name="portalPageChildPermissionCheck" main-action="UPDATE"/>
         <auto-attributes include="pk" mode="IN"/>
         <auto-attributes include="nonpk" mode="IN" optional="true"/>
+        <override name="columnSeqId">
+            <type-validate method="isSafeId">
+                <fail-property resource="CommonErrorUiLabels" property="PortalPageUnsafeId"/>
+            </type-validate>
+        </override>
     </service>
     <service name="deletePortalPagePortlet" default-entity-name="PortalPagePortlet" engine="groovy" auth="true"
         location="component://common/src/main/groovy/org/apache/ofbiz/common/PortalPageServices.groovy" invoke="deletePortalPagePortlet">
@@ -688,7 +698,11 @@ under the License.
         <description>Move a PortalPortlet from the actual portalPage to a different one</description>
         <attribute name="portalPageId" type="String" mode="IN"/>
         <attribute name="portalPortletId" type="String" mode="IN"/>
-        <attribute name="portletSeqId" type="String" mode="IN"/>
+        <attribute name="portletSeqId" type="String" mode="IN">
+            <type-validate method="isSafeId">
+                <fail-property resource="CommonErrorUiLabels" property="PortalPageUnsafeId"/>
+            </type-validate>
+        </attribute>
         <attribute name="newPortalPageId" type="String" mode="IN"/>
     </service>
     <service name="duplicatePortalPageDetails" engine="groovy" auth="true"
@@ -706,12 +720,22 @@ under the License.
         <auto-attributes include="nonpk" mode="IN" optional="true"/>
         <override name="portalPageName" mode="IN"/>
         <override name="portalPageId" mode="OUT"/>
+        <override name="originalPortalPageId">
+            <type-validate method="isSafeId">
+                <fail-property resource="CommonErrorUiLabels" property="PortalPageUnsafeId"/>
+            </type-validate>
+        </override>
     </service>
     <service name="updatePortalPage" default-entity-name="PortalPage" engine="groovy" auth="true"
         location="component://common/src/main/groovy/org/apache/ofbiz/common/PortalPageServices.groovy" invoke="updatePortalPage">
         <description>Update a Portal Page</description>
         <auto-attributes include="pk" mode="IN"/>
         <auto-attributes include="nonpk" mode="IN" optional="true"/>
+        <override name="originalPortalPageId">
+            <type-validate method="isSafeId">
+                <fail-property resource="CommonErrorUiLabels" property="PortalPageUnsafeId"/>
+            </type-validate>
+        </override>
     </service>
     <service name="deletePortalPage" default-entity-name="PortalPage" engine="groovy" auth="true"
         location="component://common/src/main/groovy/org/apache/ofbiz/common/PortalPageServices.groovy" invoke="deletePortalPage">
@@ -732,7 +756,11 @@ under the License.
         <description>Add a new Column to a PortalPage</description>
         <auto-attributes include="pk" mode="IN"/>
         <auto-attributes include="nonpk" mode="IN" optional="true"/>
-        <override name="columnSeqId" mode="INOUT" optional="true"/>
+        <override name="columnSeqId" mode="INOUT" optional="true">
+            <type-validate method="isSafeId">
+                <fail-property resource="CommonErrorUiLabels" property="PortalPageUnsafeId"/>
+            </type-validate>
+        </override>
     </service>
     <service name="updatePortalPageColumn" default-entity-name="PortalPageColumn" engine="entity-auto" invoke="update" auth="true">
         <description>Update a Portal Page Column</description>
@@ -757,7 +785,11 @@ under the License.
         <attribute name="d_portalPortletId" mode="IN" type="String" optional="true"/>
         <attribute name="d_portletSeqId" mode="IN" type="String" optional="true"/>
 
-        <attribute name="destinationColumn" mode="IN" optional="true" type="String"/>
+        <attribute name="destinationColumn" mode="IN" optional="true" type="String">
+            <type-validate method="isSafeId">
+                <fail-property resource="CommonErrorUiLabels" property="PortalPageUnsafeId"/>
+            </type-validate>
+        </attribute>
         <attribute name="mode" type="String" mode="IN"/>
     </service>
 
