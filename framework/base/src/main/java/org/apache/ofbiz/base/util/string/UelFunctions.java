@@ -35,6 +35,7 @@ import java.util.Locale;
 import java.util.Map;
 import java.util.Set;
 import java.util.TimeZone;
+import java.util.regex.Pattern;
 
 import javax.el.FunctionMapper;
 
@@ -202,6 +203,9 @@ public class UelFunctions {
 
     protected static final Functions FUNCTION_MAPPER = new Functions();
     public static final String MODULE = UelFunctions.class.getName();
+    /** Resource names resolvable through util:label: alphanumerics only, so that no path traversal,
+     *  protocol prefix (component://) or file extension can smuggle another resource in. */
+    private static final Pattern LABEL_RESOURCE_NAME = Pattern.compile("[A-Za-z0-9]+");
 
     /**
      * Returns a <code>FunctionMapper</code> instance.
@@ -344,12 +348,11 @@ public class UelFunctions {
     }
 
     public static String label(String ressource, String label, Locale locale) {
-        // Only label resources (properties files whose name ends with "Labels", e.g. CommonUiLabels)
-        // may be resolved from an EL expression: any other resource (security, general, payment...)
-        // can hold secrets such as keys or credentials and must not be readable through util:label.
-        if (UtilValidate.isEmpty(ressource) || !ressource.endsWith("Labels")) {
-            Debug.logWarning("util:label: resource [" + ressource + "] is not a label resource (*Labels),"
-                    + " refusing to resolve key [" + label + "]", MODULE);
+        if (UtilValidate.isEmpty(ressource)
+                || !LABEL_RESOURCE_NAME.matcher(ressource).matches()
+                || !ressource.endsWith("Labels")) {
+            Debug.logWarning("util:label: resource [" + ressource + "] is not a plain label resource name"
+                    + " (alphanumerics only, ending with \"Labels\"), refusing to resolve key [" + label + "]", MODULE);
             return label;
         }
         if (locale == null) {
