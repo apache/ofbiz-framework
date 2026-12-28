@@ -61,12 +61,9 @@ String setPortalPortletAttributes() {
                                                    portalPortletId: parameters.portalPortletId,
                                                    portletSeqId: parameters.portletSeqId])
         List skipField = ['portalPageId',
-                          'portalPortletId',
-                          'portletSeqId',
-                          'prevColumnSeqId',
-                          'nextColumnSeqId',
-                          'prevPortletId',
-                          'nextPortletId',
+                          'columnSeqId', 'prevColumnSeqId', 'nextColumnSeqId',
+                          'portalPortletId','prevPortletId','nextPortletId',
+                          'portletSeqId', 'prevPortletSeqId', 'nextPortletSeqId',
                           CsrfUtil.getTokenNameNonAjax()]
 
         // users with COMMON_ADMIN are trusted administrators (see SECURITY.md) and may store risky
