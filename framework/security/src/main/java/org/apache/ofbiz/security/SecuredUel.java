@@ -18,29 +18,17 @@
  *******************************************************************************/
 package org.apache.ofbiz.security;
 
-import java.util.List;
 import java.util.regex.Pattern;
 
 import org.apache.ofbiz.base.util.UtilValidate;
 
 /**
- * Detects Unified Expression Language interpolation markers (immediate <code>${</code> and deferred
- * <code>#{</code>) in strings, to block server-side expression injection when user-controlled data is
- * later used in an EL context (screen widgets, portlet attributes, etc.).
+ * Validates user-controlled strings before they are used in an EL or template context
+ * (screen widgets, portlet attributes, etc.), to block server-side expression injection.
  */
 public class SecuredUel {
-    private static final List<String> EL_INTERPOLATION = List.of("${", "#{");
     private static final Pattern SAFE_VARIABLE_NAME = Pattern.compile("[A-Za-z0-9_]+");
-
-    /**
-     * Analyzes if stringToCheck contains an EL interpolation marker.
-     * @param stringToCheck the string to check, may be {@code null}
-     * @return true if an EL interpolation marker is detected
-     */
-    public static boolean containsElInterpolation(String stringToCheck) {
-        return UtilValidate.isNotEmpty(stringToCheck)
-                && EL_INTERPOLATION.stream().anyMatch(stringToCheck::contains);
-    }
+    private static final Pattern SAFE_ATTRIBUTE_VALUE = Pattern.compile("[A-Za-z0-9_{}\\[\\],:.'()+* -]+");
 
     /**
      * Checks that a name is safe to use as a context variable (e.g. a portlet attribute copied into the
@@ -51,5 +39,18 @@ public class SecuredUel {
      */
     public static boolean isSafeVariableName(String name) {
         return UtilValidate.isNotEmpty(name) && SAFE_VARIABLE_NAME.matcher(name).matches();
+    }
+
+    /**
+     * Checks that an attribute value contains only safe characters: alphanumeric plus
+     * {@code _ - { } [ ] , : . ' ( ) + *} and space. This whitelist prevents breaking out of a
+     * FreeMarker string literal (no double quote, backslash, dollar or hash) and blocks EL
+     * interpolation markers, so the value is inert when concatenated into a macro call by
+     * MacroScreenRenderer.
+     * @param value the attribute value to check, may be {@code null}
+     * @return true if the value contains only whitelisted characters
+     */
+    public static boolean isSafeAttributeValue(String value) {
+        return UtilValidate.isNotEmpty(value) && SAFE_ATTRIBUTE_VALUE.matcher(value).matches();
     }
 }

@@ -60,7 +60,14 @@ String setPortalPortletAttributes() {
         delegator.removeByAnd('PortletAttribute', [portalPageId: parameters.portalPageId,
                                                    portalPortletId: parameters.portalPortletId,
                                                    portletSeqId: parameters.portletSeqId])
-        List skipField = ['portalPageId', 'portalPortletId', 'portletSeqId', CsrfUtil.getTokenNameNonAjax()]
+        List skipField = ['portalPageId',
+                          'portalPortletId',
+                          'portletSeqId',
+                          'prevColumnSeqId',
+                          'nextColumnSeqId',
+                          'prevPortletId',
+                          'nextPortletId',
+                          CsrfUtil.getTokenNameNonAjax()]
 
         // users with COMMON_ADMIN are trusted administrators (see SECURITY.md) and may store risky
         // attribute values; other users are restricted to safe ones
@@ -72,8 +79,9 @@ String setPortalPortletAttributes() {
             if (skipField.contains(it.key) || !it.value) {
                 return
             }
-            if (!allowUnsafeAttribute && (!SecuredUel.isSafeVariableName(it.key)
-                    || SecuredUel.containsElInterpolation(it.value.toString()))) {
+            if (!allowUnsafeAttribute
+                    && (!SecuredUel.isSafeVariableName(it.key)
+                    || !SecuredUel.isSafeAttributeValue(it.value.toString()))) {
                 logWarning("Rejected portlet attribute with unsafe name or value: $it.key")
                 return
             }

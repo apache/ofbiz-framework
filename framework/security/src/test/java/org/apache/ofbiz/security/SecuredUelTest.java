@@ -26,22 +26,6 @@ import org.junit.jupiter.api.Test;
 public final class SecuredUelTest {
 
     @Test
-    public void containsElInterpolationDetectsMarkers() {
-        assertTrue(SecuredUel.containsElInterpolation("${sys:getProperty('ofbiz.home')}"));
-        assertTrue(SecuredUel.containsElInterpolation("prefix #{deferred} suffix"));
-        assertTrue(SecuredUel.containsElInterpolation("a ${ b"));
-    }
-
-    @Test
-    public void containsElInterpolationAcceptsSafeStrings() {
-        assertFalse(SecuredUel.containsElInterpolation(null));
-        assertFalse(SecuredUel.containsElInterpolation(""));
-        assertFalse(SecuredUel.containsElInterpolation("plain value"));
-        assertFalse(SecuredUel.containsElInterpolation("$ alone or } alone or { alone"));
-        assertFalse(SecuredUel.containsElInterpolation("x eq 'zz' ? '' : 'no marker here'"));
-    }
-
-    @Test
     public void isSafeVariableNameAcceptsSimpleIdentifiers() {
         assertTrue(SecuredUel.isSafeVariableName("titleLabel"));
         assertTrue(SecuredUel.isSafeVariableName("pkIdName"));
@@ -64,5 +48,56 @@ public final class SecuredUelTest {
         assertFalse(SecuredUel.isSafeVariableName("x;y"));
         assertFalse(SecuredUel.isSafeVariableName("-x"));
         assertFalse(SecuredUel.isSafeVariableName("a.b"));
+    }
+
+    @Test
+    public void isSafePortletAttributeValueAcceptsWhitelistedCharacters() {
+        assertTrue(SecuredUel.isSafeAttributeValue("plainvalue"));
+        assertTrue(SecuredUel.isSafeAttributeValue("A1000B"));
+        assertTrue(SecuredUel.isSafeAttributeValue("true"));
+        assertTrue(SecuredUel.isSafeAttributeValue("10000"));
+        assertTrue(SecuredUel.isSafeAttributeValue("org.apache.ofbiz.common"));
+        assertTrue(SecuredUel.isSafeAttributeValue("key:value,other"));
+        assertTrue(SecuredUel.isSafeAttributeValue("{bracket}[list]"));
+        assertTrue(SecuredUel.isSafeAttributeValue("a{b}c[d]e,f:g.h"));
+        assertTrue(SecuredUel.isSafeAttributeValue("my_value"));
+        assertTrue(SecuredUel.isSafeAttributeValue("my-value"));
+        assertTrue(SecuredUel.isSafeAttributeValue("DemoEmployee"));
+        assertTrue(SecuredUel.isSafeAttributeValue("_"));
+        assertTrue(SecuredUel.isSafeAttributeValue("-"));
+        assertTrue(SecuredUel.isSafeAttributeValue("it's"));
+        assertTrue(SecuredUel.isSafeAttributeValue("(8*125)"));
+        assertTrue(SecuredUel.isSafeAttributeValue("a+b"));
+        assertTrue(SecuredUel.isSafeAttributeValue("my value"));
+        assertTrue(SecuredUel.isSafeAttributeValue("hello world (test) + more * stuff"));
+    }
+
+    @Test
+    public void isSafePortletAttributeValueRejectsUnsafeCharacters() {
+        assertFalse(SecuredUel.isSafeAttributeValue(null));
+        assertFalse(SecuredUel.isSafeAttributeValue(""));
+        // double quote: breaks out of the FreeMarker string literal (the reported attack vector)
+        assertFalse(SecuredUel.isSafeAttributeValue("A\"+(8*125)?c+\"B"));
+        assertFalse(SecuredUel.isSafeAttributeValue("x\">"));
+        // dollar and hash: EL interpolation markers
+        assertFalse(SecuredUel.isSafeAttributeValue("A${7*7}B"));
+        assertFalse(SecuredUel.isSafeAttributeValue("A#{7*7}B"));
+        assertFalse(SecuredUel.isSafeAttributeValue("$alone"));
+        assertFalse(SecuredUel.isSafeAttributeValue("#alone"));
+        // backslash: escape character
+        assertFalse(SecuredUel.isSafeAttributeValue("a\\b"));
+        // angle brackets: FreeMarker directives
+        assertFalse(SecuredUel.isSafeAttributeValue("<#assign>"));
+        // slash: path separator, still blocked
+        assertFalse(SecuredUel.isSafeAttributeValue("component://path"));
+        // semicolon, equals, ampersand, question mark, exclamation
+        assertFalse(SecuredUel.isSafeAttributeValue("a;b"));
+        assertFalse(SecuredUel.isSafeAttributeValue("a=b"));
+        assertFalse(SecuredUel.isSafeAttributeValue("a&b"));
+        assertFalse(SecuredUel.isSafeAttributeValue("a?b"));
+        assertFalse(SecuredUel.isSafeAttributeValue("a!b"));
+        // the full PoC payload from the security report
+        assertFalse(SecuredUel.isSafeAttributeValue(
+                "x\"+Static[\"org.apache.ofbiz.base.util.string.FlexibleStringExpander\"].expandString("));
     }
 }
