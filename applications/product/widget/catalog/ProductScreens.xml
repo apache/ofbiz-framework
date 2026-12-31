@@ -65,7 +65,7 @@ under the License.
                                         <include-menu name="ProductTabBar" location="${parameters.mainMenuLocation}"/>
                                         <include-menu name="ProductSubTabBar" location="${parameters.mainMenuLocation}"/>
                                         <image src="${product.smallImageUrl}" url-mode="content" alt="${product.internalName}" style="cssImgSmall"/>
-                                        <label style="h1">${uiLabelMap[labelTitleProperty]} ${uiLabelMap.CommonFor}: ${product.internalName} [${uiLabelMap.CommonId}:${productId}]  ${${extraFunctionName}}</label>
+                                        <label style="h1">${uiLabelMap[labelTitleProperty]} ${uiLabelMap.CommonFor}: ${product.internalName} [${uiLabelMap.CommonId}:${productId}]  ${extraFunctionName}</label>
                                     </widgets>
                                     <fail-widgets>
                                         <section>
@@ -386,7 +386,7 @@ under the License.
                 <set field="tabButtonItem" value="EditProductAssetUsage"/>
                 <set field="labelTitleProperty" value="ProductAssetUsage"/>
 
-                <set field="extraFunctionName"  value="uiLabelMap.AccountingFixedAssetProductUpd"/>
+                <set field="extraFunctionName"  value="${util:label('AccountingUiLabels', 'AccountingFixedAssetProductUpd', locale)}"/>
                 <entity-one entity-name="FixedAssetProduct" value-field="fixedAssetProduct"/>
             </actions>
             <widgets>
@@ -412,7 +412,7 @@ under the License.
                 <set field="tabButtonItem" value="EditProductAssetUsage"/>
                 <set field="labelTitleProperty" value="ProductAssetUsage"/>
 
-                <set field="extraFunctionName"  value="uiLabelMap.AccountingFixedAssetProductAdd"/>
+                <set field="extraFunctionName"  value="${util:label('AccountingUiLabels', 'AccountingFixedAssetProductAdd', locale)}"/>
                 <set field="productId" from-field="parameters.productId"/>
             </actions>
             <widgets>

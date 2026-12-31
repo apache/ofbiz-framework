@@ -136,7 +136,7 @@ under the License.
                                         </condition>
                                         <widgets>
                                             <include-menu name="PaymentSubTabBar" location="${parameters.mainMenuLocation}"/>
-                                            <label style="h1" text="${uiLabelMap[labelTitleProperty]} ${uiLabelMap.CommonId}:[${paymentId}]  ${${extraFunctionName}}"/>
+                                            <label style="h1" text="${uiLabelMap[labelTitleProperty]} ${uiLabelMap.CommonId}:[${paymentId}]  ${extraFunctionName}"/>
                                         </widgets>
                                     </section>
                                 </container>

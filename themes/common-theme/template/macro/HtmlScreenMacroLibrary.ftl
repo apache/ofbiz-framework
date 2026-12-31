@@ -174,9 +174,9 @@ ${menuString}
 
 <#macro renderPortalPageBegin originalPortalPageId portalPageId confMode="false" addColumnLabel="Add column" addColumnHint="Add a new column to this portal">
   <#if "true" == confMode>
-    <a class="buttontext" href="javascript:document.addColumn_${portalPageId}.submit()" title="${addColumnHint}">${addColumnLabel}</a> <b>PortalPageId: ${portalPageId}</b>
-    <form method="post" action="addPortalPageColumn" name="addColumn_${portalPageId}">
-      <input name="portalPageId" value="${portalPageId}" type="hidden"/>
+    <a class="buttontext" href="javascript:document.forms['addColumn_${portalPageId?js_string?html}'].submit()" title="${addColumnHint?html}">${addColumnLabel?html}</a> <b>PortalPageId: ${portalPageId?html}</b>
+    <form method="post" action="addPortalPageColumn" name="addColumn_${portalPageId?html}">
+      <input name="portalPageId" value="${portalPageId?html}" type="hidden"/>
     </form>
   </#if>
   <table width="100%">
@@ -190,37 +190,37 @@ ${menuString}
 
 <#macro renderPortalPageColumnBegin originalPortalPageId portalPageId columnSeqId confMode="false" width="auto" delColumnLabel="Delete column" delColumnHint="Delete this column" addPortletLabel="Add portlet" addPortletHint="Add a new portlet to this column" colWidthLabel="Col. width:" setColumnSizeHint="Set column size">
   <#local columnKey = portalPageId+columnSeqId>
-  <#local columnKeyFields = '<input name="portalPageId" value="' + portalPageId + '" type="hidden"/><input name="columnSeqId" value="' + columnSeqId + '" type="hidden"/>'>
+  <#local columnKeyFields = '<input name="portalPageId" value="' + (portalPageId?html) + '" type="hidden"/><input name="columnSeqId" value="' + (columnSeqId?html) + '" type="hidden"/>'>
   <script type="application/javascript">
     if (typeof SORTABLE_COLUMN_LIST != "undefined") {
       if (SORTABLE_COLUMN_LIST == null) {
-        SORTABLE_COLUMN_LIST = "#portalColumn_${columnSeqId}";
+        SORTABLE_COLUMN_LIST = "#portalColumn_${columnSeqId?js_string}";
       } else {
-        SORTABLE_COLUMN_LIST += ", #portalColumn_${columnSeqId}";
+        SORTABLE_COLUMN_LIST += ", #portalColumn_${columnSeqId?js_string}";
       }
     }
   </script>
-  <td class="portal-column<#if "true" == confMode>-config</#if> connectedSortable" style="vertical-align: top; <#if width?has_content> width:${width};</#if>" id="portalColumn_${columnSeqId}">
+  <td class="portal-column<#if "true" == confMode>-config</#if> connectedSortable" style="vertical-align: top; <#if width?has_content> width:${width?html};</#if>" id="portalColumn_${columnSeqId?html}">
     <#if "true" == confMode>
       <div class="portal-column-config-title-bar">
         <ul>
           <li>
-            <form method="post" action="deletePortalPageColumn" name="delColumn_${columnKey}">
+            <form method="post" action="deletePortalPageColumn" name="delColumn_${columnKey?html}">
               ${columnKeyFields}
             </form>
-            <a class="buttontext" href="javascript:document.delColumn_${columnKey}.submit()" title="${delColumnHint}">${delColumnLabel}</a>
+            <a class="buttontext" href="javascript:document.forms['delColumn_${columnKey?js_string?html}'].submit()" title="${delColumnHint?html}">${delColumnLabel?html}</a>
           </li>
           <li>
-            <form method="post" action="addPortlet" name="addPortlet_${columnKey}">
+            <form method="post" action="addPortlet" name="addPortlet_${columnKey?html}">
               ${columnKeyFields}
             </form>
-            <a class="buttontext" href="javascript:document.addPortlet_${columnKey}.submit()" title="${addPortletHint}">${addPortletLabel}</a>
+            <a class="buttontext" href="javascript:document.forms['addPortlet_${columnKey?js_string?html}'].submit()" title="${addPortletHint?html}">${addPortletLabel?html}</a>
           </li>
           <li>
-            <form method="post" action="editPortalPageColumnWidth" name="setColumnSize_${columnKey}">
+            <form method="post" action="editPortalPageColumnWidth" name="setColumnSize_${columnKey?html}">
               ${columnKeyFields}
             </form>
-            <a class="buttontext" href="javascript:document.setColumnSize_${columnKey}.submit()" title="${setColumnSizeHint}">${colWidthLabel}: ${width}</a>
+            <a class="buttontext" href="javascript:document.forms['setColumnSize_${columnKey?js_string?html}'].submit()" title="${setColumnSizeHint?html}">${colWidthLabel?html}: ${width?html}</a>
           </li>
         </ul>
       </div>
@@ -234,74 +234,74 @@ ${menuString}
 
 <#macro renderPortalPagePortletBegin originalPortalPageId portalPageId portalPortletId portletSeqId prevPortletId="" prevPortletSeqId="" nextPortletId="" nextPortletSeqId="" columnSeqId="" prevColumnSeqId="" nextColumnSeqId="" confMode="false" delPortletHint="Remove this portlet" editAttribute="false" editAttributeHint="Edit portlet parameters">
   <#local portletKey = portalPageId+portalPortletId+portletSeqId>
-  <#local portletKeyFields = '<input name="portalPageId" value="' + portalPageId + '" type="hidden"/><input name="portalPortletId" value="' + portalPortletId + '" type="hidden"/><input name="portletSeqId" value="' + portletSeqId  + '" type="hidden"/>'>
-  <div id="PP_${portletKey}" name="portalPortlet" class="noClass" portalPageId="${portalPageId}" portalPortletId="${portalPortletId}" columnSeqId="${columnSeqId}" portletSeqId="${portletSeqId}">
+  <#local portletKeyFields = '<input name="portalPageId" value="' + (portalPageId?html) + '" type="hidden"/><input name="portalPortletId" value="' + (portalPortletId?html) + '" type="hidden"/><input name="portletSeqId" value="' + (portletSeqId?html) + '" type="hidden"/>'>
+  <div id="PP_${portletKey?html}" name="portalPortlet" class="noClass" portalPageId="${portalPageId?html}" portalPortletId="${portalPortletId?html}" columnSeqId="${columnSeqId?html}" portletSeqId="${portletSeqId?html}">
     <#if "true" == confMode>
-      <div class="portlet-config" id="PPCFG_${portletKey}">
+      <div class="portlet-config" id="PPCFG_${portletKey?html}">
         <div class="portlet-config-title-bar">
           <ul>
-            <li class="title">Portlet : [${portalPortletId}]</li>
+            <li class="title">Portlet : [${portalPortletId?html}]</li>
             <li class="remove">
-              <form method="post" action="deletePortalPagePortlet" name="delPortlet_${portletKey}">
+              <form method="post" action="deletePortalPagePortlet" name="delPortlet_${portletKey?html}">
                 ${portletKeyFields}
               </form>
-              <a href="javascript:document.delPortlet_${portletKey}.submit()" title="${delPortletHint}">&nbsp;&nbsp;&nbsp;</a>
+              <a href="javascript:document.forms['delPortlet_${portletKey?js_string?html}'].submit()" title="${delPortletHint?html}">&nbsp;&nbsp;&nbsp;</a>
             </li>
             <#if "true" == editAttribute>
               <li class="edit">
-                <form method="post" action="editPortalPortletAttributes" name="editPortlet_${portletKey}">
+                <form method="post" action="editPortalPortletAttributes" name="editPortlet_${portletKey?html}">
                   ${portletKeyFields}
                 </form>
-                <a href="javascript:document.editPortlet_${portletKey}.submit()" title="${editAttributeHint}">&nbsp;&nbsp;&nbsp;</a>
+                <a href="javascript:document.forms['editPortlet_${portletKey?js_string?html}'].submit()" title="${editAttributeHint?html}">&nbsp;&nbsp;&nbsp;</a>
               </li>
             </#if>
             <#if prevColumnSeqId?has_content>
               <li class="move-left">
-                <form method="post" action="updatePortletSeqDragDrop" name="movePortletLeft_${portletKey}">
-                  <input name="o_portalPageId" value="${portalPageId}" type="hidden"/>
-                  <input name="o_portalPortletId" value="${portalPortletId}" type="hidden"/>
-                  <input name="o_portletSeqId" value="${portletSeqId}" type="hidden"/>
-                  <input name="destinationColumn" value="${prevColumnSeqId}" type="hidden"/>
+                <form method="post" action="updatePortletSeqDragDrop" name="movePortletLeft_${portletKey?html}">
+                  <input name="o_portalPageId" value="${portalPageId?html}" type="hidden"/>
+                  <input name="o_portalPortletId" value="${portalPortletId?html}" type="hidden"/>
+                  <input name="o_portletSeqId" value="${portletSeqId?html}" type="hidden"/>
+                  <input name="destinationColumn" value="${prevColumnSeqId?html}" type="hidden"/>
                   <input name="mode" value="DRAGDROPBOTTOM" type="hidden"/>
                 </form>
-                <a href="javascript:document.movePortletLeft_${portletKey}.submit()">&nbsp;&nbsp;&nbsp;</a></li>
+                <a href="javascript:document.forms['movePortletLeft_${portletKey?js_string?html}'].submit()">&nbsp;&nbsp;&nbsp;</a></li>
             </#if>
             <#if nextColumnSeqId?has_content>
               <li class="move-right">
-                <form method="post" action="updatePortletSeqDragDrop" name="movePortletRight_${portletKey}">
-                  <input name="o_portalPageId" value="${portalPageId}" type="hidden"/>
-                  <input name="o_portalPortletId" value="${portalPortletId}" type="hidden"/>
-                  <input name="o_portletSeqId" value="${portletSeqId}" type="hidden"/>
-                  <input name="destinationColumn" value="${nextColumnSeqId}" type="hidden"/>
+                <form method="post" action="updatePortletSeqDragDrop" name="movePortletRight_${portletKey?html}">
+                  <input name="o_portalPageId" value="${portalPageId?html}" type="hidden"/>
+                  <input name="o_portalPortletId" value="${portalPortletId?html}" type="hidden"/>
+                  <input name="o_portletSeqId" value="${portletSeqId?html}" type="hidden"/>
+                  <input name="destinationColumn" value="${nextColumnSeqId?html}" type="hidden"/>
                   <input name="mode" value="DRAGDROPBOTTOM" type="hidden"/>
                 </form>
-                <a href="javascript:document.movePortletRight_${portletKey}.submit()">&nbsp;&nbsp;&nbsp;</a></li>
+                <a href="javascript:document.forms['movePortletRight_${portletKey?js_string?html}'].submit()">&nbsp;&nbsp;&nbsp;</a></li>
             </#if>
             <#if prevPortletId?has_content>
               <li class="move-up">
-                <form method="post" action="updatePortletSeqDragDrop" name="movePortletUp_${portletKey}">
-                  <input name="o_portalPageId" value="${portalPageId}" type="hidden"/>
-                  <input name="o_portalPortletId" value="${portalPortletId}" type="hidden"/>
-                  <input name="o_portletSeqId" value="${portletSeqId}" type="hidden"/>
-                  <input name="d_portalPageId" value="${portalPageId}" type="hidden"/>
-                  <input name="d_portalPortletId" value="${prevPortletId}" type="hidden"/>
-                  <input name="d_portletSeqId" value="${prevPortletSeqId}" type="hidden"/>
+                <form method="post" action="updatePortletSeqDragDrop" name="movePortletUp_${portletKey?html}">
+                  <input name="o_portalPageId" value="${portalPageId?html}" type="hidden"/>
+                  <input name="o_portalPortletId" value="${portalPortletId?html}" type="hidden"/>
+                  <input name="o_portletSeqId" value="${portletSeqId?html}" type="hidden"/>
+                  <input name="d_portalPageId" value="${portalPageId?html}" type="hidden"/>
+                  <input name="d_portalPortletId" value="${prevPortletId?html}" type="hidden"/>
+                  <input name="d_portletSeqId" value="${prevPortletSeqId?html}" type="hidden"/>
                   <input name="mode" value="DRAGDROPBEFORE" type="hidden"/>
                 </form>
-                <a href="javascript:document.movePortletUp_${portletKey}.submit()">&nbsp;&nbsp;&nbsp;</a></li>
+                <a href="javascript:document.forms['movePortletUp_${portletKey?js_string?html}'].submit()">&nbsp;&nbsp;&nbsp;</a></li>
             </#if>
             <#if nextPortletId?has_content>
               <li class="move-down">
-                <form method="post" action="updatePortletSeqDragDrop" name="movePortletDown_${portletKey}">
-                  <input name="o_portalPageId" value="${portalPageId}" type="hidden"/>
-                  <input name="o_portalPortletId" value="${portalPortletId}" type="hidden"/>
-                  <input name="o_portletSeqId" value="${portletSeqId}" type="hidden"/>
-                  <input name="d_portalPageId" value="${portalPageId}" type="hidden"/>
-                  <input name="d_portalPortletId" value="${nextPortletId}" type="hidden"/>
-                  <input name="d_portletSeqId" value="${nextPortletSeqId}" type="hidden"/>
+                <form method="post" action="updatePortletSeqDragDrop" name="movePortletDown_${portletKey?html}">
+                  <input name="o_portalPageId" value="${portalPageId?html}" type="hidden"/>
+                  <input name="o_portalPortletId" value="${portalPortletId?html}" type="hidden"/>
+                  <input name="o_portletSeqId" value="${portletSeqId?html}" type="hidden"/>
+                  <input name="d_portalPageId" value="${portalPageId?html}" type="hidden"/>
+                  <input name="d_portalPortletId" value="${nextPortletId?html}" type="hidden"/>
+                  <input name="d_portletSeqId" value="${nextPortletSeqId?html}" type="hidden"/>
                   <input name="mode" value="DRAGDROPAFTER" type="hidden"/>
                 </form>
-                <a href="javascript:document.movePortletDown_${portletKey}.submit()">&nbsp;&nbsp;&nbsp;</a></li>
+                <a href="javascript:document.forms['movePortletDown_${portletKey?js_string?html}'].submit()">&nbsp;&nbsp;&nbsp;</a></li>
             </#if>
           </ul>
           <br class="clear"/>

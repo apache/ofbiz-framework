@@ -98,6 +98,11 @@ Map createPortalPagePortlet() {
     if (ServiceUtil.isError(checkIsOwner)) {
         return checkIsOwner
     }
+
+    Map portletPermission = run service: 'portalPortletCategoryPermissionCheck', with: [portalPortletId: parameters.portalPortletId]
+    if (!portletPermission.hasPermission) {
+        return error(portletPermission.failMessage ?: label('CommonUiLabels', 'PortalGenericPortletAdminOnly'))
+    }
     GenericValue portalPagePortlet = makeValue('PortalPagePortlet', parameters)
     // keep a supplied sequenceNum, as duplicatePortalPageDetails does to preserve the portlet order
     if (portalPagePortlet.sequenceNum == null) {
@@ -379,6 +384,28 @@ Map portalPageChildPermissionCheck() {
             : null
     result.hasPermission = portalPage != null &&
             (portalPage.ownerUserLoginId == userLogin.userLoginId || security.hasPermission('MYPORTALBASE_ADMIN', userLogin))
+    return result
+}
+
+/**
+ * Permission check for portlets of the GENERIC_PORTLET category: these portlets include
+ * screens, forms and menus named by their attributes, so only users with COMMON_ADMIN may
+ * add them to a page or set their attributes. Other portlets are not restricted here,
+ * ownership being checked by the callers. Implements permissionInterface and reads
+ * portalPortletId from the service context.
+ */
+Map portalPortletCategoryPermissionCheck() {
+    Map result = success()
+    String portalPortletId = parameters.portalPortletId
+    boolean genericPortlet = portalPortletId && from('PortletPortletCategory')
+            .where(portalPortletId: portalPortletId,
+                    portletCategoryId: 'GENERIC_PORTLET')
+            .cache()
+            .queryFirst() != null
+    result.hasPermission = !genericPortlet || security.hasPermission('COMMON_ADMIN', userLogin)
+    if (!result.hasPermission) {
+        result.failMessage = label('CommonUiLabels', 'PortalGenericPortletAdminOnly')
+    }
     return result
 }
 

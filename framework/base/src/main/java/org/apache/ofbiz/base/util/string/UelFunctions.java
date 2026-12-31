@@ -33,7 +33,9 @@ import java.util.Collection;
 import java.util.HashMap;
 import java.util.Locale;
 import java.util.Map;
+import java.util.Set;
 import java.util.TimeZone;
+import java.util.regex.Pattern;
 
 import javax.el.FunctionMapper;
 
@@ -48,8 +50,10 @@ import javax.xml.transform.stream.StreamSource;
 import org.apache.ofbiz.base.location.FlexibleLocation;
 import org.apache.ofbiz.base.util.Debug;
 import org.apache.ofbiz.base.util.FileUtil;
+import org.apache.ofbiz.base.util.StringUtil;
 import org.apache.ofbiz.base.util.UtilDateTime;
 import org.apache.ofbiz.base.util.UtilProperties;
+import org.apache.ofbiz.base.util.UtilValidate;
 import org.apache.ofbiz.base.util.UtilXml;
 import org.apache.ofbiz.widget.renderer.ScreenRenderer;
 import org.w3c.dom.Document;
@@ -199,6 +203,9 @@ public class UelFunctions {
 
     protected static final Functions FUNCTION_MAPPER = new Functions();
     public static final String MODULE = UelFunctions.class.getName();
+    /** Resource names resolvable through util:label: alphanumerics only, so that no path traversal,
+     *  protocol prefix (component://) or file extension can smuggle another resource in. */
+    private static final Pattern LABEL_RESOURCE_NAME = Pattern.compile("[A-Za-z0-9]+");
 
     /**
      * Returns a <code>FunctionMapper</code> instance.
@@ -341,6 +348,13 @@ public class UelFunctions {
     }
 
     public static String label(String ressource, String label, Locale locale) {
+        if (UtilValidate.isEmpty(ressource)
+                || !LABEL_RESOURCE_NAME.matcher(ressource).matches()
+                || !ressource.endsWith("Labels")) {
+            Debug.logWarning("util:label: resource [" + ressource + "] is not a plain label resource name"
+                    + " (alphanumerics only, ending with \"Labels\"), refusing to resolve key [" + label + "]", MODULE);
+            return label;
+        }
         if (locale == null) {
             locale = Locale.getDefault();
         }
@@ -473,6 +487,12 @@ public class UelFunctions {
     }
 
     protected static class Functions extends FunctionMapper {
+        /** UEL functions with side effects (system, file or network access) that are neutralized
+         *  unless explicitly allowed through the {@code allowedRiskyUelFunctions} property of
+         *  {@code security.properties}. */
+        private static final Set<String> RISKY_FUNCTIONS = Set.of("sys:getenv", "sys:getProperty", "dom:readHtmlDocument",
+                "dom:readXmlDocument", "dom:writeXmlDocument");
+
         private final Map<String, Method> functionMap = new HashMap<>();
 
         public Functions() {
@@ -584,7 +604,18 @@ public class UelFunctions {
         /** resolve function */
         @Override
         public Method resolveFunction(String prefix, String localName) {
-            return functionMap.get(prefix + ":" + localName);
+            String key = prefix + ":" + localName;
+            if (RISKY_FUNCTIONS.contains(key) && !isAllowedRiskyFunction(key)) {
+                Debug.logWarning("UEL function '" + key + "' is risky (side effects) and is neutralized;"
+                        + " to allow it, add it to 'allowedRiskyUelFunctions' in security.properties", MODULE);
+                return null;
+            }
+            return functionMap.get(key);
+        }
+
+        private static boolean isAllowedRiskyFunction(String key) {
+            String allowedFunctions = UtilProperties.getPropertyValue("security", "allowedRiskyUelFunctions");
+            return UtilValidate.isNotEmpty(allowedFunctions) && StringUtil.split(allowedFunctions, ",").contains(key);
         }
     }
 }
